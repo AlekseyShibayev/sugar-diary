@@ -164,6 +164,7 @@ public class EntryActivity extends BaseActivity {
             binding.deleteButton.setVisibility(View.VISIBLE);
             selectedTimestamp = editing.timestamp;
             timeManuallyChanged = true;
+            binding.timeChip.setVisibility(View.VISIBLE);
 
             if (editing.sugar != null) {
                 binding.sugarBlock.setVisibility(View.VISIBLE);
