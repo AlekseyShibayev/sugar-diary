@@ -1,0 +1,41 @@
+package ru.sugardiary.app;
+
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
+public final class FormatUtils {
+    private FormatUtils() {
+    }
+
+    public static String formatNumber(double value) {
+        DecimalFormat format = new DecimalFormat("0.#",
+                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+        return format.format(value);
+    }
+
+    public static String formatNumber1(double value) {
+        DecimalFormat format = new DecimalFormat("0.0",
+                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+        return format.format(value);
+    }
+
+    public static Double parseNumber(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String text = raw.trim().replace(',', '.');
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            double value = Double.parseDouble(text);
+            if (Double.isNaN(value) || Double.isInfinite(value)) {
+                return null;
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

@@ -28,6 +28,24 @@
             android:name=".SettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ExportImportActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RecordsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".EntryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ProductActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

@@ -2,7 +2,6 @@ package ru.sugardiary.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
@@ -26,9 +25,14 @@ public class MainActivity extends BaseActivity {
 
         binding.menuButton.setOnClickListener(v ->
                 startActivity(new Intent(this, SectionsActivity.class)));
-        binding.recordsButton.setOnClickListener(v ->
-                Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
-        binding.addButton.setOnClickListener(v ->
-                Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
+        binding.quickSugar.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_SUGAR));
+        binding.quickFood.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_FOOD));
+        binding.quickInsulin.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_INSULIN));
+    }
+
+    private void openEntry(String block) {
+        Intent intent = new Intent(this, EntryActivity.class);
+        intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
+        startActivity(intent);
     }
 }

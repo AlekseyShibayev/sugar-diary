@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — дневник: ввод и просмотр</title>
+<style>
+  :root {
+    --bg: #0e1418;
+    --panel: #162026;
+    --panel2: #1c2931;
+    --line: #2a3a44;
+    --text: #e7f0f4;
+    --muted: #8fa6b2;
+    --teal: #26a69a;
+    --teal-strong: #00897b;
+    --purple: #6750a4;
+    --warn: #ffd54f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #17313a 0, transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.4;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(14, 20, 24, .9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; }
+  .topbar .hint { color: var(--muted); font-size: 12px; }
+  .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-ui {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; cursor: pointer;
+  }
+  .btn-ui:hover { border-color: var(--teal); }
+  .btn-ui.primary { background: var(--teal-strong); border-color: var(--teal); color: #fff; font-weight: 600; }
+  .counter { font-size: 12px; color: var(--muted); }
+  .counter b { color: var(--teal); font-size: 14px; }
+
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px; }
+  .intro { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .section-title { font-size: 16px; margin: 26px 0 12px; color: #cfe4ec; letter-spacing: .3px; }
+  .section-title span { color: var(--teal); margin-right: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(590px, 1fr)); gap: 20px; }
+  @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel), #131c22);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 16px 14px;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .card.selected {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 1px var(--teal), 0 12px 34px rgba(0, 137, 123, .18);
+    background: linear-gradient(180deg, #16282c, #131c22);
+  }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .card-head input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--teal); margin-top: 2px; cursor: pointer; }
+  .id-badge {
+    font-size: 11px; font-weight: 700; color: #0b1518; background: var(--teal);
+    border-radius: 6px; padding: 2px 7px; letter-spacing: .4px;
+  }
+  .card-title { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
+  .tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+  .tag.rec { color: #7fe3d8; border-color: rgba(38, 166, 154, .5); background: rgba(38, 166, 154, .1); }
+  .tag.alt { color: #ffd54f; border-color: rgba(255, 213, 79, .4); background: rgba(255, 213, 79, .1); }
+  .tag.info { color: #b7cbd3; border-color: var(--line); background: rgba(255, 255, 255, .04); }
+
+  .phones { display: flex; justify-content: center; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .pane { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .pane-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line);
+  }
+  .pane-label.after { color: #7fe3d8; border-color: rgba(38, 166, 154, .5); background: rgba(38, 166, 154, .1); }
+  .note { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }
+  .note b { color: #cfe4ec; font-weight: 600; }
+  .note ul { margin: 6px 0 0; padding-left: 18px; }
+  .note li { margin-bottom: 3px; }
+
+  /* ===== Phone ===== */
+  .phone {
+    width: 228px; height: 470px; flex: 0 0 auto;
+    border-radius: 28px; border: 5px solid #36474e;
+    background: #f7faf9; color: #172a2e;
+    overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .45);
+  }
+  .statusbar {
+    height: 20px; padding: 0 12px; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 8px; font-weight: 600; opacity: .65;
+  }
+  .statusbar .cam { width: 8px; height: 8px; border-radius: 50%; background: #111; opacity: .55; }
+  .screen { flex: 1; min-height: 0; padding: 8px 12px 12px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .scroll { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+
+  .ic { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+
+  /* ===== Form ===== */
+  .hrow { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+  .hrow .icbtn { width: 26px; height: 26px; border-radius: 50%; background: #e5efed; color: #14574f; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .hrow .htitle { font-size: 14px; font-weight: 750; }
+  .hrow .spacer { flex: 1; }
+  .time-chip { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #d7e4e2; border-radius: 10px; padding: 7px 9px; font-size: 10px; margin-top: 8px; color: #254248; }
+  .time-chip b { color: var(--teal-strong); font-weight: 700; font-size: 9.5px; }
+  .flabel { font-size: 8.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #60757b; margin: 9px 1px 4px; display: flex; justify-content: space-between; }
+  .flabel span { font-weight: 600; text-transform: none; letter-spacing: 0; color: #8a9a9f; font-size: 8px; }
+  .field { background: #fff; border: 1px solid #cfdedc; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; gap: 6px; }
+  .field.focus { border: 1.7px solid var(--teal-strong); background: #f4fbfa; }
+  .field .val { font-size: 24px; font-weight: 800; letter-spacing: -.4px; color: #102a2e; line-height: 1; }
+  .field .val.small { font-size: 15px; font-weight: 700; }
+  .field .unit { font-size: 10px; color: #6a7e83; font-weight: 650; margin-left: auto; }
+  .field .placeholder { font-size: 10.5px; color: #8a9a9f; }
+  .field.food { align-items: flex-start; min-height: 38px; }
+  .field.food .foodtext { font-size: 10.5px; line-height: 1.3; color: #20383d; }
+  .field.err { border-color: #ba1a1a; background: #fff7f6; }
+  .field.err .val { color: #ba1a1a; }
+  .errline { color: #ba1a1a; font-size: 8.5px; margin: 3px 2px 0; }
+  .dashed-add { border: 1.2px dashed #9cc9c2; border-radius: 11px; padding: 9px 10px; font-size: 10.5px; font-weight: 700; color: #00695c; display: flex; align-items: center; gap: 7px; margin-top: 9px; background: #f1faf8; }
+  .dashed-add .round-plus { width: 18px; height: 18px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
+  .save-btn { background: var(--teal-strong); color: #fff; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 750; padding: 10px 12px; margin-top: 10px; }
+  .save-btn.disabled { background: #d8e0df; color: #869594; }
+  .keyboard { background: #e3e9e8; padding: 5px 4px 7px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 0 0 auto; }
+  .key { background: #fff; border-radius: 5px; text-align: center; font-size: 10px; font-weight: 650; color: #1f3338; padding: 5px 0; box-shadow: 0 1px 1px rgba(0, 0, 0, .16); }
+  .key.action { background: var(--teal-strong); color: #fff; }
+
+  /* ===== List ===== */
+  .list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex: 0 0 auto; }
+  .list-head .htitle { font-size: 15px; font-weight: 800; }
+  .list-head .fab-mini { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 137, 123, .3); }
+  .day-head { display: flex; align-items: baseline; gap: 7px; margin: 7px 1px 5px; flex: 0 0 auto; }
+  .day-head b { font-size: 9px; font-weight: 800; letter-spacing: .4px; color: #00695c; text-transform: uppercase; }
+  .day-head span { font-size: 8.5px; color: #7b8d92; }
+  .entry-card { background: #fff; border: 1px solid #dbe7e5; border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, .03); }
+  .ec-top { display: flex; align-items: center; gap: 6px; }
+  .ec-time { font-size: 9px; color: #6f8187; font-weight: 600; }
+  .ec-insulin { margin-left: auto; font-size: 8.5px; font-weight: 750; color: #00695c; background: #dcf2ef; border-radius: 999px; padding: 2px 7px; }
+  .ec-sugar { font-size: 18px; font-weight: 800; letter-spacing: -.4px; color: #102a2e; line-height: 1.15; margin-top: 1px; }
+  .ec-sugar small { font-size: 8.5px; font-weight: 600; color: #6f8187; letter-spacing: 0; margin-left: 2px; }
+  .ec-food { font-size: 9.5px; color: #4c6369; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .dense-row { padding: 7px 2px; border-bottom: 1px solid #e1ebe9; display: flex; flex-direction: column; gap: 2px; }
+  .dr-top { display: flex; align-items: baseline; gap: 7px; }
+  .dr-time { font-size: 9px; color: #6f8187; font-weight: 600; width: 30px; flex: 0 0 auto; }
+  .dr-sugar { font-size: 13px; font-weight: 800; color: #102a2e; }
+  .dr-sugar small { font-size: 7.5px; font-weight: 600; color: #6f8187; margin-left: 1px; }
+  .dr-insulin { margin-left: auto; font-size: 8.5px; font-weight: 750; color: #00695c; }
+  .dr-food { font-size: 9px; color: #4c6369; padding-left: 37px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== Details / empty ===== */
+  .detail-hero { text-align: center; margin: 12px 0 10px; }
+  .detail-hero .big-sugar { font-size: 36px; font-weight: 850; letter-spacing: -1px; line-height: 1; color: #102a2e; }
+  .detail-hero .big-sugar small { font-size: 11px; font-weight: 600; color: #6f8187; letter-spacing: 0; margin-left: 2px; }
+  .detail-hero .when { font-size: 10px; color: #6f8187; margin-top: 5px; }
+  .detail-card { background: #fff; border: 1px solid #dbe7e5; border-radius: 12px; padding: 2px 11px; margin-bottom: 9px; }
+  .detail-row { padding: 9px 0; }
+  .detail-row + .detail-row { border-top: 1px solid #e7efee; }
+  .detail-row .dl { font-size: 8px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; color: #00796b; margin-bottom: 3px; }
+  .detail-row .dv { font-size: 11px; color: #20383d; line-height: 1.35; }
+  .delete-btn { border: 1.2px solid #d08b86; color: #b3261e; border-radius: 11px; text-align: center; font-size: 11px; font-weight: 750; padding: 9px; margin-top: auto; }
+  .pencil-btn { width: 28px; height: 28px; border-radius: 50%; background: #e5efed; color: #14574f; display: flex; align-items: center; justify-content: center; margin-left: auto; }
+
+  .empty-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 7px; padding: 0 10px; }
+  .empty-icon { width: 54px; height: 54px; border-radius: 50%; background: #e1f2ef; color: var(--teal-strong); display: flex; align-items: center; justify-content: center; }
+  .empty-icon .ic { width: 27px; height: 27px; }
+  .empty-box b { font-size: 14px; }
+  .empty-box span { font-size: 10px; color: #6d8085; }
+  .empty-box .ebtn { margin-top: 6px; background: var(--teal-strong); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 11px; font-weight: 700; }
+  .fab-corner { position: absolute; right: 14px; bottom: 14px; width: 40px; height: 40px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 137, 123, .35); }
+
+  /* ===== Strips ===== */
+  .strip { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .strip-col { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; }
+  .strip-title { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 700; }
+  .mini-panel { background: #f7faf9; color: #20383d; border-radius: 12px; padding: 9px 10px; border: 1px solid #d7e4e2; font-size: 9px; max-width: 250px; }
+  .mini-panel .field { padding: 6px 8px; }
+  .mini-panel .field .placeholder { font-size: 9px; }
+  .mini-panel .field .val.small { font-size: 12px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .qchip { background: #fff; color: #00695c; border: 1px solid #b9d9d4; border-radius: 999px; padding: 4px 8px; font-size: 9px; font-weight: 650; }
+  .qchip.sel { background: var(--teal-strong); color: #fff; border-color: var(--teal-strong); }
+  .qchip.step { background: #e2f2ef; border-color: #c6e3de; }
+  .snackbar { background: #263238; color: #fff; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 9.5px; min-width: 190px; }
+  .snackbar b { color: #80cbc4; font-weight: 750; white-space: nowrap; }
+  .dialog-mock { background: #fff; color: #202326; border-radius: 12px; padding: 10px 12px; font-size: 9px; max-width: 250px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .dialog-mock .dt { font-weight: 750; font-size: 10px; margin-bottom: 3px; }
+  .dialog-mock .dbtns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 7px; font-weight: 750; flex-wrap: wrap; }
+  .dialog-mock .dbtns span { color: var(--teal-strong); }
+  .dialog-mock .dbtns span.danger { color: #ba1a1a; }
+  .dialog-mock .dbtns span.muted { color: #6d7d82; }
+
+  .summary { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .summary h2 { margin: 0 0 8px; font-size: 15px; }
+  .summary textarea { width: 100%; min-height: 90px; resize: vertical; border-radius: 10px; background: #0f171c; color: #d8e8ee; border: 1px solid var(--line); padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; }
+  .summary-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+  .copy-status { font-size: 12px; color: var(--teal); }
+  footer { color: var(--muted); font-size: 11px; text-align: center; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div>
+    <h1>Sugar Diary — дневник: как вводить и смотреть записи</h1>
+    <div class="hint">Отметьте понравившиеся варианты, чтобы обсудить выбор. Выбор сохраняется в браузере.</div>
+  </div>
+  <div class="toolbar">
+    <span class="counter">Выбрано: <b id="count">0</b></span>
+    <button class="btn-ui primary" id="copyBtn">Скопировать выбранные</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="intro">Поля записи: время (по умолчанию «сейчас»), сахар в ммоль/л, что съел (необязательно), инсулин в единицах (необязательно). Пустые поля не показываются в списке и не превращаются в «0».</p>
+
+  <h2 class="section-title"><span>1.</span> Ввод новой записи</h2>
+  <section class="grid">
+
+    <!-- D1 -->
+    <article class="card" data-id="D1" data-title="Форма ввода: все поля на одном экране">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D1">
+        <span class="id-badge">D1</span>
+        <h3 class="card-title">Форма: все три поля сразу, сахар в фокусе</h3>
+        <span class="tag rec">рекомендуем</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Новая запись</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen" style="padding-bottom:0;">
+              <div class="scroll">
+                <div class="hrow">
+                  <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-close"/></svg></div>
+                  <span class="htitle">Новая запись</span>
+                </div>
+                <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
+
+                <div class="flabel">Сахар, ммоль/л</div>
+                <div class="field focus"><span class="val">6.2</span><span class="unit">ммоль/л</span></div>
+
+                <div class="flabel">Что съел <span>необязательно</span></div>
+                <div class="field food"><span class="foodtext">Гречка с курицей, чай без сахара</span></div>
+
+                <div class="flabel">Инсулин, ед. <span>необязательно</span></div>
+                <div class="field"><span class="val small">4.5</span><span class="unit">ед.</span></div>
+
+                <div class="save-btn">Сохранить</div>
+              </div>
+              <div class="keyboard">
+                <div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key">⌫</div>
+                <div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key">−</div>
+                <div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key">.</div>
+                <div class="key">,</div><div class="key">0</div><div class="key action">Готово</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Ошибка ввода</span>
+        <div class="mini-panel">
+          <div class="field err" style="padding:6px 8px;"><span class="val small" style="color:#ba1a1a;font-size:12px;">42</span><span class="unit">ммоль/л</span></div>
+          <div class="errline">Введите значение от 0,5 до 35</div>
+          <div class="save-btn disabled" style="padding:6px; font-size:9px; margin-top:6px;">Сохранить</div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> клавиатура открывается сразу на сахаре; время подставляется текущее и меняется по тапу; еда и инсулин необязательны. После сохранения запись появляется в списке и показывается Snackbar с «Отменить».</p>
+    </article>
+
+    <!-- D2 -->
+    <article class="card" data-id="D2" data-title="Форма ввода: сахар сразу, детали по кнопке">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D2">
+        <span class="id-badge">D2</span>
+        <h3 class="card-title">Форма: сахар сразу, «Еда и инсулин» по кнопке</h3>
+        <span class="tag alt">вариант</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Новая запись</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen" style="padding-bottom:0;">
+              <div class="scroll">
+                <div class="hrow">
+                  <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-close"/></svg></div>
+                  <span class="htitle">Новая запись</span>
+                </div>
+                <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
+
+                <div class="flabel">Сахар, ммоль/л</div>
+                <div class="field focus"><span class="val">6.2</span><span class="unit">ммоль/л</span></div>
+
+                <div class="dashed-add" style="padding:9px 8px; font-size:10px; gap:6px;"><span class="round-plus">+</span> <span style="white-space:nowrap;">Еда и инсулин</span><span style="margin-left:auto; font-weight:600; color:#7b9994; font-size:8.5px; white-space:nowrap;">необязательно</span></div>
+
+                <div style="flex:1"></div>
+                <div class="save-btn">Сохранить</div>
+              </div>
+              <div class="keyboard">
+                <div class="key">1</div><div class="key">2</div><div class="key">3</div><div class="key">⌫</div>
+                <div class="key">4</div><div class="key">5</div><div class="key">6</div><div class="key">−</div>
+                <div class="key">7</div><div class="key">8</div><div class="key">9</div><div class="key">.</div>
+                <div class="key">,</div><div class="key">0</div><div class="key action">Готово</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip-col">
+        <div class="strip-title" style="margin-bottom:7px;">После нажатия «+ Еда и инсулин»</div>
+        <div class="mini-panel" style="max-width:none;">
+          <div class="flabel" style="margin-top:0;">Что съел</div>
+          <div class="field food"><span class="placeholder">Например, гречка с курицей, чай</span></div>
+          <div class="flabel">Инсулин, ед.</div>
+          <div class="field"><span class="val small">4.5</span><span class="unit">ед.</span></div>
+        </div>
+      </div>
+      <p class="note"><b>Плюс:</b> минимум на экране, быстрый ввод только сахара. <b>Минус:</b> для еды и инсулина нужен лишний тап «+».</p>
+    </article>
+
+  </section>
+
+  <h2 class="section-title"><span>2.</span> Как выглядит дневник</h2>
+  <section class="grid">
+
+    <!-- D3 -->
+    <article class="card" data-id="D3" data-title="Список дневника: карточки по дням">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D3">
+        <span class="id-badge">D3</span>
+        <h3 class="card-title">Список: карточки по дням</h3>
+        <span class="tag rec">рекомендуем</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Записи</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="list-head">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle">Записи</span>
+                <div class="fab-mini"><svg class="ic" style="width:16px;height:16px;"><use href="#i-plus"/></svg></div>
+              </div>
+              <div class="day-head"><b>Сегодня</b><span>2 записи · 6,5 ед.</span></div>
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">14:32</span><span class="ec-insulin">Инсулин 4,5 ед.</span></div>
+                <div class="ec-sugar">6.2<small>ммоль/л</small></div>
+                <div class="ec-food">Гречка с курицей, чай без сахара</div>
+              </div>
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">08:10</span><span class="ec-insulin">Инсулин 2 ед.</span></div>
+                <div class="ec-sugar">5.8<small>ммоль/л</small></div>
+                <div class="ec-food">Омлет, кофе</div>
+              </div>
+              <div class="day-head"><b>Вчера</b><span>1 запись · 6 ед.</span></div>
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">19:05</span><span class="ec-insulin">Инсулин 6 ед.</span></div>
+                <div class="ec-sugar">7.4<small>ммоль/л</small></div>
+              </div>
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">13:20</span></div>
+                <div class="ec-sugar">6.0<small>ммоль/л</small></div>
+                <div class="ec-food">Суп, хлеб</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> группировка по дням, в заголовке — число записей и суммарный инсулин; сахар крупно, еда и инсулин показываются только если заполнены. Тап по карточке открывает детали и редактирование.</p>
+    </article>
+
+    <!-- D4 -->
+    <article class="card" data-id="D4" data-title="Список дневника: плотные строки без карточек">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D4">
+        <span class="id-badge">D4</span>
+        <h3 class="card-title">Список: плотные строки без карточек</h3>
+        <span class="tag alt">вариант</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Записи</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="list-head">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle">Записи</span>
+                <div class="fab-mini"><svg class="ic" style="width:16px;height:16px;"><use href="#i-plus"/></svg></div>
+              </div>
+              <div class="day-head"><b>Сегодня</b><span>3 записи · 10,5 ед.</span></div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">14:32</span><span class="dr-sugar">6.2<small>ммоль/л</small></span><span class="dr-insulin">4,5 ед.</span></div>
+                <div class="dr-food">Гречка с курицей, чай без сахара</div>
+              </div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">11:05</span><span class="dr-sugar">5.4<small>ммоль/л</small></span></div>
+                <div class="dr-food">Яблоко</div>
+              </div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">08:10</span><span class="dr-sugar">5.8<small>ммоль/л</small></span><span class="dr-insulin">6 ед.</span></div>
+                <div class="dr-food">Омлет, кофе</div>
+              </div>
+              <div class="day-head"><b>Вчера</b><span>2 записи · 6 ед.</span></div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">19:05</span><span class="dr-sugar">7.4<small>ммоль/л</small></span><span class="dr-insulin">6 ед.</span></div>
+                <div class="dr-food">Плов, салат</div>
+              </div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">13:20</span><span class="dr-sugar">6.0<small>ммоль/л</small></span></div>
+                <div class="dr-food">Суп, хлеб</div>
+              </div>
+              <div class="dense-row">
+                <div class="dr-top"><span class="dr-time">09:00</span><span class="dr-sugar">4.8<small>ммоль/л</small></span></div>
+                <div class="dr-food">Творог</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Плюс:</b> на экран помещается больше записей. <b>Минус:</b> сахар менее заметен, плотнее и чуть сложнее сканировать взглядом.</p>
+    </article>
+
+  </section>
+
+  <h2 class="section-title"><span>3.</span> Детали, редактирование и пустой дневник</h2>
+  <section class="grid">
+
+    <!-- D5 -->
+    <article class="card" data-id="D5" data-title="Детали записи и действия">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D5">
+        <span class="id-badge">D5</span>
+        <h3 class="card-title">Детали записи, редактирование и удаление</h3>
+        <span class="tag info">обязательно к списку</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Запись</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle" style="font-size:13px; margin-left:3px;">Запись</span>
+                <div class="pencil-btn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-edit"/></svg></div>
+              </div>
+              <div class="detail-hero">
+                <div class="big-sugar">6.2<small>ммоль/л</small></div>
+                <div class="when">Сегодня, 14:32</div>
+              </div>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <div class="dl">Что съел</div>
+                  <div class="dv">Гречка с курицей, чай без сахара</div>
+                </div>
+                <div class="detail-row">
+                  <div class="dl">Инсулин</div>
+                  <div class="dv">4,5 ед.</div>
+                </div>
+              </div>
+              <div class="delete-btn">Удалить запись</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip-col">
+        <div class="strip-title" style="margin-bottom:7px;">Удаление и выход из изменённой формы</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div class="snackbar"><span>Запись удалена</span><b>Отменить</b></div>
+          <div class="dialog-mock">
+            <div class="dt">Сохранить изменения?</div>
+            <div>Вы изменили запись. Если выйти без сохранения, правки пропадут.</div>
+            <div class="dbtns"><span class="muted">Отмена</span><span class="muted">Не сохранять</span><span>Сохранить</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> тап по строке открывает детали; карандаш — ту же форму с заполненными полями; удаление с Undo-снекбаром.</p>
+    </article>
+
+    <!-- D6 -->
+    <article class="card" data-id="D6" data-title="Пустое состояние и быстрые подсказки">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать D6">
+        <span class="id-badge">D6</span>
+        <h3 class="card-title">Пустой дневник и быстрые подсказки для еды/инсулина</h3>
+        <span class="tag info">детали UX</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Пока нет записей</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="list-head">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle">Записи</span>
+              </div>
+              <div class="empty-box">
+                <div class="empty-icon"><svg class="ic"><use href="#i-list"/></svg></div>
+                <b>Пока нет записей</b>
+                <span>Нажмите «+», чтобы добавить сахар, еду или инсулин</span>
+                <div class="ebtn">Добавить запись</div>
+              </div>
+              <div class="fab-corner"><svg class="ic" style="width:20px;height:20px;"><use href="#i-plus"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip-col">
+        <div class="strip-title" style="margin-bottom:7px;">Подсказки в форме</div>
+        <div class="mini-panel" style="max-width:none;">
+          <div class="flabel" style="margin-top:0;">Что съел — недавние</div>
+          <div class="chips" style="margin-bottom:7px;">
+            <span class="qchip sel">Гречка с курицей</span>
+            <span class="qchip">Омлет</span>
+            <span class="qchip">Чай без сахара</span>
+            <span class="qchip">Яблоко</span>
+          </div>
+          <div class="flabel">Инсулин, ед.</div>
+          <div class="chips">
+            <span class="qchip step">− 0,5</span>
+            <span class="qchip sel">4,5</span>
+            <span class="qchip step">+ 0,5</span>
+            <span class="qchip">6 ед.</span>
+            <span class="qchip">8 ед.</span>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> чипы еды и доз — из прошлых записей; тап подставляет значение, его можно поправить. Пустое поле инсулина — «не записано», а не «0 ед.».</p>
+    </article>
+
+  </section>
+
+  <section class="summary">
+    <h2>Выбранные варианты</h2>
+    <textarea id="summary" readonly placeholder="Отметьте карточки сверху — здесь появится список."></textarea>
+    <div class="summary-actions">
+      <button class="btn-ui primary" id="copyBtn2">Скопировать список</button>
+      <button class="btn-ui" id="clearBtn">Сбросить</button>
+      <span class="copy-status" id="status"></span>
+    </div>
+  </section>
+
+  <footer>Sugar Diary · варианты экранов дневника · откройте файл в браузере повторно при необходимости</footer>
+</main>
+
+<script>
+(function () {
+  var KEY = 'sugar-diary-diary-selection-v1';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-id]'));
+  var countEl = document.getElementById('count');
+  var summaryEl = document.getElementById('summary');
+  var statusEl = document.getElementById('status');
+  var selected;
+  try { selected = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }
+  catch (e) { selected = new Set(); }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(Array.from(selected))); } catch (e) {} }
+
+  function render() {
+    cards.forEach(function (card) {
+      var on = selected.has(card.dataset.id);
+      card.classList.toggle('selected', on);
+      var cb = card.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = on;
+    });
+    countEl.textContent = String(selected.size);
+    var lines = cards
+      .filter(function (c) { return selected.has(c.dataset.id); })
+      .map(function (c) { return c.dataset.id + ' — ' + c.dataset.title; });
+    summaryEl.value = lines.length ? lines.join('\n') : '';
+    summaryEl.placeholder = 'Отметьте карточки сверху — здесь появится список.';
+  }
+
+  cards.forEach(function (card) {
+    var cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', function () {
+      if (cb.checked) selected.add(card.dataset.id);
+      else selected.delete(card.dataset.id);
+      save(); render(); statusEl.textContent = '';
+    });
+  });
+
+  function copySelection() {
+    var text = summaryEl.value;
+    if (!text) { statusEl.textContent = 'Ничего не выбрано'; return; }
+    function fallback() {
+      summaryEl.select();
+      try { document.execCommand('copy'); statusEl.textContent = 'Список скопирован ✓'; }
+      catch (e) { statusEl.textContent = 'Выделите текст и скопируйте вручную'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        statusEl.textContent = 'Список скопирован ✓';
+      }, fallback);
+    } else fallback();
+  }
+  document.getElementById('copyBtn').addEventListener('click', copySelection);
+  document.getElementById('copyBtn2').addEventListener('click', copySelection);
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    selected.clear(); save(); render(); statusEl.textContent = 'Выбор сброшен';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

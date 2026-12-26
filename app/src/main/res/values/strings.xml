@@ -10,4 +10,137 @@
     <string name="back">Back</string>
     <string name="menu">Menu</string>
     <string name="add_entry">Add entry</string>
+
+    <!-- Main screen quick actions -->
+    <string name="quick_sugar">Sugar</string>
+    <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
+    <string name="quick_food">Food</string>
+    <string name="quick_food_sub">Bread units, carbs or calculator</string>
+    <string name="quick_insulin">Insulin</string>
+    <string name="quick_insulin_sub">Short and long-acting, units</string>
+
+    <!-- Sections -->
+    <string name="sections_title">Sections</string>
+    <string name="report_title">Doctor report</string>
+    <string name="coming_later">Coming later</string>
+    <string name="settings_subtitle">Language, export / import, about</string>
+    <string name="records_subtitle">Sugar, food and insulin</string>
+
+    <!-- Settings -->
+    <string name="language_interface">Interface language</string>
+    <string name="data_section">Data</string>
+    <string name="about_section">About</string>
+    <string name="version_label">Version 0.1.0</string>
+    <string name="data_local_only">Data is stored only on this device</string>
+    <string name="language_changed">Language changed: %1$s</string>
+    <string name="nutrition_section">Nutrition</string>
+    <string name="xe_setting_title">1 BU = %1$s g carbs</string>
+    <string name="xe_setting_sub">Default 12 g · used in food calculator</string>
+    <string name="xe_dialog_title">Grams of carbs in 1 BU</string>
+    <string name="xe_dialog_hint">From 1 to 100</string>
+    <string name="xe_error_range">Enter a value from 1 to 100</string>
+
+    <!-- Entry form -->
+    <string name="new_entry_title">New entry</string>
+    <string name="edit_entry_title">Entry</string>
+    <string name="add_indicator">Add another indicator</string>
+    <string name="add_to_entry">Add to entry</string>
+    <string name="already_added">Already added</string>
+    <string name="indicator_sugar">Sugar</string>
+    <string name="indicator_food">Food</string>
+    <string name="indicator_insulin">Insulin</string>
+    <string name="time_now">Now · %1$s</string>
+    <string name="time_change">Change</string>
+    <string name="sugar_label">Sugar</string>
+    <string name="sugar_unit">mmol/L</string>
+    <string name="sugar_error_range">Enter a value from 0.5 to 35</string>
+    <string name="food_mode_calculator">Calculator</string>
+    <string name="food_mode_xe">BU</string>
+    <string name="food_mode_carbs">Carbs</string>
+    <string name="food_add_product">Add product</string>
+    <string name="food_total">Total</string>
+    <string name="food_xe_label">Bread units</string>
+    <string name="food_carbs_label">Carbohydrates, g</string>
+    <string name="food_approx_carbs">≈ %1$s g carbs</string>
+    <string name="food_approx_xe">≈ %1$s BU</string>
+    <string name="xe_hint">1 BU = %1$s g (change in Settings)</string>
+    <string name="food_error">Enter a value greater than 0</string>
+    <string name="insulin_label">Insulin</string>
+    <string name="insulin_short">Short-acting</string>
+    <string name="insulin_long">Long-acting</string>
+    <string name="insulin_short_label">Short</string>
+    <string name="insulin_long_label">Long</string>
+    <string name="insulin_unit">units</string>
+    <string name="insulin_error_range">Enter a value from 0 to 100</string>
+    <string name="insulin_optional_hint">Fill one or both fields; an empty field is not saved</string>
+    <string name="entry_error_empty">Add at least one value</string>
+    <string name="save">Save</string>
+    <string name="delete_record">Delete record</string>
+    <string name="delete_confirm_title">Delete record?</string>
+    <string name="delete_confirm_message">The record will be deleted. This cannot be undone.</string>
+    <string name="action_delete">Delete</string>
+    <string name="record_saved">Record saved</string>
+    <string name="record_deleted">Record deleted</string>
+
+    <!-- Product screen -->
+    <string name="product_title">Product</string>
+    <string name="product_from_template">From template</string>
+    <string name="product_name">Product name</string>
+    <string name="product_name_hint">e.g. Buckwheat, dry</string>
+    <string name="product_weight">Product weight</string>
+    <string name="product_carbs_per_100">Carbs per 100 g</string>
+    <string name="product_result_formula">%1$s × %2$s ÷ 100</string>
+    <string name="product_result_carbs">%1$s g carbs</string>
+    <string name="product_result_xe">≈ %1$s BU · 1 BU = %2$s g</string>
+    <string name="product_save_template">Save “%1$s” to templates</string>
+    <string name="product_add">Add to food</string>
+    <string name="product_name_required">Enter product name</string>
+    <string name="product_weight_error">Enter weight greater than 0</string>
+    <string name="product_carbs_error">Enter carbs from 0 to 100</string>
+
+    <!-- Records list -->
+    <string name="records_empty_title">No records yet</string>
+    <string name="records_empty_sub">Use the quick buttons on the main screen or choose a type below</string>
+    <string name="records_add">Add record</string>
+    <string name="records_choose">What to add?</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="records_type_sugar">Sugar</string>
+    <string name="records_type_food">Food</string>
+    <string name="records_type_insulin">Insulin</string>
+    <string name="record_food_carbs_xe">%1$s g · %2$s BU</string>
+    <string name="record_food_carbs_only">%1$s g carbs · %2$s BU</string>
+    <string name="record_insulin_short">short %1$s u</string>
+    <string name="record_insulin_long">long %1$s u</string>
+    <string name="record_sugar_value">%1$s mmol/L</string>
+    <string name="unit_g">g</string>
+    <string name="delete_from_list">Delete</string>
+
+    <plurals name="records_count">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+
+    <!-- Export / import -->
+    <string name="export_action">Export</string>
+    <string name="export_action_sub">Save a backup to a file</string>
+    <string name="import_action">Import</string>
+    <string name="import_action_sub">Replace data from a file</string>
+    <string name="protect_password">Protect with password (recommended)</string>
+    <string name="password">Password</string>
+    <string name="password_repeat">Repeat password</string>
+    <string name="password_hint_saved">The password is not stored in the app. It cannot be recovered.</string>
+    <string name="password_warning_plain">Anyone will be able to read a file without a password.</string>
+    <string name="password_required">Enter a password</string>
+    <string name="password_mismatch">Passwords do not match</string>
+    <string name="import_confirm_title">Import will replace all records</string>
+    <string name="import_confirm_message">Data on this phone will be replaced with the file contents. This cannot be undone.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_import">Import</string>
+    <string name="password_dialog_title">File is password-protected</string>
+    <string name="wrong_password">Wrong password or corrupted file</string>
+    <string name="invalid_file">The file is corrupted or not supported</string>
+    <string name="export_success">File saved</string>
+    <string name="export_failed">Could not save the file. Choose another location</string>
+    <string name="import_success">Import completed</string>
 </resources>

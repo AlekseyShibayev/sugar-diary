@@ -2,7 +2,6 @@ package ru.sugardiary.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import ru.sugardiary.app.databinding.ActivitySectionsBinding;
 
@@ -17,11 +16,9 @@ public class SectionsActivity extends BaseActivity {
         applySystemBarInsets(binding.getRoot());
 
         binding.backButton.setOnClickListener(v -> finish());
-        binding.settingsButton.setOnClickListener(v ->
+        binding.recordsCard.setOnClickListener(v ->
+                startActivity(new Intent(this, RecordsActivity.class)));
+        binding.settingsCard.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
-        binding.recordsButton.setOnClickListener(v ->
-                Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
-        binding.exportImportButton.setOnClickListener(v ->
-                Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
     }
 }

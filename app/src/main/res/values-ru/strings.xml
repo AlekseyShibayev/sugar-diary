@@ -7,4 +7,139 @@
     <string name="back">Назад</string>
     <string name="menu">Меню</string>
     <string name="add_entry">Добавить запись</string>
+
+    <!-- Main screen quick actions -->
+    <string name="quick_sugar">Сахар</string>
+    <string name="quick_sugar_sub">Замер глюкозы, ммоль/л</string>
+    <string name="quick_food">Еда</string>
+    <string name="quick_food_sub">ХЕ, углеводы или калькулятор</string>
+    <string name="quick_insulin">Инсулин</string>
+    <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
+
+    <!-- Sections -->
+    <string name="sections_title">Разделы</string>
+    <string name="report_title">Отчёт для врача</string>
+    <string name="coming_later">Появится позже</string>
+    <string name="settings_subtitle">Язык, экспорт / импорт, о приложении</string>
+    <string name="records_subtitle">Сахар, еда и инсулин</string>
+
+    <!-- Settings -->
+    <string name="language_interface">Язык интерфейса</string>
+    <string name="data_section">Данные</string>
+    <string name="about_section">О приложении</string>
+    <string name="version_label">Версия 0.1.0</string>
+    <string name="data_local_only">Данные хранятся только на устройстве</string>
+    <string name="language_changed">Язык изменён: %1$s</string>
+    <string name="nutrition_section">Питание</string>
+    <string name="xe_setting_title">1 ХЕ = %1$s г углеводов</string>
+    <string name="xe_setting_sub">По умолчанию 12 г · используется в калькуляторе</string>
+    <string name="xe_dialog_title">Граммов углеводов в 1 ХЕ</string>
+    <string name="xe_dialog_hint">От 1 до 100</string>
+    <string name="xe_error_range">Введите значение от 1 до 100</string>
+
+    <!-- Entry form -->
+    <string name="new_entry_title">Новая запись</string>
+    <string name="edit_entry_title">Запись</string>
+    <string name="add_indicator">Добавить ещё показатель</string>
+    <string name="add_to_entry">Добавить в запись</string>
+    <string name="already_added">Уже добавлено</string>
+    <string name="indicator_sugar">Сахар</string>
+    <string name="indicator_food">Еда</string>
+    <string name="indicator_insulin">Инсулин</string>
+    <string name="time_now">Сейчас · %1$s</string>
+    <string name="time_change">Изменить</string>
+    <string name="sugar_label">Сахар</string>
+    <string name="sugar_unit">ммоль/л</string>
+    <string name="sugar_error_range">Введите значение от 0,5 до 35</string>
+    <string name="food_mode_calculator">Калькулятор</string>
+    <string name="food_mode_xe">ХЕ</string>
+    <string name="food_mode_carbs">Углеводы</string>
+    <string name="food_add_product">Добавить продукт</string>
+    <string name="food_total">Итого</string>
+    <string name="food_xe_label">Хлебные единицы</string>
+    <string name="food_carbs_label">Углеводы, г</string>
+    <string name="food_approx_carbs">≈ %1$s г углеводов</string>
+    <string name="food_approx_xe">≈ %1$s ХЕ</string>
+    <string name="xe_hint">1 ХЕ = %1$s г (изменить в настройках)</string>
+    <string name="food_error">Введите значение больше 0</string>
+    <string name="insulin_label">Инсулин</string>
+    <string name="insulin_short">Короткий</string>
+    <string name="insulin_long">Длинный</string>
+    <string name="insulin_short_label">Короткий</string>
+    <string name="insulin_long_label">Длинный</string>
+    <string name="insulin_unit">ед.</string>
+    <string name="insulin_error_range">Введите значение от 0 до 100</string>
+    <string name="insulin_optional_hint">Можно заполнить один или оба; пустое поле не сохраняется</string>
+    <string name="entry_error_empty">Добавьте хотя бы одно значение</string>
+    <string name="save">Сохранить</string>
+    <string name="delete_record">Удалить запись</string>
+    <string name="delete_confirm_title">Удалить запись?</string>
+    <string name="delete_confirm_message">Запись будет удалена. Отменить это действие нельзя.</string>
+    <string name="action_delete">Удалить</string>
+    <string name="record_saved">Запись сохранена</string>
+    <string name="record_deleted">Запись удалена</string>
+
+    <!-- Product screen -->
+    <string name="product_title">Продукт</string>
+    <string name="product_from_template">Из шаблона</string>
+    <string name="product_name">Название продукта</string>
+    <string name="product_name_hint">Например, гречка, сухая</string>
+    <string name="product_weight">Вес продукта</string>
+    <string name="product_carbs_per_100">Углеводов на 100 г</string>
+    <string name="product_result_formula">%1$s × %2$s ÷ 100</string>
+    <string name="product_result_carbs">%1$s г углеводов</string>
+    <string name="product_result_xe">≈ %1$s ХЕ · 1 ХЕ = %2$s г</string>
+    <string name="product_save_template">Сохранить «%1$s» в шаблоны</string>
+    <string name="product_add">Добавить в еду</string>
+    <string name="product_name_required">Введите название продукта</string>
+    <string name="product_weight_error">Введите вес больше 0</string>
+    <string name="product_carbs_error">Введите углеводы от 0 до 100</string>
+
+    <!-- Records list -->
+    <string name="records_empty_title">Пока нет записей</string>
+    <string name="records_empty_sub">Нажмите «+» на главном экране или выберите тип ниже</string>
+    <string name="records_add">Добавить запись</string>
+    <string name="records_choose">Что добавить?</string>
+    <string name="today">Сегодня</string>
+    <string name="yesterday">Вчера</string>
+    <string name="records_type_sugar">Сахар</string>
+    <string name="records_type_food">Еда</string>
+    <string name="records_type_insulin">Инсулин</string>
+    <string name="record_food_carbs_xe">%1$s г · %2$s ХЕ</string>
+    <string name="record_food_carbs_only">%1$s г углеводов · %2$s ХЕ</string>
+    <string name="record_insulin_short">короткий %1$s ед.</string>
+    <string name="record_insulin_long">длинный %1$s ед.</string>
+    <string name="record_sugar_value">%1$s ммоль/л</string>
+    <string name="unit_g">г</string>
+    <string name="delete_from_list">Удалить</string>
+
+    <plurals name="records_count">
+        <item quantity="one">%d запись</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записей</item>
+        <item quantity="other">%d записи</item>
+    </plurals>
+
+    <!-- Export / import -->
+    <string name="export_action">Экспортировать</string>
+    <string name="export_action_sub">Сохранить копию в файл</string>
+    <string name="import_action">Импортировать</string>
+    <string name="import_action_sub">Заменить данные из файла</string>
+    <string name="protect_password">Защитить паролем (рекомендуется)</string>
+    <string name="password">Пароль</string>
+    <string name="password_repeat">Повторите пароль</string>
+    <string name="password_hint_saved">Пароль не сохраняется в приложении. Восстановить его невозможно.</string>
+    <string name="password_warning_plain">Файл без пароля сможет прочитать любой человек.</string>
+    <string name="password_required">Введите пароль</string>
+    <string name="password_mismatch">Пароли не совпадают</string>
+    <string name="import_confirm_title">Импорт заменит все записи</string>
+    <string name="import_confirm_message">Данные на этом телефоне будут заменены содержимым файла. Отменить нельзя.</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_import">Импортировать</string>
+    <string name="password_dialog_title">Файл защищён паролем</string>
+    <string name="wrong_password">Неверный пароль или файл повреждён</string>
+    <string name="invalid_file">Файл повреждён или не поддерживается</string>
+    <string name="export_success">Файл сохранён</string>
+    <string name="export_failed">Не удалось сохранить файл. Выберите другое место</string>
+    <string name="import_success">Импорт завершён</string>
 </resources>

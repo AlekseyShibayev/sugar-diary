@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — дневник v2: сахар, еда, инсулин</title>
+<style>
+  :root {
+    --bg: #0e1418;
+    --panel: #162026;
+    --panel2: #1c2931;
+    --line: #2a3a44;
+    --text: #e7f0f4;
+    --muted: #8fa6b2;
+    --teal: #26a69a;
+    --teal-strong: #00897b;
+    --warn: #ffd54f;
+    --red: #ba1a1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #17313a 0, transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.4;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(14, 20, 24, .9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; }
+  .topbar .hint { color: var(--muted); font-size: 12px; }
+  .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-ui { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 7px 12px; border-radius: 9px; font-size: 12px; cursor: pointer; }
+  .btn-ui:hover { border-color: var(--teal); }
+  .btn-ui.primary { background: var(--teal-strong); border-color: var(--teal); color: #fff; font-weight: 600; }
+  .counter { font-size: 12px; color: var(--muted); }
+  .counter b { color: var(--teal); font-size: 14px; }
+
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 22px; }
+  .intro { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .intro b { color: #cfe4ec; }
+  .section-title { font-size: 16px; margin: 26px 0 12px; color: #cfe4ec; }
+  .section-title span { color: var(--teal); margin-right: 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(610px, 1fr)); gap: 20px; }
+  @media (max-width: 670px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: linear-gradient(180deg, var(--panel), #131c22); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 14px; }
+  .card.selected { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal), 0 12px 34px rgba(0, 137, 123, .18); background: linear-gradient(180deg, #16282c, #131c22); }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .card-head input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--teal); margin-top: 2px; cursor: pointer; }
+  .id-badge { font-size: 11px; font-weight: 700; color: #0b1518; background: var(--teal); border-radius: 6px; padding: 2px 7px; letter-spacing: .4px; }
+  .card-title { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
+  .tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+  .tag.rec { color: #7fe3d8; border-color: rgba(38, 166, 154, .5); background: rgba(38, 166, 154, .1); }
+  .tag.alt { color: #ffd54f; border-color: rgba(255, 213, 79, .4); background: rgba(255, 213, 79, .1); }
+  .tag.info { color: #b7cbd3; border-color: var(--line); background: rgba(255, 255, 255, .04); }
+  .phones { display: flex; justify-content: center; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .pane { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .pane-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); }
+  .pane-label.after { color: #7fe3d8; border-color: rgba(38, 166, 154, .5); background: rgba(38, 166, 154, .1); }
+  .note { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }
+  .note b { color: #cfe4ec; font-weight: 600; }
+
+  /* Phone */
+  .phone { width: 256px; height: 640px; flex: 0 0 auto; border-radius: 30px; border: 5px solid #36474e; background: #f7faf9; color: #172a2e; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 38px rgba(0, 0, 0, .45); }
+  .statusbar { height: 20px; padding: 0 13px; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; font-size: 8px; font-weight: 600; opacity: .65; }
+  .statusbar .cam { width: 8px; height: 8px; border-radius: 50%; background: #111; opacity: .55; }
+  .screen { flex: 1; min-height: 0; padding: 8px 12px 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .hrow { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+  .hrow .icbtn { width: 26px; height: 26px; border-radius: 50%; background: #e5efed; color: #14574f; display: flex; align-items: center; justify-content: center; }
+  .hrow .htitle { font-size: 14px; font-weight: 750; }
+  .hrow .spacer { flex: 1; }
+  .ic { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+
+  .time-chip { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #d7e4e2; border-radius: 10px; padding: 7px 9px; font-size: 10px; margin-top: 8px; color: #254248; flex: 0 0 auto; }
+  .time-chip b { color: var(--teal-strong); font-weight: 700; font-size: 9.5px; }
+
+  .block { background: #fff; border: 1px solid #d9e6e4; border-radius: 14px; padding: 9px 10px 10px; margin-top: 9px; }
+  .block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .block-head .btitle { font-size: 11px; font-weight: 800; color: #173036; }
+  .block-head .opt { margin-left: auto; font-size: 8px; color: #87989d; font-weight: 600; }
+  .field { background: #fff; border: 1px solid #cfdedc; border-radius: 10px; padding: 7px 9px; display: flex; align-items: center; gap: 6px; }
+  .field.focus { border: 1.7px solid var(--teal-strong); background: #f4fbfa; }
+  .field .val { font-size: 23px; font-weight: 800; letter-spacing: -.4px; color: #102a2e; line-height: 1; }
+  .field .val.small { font-size: 14px; font-weight: 750; }
+  .field .unit { font-size: 9.5px; color: #6a7e83; font-weight: 650; margin-left: auto; }
+
+  .seg { display: flex; gap: 2px; background: #e9f1f0; border-radius: 9px; padding: 2px; margin-bottom: 7px; }
+  .seg span { flex: 1; text-align: center; font-size: 8.5px; font-weight: 650; padding: 4px 2px; border-radius: 7px; color: #60777c; white-space: nowrap; }
+  .seg span.on { background: #fff; color: #00695c; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); font-weight: 750; }
+
+  .prod { display: flex; align-items: flex-start; gap: 7px; padding: 6px 0; border-bottom: 1px solid #edf3f2; }
+  .prod:last-of-type { border-bottom: none; }
+  .prod .pmain { flex: 1; min-width: 0; }
+  .prod .pname { font-size: 10px; font-weight: 750; color: #173036; }
+  .prod .pcalc { font-size: 8.5px; color: #6d8085; margin-top: 1px; }
+  .prod .pres { text-align: right; font-size: 9px; font-weight: 750; color: #00695c; white-space: nowrap; line-height: 1.3; }
+  .prod .pres small { display: block; font-size: 8px; color: #6d8085; font-weight: 600; }
+  .prod .px { color: #8a9a9f; font-size: 12px; line-height: 1; padding: 1px 2px; }
+  .add-prod { border: 1.2px dashed #9cc9c2; border-radius: 9px; padding: 7px 8px; font-size: 9.5px; font-weight: 700; color: #00695c; background: #f1faf8; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .add-prod .rp { width: 16px; height: 16px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; }
+  .total-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 7px; padding-top: 6px; border-top: 1px solid #e7efee; font-size: 9px; color: #4c6369; }
+  .total-row b { color: #00695c; font-size: 10.5px; font-weight: 800; }
+
+  .insulin-grid { display: flex; gap: 7px; }
+  .ins-col { flex: 1; min-width: 0; }
+  .ins-col .ilabel { font-size: 8px; font-weight: 700; color: #60757b; margin-bottom: 3px; }
+  .ins-col .field { padding: 6px 7px; border-radius: 9px; }
+  .ins-col .field .val { font-size: 14px; }
+  .ins-col .field .unit { font-size: 8px; }
+  .ins-col.short .field { border-color: var(--teal-strong); background: #f4fbfa; }
+
+  .save-btn { background: var(--teal-strong); color: #fff; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 750; padding: 11px 12px; margin-top: auto; flex: 0 0 auto; }
+  .save-note { font-size: 8px; color: #7b8f94; text-align: center; margin-top: 5px; }
+
+  /* Calculator */
+  .sec-label { font-size: 8.5px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; color: #00796b; margin: 9px 1px 4px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .qchip { background: #fff; color: #00695c; border: 1px solid #b9d9d4; border-radius: 999px; padding: 4px 8px; font-size: 9px; font-weight: 650; }
+  .qchip.sel { background: var(--teal-strong); color: #fff; border-color: var(--teal-strong); }
+  .calc-field { background: #fff; border: 1px solid #cfdedc; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .calc-field .cl { font-size: 9.5px; color: #60757b; }
+  .calc-field .cv { font-size: 17px; font-weight: 800; color: #102a2e; }
+  .calc-field .cv small { font-size: 9px; font-weight: 600; color: #6d8085; margin-left: 2px; }
+  .result-card { background: #e4f5f2; border: 1px solid #bfe3dd; border-radius: 13px; padding: 11px; margin-top: 9px; text-align: center; }
+  .result-card .rformula { font-size: 8.5px; color: #5d7875; }
+  .result-card .rbig { font-size: 20px; font-weight: 850; color: #004d43; margin-top: 2px; letter-spacing: -.4px; }
+  .result-card .rsub { font-size: 9.5px; color: #00695c; font-weight: 650; margin-top: 2px; }
+  .check-row { display: flex; align-items: center; gap: 6px; font-size: 9.5px; color: #294247; margin-top: 10px; }
+  .check-box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid #7b9c97; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; }
+  .check-box.on { background: var(--teal-strong); border-color: var(--teal-strong); }
+  .btn-primary { background: var(--teal-strong); color: #fff; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 750; padding: 11px 12px; margin-top: auto; }
+
+  /* Diary list */
+  .list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex: 0 0 auto; }
+  .list-head .htitle { font-size: 15px; font-weight: 800; }
+  .list-head .fab-mini { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 137, 123, .3); }
+  .day-head { display: flex; align-items: baseline; gap: 7px; margin: 7px 1px 5px; }
+  .day-head b { font-size: 9px; font-weight: 800; letter-spacing: .4px; color: #00695c; text-transform: uppercase; }
+  .day-head span { font-size: 8.5px; color: #7b8d92; }
+  .entry-card { background: #fff; border: 1px solid #dbe7e5; border-radius: 12px; padding: 8px 9px; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, .03); }
+  .ec-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ec-time { font-size: 9px; color: #6f8187; font-weight: 650; margin-right: auto; }
+  .pill { font-size: 8px; font-weight: 750; border-radius: 999px; padding: 2px 6px; white-space: nowrap; }
+  .pill.short { color: #005b52; background: #d8f0ec; }
+  .pill.long { color: #5b4300; background: #f7e8b8; }
+  .ec-sugar { font-size: 18px; font-weight: 800; letter-spacing: -.4px; color: #102a2e; line-height: 1.15; margin-top: 2px; }
+  .ec-sugar small { font-size: 8.5px; font-weight: 600; color: #6f8187; letter-spacing: 0; margin-left: 2px; }
+  .ec-food { font-size: 9.5px; color: #4c6369; margin-top: 2px; line-height: 1.3; }
+  .ec-food b { font-weight: 700; color: #173036; }
+  .ec-food .carbs { color: #00695c; font-weight: 700; }
+  .ec-standalone { font-size: 10.5px; font-weight: 750; color: #173036; margin-top: 3px; }
+  .ec-standalone span { display: block; font-size: 9px; font-weight: 600; color: #00695c; margin-top: 1px; }
+  .ec-insulin-only { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 9.5px; color: #4c6369; }
+
+  /* Details */
+  .detail-hero { text-align: center; margin: 10px 0 8px; }
+  .detail-hero .big-sugar { font-size: 34px; font-weight: 850; letter-spacing: -1px; line-height: 1; color: #102a2e; }
+  .detail-hero .big-sugar small { font-size: 11px; font-weight: 600; color: #6f8187; letter-spacing: 0; margin-left: 2px; }
+  .detail-hero .when { font-size: 10px; color: #6f8187; margin-top: 4px; }
+  .pencil-btn { width: 28px; height: 28px; border-radius: 50%; background: #e5efed; color: #14574f; display: flex; align-items: center; justify-content: center; margin-left: auto; }
+  .detail-card { background: #fff; border: 1px solid #dbe7e5; border-radius: 13px; padding: 2px 11px; margin-bottom: 9px; }
+  .detail-row { padding: 9px 0; }
+  .detail-row + .detail-row { border-top: 1px solid #e7efee; }
+  .detail-row .dl { font-size: 8px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; color: #00796b; margin-bottom: 3px; }
+  .detail-row .dv { font-size: 11px; color: #20383d; line-height: 1.35; }
+  .detail-row .dv small { display: block; font-size: 9px; color: #6d8085; margin-top: 1px; }
+  .ins-detail { display: flex; gap: 14px; }
+  .ins-detail div { flex: 1; }
+  .ins-detail b { display: block; font-size: 9px; color: #6d8085; font-weight: 650; }
+  .delete-btn { border: 1.2px solid #d08b86; color: #b3261e; border-radius: 11px; text-align: center; font-size: 11px; font-weight: 750; padding: 9px; margin-top: auto; }
+
+  /* Strips */
+  .strip { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .strip-col { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; }
+  .strip-title { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 700; }
+  .mini-panel { background: #f7faf9; color: #20383d; border-radius: 12px; padding: 10px; border: 1px solid #d7e4e2; font-size: 9px; max-width: 280px; }
+  .mini-panel .field { padding: 6px 8px; }
+  .mini-panel .field .val { font-size: 17px; }
+  .mini-panel .field .unit { font-size: 8.5px; }
+  .snackbar { background: #263238; color: #fff; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 9.5px; min-width: 190px; }
+  .snackbar b { color: #80cbc4; font-weight: 750; white-space: nowrap; }
+  .dialog-mock { background: #fff; color: #202326; border-radius: 12px; padding: 10px 12px; font-size: 9px; max-width: 260px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .dialog-mock .dt { font-weight: 750; font-size: 10px; margin-bottom: 3px; }
+  .dialog-mock .dbtns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 7px; font-weight: 750; }
+  .dialog-mock .dbtns span { color: var(--teal-strong); }
+  .dialog-mock .dbtns span.danger { color: var(--red); }
+  .dialog-mock .dbtns span.muted { color: #6d7d82; }
+
+  .summary { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .summary h2 { margin: 0 0 8px; font-size: 15px; }
+  .summary textarea { width: 100%; min-height: 80px; resize: vertical; border-radius: 10px; background: #0f171c; color: #d8e8ee; border: 1px solid var(--line); padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; }
+  .summary-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+  .copy-status { font-size: 12px; color: var(--teal); }
+  footer { color: var(--muted); font-size: 11px; text-align: center; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div>
+    <h1>Sugar Diary — дневник v2: сахар · еда · инсулин</h1>
+    <div class="hint">Учитывает: можно ввести только сахар; можно только еду/инсулин; инсулин короткий и длинный; еда — ХЕ/углеводы/калькулятор/шаблоны.</div>
+  </div>
+  <div class="toolbar">
+    <span class="counter">Выбрано: <b id="count">0</b></span>
+    <button class="btn-ui primary" id="copyBtn">Скопировать выбранные</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="intro">В записи три независимых блока: <b>сахар</b>, <b>еда</b>, <b>инсулин</b> (короткий и длинный). Можно заполнить любой один или несколько; «Сохранить» активна, если заполнен хотя бы один блок. Для примера расчёта 1 ХЕ = 12 г углеводов (нужно подтвердить).</p>
+
+  <h2 class="section-title"><span>1.</span> Новая запись — три независимых блока</h2>
+  <section class="grid">
+
+    <article class="card" data-id="V1" data-title="Новая запись: сахар, еда, инсулин (короткий и длинный)">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать V1">
+        <span class="id-badge">V1</span>
+        <h3 class="card-title">Новая запись: сахар · еда · инсулин</h3>
+        <span class="tag rec">рекомендуем</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Форма</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow">
+                <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-close"/></svg></div>
+                <span class="htitle">Новая запись</span>
+              </div>
+              <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Сахар</span><span class="opt">необязательно</span></div>
+                <div class="field focus"><span class="val">6.2</span><span class="unit">ммоль/л</span></div>
+              </div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Еда</span><span class="opt">необязательно</span></div>
+                <div class="seg"><span>ХЕ</span><span>Углеводы</span><span class="on">Калькулятор</span></div>
+                <div class="prod">
+                  <div class="pmain">
+                    <div class="pname">Гречка, сухая</div>
+                    <div class="pcalc">61 г × 71 г углеводов / 100 г</div>
+                  </div>
+                  <div class="pres">43,3 г<small>≈ 3,6 ХЕ</small></div>
+                  <div class="px">×</div>
+                </div>
+                <div class="add-prod"><span class="rp">+</span> Добавить продукт</div>
+                <div class="total-row"><span>Итого</span><b>43,3 г · 3,6 ХЕ</b></div>
+              </div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Инсулин</span><span class="opt">необязательно</span></div>
+                <div class="insulin-grid">
+                  <div class="ins-col short">
+                    <div class="ilabel">Короткий</div>
+                    <div class="field"><span class="val">4.5</span><span class="unit">ед.</span></div>
+                  </div>
+                  <div class="ins-col">
+                    <div class="ilabel">Длинный</div>
+                    <div class="field"><span class="val">10</span><span class="unit">ед.</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="save-btn">Сохранить</div>
+              <div class="save-note">Достаточно одного заполненного блока</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> пустые блоки не мешают сохранить запись. Три режима еды переключаются сегментом: «ХЕ», «Углеводы» или «Калькулятор». Короткий и длинный инсулин вводятся отдельно, шаг 0,5 ед.</p>
+    </article>
+
+    <article class="card" data-id="V2" data-title="Простой ввод еды: ХЕ или углеводы">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать V2">
+        <span class="id-badge">V2</span>
+        <h3 class="card-title">Еда без калькулятора: просто ХЕ или углеводы</h3>
+        <span class="tag alt">второй режим</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Блок «Еда» — простой режим</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow">
+                <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-close"/></svg></div>
+                <span class="htitle">Новая запись</span>
+              </div>
+              <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Сахар</span><span class="opt">необязательно</span></div>
+                <div class="field"><span class="val" style="color:#9fb1b4;">—</span><span class="unit">ммоль/л</span></div>
+              </div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Еда</span><span class="opt">необязательно</span></div>
+                <div class="seg"><span class="on">ХЕ</span><span>Углеводы</span><span>Калькулятор</span></div>
+                <div class="field focus"><span class="val">3.6</span><span class="unit">ХЕ</span></div>
+                <div class="total-row"><span>Это примерно</span><b>43 г углеводов</b></div>
+              </div>
+
+              <div class="block">
+                <div class="block-head"><span class="btitle">Инсулин</span><span class="opt">необязательно</span></div>
+                <div class="insulin-grid">
+                  <div class="ins-col short">
+                    <div class="ilabel">Короткий</div>
+                    <div class="field"><span class="val">4.5</span><span class="unit">ед.</span></div>
+                  </div>
+                  <div class="ins-col">
+                    <div class="ilabel">Длинный</div>
+                    <div class="field"><span class="val" style="color:#9fb1b4;">—</span><span class="unit">ед.</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="save-btn">Сохранить</div>
+              <div class="save-note">Без сахара: только еда и короткий инсулин</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Переключение</span>
+        <div class="mini-panel" style="max-width:280px;">
+          <div class="seg" style="margin-bottom:6px;"><span>ХЕ</span><span class="on">Углеводы</span><span>Калькулятор</span></div>
+          <div class="field"><span class="val">43</span><span class="unit">г углеводов</span></div>
+          <div class="total-row"><span>Это примерно</span><b>3,6 ХЕ</b></div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> когда состав блюда считать не хочется или нет шаблона — вводится сразу ХЕ или граммы углеводов; приложение показывает пересчёт в соседнюю единицу.</p>
+    </article>
+
+  </section>
+
+  <h2 class="section-title"><span>2.</span> Калькулятор еды и шаблоны</h2>
+  <section class="grid">
+
+    <article class="card" data-id="V3" data-title="Калькулятор продукта: вес × углеводы на 100 г и шаблоны">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать V3">
+        <span class="id-badge">V3</span>
+        <h3 class="card-title">Калькулятор: «+», вес 61 г, углеводы 71 / 100 г</h3>
+        <span class="tag rec">рекомендуем</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Добавить продукт</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow">
+                <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-back"/></svg></div>
+                <span class="htitle">Продукт в еду</span>
+              </div>
+
+              <div class="sec-label">Из шаблона</div>
+              <div class="chips">
+                <span class="qchip sel">Гречка, сухая</span>
+                <span class="qchip">Хлеб белый</span>
+                <span class="qchip">Яблоко</span>
+                <span class="qchip">Молоко</span>
+              </div>
+              <div style="font-size:8.5px; color:#74888d; margin-top:5px;">Шаблон хранит продукт и углеводы на 100 г</div>
+
+              <div class="sec-label">Вес и состав</div>
+              <div class="calc-field">
+                <span class="cl">Вес продукта</span>
+                <span class="cv">61 <small>г</small></span>
+              </div>
+              <div class="calc-field">
+                <span class="cl">Углеводов на 100 г</span>
+                <span class="cv">71 <small>г</small></span>
+              </div>
+
+              <div class="result-card">
+                <div class="rformula">61 × 71 ÷ 100</div>
+                <div class="rbig">43,3 г углеводов</div>
+                <div class="rsub">≈ 3,6 ХЕ · 1 ХЕ = 12 г</div>
+              </div>
+
+              <div class="check-row"><span class="check-box on">✓</span> Сохранить «Гречка, сухая» в шаблоны</div>
+
+              <div class="btn-primary" style="margin-top:auto;">Добавить в запись</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> выбор из сохранённых шаблонов сразу подставляет «углеводы на 100 г»; пользователь вводит только вес (например, 61 г). Если продукта нет в шаблонах — вводит название и углеводы на 100 г вручную, и может сохранить его как шаблон. В одну запись можно добавить несколько продуктов — итог суммируется.</p>
+    </article>
+
+    <article class="card" data-id="V4" data-title="Дневник: разные комбинации полей в списке">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать V4">
+        <span class="id-badge">V4</span>
+        <h3 class="card-title">Дневник: сахар отдельно, еда+инсулин, только длинный</h3>
+        <span class="tag rec">рекомендуем</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Записи</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="list-head">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle">Записи</span>
+                <div class="fab-mini"><svg class="ic" style="width:16px;height:16px;"><use href="#i-plus"/></svg></div>
+              </div>
+              <div class="day-head"><b>Сегодня</b><span>3 записи · 8,5 ед. короткого</span></div>
+
+              <div class="entry-card">
+                <div class="ec-top">
+                  <span class="ec-time">14:32</span>
+                  <span class="pill short">короткий 4,5 ед.</span>
+                  <span class="pill long">длинный 10 ед.</span>
+                </div>
+                <div class="ec-sugar">6.2<small>ммоль/л</small></div>
+                <div class="ec-food"><b>Гречка, сухая 61 г</b> → <span class="carbs">43,3 г · 3,6 ХЕ</span></div>
+              </div>
+
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">11:05</span></div>
+                <div class="ec-standalone">Яблоко, 150 г<span>15,9 г углеводов · 1,3 ХЕ</span></div>
+              </div>
+
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">08:10</span><span class="pill short">короткий 4 ед.</span></div>
+                <div class="ec-sugar">5.8<small>ммоль/л</small></div>
+                <div class="ec-food">Омлет, кофе</div>
+              </div>
+
+              <div class="day-head"><b>Вчера</b><span>1 запись</span></div>
+              <div class="entry-card">
+                <div class="ec-top"><span class="ec-time">21:00</span><span class="pill long">длинный 10 ед.</span></div>
+                <div class="ec-insulin-only">Без сахара и еды</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Как работает:</b> карточка показывает только заполненные данные. Только сахар — большая цифра; только еда/инсулин — заголовок еды и бейджи; только длинный инсулин — компактная строка. Короткий и длинный инсулин — разные бейджи.</p>
+    </article>
+
+    <article class="card" data-id="V5" data-title="Детали записи с едой и двумя видами инсулина">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать V5">
+        <span class="id-badge">V5</span>
+        <h3 class="card-title">Детали записи: разбивка еды, короткого и длинного инсулина</h3>
+        <span class="tag info">просмотр</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label after">Запись</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow">
+                <svg class="ic"><use href="#i-back"/></svg>
+                <span class="htitle" style="font-size:13px; margin-left:3px;">Запись</span>
+                <div class="pencil-btn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-edit"/></svg></div>
+              </div>
+              <div class="detail-hero">
+                <div class="big-sugar">6.2<small>ммоль/л</small></div>
+                <div class="when">Сегодня, 14:32</div>
+              </div>
+              <div class="detail-card">
+                <div class="detail-row">
+                  <div class="dl">Еда</div>
+                  <div class="dv">
+                    Гречка, сухая — 61 г
+                    <small>43,3 г углеводов · 3,6 ХЕ</small>
+                  </div>
+                </div>
+                <div class="detail-row">
+                  <div class="dl">Инсулин</div>
+                  <div class="ins-detail">
+                    <div><b>Короткий</b>4,5 ед.</div>
+                    <div><b>Длинный</b>10 ед.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="delete-btn">Удалить запись</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">После сохранения</span>
+        <div class="snackbar"><span>Запись добавлена</span><b>Отменить</b></div>
+        <div class="snackbar"><span>Запись удалена</span><b>Отменить</b></div>
+      </div>
+      <p class="note"><b>Как работает:</b> детали показывают состав еды и оба вида инсулина отдельно; карандаш открывает ту же форму, что при создании. Удаление — с отменой.</p>
+    </article>
+
+  </section>
+
+  <section class="summary">
+    <h2>Выбранные варианты</h2>
+    <textarea id="summary" readonly placeholder="Отметьте карточки сверху — здесь появится список."></textarea>
+    <div class="summary-actions">
+      <button class="btn-ui primary" id="copyBtn2">Скопировать список</button>
+      <button class="btn-ui" id="clearBtn">Сбросить</button>
+      <span class="copy-status" id="status"></span>
+    </div>
+  </section>
+
+  <footer>Sugar Diary · дневник v2 · 1 ХЕ = 12 г углеводов в примерах (обсудить)</footer>
+</main>
+
+<script>
+(function () {
+  var KEY = 'sugar-diary-diary-v2-selection-v1';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-id]'));
+  var countEl = document.getElementById('count');
+  var summaryEl = document.getElementById('summary');
+  var statusEl = document.getElementById('status');
+  var selected;
+  try { selected = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { selected = new Set(); }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(Array.from(selected))); } catch (e) {} }
+  function render() {
+    cards.forEach(function (card) {
+      var on = selected.has(card.dataset.id);
+      card.classList.toggle('selected', on);
+      var cb = card.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = on;
+    });
+    countEl.textContent = String(selected.size);
+    var lines = cards.filter(function (c) { return selected.has(c.dataset.id); })
+      .map(function (c) { return c.dataset.id + ' — ' + c.dataset.title; });
+    summaryEl.value = lines.length ? lines.join('\n') : '';
+    summaryEl.placeholder = 'Отметьте карточки сверху — здесь появится список.';
+  }
+  cards.forEach(function (card) {
+    var cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', function () {
+      if (cb.checked) selected.add(card.dataset.id); else selected.delete(card.dataset.id);
+      save(); render(); statusEl.textContent = '';
+    });
+  });
+  function copySelection() {
+    var text = summaryEl.value;
+    if (!text) { statusEl.textContent = 'Ничего не выбрано'; return; }
+    function fallback() {
+      summaryEl.select();
+      try { document.execCommand('copy'); statusEl.textContent = 'Список скопирован ✓'; }
+      catch (e) { statusEl.textContent = 'Выделите текст и скопируйте вручную'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { statusEl.textContent = 'Список скопирован ✓'; }, fallback);
+    } else fallback();
+  }
+  document.getElementById('copyBtn').addEventListener('click', copySelection);
+  document.getElementById('copyBtn2').addEventListener('click', copySelection);
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    selected.clear(); save(); render(); statusEl.textContent = 'Выбор сброшен';
+  });
+  render();
+})();
+</script>
+</body>
+</html>

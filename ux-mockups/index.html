@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — макеты правок</title>
+<style>
+  :root {
+    --bg: #0e1418;
+    --panel: #162026;
+    --panel2: #1c2931;
+    --line: #2a3a44;
+    --text: #e7f0f4;
+    --muted: #8fa6b2;
+    --teal: #26a69a;
+    --teal-strong: #00897b;
+    --purple: #6750a4;
+    --p1: #ff8a65;
+    --p2: #ffd54f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #17313a 0, transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.4;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(14, 20, 24, .88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  .topbar .hint { color: var(--muted); font-size: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+  .btn-ui {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; cursor: pointer;
+  }
+  .btn-ui:hover { border-color: var(--teal); }
+  .btn-ui.active { background: var(--teal-strong); border-color: var(--teal); color: #fff; }
+  .btn-ui.primary { background: var(--teal-strong); border-color: var(--teal); color: #fff; font-weight: 600; }
+  .counter { font-size: 12px; color: var(--muted); }
+  .counter b { color: var(--teal); font-size: 14px; }
+
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px; }
+  .intro { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(580px, 1fr)); gap: 20px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel), #131c22);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 16px 14px;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .card.selected {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 1px var(--teal), 0 12px 34px rgba(0, 137, 123, .18);
+    background: linear-gradient(180deg, #16282c, #131c22);
+  }
+  .card.hidden { display: none; }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .card-head input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--teal); margin-top: 2px; cursor: pointer; }
+  .id-badge {
+    font-size: 11px; font-weight: 700; color: #0b1518; background: var(--teal);
+    border-radius: 6px; padding: 2px 7px; letter-spacing: .4px;
+  }
+  .card-title { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
+  .prio { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .prio.p1 { background: rgba(255, 138, 101, .16); color: var(--p1); border: 1px solid rgba(255, 138, 101, .45); }
+  .prio.p2 { background: rgba(255, 213, 79, .14); color: var(--p2); border: 1px solid rgba(255, 213, 79, .4); }
+
+  .phones { display: flex; justify-content: center; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .pane { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .pane-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line);
+  }
+  .pane-label.after { color: #7fe3d8; border-color: rgba(38, 166, 154, .5); background: rgba(38, 166, 154, .1); }
+  .note { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }
+  .note b { color: #cfe4ec; font-weight: 600; }
+
+  /* ===== Phone frame ===== */
+  .phone {
+    width: 220px; height: 410px; flex: 0 0 auto;
+    border-radius: 28px; border: 5px solid #2b2f36;
+    background: #fef7ff; color: #1d1b20;
+    overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .45);
+  }
+  .phone.after { background: #f7faf9; border-color: #36474e; }
+  .phone.dark { background: #121212; color: #e6e1e5; border-color: #3a3f46; }
+  .phone.recents { background: #1a1e22; color: #eef3f6; border-color: #343a40; }
+  .statusbar {
+    height: 20px; padding: 0 12px; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 8px; font-weight: 600; opacity: .65;
+  }
+  .statusbar .cam { width: 8px; height: 8px; border-radius: 50%; background: #111; opacity: .55; }
+  .phone.recents .statusbar .cam, .phone.dark .statusbar .cam { background: #000; opacity: .8; }
+  .screen { flex: 1; min-height: 0; padding: 8px 12px 12px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+  .ic { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+
+  /* flags */
+  .flag { width: 26px; height: 18px; border-radius: 3px; flex: 0 0 auto; display: inline-block; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+  .flag.ru { background: linear-gradient(#fff 0 33.33%, #1e5fbf 33.33% 66.66%, #d52b1e 66.66% 100%); }
+  .flag.us { background: repeating-linear-gradient(#b22234 0 2px, #fff 2px 4px); }
+  .flag.us::after { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 9px; background: #3c3b6e; }
+  .flag.big { width: 50px; height: 34px; border-radius: 5px; }
+  .flag.big.us { background: repeating-linear-gradient(#b22234 0 4px, #fff 4px 8px); }
+  .flag.big.us::after { width: 21px; height: 18px; }
+
+  /* generic phone UI pieces */
+  .hrow { display: flex; align-items: center; gap: 6px; }
+  .hrow .back { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; margin-left: -4px; color: inherit; opacity: .85; }
+  .hrow .htitle { font-size: 14px; font-weight: 700; }
+  .spacer { flex: 1 1 auto; }
+  .toast {
+    position: absolute; left: 14px; right: 14px; bottom: 14px;
+    background: rgba(50, 50, 55, .95); color: #fff; font-size: 10px;
+    padding: 7px 10px; border-radius: 8px; text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35); z-index: 6;
+  }
+  .snackbar {
+    background: #263238; color: #fff; border-radius: 7px; padding: 7px 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 9px; line-height: 1.25; margin-top: 8px;
+  }
+  .snackbar b { color: #80cbc4; font-weight: 700; white-space: nowrap; }
+  .btn {
+    border-radius: 10px; padding: 9px 10px; text-align: center;
+    font-size: 11px; font-weight: 650; line-height: 1.15;
+  }
+  .btn-primary { background: var(--teal-strong); color: #fff; }
+  .btn-primary.purple { background: var(--purple); }
+  .btn-tonal { background: #dff3f0; color: #00695c; }
+  .btn-outline { border: 1.2px solid var(--teal-strong); color: #00695c; background: transparent; }
+  .btn-ghost { color: #8fa0a6; }
+  .btn.disabled { background: #d9dede; color: #8d9999; }
+  .card-m { background: #fff; border: 1px solid #dce8e6; border-radius: 12px; padding: 9px; }
+  .card-m.soft { background: #e8f4f2; border-color: #cde6e2; }
+  .label { font-size: 9px; color: #6b7a80; margin: 0 0 5px; }
+  .label.teal { color: #00796b; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; font-size: 8px; }
+  .phone.dark .label { color: #9aa8ae; }
+  .phone.dark .card-m { background: #1e1e22; border-color: #33343a; }
+
+  /* M1 */
+  .lang-row { display: flex; gap: 8px; }
+  .lang-card { flex: 1; height: 104px; border-radius: 13px; display: flex; align-items: center; justify-content: center; }
+  .lang-card.p { background: var(--purple); }
+  .lang-opt { display: flex; align-items: center; gap: 9px; background: #fff; border: 1.2px solid #d5e2e0; border-radius: 13px; padding: 11px 10px; margin-bottom: 9px; font-size: 12px; font-weight: 650; }
+  .lang-opt.sel { border: 1.8px solid var(--teal-strong); background: #eef9f7; }
+  .lang-opt .check { margin-left: auto; color: var(--teal-strong); font-weight: 800; font-size: 13px; }
+
+  /* M2 / M3 */
+  .round-stack { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .round-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--purple); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
+  .round-btn .ic { width: 24px; height: 24px; }
+  .fab { width: 66px; height: 66px; border-radius: 50%; background: var(--teal-strong); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0, 137, 123, .35); }
+  .fab .ic { width: 32px; height: 32px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e6f2f0; color: #00695c; }
+  .sections-before { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; }
+  .sections-before .btn { padding: 14px 10px; font-size: 12px; }
+  .section-after { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .sec-item { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #d9e6e4; border-radius: 11px; padding: 10px 10px; font-size: 11px; font-weight: 650; color: #173036; }
+  .sec-item .ic { width: 17px; height: 17px; color: var(--teal-strong); }
+  .dashed { border: 1.2px dashed #b9a9dd; border-radius: 11px; padding: 12px 10px; text-align: center; color: #8b7bb5; font-size: 10px; }
+
+  /* M4 / M12 form */
+  .field { background: #fff; border: 1.5px solid var(--teal-strong); border-radius: 11px; padding: 8px 10px; display: flex; align-items: baseline; gap: 6px; }
+  .field .val { font-size: 26px; font-weight: 750; letter-spacing: -.5px; color: #142a2e; line-height: 1; }
+  .field .unit { font-size: 10px; color: #6d7d82; font-weight: 600; }
+  .field.err { border-color: #ba1a1a; background: #fff7f6; }
+  .field.err .val { color: #ba1a1a; }
+  .err-text { color: #ba1a1a; font-size: 9px; margin: 4px 2px 0; }
+  .time-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #d9e6e4; border-radius: 10px; padding: 8px 10px; font-size: 10.5px; color: #24383d; }
+  .time-row b { color: var(--teal-strong); font-weight: 650; font-size: 10px; }
+
+  /* M5 list */
+  .group-title { font-size: 8.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #00796b; margin: 7px 2px 4px; }
+  .record { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid #dce8e6; border-radius: 10px; padding: 7px 9px; margin-bottom: 5px; }
+  .record .rtime { font-size: 9px; color: #6e7f85; }
+  .record .rnote { font-size: 8.5px; color: #7d8d92; }
+  .record .rsugar { font-size: 14px; font-weight: 750; color: #123036; white-space: nowrap; }
+  .record .rsugar small { font-size: 8px; font-weight: 600; color: #6e7f85; margin-left: 2px; }
+
+  /* M6 report */
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { font-size: 8.5px; padding: 4px 6px; border-radius: 999px; border: 1px solid #b8d8d3; color: #005f55; background: #fff; font-weight: 600; }
+  .chip.sel { background: var(--teal-strong); border-color: var(--teal-strong); color: #fff; }
+  .range { font-size: 9px; color: #63757b; margin: 7px 1px; }
+  .preview-line { display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: #455b61; padding: 2px 0; }
+  .preview-line b { color: #15343a; }
+
+  /* M7 export */
+  .action-card { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #d9e6e4; border-radius: 11px; padding: 9px 10px; margin-bottom: 7px; }
+  .action-card .abox { width: 28px; height: 28px; border-radius: 8px; background: #e3f3f0; color: var(--teal-strong); display: flex; align-items: center; justify-content: center; }
+  .action-card .atitle { font-size: 11px; font-weight: 700; }
+  .action-card .asub { font-size: 8.5px; color: #708187; }
+  .check-row { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; margin: 8px 1px 5px; color: #173036; }
+  .check-box { width: 12px; height: 12px; border-radius: 3px; background: var(--teal-strong); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; }
+  .pwd { background: #fff; border: 1px solid #c9dcd9; border-radius: 9px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 2px; color: #374a50; }
+  .micro { font-size: 8px; color: #7a8b90; line-height: 1.3; margin-top: 4px; }
+
+  /* strips under phones */
+  .strip { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .strip-title { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 700; }
+  .mini-phone { background: #f7faf9; color: #1d1b20; border-radius: 10px; padding: 8px 10px; font-size: 9px; border: 1px solid #d5e2e0; }
+  .dialog-mock { background: #fff; color: #202326; border-radius: 12px; padding: 10px 12px; font-size: 9px; max-width: 250px; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .dialog-mock .dt { font-weight: 700; font-size: 10px; margin-bottom: 3px; }
+  .dialog-mock .dbtns { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; font-weight: 700; }
+  .dialog-mock .dbtns span:last-child { color: var(--teal-strong); }
+  .dialog-mock .dbtns span.danger { color: #ba1a1a; }
+  .empty-mock { display: flex; align-items: center; gap: 10px; background: #f7faf9; color: #22343a; border-radius: 12px; padding: 9px 11px; border: 1px solid #d7e4e2; }
+  .empty-mock .eic { width: 30px; height: 30px; border-radius: 50%; background: #e0f2ef; color: var(--teal-strong); display: flex; align-items: center; justify-content: center; }
+  .empty-mock .etxt b { display: block; font-size: 10px; }
+  .empty-mock .etxt span { font-size: 8.5px; color: #6e7f85; }
+  .empty-mock .ebtn { margin-left: auto; font-size: 9px; font-weight: 700; background: var(--teal-strong); color: #fff; padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
+
+  /* M8 recents */
+  .rec-title { text-align: center; font-size: 9px; color: #aebbc2; margin: 6px 0 12px; letter-spacing: .4px; }
+  .app-preview { width: 154px; margin: 0 auto; border-radius: 13px; overflow: hidden; background: #fff; color: #1d1b20; box-shadow: 0 8px 18px rgba(0, 0, 0, .45); }
+  .app-preview .ap-head { display: flex; align-items: center; gap: 5px; padding: 5px 7px; font-size: 8px; font-weight: 700; background: #f3eef9; color: #443a63; }
+  .app-preview.secure .ap-head { background: #22262b; color: #cfd8dc; }
+  .app-preview .ap-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--teal-strong); }
+  .ap-body { padding: 9px 9px 12px; min-height: 190px; display: flex; flex-direction: column; gap: 6px; }
+  .ap-body.secure { align-items: center; justify-content: center; text-align: center; background: repeating-linear-gradient(45deg, #2b3035 0 7px, #24292d 7px 14px); color: #b9c5cb; font-size: 9px; gap: 7px; }
+  .ap-body.secure .lock { font-size: 22px; }
+  .ap-line { display: flex; align-items: center; justify-content: space-between; font-size: 9px; border-bottom: 1px solid #ece8f3; padding-bottom: 4px; }
+  .ap-line b { font-size: 11px; }
+  .ap-line small { color: #8a7fa8; font-size: 7.5px; }
+
+  /* palette strip */
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw { display: flex; align-items: center; gap: 6px; font-size: 9px; color: #b7cbd3; }
+  .sw i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; border: 1px solid rgba(255, 255, 255, .18); }
+
+  /* M10 settings */
+  .settings-before-title { font-size: 17px; font-weight: 750; margin: 10px 0 20px; }
+  .settings-before-label { font-size: 10px; color: #1d1b20; opacity: .7; margin-bottom: 4px; }
+  .radio-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 8px 0; }
+  .radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #79747e; display: inline-flex; align-items: center; justify-content: center; }
+  .radio-dot.on { border-color: var(--purple); }
+  .radio-dot.on::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--purple); }
+  .radio-dot.teal.on { border-color: var(--teal-strong); }
+  .radio-dot.teal.on::after { background: var(--teal-strong); }
+  .group-card { background: #fff; border: 1px solid #d9e6e4; border-radius: 12px; padding: 4px 10px; margin-bottom: 9px; }
+  .group-cap { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #00796b; margin: 8px 2px 4px; }
+  .opt-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 11px; font-weight: 600; color: #173036; }
+  .opt-row + .opt-row { border-top: 1px solid #edf3f2; }
+  .opt-row .radio-dot { margin-left: auto; }
+  .opt-row .chev { margin-left: auto; color: #7d8e93; font-size: 14px; line-height: 1; }
+  .opt-row.small { font-size: 9px; font-weight: 500; color: #5d7077; padding: 6px 0; }
+
+  /* M11 a11y */
+  .scale-badge { font-size: 8px; font-weight: 700; background: #ffebee; color: #b71c1c; border-radius: 999px; padding: 2px 6px; margin-left: auto; }
+  .big-before { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .big-btn-fixed { height: 46px; overflow: hidden; background: var(--purple); color: #fff; border-radius: 11px; display: flex; align-items: center; padding: 0 10px; font-size: 19px; font-weight: 650; white-space: nowrap; }
+  .big-before-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+  .big-btn-auto { background: var(--teal-strong); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 18px; font-weight: 650; line-height: 1.15; }
+  .tooltip-mock { position: absolute; right: 14px; top: 150px; background: #263238; color: #fff; font-size: 9px; padding: 5px 8px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+  .tooltip-mock::after { content: ""; position: absolute; right: 18px; bottom: -4px; width: 8px; height: 8px; background: #263238; transform: rotate(45deg); }
+  .rtl-strip { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #b7cbd3; }
+  .arrow-pill { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 20px; border-radius: 6px; background: #e0f2ef; color: #00695c; font-weight: 800; font-size: 13px; }
+
+  /* summary */
+  .summary {
+    margin-top: 26px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px;
+  }
+  .summary h2 { margin: 0 0 8px; font-size: 15px; }
+  .summary textarea {
+    width: 100%; min-height: 110px; resize: vertical; border-radius: 10px;
+    background: #0f171c; color: #d8e8ee; border: 1px solid var(--line);
+    padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.55;
+  }
+  .summary-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+  .copy-status { font-size: 12px; color: var(--teal); }
+  footer { color: var(--muted); font-size: 11px; text-align: center; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+
+<!-- SVG icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div>
+    <h1>Sugar Diary — макеты правок</h1>
+    <div class="hint">Отметьте карточки, которые берём в работу. Выбор сохраняется в браузере.</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn-ui active" data-filter="all">Все</button>
+    <button class="btn-ui" data-filter="p1">Только P1</button>
+    <button class="btn-ui" data-filter="p2">Только P2</button>
+    <span class="counter">Выбрано: <b id="count">0</b></span>
+    <button class="btn-ui primary" id="copyBtn">Скопировать выбранные</button>
+    <button class="btn-ui" id="downloadBtn">Скачать .txt</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="intro">Слева на каждой карточке — как выглядит приложение сейчас, справа — предложенный вариант. Ниже карточек — дополнительные состояния (пустой список, диалоги, подсказки).</p>
+
+  <section class="grid" id="grid">
+
+    <!-- M1 -->
+    <article class="card" data-id="M1" data-priority="p1" data-title="Онбординг и выбор языка">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M1">
+        <span class="id-badge">M1</span>
+        <h3 class="card-title">Онбординг и выбор языка</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen" style="justify-content:center;">
+              <div class="lang-row">
+                <div class="lang-card p"><span class="flag big ru"></span></div>
+                <div class="lang-card p"><span class="flag big us"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen" style="justify-content:center;">
+              <div style="font-size:10px; color:#6b7a80; margin-bottom:2px;">Sugar Diary</div>
+              <div style="font-size:17px; font-weight:750; margin-bottom:3px;">Выберите язык</div>
+              <div style="font-size:9px; color:#6b7a80; margin-bottom:12px;">Язык интерфейса приложения</div>
+              <div class="lang-opt sel"><span class="flag ru"></span> Русский <span class="check">✓</span></div>
+              <div class="lang-opt"><span class="flag us"></span> English</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> у карточек появляются видимые подписи «Русский» / «English», заголовок и ripple; флаг становится вторичным, а не единственным ориентиром.</p>
+    </article>
+
+    <!-- M2 -->
+    <article class="card" data-id="M2" data-priority="p1" data-title="Главный экран: одно главное действие">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M2">
+        <span class="id-badge">M2</span>
+        <h3 class="card-title">Главный экран: одно главное действие</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="round-stack">
+                <div class="round-btn"><svg class="ic"><use href="#i-plus"/></svg></div>
+                <div class="round-btn"><svg class="ic"><use href="#i-list"/></svg></div>
+                <div class="round-btn"><svg class="ic"><use href="#i-menu"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow" style="justify-content:flex-end;">
+                <div class="icon-btn"><svg class="ic"><use href="#i-menu"/></svg></div>
+              </div>
+              <div class="spacer"></div>
+              <div style="display:flex; justify-content:center;"><div class="fab"><svg class="ic"><use href="#i-plus"/></svg></div></div>
+              <div class="spacer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> убираем третью кнопку «Записи» (дубль меню); «+» становится крупным акцентом, гамбургер — компактным входом в разделы.</p>
+    </article>
+
+    <!-- M3 -->
+    <article class="card" data-id="M3" data-priority="p1" data-title="Разделы без тупиков">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M3">
+        <span class="id-badge">M3</span>
+        <h3 class="card-title">Разделы без тупиков</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="sections-before">
+                <div class="btn btn-primary purple">Записи</div>
+                <div class="btn btn-primary purple">Настройки</div>
+                <div class="btn btn-primary purple">Экспорт / Импорт</div>
+              </div>
+              <div class="toast">Скоро</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Разделы</span></div>
+              <div class="section-after">
+                <div class="sec-item"><svg class="ic"><use href="#i-list"/></svg> Записи</div>
+                <div class="sec-item"><svg class="ic"><use href="#i-doc"/></svg> Отчёт для врача</div>
+                <div class="sec-item"><svg class="ic"><use href="#i-swap"/></svg> Экспорт / Импорт</div>
+                <div class="sec-item"><svg class="ic"><use href="#i-gear"/></svg> Настройки</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> вместо Toast «Скоро» — реальные переходы и единая шапка; неготовые пункты выглядят неактивными с подписью, а не молчат.</p>
+    </article>
+
+    <!-- M4 -->
+    <article class="card" data-id="M4" data-priority="p1" data-title="Новая запись сахара">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M4">
+        <span class="id-badge">M4</span>
+        <h3 class="card-title">Новая запись сахара</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="spacer"></div>
+              <div style="display:flex; justify-content:center;"><div class="round-btn" style="width:64px;height:64px;"><svg class="ic" style="width:30px;height:30px;"><use href="#i-plus"/></svg></div></div>
+              <div class="spacer"></div>
+              <div class="toast">Скоро</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Новая запись</span></div>
+              <div style="height:10px"></div>
+              <div class="label">Сахар, ммоль/л</div>
+              <div class="field"><span class="val">6.2</span><span class="unit">ммоль/л</span></div>
+              <div style="height:9px"></div>
+              <div class="label">Время</div>
+              <div class="time-row"><span>Сейчас · 10:42</span><b>Изменить</b></div>
+              <div class="spacer"></div>
+              <div class="btn btn-primary">Сохранить</div>
+              <div class="snackbar"><span>Записано: 6.2 в 10:42</span><b>Изменить</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> цифровая клавиатура сразу, суффикс единиц, время подставлено текущим и доступно для правки; после сохранения — подтверждение с отменой.</p>
+    </article>
+
+    <!-- M5 -->
+    <article class="card" data-id="M5" data-priority="p1" data-title="Список записей и пустое состояние">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M5">
+        <span class="id-badge">M5</span>
+        <h3 class="card-title">Список записей и пустое состояние</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="spacer"></div>
+              <div style="display:flex; justify-content:center;"><div class="round-btn"><svg class="ic"><use href="#i-list"/></svg></div></div>
+              <div class="spacer"></div>
+              <div class="toast">Скоро</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Записи</span><span class="spacer"></span><div class="icon-btn" style="width:26px;height:26px;"><svg class="ic" style="width:15px;height:15px;"><use href="#i-plus"/></svg></div></div>
+              <div class="group-title">Сегодня</div>
+              <div class="record"><div><div class="rtime">10:42</div><div class="rnote">до обеда</div></div><div class="rsugar">6.2<small>ммоль/л</small></div></div>
+              <div class="record"><div><div class="rtime">08:10</div><div class="rnote">натощак</div></div><div class="rsugar">5.8<small>ммоль/л</small></div></div>
+              <div class="group-title">Вчера</div>
+              <div class="record"><div><div class="rtime">19:05</div><div class="rnote">после ужина</div></div><div class="rsugar">7.4<small>ммоль/л</small></div></div>
+              <div class="record"><div><div class="rtime">09:00</div></div><div class="rsugar">6.0<small>ммоль/л</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Если записей нет</span>
+        <div class="empty-mock">
+          <div class="eic"><svg class="ic"><use href="#i-list"/></svg></div>
+          <div class="etxt"><b>Пока нет записей</b><span>Нажмите «+» на главном экране</span></div>
+          <div class="ebtn">Добавить запись</div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> список группируется по дням, записи открываются на редактирование по тапу, а пустой экран объясняет, что делать дальше.</p>
+    </article>
+
+    <!-- M6 -->
+    <article class="card" data-id="M6" data-priority="p1" data-title="Отчёт для врача (PDF)">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M6">
+        <span class="id-badge">M6</span>
+        <h3 class="card-title">Отчёт для врача (PDF)</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="sections-before" style="margin-top:8px;">
+                <div class="btn btn-primary purple">Записи</div>
+                <div class="btn btn-primary purple">Настройки</div>
+                <div class="btn btn-primary purple">Экспорт / Импорт</div>
+              </div>
+              <div class="dashed">Отчёта для врача<br>нет</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Отчёт для врача</span></div>
+              <div style="height:9px"></div>
+              <div class="label">Период</div>
+              <div class="chips"><span class="chip">7 дней</span><span class="chip sel">30 дней</span><span class="chip">90 дней</span><span class="chip">Свой</span></div>
+              <div class="range">01.12.2026 – 31.12.2026 · 30 дней</div>
+              <div class="card-m">
+                <div style="font-size:11px; font-weight:750; margin-bottom:3px;">42 записи за период</div>
+                <div class="preview-line"><span>Сахар и время</span><b>42</b></div>
+                <div class="preview-line"><span>Заметки</span><b>17</b></div>
+                <div class="preview-line"><span>Пропуски</span><b>2 дня</b></div>
+              </div>
+              <div class="micro" style="margin-top:6px;">PDF на выбранном языке. Файл сохраняется только на устройстве.</div>
+              <div class="spacer"></div>
+              <div class="btn btn-primary">Скачать PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> отдельный пункт «Отчёт для врача», выбор периода и предпросмотр состава до генерации; понятно, какие данные попадут в файл.</p>
+    </article>
+
+    <!-- M7 -->
+    <article class="card" data-id="M7" data-priority="p1" data-title="Экспорт / импорт и пароль">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M7">
+        <span class="id-badge">M7</span>
+        <h3 class="card-title">Экспорт / импорт и пароль</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="sections-before">
+                <div class="btn btn-primary purple">Записи</div>
+                <div class="btn btn-primary purple">Настройки</div>
+                <div class="btn btn-primary purple">Экспорт / Импорт</div>
+              </div>
+              <div class="toast">Скоро</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Экспорт / Импорт</span></div>
+              <div style="height:9px"></div>
+              <div class="action-card">
+                <div class="abox"><svg class="ic"><use href="#i-upload"/></svg></div>
+                <div><div class="atitle">Экспортировать</div><div class="asub">Сохранить копию в файл</div></div>
+              </div>
+              <div class="action-card">
+                <div class="abox"><svg class="ic"><use href="#i-download"/></svg></div>
+                <div><div class="atitle">Импортировать</div><div class="asub">Заменить данные из файла</div></div>
+              </div>
+              <div class="check-row"><span class="check-box">✓</span> Защитить паролем (рекомендуется)</div>
+              <div class="pwd"><span>••••••••</span><span style="letter-spacing:0; color:#7a8b90;">👁</span></div>
+              <div class="micro">Пароль не сохраняется в приложении. Восстановить его невозможно.</div>
+              <div class="spacer"></div>
+              <div class="btn btn-primary">Экспортировать файл</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Подтверждение импорта</span>
+        <div class="dialog-mock">
+          <div class="dt">Импорт заменит все записи</div>
+          Данные на этом телефоне будут заменены содержимым файла. Отменить нельзя.
+          <div class="dbtns"><span>Отмена</span><span>Импортировать</span></div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> отдельный экран с двумя действиями, пароль с пояснением, подтверждение перед заменой данных и понятные ошибки формата/пароля.</p>
+    </article>
+
+    <!-- M8 -->
+    <article class="card" data-id="M8" data-priority="p1" data-title="Защита экрана (FLAG_SECURE)">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M8">
+        <span class="id-badge">M8</span>
+        <h3 class="card-title">Защита экрана (FLAG_SECURE)</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone recents">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="rec-title">Недавние приложения</div>
+              <div class="app-preview">
+                <div class="ap-head"><span class="ap-dot"></span> Sugar Diary</div>
+                <div class="ap-body">
+                  <div class="ap-line"><b>6.2</b><small>10:42</small></div>
+                  <div class="ap-line"><b>5.8</b><small>08:10</small></div>
+                  <div class="ap-line"><b>7.4</b><small>вчера</small></div>
+                  <div style="font-size:8px;color:#8a7fa8;margin-top:4px;">Записи сахара видны в превью</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone recents">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="rec-title">Недавние приложения</div>
+              <div class="app-preview secure">
+                <div class="ap-head"><span class="ap-dot"></span> Sugar Diary</div>
+                <div class="ap-body secure">
+                  <span class="lock">🔒</span>
+                  <span>Содержимое скрыто</span>
+                  <span style="font-size:8px; opacity:.75;">FLAG_SECURE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> в превью последних приложений и скриншотах не видны медицинские данные; защита включается в <b>BaseActivity</b>.</p>
+    </article>
+
+    <!-- M9 -->
+    <article class="card" data-id="M9" data-priority="p1" data-title="Брендовая палитра и тёмная тема">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M9">
+        <span class="id-badge">M9</span>
+        <h3 class="card-title">Брендовая палитра и тёмная тема</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="round-stack">
+                <div class="round-btn"><svg class="ic"><use href="#i-plus"/></svg></div>
+                <div class="round-btn"><svg class="ic"><use href="#i-menu"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone dark">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow" style="justify-content:flex-end;"><div class="icon-btn" style="background:#1e3a3a; color:#80cbc4;"><svg class="ic"><use href="#i-menu"/></svg></div></div>
+              <div class="spacer"></div>
+              <div style="display:flex; justify-content:center;"><div class="fab" style="background:#4db6ac; color:#00332e;"><svg class="ic"><use href="#i-plus"/></svg></div></div>
+              <div class="spacer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Палитра</span>
+        <div class="swatches">
+          <span class="sw"><i style="background:#00897b"></i>Primary #00897B</span>
+          <span class="sw"><i style="background:#b2dfdb"></i>Container #B2DFDB</span>
+          <span class="sw"><i style="background:#121212"></i>Dark surface #121212</span>
+          <span class="sw"><i style="background:#4db6ac"></i>Dark primary #4DB6AC</span>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> уходим от дефолтного фиолетового Material 3 к бирюзовому бренду логотипа; появляется полноценная ночная палитра и контрастный текст вместо <b>alpha=0.7</b>.</p>
+    </article>
+
+    <!-- M10 -->
+    <article class="card" data-id="M10" data-priority="p1" data-title="Настройки: группы и единый выбор языка">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M10">
+        <span class="id-badge">M10</span>
+        <h3 class="card-title">Настройки: группы и единый выбор языка</h3>
+        <span class="prio p1">P1</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back" style="margin-left:-10px; margin-top:-6px;"><svg class="ic"><use href="#i-back"/></svg></span></div>
+              <div class="settings-before-title">Настройки</div>
+              <div class="settings-before-label">Язык</div>
+              <div class="radio-row"><span class="radio-dot on"></span> Русский</div>
+              <div class="radio-row"><span class="radio-dot"></span> English</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Настройки</span></div>
+              <div class="group-cap">Язык интерфейса</div>
+              <div class="group-card">
+                <div class="opt-row"><span class="flag ru" style="width:20px;height:14px;"></span> Русский <span class="radio-dot teal on"></span></div>
+                <div class="opt-row"><span class="flag us" style="width:20px;height:14px;"></span> English <span class="radio-dot teal"></span></div>
+              </div>
+              <div class="group-cap">Данные</div>
+              <div class="group-card">
+                <div class="opt-row">Экспорт / Импорт <span class="chev">›</span></div>
+              </div>
+              <div class="group-cap">О приложении</div>
+              <div class="group-card">
+                <div class="opt-row small">Версия 0.1.0</div>
+                <div class="opt-row small">Данные хранятся только на устройстве</div>
+              </div>
+              <div class="spacer"></div>
+              <div class="snackbar"><span>Язык изменён: Русский</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Что меняется:</b> экран делится на группы, выбор языка переиспользует тот же компонент, что и онбординг, а смена языка подтверждается Snackbar.</p>
+    </article>
+
+    <!-- M11 -->
+    <article class="card" data-id="M11" data-priority="p2" data-title="Доступность: шрифт, подсказки, RTL">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M11">
+        <span class="id-badge">M11</span>
+        <h3 class="card-title">Доступность: шрифт, подсказки, RTL</h3>
+        <span class="prio p2">P2</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Разделы</span><span class="scale-badge">шрифт 200%</span></div>
+              <div class="big-before">
+                <div class="big-btn-fixed">Записи</div>
+                <div class="big-btn-fixed">Настройки</div>
+                <div class="big-btn-fixed">Экспорт / Имп…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle" style="font-size:16px;">Разделы</span></div>
+              <div class="big-before-wrap">
+                <div class="big-btn-auto">Записи</div>
+                <div class="big-btn-auto">Настройки</div>
+                <div class="big-btn-auto">Экспорт /<br>Импорт</div>
+              </div>
+              <div class="tooltip-mock">Добавить запись</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">RTL</span>
+        <div class="rtl-strip"><span class="arrow-pill">←</span> зеркалится в <span class="arrow-pill">→</span> через <b style="color:#cfe4ec;">autoMirrored</b></div>
+      </div>
+      <p class="note"><b>Что меняется:</b> кнопки растут по высоте и переносят текст при крупном шрифте, у иконок появляются tooltip и внятные подписи для TalkBack, стрелка «Назад» зеркалится в RTL.</p>
+    </article>
+
+    <!-- M12 -->
+    <article class="card" data-id="M12" data-priority="p2" data-title="Состояния, ошибки и отмена действий">
+      <div class="card-head">
+        <input type="checkbox" aria-label="Выбрать M12">
+        <span class="id-badge">M12</span>
+        <h3 class="card-title">Состояния, ошибки и отмена действий</h3>
+        <span class="prio p2">P2</span>
+      </div>
+      <div class="phones">
+        <div class="pane">
+          <span class="pane-label">Было</span>
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="spacer"></div>
+              <div style="display:flex; justify-content:center;"><div class="round-btn" style="width:64px;height:64px;"><svg class="ic" style="width:30px;height:30px;"><use href="#i-plus"/></svg></div></div>
+              <div class="spacer"></div>
+              <div class="toast">Скоро</div>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <span class="pane-label after">Стало</span>
+          <div class="phone after">
+            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
+            <div class="screen">
+              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Новая запись</span></div>
+              <div style="height:9px"></div>
+              <div class="label">Сахар, ммоль/л</div>
+              <div class="field err"><span class="val">42</span><span class="unit">ммоль/л</span></div>
+              <div class="err-text">Введите сахар от 0,5 до 33,0</div>
+              <div style="height:8px"></div>
+              <div class="label">Время</div>
+              <div class="time-row"><span>Сейчас · 10:42</span><b>Изменить</b></div>
+              <div class="spacer"></div>
+              <div class="btn disabled">Сохранить</div>
+              <div class="snackbar"><span>Не удалось сохранить</span><b>Повторить</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <span class="strip-title">Удаление и отмена</span>
+        <div class="dialog-mock">
+          <div class="dt">Удалить запись от 10:42?</div>
+          Запись можно будет вернуть кнопкой «Отменить» в течение нескольких секунд.
+          <div class="dbtns"><span>Отмена</span><span class="danger">Удалить</span></div>
+        </div>
+        <div class="snackbar" style="margin-top:0; min-width:190px;"><span>Запись удалена</span><b>Отменить</b></div>
+      </div>
+      <p class="note"><b>Что меняется:</b> вместо общих Toast — inline-валидация под полем, неактивная кнопка до валидного значения, Snackbar с «Повторить» и подтверждение удаления с отменой.</p>
+    </article>
+
+  </section>
+
+  <section class="summary">
+    <h2>Выбранные правки</h2>
+    <textarea id="summary" readonly placeholder="Отметьте карточки сверху — здесь появится список для копирования."></textarea>
+    <div class="summary-actions">
+      <button class="btn-ui primary" id="copyBtn2">Скопировать список</button>
+      <button class="btn-ui" id="clearBtn">Сбросить выбор</button>
+      <span class="copy-status" id="status"></span>
+    </div>
+  </section>
+
+  <footer>Sugar Diary · интерактивные макеты UX/UI-правок · файл можно переименовать или открыть заново в браузере</footer>
+</main>
+
+<script>
+(function () {
+  var KEY = 'sugar-diary-ux-selection-v1';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-id]'));
+  var countEl = document.getElementById('count');
+  var summaryEl = document.getElementById('summary');
+  var statusEl = document.getElementById('status');
+  var selected;
+
+  try { selected = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }
+  catch (e) { selected = new Set(); }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(Array.from(selected))); } catch (e) {}
+  }
+
+  function render() {
+    cards.forEach(function (card) {
+      var on = selected.has(card.dataset.id);
+      card.classList.toggle('selected', on);
+      var cb = card.querySelector('input[type="checkbox"]');
+      if (cb) cb.checked = on;
+    });
+    countEl.textContent = String(selected.size);
+    var lines = cards
+      .filter(function (c) { return selected.has(c.dataset.id); })
+      .map(function (c) {
+        var p = c.dataset.priority.toUpperCase();
+        return c.dataset.id + ' [' + p + '] ' + c.dataset.title;
+      });
+    summaryEl.value = lines.length ? lines.join('\n') : '';
+    summaryEl.placeholder = 'Отметьте карточки сверху — здесь появится список для копирования.';
+  }
+
+  cards.forEach(function (card) {
+    var cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', function () {
+      if (cb.checked) selected.add(card.dataset.id);
+      else selected.delete(card.dataset.id);
+      save(); render(); statusEl.textContent = '';
+    });
+  });
+
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterButtons.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.dataset.filter;
+      cards.forEach(function (card) {
+        card.classList.toggle('hidden', f !== 'all' && card.dataset.priority !== f);
+      });
+    });
+  });
+
+  function copySelection() {
+    var text = summaryEl.value;
+    if (!text) { statusEl.textContent = 'Ничего не выбрано'; return; }
+    function fallback() {
+      summaryEl.select();
+      try { document.execCommand('copy'); statusEl.textContent = 'Список скопирован ✓'; }
+      catch (e) { statusEl.textContent = 'Выделите текст и скопируйте вручную'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        statusEl.textContent = 'Список скопирован ✓';
+      }, fallback);
+    } else fallback();
+  }
+  document.getElementById('copyBtn').addEventListener('click', copySelection);
+  document.getElementById('copyBtn2').addEventListener('click', copySelection);
+
+  document.getElementById('downloadBtn').addEventListener('click', function () {
+    var text = summaryEl.value || 'Ничего не выбрано';
+    var blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sugar-diary-selected-edits.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    statusEl.textContent = 'Файл скачан';
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    selected.clear(); save(); render(); statusEl.textContent = 'Выбор сброшен';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
