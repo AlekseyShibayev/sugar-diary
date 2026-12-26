@@ -3,17 +3,17 @@
 
 CREATE TABLE IF NOT EXISTS entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    timestamp INTEGER NOT NULL CHECK (typeof(timestamp) = 'integer'),
+    timestamp INTEGER NOT NULL,
 
     sugar_tenths INTEGER,
     food_carbs_g INTEGER,
     insulin_short INTEGER,
     insulin_long INTEGER,
 
-    CHECK (sugar_tenths IS NULL OR (typeof(sugar_tenths) = 'integer' AND sugar_tenths BETWEEN 5 AND 350)),
-    CHECK (food_carbs_g IS NULL OR (typeof(food_carbs_g) = 'integer' AND food_carbs_g > 0)),
-    CHECK (insulin_short IS NULL OR (typeof(insulin_short) = 'integer' AND insulin_short BETWEEN 1 AND 100)),
-    CHECK (insulin_long IS NULL OR (typeof(insulin_long) = 'integer' AND insulin_long BETWEEN 1 AND 100)),
+    CHECK (sugar_tenths IS NULL OR sugar_tenths BETWEEN 5 AND 350),
+    CHECK (food_carbs_g IS NULL OR food_carbs_g > 0),
+    CHECK (insulin_short IS NULL OR insulin_short BETWEEN 1 AND 100),
+    CHECK (insulin_long IS NULL OR insulin_long BETWEEN 1 AND 100),
     CHECK (
         sugar_tenths IS NOT NULL OR
         food_carbs_g IS NOT NULL OR
