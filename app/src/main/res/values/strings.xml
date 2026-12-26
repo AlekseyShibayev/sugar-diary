@@ -52,11 +52,6 @@
     <string name="food_add_product">Add product</string>
     <string name="food_total">Total</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
-    <string name="food_fats_proteins">Fats and proteins</string>
-    <string name="food_optional">optional</string>
-    <string name="collapse">Collapse</string>
-    <string name="food_fat_label">Fats, g</string>
-    <string name="food_protein_label">Proteins, g</string>
     <string name="food_error">Enter a value greater than 0</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>

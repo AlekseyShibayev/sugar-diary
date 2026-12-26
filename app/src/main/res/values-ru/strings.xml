@@ -49,11 +49,6 @@
     <string name="food_add_product">Добавить продукт</string>
     <string name="food_total">Итого</string>
     <string name="food_carbs_label">Углеводы, г</string>
-    <string name="food_fats_proteins">Жиры и белки</string>
-    <string name="food_optional">необязательно</string>
-    <string name="collapse">Свернуть</string>
-    <string name="food_fat_label">Жиры, г</string>
-    <string name="food_protein_label">Белки, г</string>
     <string name="food_error">Введите значение больше 0</string>
     <string name="insulin_label">Инсулин</string>
     <string name="insulin_short">Короткий</string>
