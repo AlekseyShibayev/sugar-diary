@@ -12,7 +12,7 @@
     <string name="quick_sugar">Сахар</string>
     <string name="quick_sugar_sub">Замер глюкозы, ммоль/л</string>
     <string name="quick_food">Еда</string>
-    <string name="quick_food_sub">Углеводы или калькулятор</string>
+    <string name="quick_food_sub">Углеводы, г</string>
     <string name="quick_insulin">Инсулин</string>
     <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
 
@@ -44,10 +44,6 @@
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
     <string name="sugar_error_range">Введите значение от 0,5 до 35</string>
-    <string name="food_mode_calculator">Калькулятор</string>
-    <string name="food_mode_carbs">Углеводы</string>
-    <string name="food_add_product">Добавить продукт</string>
-    <string name="food_total">Итого</string>
     <string name="food_carbs_label">Углеводы, г</string>
     <string name="food_error">Введите значение больше 0</string>
     <string name="insulin_label">Инсулин</string>
@@ -66,21 +62,6 @@
     <string name="action_delete">Удалить</string>
     <string name="record_saved">Запись сохранена</string>
     <string name="record_deleted">Запись удалена</string>
-
-    <!-- Product screen -->
-    <string name="product_title">Продукт</string>
-    <string name="product_from_template">Из шаблона</string>
-    <string name="product_name">Название продукта</string>
-    <string name="product_name_hint">Например, гречка, сухая</string>
-    <string name="product_weight">Вес продукта</string>
-    <string name="product_carbs_per_100">Углеводов на 100 г</string>
-    <string name="product_result_formula">%1$s × %2$s ÷ 100</string>
-    <string name="product_result_carbs">%1$s г углеводов</string>
-    <string name="product_save_template">Сохранить «%1$s» в шаблоны</string>
-    <string name="product_add">Добавить в еду</string>
-    <string name="product_name_required">Введите название продукта</string>
-    <string name="product_weight_error">Введите вес больше 0</string>
-    <string name="product_carbs_error">Введите углеводы от 0 до 100</string>
 
     <!-- Records list -->
     <string name="records_empty_title">Пока нет записей</string>

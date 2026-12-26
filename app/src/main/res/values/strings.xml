@@ -15,7 +15,7 @@
     <string name="quick_sugar">Sugar</string>
     <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
     <string name="quick_food">Food</string>
-    <string name="quick_food_sub">Carbs or calculator</string>
+    <string name="quick_food_sub">Carbohydrates, g</string>
     <string name="quick_insulin">Insulin</string>
     <string name="quick_insulin_sub">Short and long-acting, units</string>
 
@@ -47,10 +47,6 @@
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>
     <string name="sugar_error_range">Enter a value from 0.5 to 35</string>
-    <string name="food_mode_calculator">Calculator</string>
-    <string name="food_mode_carbs">Carbs</string>
-    <string name="food_add_product">Add product</string>
-    <string name="food_total">Total</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
     <string name="food_error">Enter a value greater than 0</string>
     <string name="insulin_label">Insulin</string>
@@ -69,21 +65,6 @@
     <string name="action_delete">Delete</string>
     <string name="record_saved">Record saved</string>
     <string name="record_deleted">Record deleted</string>
-
-    <!-- Product screen -->
-    <string name="product_title">Product</string>
-    <string name="product_from_template">From template</string>
-    <string name="product_name">Product name</string>
-    <string name="product_name_hint">e.g. Buckwheat, dry</string>
-    <string name="product_weight">Product weight</string>
-    <string name="product_carbs_per_100">Carbs per 100 g</string>
-    <string name="product_result_formula">%1$s × %2$s ÷ 100</string>
-    <string name="product_result_carbs">%1$s g carbs</string>
-    <string name="product_save_template">Save “%1$s” to templates</string>
-    <string name="product_add">Add to food</string>
-    <string name="product_name_required">Enter product name</string>
-    <string name="product_weight_error">Enter weight greater than 0</string>
-    <string name="product_carbs_error">Enter carbs from 0 to 100</string>
 
     <!-- Records list -->
     <string name="records_empty_title">No records yet</string>

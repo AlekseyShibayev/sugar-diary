@@ -126,11 +126,6 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             if (hasFood) {
-                boolean hasDesc = record.foodDesc != null && !record.foodDesc.isEmpty();
-                binding.recordFoodDesc.setVisibility(hasDesc ? View.VISIBLE : View.GONE);
-                if (hasDesc) {
-                    binding.recordFoodDesc.setText(record.foodDesc);
-                }
                 String grams = FormatUtils.formatNumber(record.foodCarbs);
                 binding.recordFood.setText(context.getString(R.string.record_food_value, grams));
             }

@@ -5,9 +5,6 @@ public class EntryRecord {
     public long timestamp;
     public Double sugar;
     public Double foodCarbs;
-    public String foodDesc;
-    public String foodMode;
-    public String foodItems;
     public Double insulinShort;
     public Double insulinLong;
 

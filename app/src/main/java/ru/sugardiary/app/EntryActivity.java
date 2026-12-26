@@ -2,29 +2,18 @@ package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 
 import ru.sugardiary.app.databinding.ActivityEntryBinding;
@@ -40,20 +29,15 @@ public class EntryActivity extends BaseActivity {
 
     private ActivityEntryBinding binding;
     private DiaryRepository repository;
-    private ActivityResultLauncher<Intent> productLauncher;
 
     private long editId = -1;
     private EntryRecord editing;
     private static final String STATE_TIMESTAMP = "selected_timestamp";
-    private static final String STATE_FOOD_MODE = "food_mode";
-    private static final String STATE_PRODUCTS = "products";
     private static final String STATE_SUGAR_VISIBLE = "sugar_visible";
     private static final String STATE_FOOD_VISIBLE = "food_visible";
     private static final String STATE_INSULIN_VISIBLE = "insulin_visible";
 
-    private final List<ProductItem> products = new ArrayList<>();
     private long selectedTimestamp;
-    private String foodMode = "calc";
     private Bundle restoredState;
 
     @Override
@@ -62,23 +46,6 @@ public class EntryActivity extends BaseActivity {
 
         repository = new DiaryRepository(this);
         selectedTimestamp = System.currentTimeMillis();
-
-        productLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() != RESULT_OK || result.getData() == null) {
-                        return;
-                    }
-                    Intent data = result.getData();
-                    String name = data.getStringExtra(ProductActivity.EXTRA_PRODUCT_NAME);
-                    if (name == null) {
-                        return;
-                    }
-                    double weight = data.getDoubleExtra(ProductActivity.EXTRA_WEIGHT, 0);
-                    double carbs = data.getDoubleExtra(ProductActivity.EXTRA_CARBS_PER_100, 0);
-                    products.add(new ProductItem(name, weight, carbs));
-                    renderProducts();
-                });
 
         binding = ActivityEntryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -96,8 +63,6 @@ public class EntryActivity extends BaseActivity {
         restoredState = savedInstanceState;
         if (restoredState != null) {
             selectedTimestamp = restoredState.getLong(STATE_TIMESTAMP, selectedTimestamp);
-            foodMode = restoredState.getString(STATE_FOOD_MODE, foodMode);
-            parseProducts(restoredState.getString(STATE_PRODUCTS));
         }
 
         setupListeners();
@@ -108,8 +73,6 @@ public class EntryActivity extends BaseActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong(STATE_TIMESTAMP, selectedTimestamp);
-        outState.putString(STATE_FOOD_MODE, foodMode);
-        outState.putString(STATE_PRODUCTS, productsJson());
         outState.putInt(STATE_SUGAR_VISIBLE, binding.sugarBlock.getVisibility());
         outState.putInt(STATE_FOOD_VISIBLE, binding.foodBlock.getVisibility());
         outState.putInt(STATE_INSULIN_VISIBLE, binding.insulinBlock.getVisibility());
@@ -127,8 +90,6 @@ public class EntryActivity extends BaseActivity {
             binding.sugarBlock.setVisibility(View.GONE);
         });
         binding.removeFood.setOnClickListener(v -> {
-            products.clear();
-            renderProducts();
             binding.carbsInput.setText("");
             binding.carbsInputLayout.setError(null);
             binding.foodBlock.setVisibility(View.GONE);
@@ -142,19 +103,6 @@ public class EntryActivity extends BaseActivity {
         });
 
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
-        binding.addProductButton.setOnClickListener(v ->
-                productLauncher.launch(new Intent(this, ProductActivity.class)));
-
-        binding.foodModeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) {
-                return;
-            }
-            if (checkedId == R.id.foodModeCalculator) {
-                setFoodMode("calc");
-            } else if (checkedId == R.id.foodModeCarbs) {
-                setFoodMode("carbs");
-            }
-        });
     }
 
     private void populate() {
@@ -172,16 +120,7 @@ public class EntryActivity extends BaseActivity {
             }
             if (editing.foodCarbs != null) {
                 binding.foodBlock.setVisibility(View.VISIBLE);
-                String mode = "calc".equals(editing.foodMode) ? "calc" : "carbs";
-                checkFoodModeButton(mode);
-                if ("calc".equals(mode)) {
-                    products.clear();
-                    parseProducts(editing.foodItems);
-                    renderProducts();
-                } else {
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
-                }
-                setFoodMode(mode);
+                binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
             }
             if (editing.insulinShort != null || editing.insulinLong != null) {
                 binding.insulinBlock.setVisibility(View.VISIBLE);
@@ -198,9 +137,6 @@ public class EntryActivity extends BaseActivity {
                 String initial = getIntent().getStringExtra(EXTRA_INITIAL_BLOCK);
                 if (BLOCK_FOOD.equals(initial)) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    checkFoodModeButton("calc");
-                    setFoodMode("calc");
-                    renderProducts();
                 } else if (BLOCK_INSULIN.equals(initial)) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                 } else {
@@ -213,53 +149,11 @@ public class EntryActivity extends BaseActivity {
             binding.sugarBlock.setVisibility(restoredState.getInt(STATE_SUGAR_VISIBLE, View.GONE));
             binding.foodBlock.setVisibility(restoredState.getInt(STATE_FOOD_VISIBLE, View.GONE));
             binding.insulinBlock.setVisibility(restoredState.getInt(STATE_INSULIN_VISIBLE, View.GONE));
-            checkFoodModeButton(foodMode);
-            setFoodMode(foodMode);
-            products.clear();
-            parseProducts(restoredState.getString(STATE_PRODUCTS));
-            renderProducts();
         }
         if (editing != null) {
             updateTimeText();
         }
         restoredState = null;
-    }
-
-    private String productsJson() {
-        JSONArray array = new JSONArray();
-        for (ProductItem item : products) {
-            try {
-                array.put(item.toJson());
-            } catch (JSONException ignored) {
-            }
-        }
-        return array.toString();
-    }
-
-    private void parseProducts(String json) {
-        if (json == null || json.isEmpty()) {
-            return;
-        }
-        try {
-            JSONArray array = new JSONArray(json);
-            for (int i = 0; i < array.length(); i++) {
-                products.add(ProductItem.fromJson(array.getJSONObject(i)));
-            }
-        } catch (JSONException ignored) {
-        }
-    }
-
-    private void checkFoodModeButton(String mode) {
-        if ("carbs".equals(mode)) {
-            binding.foodModeGroup.check(R.id.foodModeCarbs);
-        } else {
-            binding.foodModeGroup.check(R.id.foodModeCalculator);
-        }
-    }
-
-    private void setFoodMode(String mode) {
-        foodMode = mode;
-        binding.calculatorSection.setVisibility("calc".equals(mode) ? View.VISIBLE : View.GONE);
     }
 
     private void showDateTimePicker() {
@@ -321,86 +215,11 @@ public class EntryActivity extends BaseActivity {
             binding.sugarInput.requestFocus();
         } else if (BLOCK_FOOD.equals(block)) {
             binding.foodBlock.setVisibility(View.VISIBLE);
-            if (binding.foodModeGroup.getCheckedButtonId() == View.NO_ID) {
-                checkFoodModeButton("calc");
-            }
-            setFoodMode(foodMode);
-            renderProducts();
         } else {
             binding.insulinBlock.setVisibility(View.VISIBLE);
         }
         binding.scroll.post(() -> binding.scroll.smoothScrollTo(0,
                 binding.scroll.getChildAt(0).getHeight()));
-    }
-
-    private void renderProducts() {
-        binding.productsContainer.removeAllViews();
-        double total = 0;
-        String grams = getString(R.string.unit_g);
-        for (int i = 0; i < products.size(); i++) {
-            final int index = i;
-            ProductItem item = products.get(i);
-            double itemCarbs = item.carbs();
-            total += itemCarbs;
-
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setPadding(0, dp(6), 0, dp(6));
-            row.setGravity(Gravity.TOP);
-
-            LinearLayout textColumn = new LinearLayout(this);
-            textColumn.setOrientation(LinearLayout.VERTICAL);
-            row.addView(textColumn, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView name = new TextView(this);
-            name.setText(item.name);
-            name.setTextSize(14);
-            name.setTextColor(MaterialColors.getColor(binding.productsContainer,
-                    com.google.android.material.R.attr.colorOnSurface));
-            name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
-            textColumn.addView(name);
-
-            TextView calc = new TextView(this);
-            calc.setText(FormatUtils.formatNumber(item.weight) + " " + grams + " × "
-                    + FormatUtils.formatNumber(item.carbsPer100) + " " + grams + " / 100 " + grams);
-            calc.setTextSize(12);
-            calc.setTextColor(MaterialColors.getColor(binding.productsContainer,
-                    com.google.android.material.R.attr.colorOnSurfaceVariant));
-            textColumn.addView(calc);
-
-            TextView result = new TextView(this);
-            result.setText(FormatUtils.formatNumber(itemCarbs) + " " + grams);
-            result.setTextSize(12);
-            result.setGravity(Gravity.END);
-            result.setTextColor(MaterialColors.getColor(binding.productsContainer,
-                    com.google.android.material.R.attr.colorPrimary));
-            result.setTypeface(result.getTypeface(), android.graphics.Typeface.BOLD);
-            row.addView(result, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-            TextView remove = new TextView(this);
-            remove.setText("×");
-            remove.setTextSize(20);
-            remove.setTextColor(MaterialColors.getColor(binding.productsContainer,
-                    com.google.android.material.R.attr.colorOnSurfaceVariant));
-            remove.setPadding(dp(8), 0, dp(2), 0);
-            remove.setOnClickListener(v -> {
-                products.remove(index);
-                renderProducts();
-            });
-            row.addView(remove);
-
-            binding.productsContainer.addView(row);
-        }
-
-        String gramsLabel = getString(R.string.unit_g);
-        if (products.isEmpty()) {
-            binding.foodTotalText.setText(getString(R.string.food_total) + ": —");
-        } else {
-            binding.foodTotalText.setText(getString(R.string.food_total) + ": "
-                    + FormatUtils.formatNumber(total) + " " + gramsLabel);
-        }
     }
 
     private void save() {
@@ -426,42 +245,15 @@ public class EntryActivity extends BaseActivity {
         }
 
         Double foodCarbs = null;
-        String foodDesc = null;
-        String savedFoodMode = null;
-        String foodItemsJson = null;
         if (binding.foodBlock.getVisibility() == View.VISIBLE) {
-            if ("calc".equals(foodMode)) {
-                if (!products.isEmpty()) {
-                    double total = 0;
-                    StringBuilder desc = new StringBuilder();
-                    JSONArray items = new JSONArray();
-                    String grams = getString(R.string.unit_g);
-                    for (ProductItem item : products) {
-                        total += item.carbs();
-                        if (desc.length() > 0) desc.append(", ");
-                        desc.append(item.name).append(" ")
-                                .append(FormatUtils.formatNumber(item.weight)).append(" ").append(grams);
-                        try {
-                            items.put(item.toJson());
-                        } catch (JSONException ignored) {
-                        }
-                    }
-                    foodCarbs = total;
-                    foodDesc = desc.toString();
-                    savedFoodMode = "calc";
-                    foodItemsJson = items.toString();
-                }
-            } else {
-                String raw = textOf(binding.carbsInput).trim();
-                if (!raw.isEmpty()) {
-                    Double parsed = FormatUtils.parseNumber(raw);
-                    if (parsed == null || parsed <= 0) {
-                        binding.carbsInputLayout.setError(getString(R.string.food_error));
-                        valid = false;
-                    } else {
-                        foodCarbs = parsed;
-                        savedFoodMode = "carbs";
-                    }
+            String raw = textOf(binding.carbsInput).trim();
+            if (!raw.isEmpty()) {
+                Double parsed = FormatUtils.parseNumber(raw);
+                if (parsed == null || parsed <= 0) {
+                    binding.carbsInputLayout.setError(getString(R.string.food_error));
+                    valid = false;
+                } else {
+                    foodCarbs = parsed;
                 }
             }
         }
@@ -503,9 +295,6 @@ public class EntryActivity extends BaseActivity {
         record.timestamp = editId < 0 ? System.currentTimeMillis() : selectedTimestamp;
         record.sugar = sugar;
         record.foodCarbs = foodCarbs;
-        record.foodDesc = foodDesc;
-        record.foodMode = savedFoodMode;
-        record.foodItems = foodItemsJson;
         record.insulinShort = insulinShort;
         record.insulinLong = insulinLong;
 
@@ -533,10 +322,6 @@ public class EntryActivity extends BaseActivity {
 
     private static String textOf(TextView view) {
         return view.getText() == null ? "" : view.getText().toString();
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override
