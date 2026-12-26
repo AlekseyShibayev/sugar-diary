@@ -37,4 +37,24 @@
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.06</item>
     </style>
+
+    <style name="Widget.SugarDiary.InsulinInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxBackgroundColor">@color/color_surface_container_high</item>
+        <item name="suffixTextAppearance">@style/TextAppearance.SugarDiary.InsulinUnit</item>
+    </style>
+
+    <style name="TextAppearance.SugarDiary.InsulinUnit" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TextAppearance.SugarDiary.InsulinFieldLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>
