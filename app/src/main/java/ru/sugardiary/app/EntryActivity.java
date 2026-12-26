@@ -47,10 +47,17 @@ public class EntryActivity extends BaseActivity {
     private float xeGrams;
     private long editId = -1;
     private EntryRecord editing;
+    private static final String STATE_TIMESTAMP = "selected_timestamp";
+    private static final String STATE_FOOD_MODE = "food_mode";
+    private static final String STATE_PRODUCTS = "products";
+    private static final String STATE_SUGAR_VISIBLE = "sugar_visible";
+    private static final String STATE_FOOD_VISIBLE = "food_visible";
+    private static final String STATE_INSULIN_VISIBLE = "insulin_visible";
+
     private final List<ProductItem> products = new ArrayList<>();
     private long selectedTimestamp;
-    private boolean timeManuallyChanged;
     private String foodMode = "calc";
+    private Bundle restoredState;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -90,8 +97,26 @@ public class EntryActivity extends BaseActivity {
             }
         }
 
+        restoredState = savedInstanceState;
+        if (restoredState != null) {
+            selectedTimestamp = restoredState.getLong(STATE_TIMESTAMP, selectedTimestamp);
+            foodMode = restoredState.getString(STATE_FOOD_MODE, foodMode);
+            parseProducts(restoredState.getString(STATE_PRODUCTS));
+        }
+
         setupListeners();
         populate();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_TIMESTAMP, selectedTimestamp);
+        outState.putString(STATE_FOOD_MODE, foodMode);
+        outState.putString(STATE_PRODUCTS, productsJson());
+        outState.putInt(STATE_SUGAR_VISIBLE, binding.sugarBlock.getVisibility());
+        outState.putInt(STATE_FOOD_VISIBLE, binding.foodBlock.getVisibility());
+        outState.putInt(STATE_INSULIN_VISIBLE, binding.insulinBlock.getVisibility());
     }
 
     private void setupListeners() {
@@ -162,8 +187,9 @@ public class EntryActivity extends BaseActivity {
         if (editing != null) {
             binding.titleText.setText(R.string.edit_entry_title);
             binding.deleteButton.setVisibility(View.VISIBLE);
-            selectedTimestamp = editing.timestamp;
-            timeManuallyChanged = true;
+            if (restoredState == null) {
+                selectedTimestamp = editing.timestamp;
+            }
             binding.timeChip.setVisibility(View.VISIBLE);
 
             if (editing.sugar != null) {
@@ -197,20 +223,46 @@ public class EntryActivity extends BaseActivity {
             }
         } else {
             binding.titleText.setText(R.string.new_entry_title);
-            String initial = getIntent().getStringExtra(EXTRA_INITIAL_BLOCK);
-            if (BLOCK_FOOD.equals(initial)) {
-                binding.foodBlock.setVisibility(View.VISIBLE);
-                checkFoodModeButton("calc");
-                setFoodMode("calc");
-                renderProducts();
-            } else if (BLOCK_INSULIN.equals(initial)) {
-                binding.insulinBlock.setVisibility(View.VISIBLE);
-            } else {
-                binding.sugarBlock.setVisibility(View.VISIBLE);
-                binding.sugarInput.requestFocus();
+            if (restoredState == null) {
+                String initial = getIntent().getStringExtra(EXTRA_INITIAL_BLOCK);
+                if (BLOCK_FOOD.equals(initial)) {
+                    binding.foodBlock.setVisibility(View.VISIBLE);
+                    checkFoodModeButton("calc");
+                    setFoodMode("calc");
+                    renderProducts();
+                } else if (BLOCK_INSULIN.equals(initial)) {
+                    binding.insulinBlock.setVisibility(View.VISIBLE);
+                } else {
+                    binding.sugarBlock.setVisibility(View.VISIBLE);
+                    binding.sugarInput.requestFocus();
+                }
             }
         }
-        updateTimeText();
+        if (restoredState != null) {
+            binding.sugarBlock.setVisibility(restoredState.getInt(STATE_SUGAR_VISIBLE, View.GONE));
+            binding.foodBlock.setVisibility(restoredState.getInt(STATE_FOOD_VISIBLE, View.GONE));
+            binding.insulinBlock.setVisibility(restoredState.getInt(STATE_INSULIN_VISIBLE, View.GONE));
+            checkFoodModeButton(foodMode);
+            setFoodMode(foodMode);
+            products.clear();
+            parseProducts(restoredState.getString(STATE_PRODUCTS));
+            renderProducts();
+        }
+        if (editing != null) {
+            updateTimeText();
+        }
+        restoredState = null;
+    }
+
+    private String productsJson() {
+        JSONArray array = new JSONArray();
+        for (ProductItem item : products) {
+            try {
+                array.put(item.toJson());
+            } catch (JSONException ignored) {
+            }
+        }
+        return array.toString();
     }
 
     private void parseProducts(String json) {
@@ -259,7 +311,6 @@ public class EntryActivity extends BaseActivity {
                                 calendar.set(Calendar.SECOND, 0);
                                 calendar.set(Calendar.MILLISECOND, 0);
                                 selectedTimestamp = calendar.getTimeInMillis();
-                                timeManuallyChanged = true;
                                 updateTimeText();
                             },
                             calendar.get(Calendar.HOUR_OF_DAY),
@@ -274,14 +325,8 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        if (!timeManuallyChanged) {
-            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-            binding.timeText.setText(getString(R.string.time_now,
-                    timeFormat.format(new Date(selectedTimestamp))));
-        } else {
-            SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
-            binding.timeText.setText(format.format(new Date(selectedTimestamp)));
-        }
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        binding.timeText.setText(format.format(new Date(selectedTimestamp)));
     }
 
     private void showAddIndicatorSheet() {
@@ -525,7 +570,7 @@ public class EntryActivity extends BaseActivity {
         }
 
         EntryRecord record = editing != null ? editing : new EntryRecord();
-        record.timestamp = (editId < 0 && !timeManuallyChanged) ? System.currentTimeMillis() : selectedTimestamp;
+        record.timestamp = editId < 0 ? System.currentTimeMillis() : selectedTimestamp;
         record.sugar = sugar;
         record.foodCarbs = foodCarbs;
         record.foodDesc = foodDesc;

@@ -49,7 +49,6 @@
     <string name="indicator_sugar">Sugar</string>
     <string name="indicator_food">Food</string>
     <string name="indicator_insulin">Insulin</string>
-    <string name="time_now">Now · %1$s</string>
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>

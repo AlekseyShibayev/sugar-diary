@@ -46,7 +46,6 @@
     <string name="indicator_sugar">Сахар</string>
     <string name="indicator_food">Еда</string>
     <string name="indicator_insulin">Инсулин</string>
-    <string name="time_now">Сейчас · %1$s</string>
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
