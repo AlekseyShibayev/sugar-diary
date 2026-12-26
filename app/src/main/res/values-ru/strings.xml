@@ -72,8 +72,8 @@
     <string name="insulin_short_label">Короткий</string>
     <string name="insulin_long_label">Длинный</string>
     <string name="insulin_unit">ед.</string>
+    <string name="insulin_placeholder">—</string>
     <string name="insulin_error_range">Введите значение от 0 до 100</string>
-    <string name="insulin_optional_hint">Можно заполнить один или оба; пустое поле не сохраняется</string>
     <string name="entry_error_empty">Добавьте хотя бы одно значение</string>
     <string name="save">Сохранить</string>
     <string name="delete_record">Удалить запись</string>

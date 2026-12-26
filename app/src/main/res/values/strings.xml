@@ -75,8 +75,8 @@
     <string name="insulin_short_label">Short</string>
     <string name="insulin_long_label">Long</string>
     <string name="insulin_unit">units</string>
+    <string name="insulin_placeholder">—</string>
     <string name="insulin_error_range">Enter a value from 0 to 100</string>
-    <string name="insulin_optional_hint">Fill one or both fields; an empty field is not saved</string>
     <string name="entry_error_empty">Add at least one value</string>
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
