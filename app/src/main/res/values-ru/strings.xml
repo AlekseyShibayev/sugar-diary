@@ -12,7 +12,7 @@
     <string name="quick_sugar">Сахар</string>
     <string name="quick_sugar_sub">Замер глюкозы, ммоль/л</string>
     <string name="quick_food">Еда</string>
-    <string name="quick_food_sub">ХЕ, углеводы или калькулятор</string>
+    <string name="quick_food_sub">Углеводы, жиры и белки</string>
     <string name="quick_insulin">Инсулин</string>
     <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
 
@@ -30,12 +30,6 @@
     <string name="version_label">Версия 0.1.0</string>
     <string name="data_local_only">Данные хранятся только на устройстве</string>
     <string name="language_changed">Язык изменён: %1$s</string>
-    <string name="nutrition_section">Питание</string>
-    <string name="xe_setting_title">1 ХЕ = %1$s г углеводов</string>
-    <string name="xe_setting_sub">По умолчанию 12 г · используется в калькуляторе</string>
-    <string name="xe_dialog_title">Граммов углеводов в 1 ХЕ</string>
-    <string name="xe_dialog_hint">От 1 до 100</string>
-    <string name="xe_error_range">Введите значение от 1 до 100</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">Новая запись</string>
@@ -50,16 +44,12 @@
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
     <string name="sugar_error_range">Введите значение от 0,5 до 35</string>
-    <string name="food_mode_calculator">Калькулятор</string>
-    <string name="food_mode_xe">ХЕ</string>
-    <string name="food_mode_carbs">Углеводы</string>
-    <string name="food_add_product">Добавить продукт</string>
-    <string name="food_total">Итого</string>
-    <string name="food_xe_label">Хлебные единицы</string>
     <string name="food_carbs_label">Углеводы, г</string>
-    <string name="food_approx_carbs">≈ %1$s г углеводов</string>
-    <string name="food_approx_xe">≈ %1$s ХЕ</string>
-    <string name="xe_hint">1 ХЕ = %1$s г (изменить в настройках)</string>
+    <string name="food_fats_proteins">Жиры и белки</string>
+    <string name="food_optional">необязательно</string>
+    <string name="collapse">Свернуть</string>
+    <string name="food_fat_label">Жиры, г</string>
+    <string name="food_protein_label">Белки, г</string>
     <string name="food_error">Введите значение больше 0</string>
     <string name="insulin_label">Инсулин</string>
     <string name="insulin_short">Короткий</string>
@@ -101,7 +91,9 @@
     <string name="records_choose">Что добавить?</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
-    <string name="record_food_value">%1$s г углеводов · %2$s ХЕ</string>
+    <string name="record_food_carbs_value">Углеводы: %1$s г</string>
+    <string name="record_food_fat_value">Жиры: %1$s г</string>
+    <string name="record_food_protein_value">Белки: %1$s г</string>
     <string name="record_insulin_short">короткий %1$s ед.</string>
     <string name="record_insulin_long">длинный %1$s ед.</string>
     <string name="record_sugar_value">%1$s ммоль/л</string>

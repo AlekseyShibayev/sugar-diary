@@ -5,9 +5,8 @@ public class EntryRecord {
     public long timestamp;
     public Double sugar;
     public Double foodCarbs;
-    public String foodDesc;
-    public String foodMode;
-    public String foodItems;
+    public Double foodFat;
+    public Double foodProtein;
     public Double insulinShort;
     public Double insulinLong;
 
@@ -16,7 +15,7 @@ public class EntryRecord {
     }
 
     public boolean hasFood() {
-        return foodCarbs != null;
+        return foodCarbs != null || foodFat != null || foodProtein != null;
     }
 
     public boolean hasInsulin() {

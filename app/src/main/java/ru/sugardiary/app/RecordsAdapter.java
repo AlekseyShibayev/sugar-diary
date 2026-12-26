@@ -126,15 +126,26 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             if (hasFood) {
-                boolean hasDesc = record.foodDesc != null && !record.foodDesc.isEmpty();
-                binding.recordFoodDesc.setVisibility(hasDesc ? View.VISIBLE : View.GONE);
-                if (hasDesc) {
-                    binding.recordFoodDesc.setText(record.foodDesc);
+                StringBuilder food = new StringBuilder();
+                if (record.foodCarbs != null) {
+                    food.append(context.getString(R.string.record_food_carbs_value,
+                            FormatUtils.formatNumber(record.foodCarbs)));
                 }
-                float xeGrams = Prefs.getXeGrams(context);
-                String grams = FormatUtils.formatNumber(record.foodCarbs);
-                String xe = FormatUtils.formatNumber(record.foodCarbs / xeGrams);
-                binding.recordFood.setText(context.getString(R.string.record_food_value, grams, xe));
+                if (record.foodFat != null) {
+                    if (food.length() > 0) {
+                        food.append(" · ");
+                    }
+                    food.append(context.getString(R.string.record_food_fat_value,
+                            FormatUtils.formatNumber(record.foodFat)));
+                }
+                if (record.foodProtein != null) {
+                    if (food.length() > 0) {
+                        food.append(" · ");
+                    }
+                    food.append(context.getString(R.string.record_food_protein_value,
+                            FormatUtils.formatNumber(record.foodProtein)));
+                }
+                binding.recordFood.setText(food.toString());
             }
 
             if (hasInsulin) {

@@ -90,9 +90,8 @@ public class DiaryRepository {
             obj.put("timestamp", entry.timestamp);
             if (entry.sugar != null) obj.put("sugar", entry.sugar);
             if (entry.foodCarbs != null) obj.put("food_carbs", entry.foodCarbs);
-            if (entry.foodDesc != null) obj.put("food_desc", entry.foodDesc);
-            if (entry.foodMode != null) obj.put("food_mode", entry.foodMode);
-            if (entry.foodItems != null) obj.put("food_items", entry.foodItems);
+            if (entry.foodFat != null) obj.put("food_fat", entry.foodFat);
+            if (entry.foodProtein != null) obj.put("food_protein", entry.foodProtein);
             if (entry.insulinShort != null) obj.put("insulin_short", entry.insulinShort);
             if (entry.insulinLong != null) obj.put("insulin_long", entry.insulinLong);
             entriesArray.put(obj);
@@ -128,9 +127,8 @@ public class DiaryRepository {
             entry.timestamp = obj.getLong("timestamp");
             entry.sugar = nullableDouble(obj, "sugar");
             entry.foodCarbs = nullableDouble(obj, "food_carbs");
-            entry.foodDesc = nullableString(obj, "food_desc");
-            entry.foodMode = nullableString(obj, "food_mode");
-            entry.foodItems = nullableString(obj, "food_items");
+            entry.foodFat = nullableDouble(obj, "food_fat");
+            entry.foodProtein = nullableDouble(obj, "food_protein");
             entry.insulinShort = nullableDouble(obj, "insulin_short");
             entry.insulinLong = nullableDouble(obj, "insulin_long");
             parsedEntries.add(entry);
@@ -165,9 +163,8 @@ public class DiaryRepository {
         dst.timestamp = src.timestamp;
         dst.sugar = src.sugar;
         dst.foodCarbs = src.foodCarbs;
-        dst.foodDesc = src.foodDesc;
-        dst.foodMode = src.foodMode;
-        dst.foodItems = src.foodItems;
+        dst.foodFat = src.foodFat;
+        dst.foodProtein = src.foodProtein;
         dst.insulinShort = src.insulinShort;
         dst.insulinLong = src.insulinLong;
         return dst;
