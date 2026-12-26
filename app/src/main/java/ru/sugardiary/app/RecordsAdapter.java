@@ -116,53 +116,41 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             boolean hasFood = record.hasFood();
             boolean hasInsulin = record.hasInsulin();
 
-            binding.chipSugar.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
-            binding.chipFood.setVisibility(hasFood ? View.VISIBLE : View.GONE);
-            binding.chipInsulin.setVisibility(hasInsulin ? View.VISIBLE : View.GONE);
+            binding.sugarRow.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
+            binding.foodRow.setVisibility(hasFood ? View.VISIBLE : View.GONE);
+            binding.insulinRow.setVisibility(hasInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                binding.recordSugar.setVisibility(View.VISIBLE);
                 binding.recordSugar.setText(context.getString(R.string.record_sugar_value,
                         FormatUtils.formatNumber(record.sugar)));
-            } else {
-                binding.recordSugar.setVisibility(View.GONE);
             }
 
             if (hasFood) {
-                binding.recordFood.setVisibility(View.VISIBLE);
+                boolean hasDesc = record.foodDesc != null && !record.foodDesc.isEmpty();
+                binding.recordFoodDesc.setVisibility(hasDesc ? View.VISIBLE : View.GONE);
+                if (hasDesc) {
+                    binding.recordFoodDesc.setText(record.foodDesc);
+                }
                 float xeGrams = Prefs.getXeGrams(context);
                 String grams = FormatUtils.formatNumber(record.foodCarbs);
                 String xe = FormatUtils.formatNumber(record.foodCarbs / xeGrams);
-                String text;
-                if (record.foodDesc != null && !record.foodDesc.isEmpty()) {
-                    text = record.foodDesc + " → "
-                            + context.getString(R.string.record_food_carbs_xe, grams, xe);
-                } else {
-                    text = context.getString(R.string.record_food_carbs_only, grams, xe);
-                }
-                binding.recordFood.setText(text);
-            } else {
-                binding.recordFood.setVisibility(View.GONE);
+                binding.recordFood.setText(context.getString(R.string.record_food_value, grams, xe));
             }
 
             if (hasInsulin) {
-                binding.recordInsulinRow.setVisibility(View.VISIBLE);
+                StringBuilder insulin = new StringBuilder();
                 if (record.insulinShort != null) {
-                    binding.recordInsulinShort.setVisibility(View.VISIBLE);
-                    binding.recordInsulinShort.setText(context.getString(R.string.record_insulin_short,
+                    insulin.append(context.getString(R.string.record_insulin_short,
                             FormatUtils.formatNumber(record.insulinShort)));
-                } else {
-                    binding.recordInsulinShort.setVisibility(View.GONE);
                 }
                 if (record.insulinLong != null) {
-                    binding.recordInsulinLong.setVisibility(View.VISIBLE);
-                    binding.recordInsulinLong.setText(context.getString(R.string.record_insulin_long,
+                    if (insulin.length() > 0) {
+                        insulin.append(" · ");
+                    }
+                    insulin.append(context.getString(R.string.record_insulin_long,
                             FormatUtils.formatNumber(record.insulinLong)));
-                } else {
-                    binding.recordInsulinLong.setVisibility(View.GONE);
                 }
-            } else {
-                binding.recordInsulinRow.setVisibility(View.GONE);
+                binding.recordInsulin.setText(insulin.toString());
             }
 
             binding.recordCard.setOnClickListener(v -> listener.onRecordClick(record));
