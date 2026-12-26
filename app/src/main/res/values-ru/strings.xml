@@ -57,6 +57,11 @@
     <string name="food_total">Итого</string>
     <string name="food_xe_label">Хлебные единицы</string>
     <string name="food_carbs_label">Углеводы, г</string>
+    <string name="food_fats_proteins">Жиры и белки</string>
+    <string name="food_optional">необязательно</string>
+    <string name="collapse">Свернуть</string>
+    <string name="food_fat_label">Жиры, г</string>
+    <string name="food_protein_label">Белки, г</string>
     <string name="food_approx_carbs">≈ %1$s г углеводов</string>
     <string name="food_approx_xe">≈ %1$s ХЕ</string>
     <string name="xe_hint">1 ХЕ = %1$s г (изменить в настройках)</string>
