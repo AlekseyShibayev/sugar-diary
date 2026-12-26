@@ -214,7 +214,7 @@
 <header class="topbar">
   <div>
     <h1>Sugar Diary — дневник v2: сахар · еда · инсулин</h1>
-    <div class="hint">Учитывает: можно ввести только сахар; можно только еду/инсулин; инсулин короткий и длинный; еда — ХЕ/углеводы/калькулятор/шаблоны.</div>
+    <div class="hint">Учитывает: можно ввести только сахар; можно только еду/инсулин; инсулин короткий и длинный; еда — углеводы/калькулятор/шаблоны.</div>
   </div>
   <div class="toolbar">
     <span class="counter">Выбрано: <b id="count">0</b></span>
@@ -223,7 +223,7 @@
 </header>
 
 <main class="wrap">
-  <p class="intro">В записи три независимых блока: <b>сахар</b>, <b>еда</b>, <b>инсулин</b> (короткий и длинный). Можно заполнить любой один или несколько; «Сохранить» активна, если заполнен хотя бы один блок. Для примера расчёта 1 ХЕ = 12 г углеводов (нужно подтвердить).</p>
+  <p class="intro">В записи три независимых блока: <b>сахар</b>, <b>еда</b>, <b>инсулин</b> (короткий и длинный). Можно заполнить любой один или несколько; «Сохранить» активна, если заполнен хотя бы один блок.</p>
 
   <h2 class="section-title"><span>1.</span> Новая запись — три независимых блока</h2>
   <section class="grid">
@@ -254,17 +254,17 @@
 
               <div class="block">
                 <div class="block-head"><span class="btitle">Еда</span><span class="opt">необязательно</span></div>
-                <div class="seg"><span>ХЕ</span><span>Углеводы</span><span class="on">Калькулятор</span></div>
+                <div class="seg"><span>Углеводы</span><span class="on">Калькулятор</span></div>
                 <div class="prod">
                   <div class="pmain">
                     <div class="pname">Гречка, сухая</div>
                     <div class="pcalc">61 г × 71 г углеводов / 100 г</div>
                   </div>
-                  <div class="pres">43,3 г<small>≈ 3,6 ХЕ</small></div>
+                  <div class="pres">43,3 г</div>
                   <div class="px">×</div>
                 </div>
                 <div class="add-prod"><span class="rp">+</span> Добавить продукт</div>
-                <div class="total-row"><span>Итого</span><b>43,3 г · 3,6 ХЕ</b></div>
+                <div class="total-row"><span>Итого</span><b>43,3 г</b></div>
               </div>
 
               <div class="block">
@@ -287,14 +287,14 @@
           </div>
         </div>
       </div>
-      <p class="note"><b>Как работает:</b> пустые блоки не мешают сохранить запись. Три режима еды переключаются сегментом: «ХЕ», «Углеводы» или «Калькулятор». Короткий и длинный инсулин вводятся отдельно, шаг 0,5 ед.</p>
+      <p class="note"><b>Как работает:</b> пустые блоки не мешают сохранить запись. Два режима еды переключаются сегментом: «Углеводы» или «Калькулятор». Короткий и длинный инсулин вводятся отдельно, шаг 0,5 ед.</p>
     </article>
 
-    <article class="card" data-id="V2" data-title="Простой ввод еды: ХЕ или углеводы">
+    <article class="card" data-id="V2" data-title="Простой ввод еды: углеводы">
       <div class="card-head">
         <input type="checkbox" aria-label="Выбрать V2">
         <span class="id-badge">V2</span>
-        <h3 class="card-title">Еда без калькулятора: просто ХЕ или углеводы</h3>
+        <h3 class="card-title">Еда без калькулятора: просто углеводы</h3>
         <span class="tag alt">второй режим</span>
       </div>
       <div class="phones">
@@ -316,9 +316,9 @@
 
               <div class="block">
                 <div class="block-head"><span class="btitle">Еда</span><span class="opt">необязательно</span></div>
-                <div class="seg"><span class="on">ХЕ</span><span>Углеводы</span><span>Калькулятор</span></div>
-                <div class="field focus"><span class="val">3.6</span><span class="unit">ХЕ</span></div>
-                <div class="total-row"><span>Это примерно</span><b>43 г углеводов</b></div>
+                <div class="seg"><span class="on">Углеводы</span><span>Калькулятор</span></div>
+                <div class="field focus"><span class="val">43</span><span class="unit">г углеводов</span></div>
+                <div class="total-row"><span>Итого</span><b>43 г углеводов</b></div>
               </div>
 
               <div class="block">
@@ -344,12 +344,12 @@
       <div class="strip">
         <span class="strip-title">Переключение</span>
         <div class="mini-panel" style="max-width:280px;">
-          <div class="seg" style="margin-bottom:6px;"><span>ХЕ</span><span class="on">Углеводы</span><span>Калькулятор</span></div>
+          <div class="seg" style="margin-bottom:6px;"><span class="on">Углеводы</span><span>Калькулятор</span></div>
           <div class="field"><span class="val">43</span><span class="unit">г углеводов</span></div>
-          <div class="total-row"><span>Это примерно</span><b>3,6 ХЕ</b></div>
+          <div class="total-row"><span>Итого</span><b>43 г углеводов</b></div>
         </div>
       </div>
-      <p class="note"><b>Как работает:</b> когда состав блюда считать не хочется или нет шаблона — вводится сразу ХЕ или граммы углеводов; приложение показывает пересчёт в соседнюю единицу.</p>
+      <p class="note"><b>Как работает:</b> когда состав блюда считать не хочется или нет шаблона — вводится сразу количество углеводов в граммах.</p>
     </article>
 
   </section>
@@ -397,7 +397,6 @@
               <div class="result-card">
                 <div class="rformula">61 × 71 ÷ 100</div>
                 <div class="rbig">43,3 г углеводов</div>
-                <div class="rsub">≈ 3,6 ХЕ · 1 ХЕ = 12 г</div>
               </div>
 
               <div class="check-row"><span class="check-box on">✓</span> Сохранить «Гречка, сухая» в шаблоны</div>
@@ -437,12 +436,12 @@
                   <span class="pill long">длинный 10 ед.</span>
                 </div>
                 <div class="ec-sugar">6.2<small>ммоль/л</small></div>
-                <div class="ec-food"><b>Гречка, сухая 61 г</b> → <span class="carbs">43,3 г · 3,6 ХЕ</span></div>
+                <div class="ec-food"><b>Гречка, сухая 61 г</b> → <span class="carbs">43,3 г углеводов</span></div>
               </div>
 
               <div class="entry-card">
                 <div class="ec-top"><span class="ec-time">11:05</span></div>
-                <div class="ec-standalone">Яблоко, 150 г<span>15,9 г углеводов · 1,3 ХЕ</span></div>
+                <div class="ec-standalone">Яблоко, 150 г<span>15,9 г углеводов</span></div>
               </div>
 
               <div class="entry-card">
@@ -490,7 +489,7 @@
                   <div class="dl">Еда</div>
                   <div class="dv">
                     Гречка, сухая — 61 г
-                    <small>43,3 г углеводов · 3,6 ХЕ</small>
+                    <small>43,3 г углеводов</small>
                   </div>
                 </div>
                 <div class="detail-row">
@@ -526,7 +525,7 @@
     </div>
   </section>
 
-  <footer>Sugar Diary · дневник v2 · 1 ХЕ = 12 г углеводов в примерах (обсудить)</footer>
+  <footer>Sugar Diary · дневник v2</footer>
 </main>
 
 <script>

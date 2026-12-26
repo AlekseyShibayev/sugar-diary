@@ -229,7 +229,7 @@
 <header class="topbar">
   <div>
     <h1>Sugar Diary — дневник v3: отдельные виды ввода</h1>
-    <div class="hint">«+» → выбор вида записи: Сахар / Еда / Инсулин. 1 ХЕ = 12 г по умолчанию, меняется в настройках.</div>
+    <div class="hint">«+» → выбор вида записи: Сахар / Еда / Инсулин.</div>
   </div>
   <div class="toolbar">
     <span class="counter">Выбрано: <b id="count">0</b></span>
@@ -272,7 +272,7 @@
               </div>
               <div class="opt">
                 <div class="oic food"><svg class="ic" style="width:19px;height:19px;"><use href="#i-food"/></svg></div>
-                <div class="ot"><b>Еда</b><span>ХЕ, углеводы или калькулятор</span></div>
+                <div class="ot"><b>Еда</b><span>Углеводы или калькулятор</span></div>
                 <span class="chev">›</span>
               </div>
               <div class="opt">
@@ -400,16 +400,16 @@
       <p class="note"><b>Как работает:</b> короткий и длинный инсулин — отдельные поля со своими подписями; в дневнике они показываются разными бейджами. Можно сохранить запись только с длинным инсулином.</p>
     </article>
 
-    <article class="card" data-id="W4" data-title="Ввод еды — простой режим: ХЕ или углеводы">
+    <article class="card" data-id="W4" data-title="Ввод еды — простой режим: углеводы">
       <div class="card-head">
         <input type="checkbox" aria-label="Выбрать W4">
         <span class="id-badge">W4</span>
-        <h3 class="card-title">Еда: простой ввод ХЕ или углеводов</h3>
+        <h3 class="card-title">Еда: простой ввод углеводов</h3>
         <span class="tag alt">режим еды</span>
       </div>
       <div class="phones">
         <div class="pane">
-          <span class="pane-label after">Ввод еды — ХЕ</span>
+          <span class="pane-label after">Ввод еды — углеводы</span>
           <div class="phone">
             <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
             <div class="screen">
@@ -420,15 +420,12 @@
               <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
 
               <div class="seg">
-                <span>Калькулятор</span><span class="on">ХЕ</span><span>Углеводы</span>
+                <span>Калькулятор</span><span class="on">Углеводы</span>
               </div>
 
-              <div class="flabel">Хлебные единицы</div>
-              <div class="field focus" style="padding:13px 12px;"><span class="val" style="font-size:28px;">3.6</span><span class="unit" style="font-size:11px;">ХЕ</span></div>
-              <div class="helper" style="margin-top:8px;">≈ 43 г углеводов. 1 ХЕ = 12 г — изменить можно в настройках.</div>
-
-              <div class="flabel">Или введите углеводы</div>
-              <div class="field"><span class="val small">43</span><span class="unit">г углеводов ≈ 3,6 ХЕ</span></div>
+              <div class="flabel">Углеводы</div>
+              <div class="field focus" style="padding:13px 12px;"><span class="val" style="font-size:28px;">43</span><span class="unit" style="font-size:11px;">г</span></div>
+              <div class="helper" style="margin-top:8px;">Введите количество углеводов в граммах.</div>
 
               <div style="flex:1"></div>
               <div class="save-btn">Сохранить</div>
@@ -436,7 +433,7 @@
           </div>
         </div>
       </div>
-      <p class="note"><b>Как работает:</b> если считать продукты не хочется — переключаетесь на «ХЕ» или «Углеводы» и вводите одно число. Второе значение пересчитывается автоматически.</p>
+      <p class="note"><b>Как работает:</b> если считать продукты не хочется — переключаетесь на «Углеводы» и вводите одно число.</p>
     </article>
 
   </section>
@@ -463,7 +460,7 @@
               </div>
               <div class="time-chip"><span>Сейчас · 14:32</span><b>Изменить</b></div>
               <div class="seg">
-                <span class="on">Калькулятор</span><span>ХЕ</span><span>Углеводы</span>
+                <span class="on">Калькулятор</span><span>Углеводы</span>
               </div>
 
               <div class="block">
@@ -472,11 +469,11 @@
                     <div class="pname">Гречка, сухая</div>
                     <div class="pcalc">61 г × 71 г / 100 г</div>
                   </div>
-                  <div class="pres">43,3 г<small>3,6 ХЕ</small></div>
+                  <div class="pres">43,3 г</div>
                   <div class="px">×</div>
                 </div>
                 <div class="add-prod"><span class="rp">+</span> Добавить продукт</div>
-                <div class="total-row"><span>Итого в записи</span><b>43,3 г · 3,6 ХЕ</b></div>
+                <div class="total-row"><span>Итого в записи</span><b>43,3 г</b></div>
               </div>
               <div class="helper" style="margin-top:8px;">Можно добавить несколько продуктов — итог суммируется.</div>
               <div style="flex:1"></div>
@@ -510,7 +507,6 @@
               <div class="result-card">
                 <div class="rformula">61 × 71 ÷ 100</div>
                 <div class="rbig">43,3 г углеводов</div>
-                <div class="rsub">≈ 3,6 ХЕ · 1 ХЕ = 12 г</div>
               </div>
 
               <div class="check-row"><span class="check-box on">✓</span> Сохранить «Гречка, сухая» в шаблоны</div>
@@ -520,12 +516,12 @@
           </div>
         </div>
       </div>
-      <p class="note"><b>Как работает:</b> «+» открывает экран продукта; можно выбрать шаблон и указать только вес, либо ввести продукт и углеводы на 100 г вручную. Итог по всем продуктам сразу переводится в ХЕ.</p>
+      <p class="note"><b>Как работает:</b> «+» открывает экран продукта; можно выбрать шаблон и указать только вес, либо ввести продукт и углеводы на 100 г вручную. Итог по всем продуктам суммируется.</p>
     </article>
 
   </section>
 
-  <h2 class="section-title"><span>4.</span> Дневник и настройка ХЕ</h2>
+  <h2 class="section-title"><span>4.</span> Дневник</h2>
   <section class="grid">
 
     <article class="card" data-id="W6" data-title="Дневник: общая лента сахара, еды и инсулина">
@@ -555,12 +551,12 @@
 
               <div class="entry-card">
                 <div class="ec-top"><span class="ec-time">11:05</span><span class="tchip food"><svg class="ic" style="width:9px;height:9px;"><use href="#i-food"/></svg> Еда</span></div>
-                <div class="ec-food"><b>Яблоко, 150 г</b> → <span class="carbs">15,9 г · 1,3 ХЕ</span></div>
+                <div class="ec-food"><b>Яблоко, 150 г</b> → <span class="carbs">15,9 г углеводов</span></div>
               </div>
 
               <div class="entry-card">
                 <div class="ec-top"><span class="ec-time">14:32</span><span class="tchip food"><svg class="ic" style="width:9px;height:9px;"><use href="#i-food"/></svg> Еда</span></div>
-                <div class="ec-food"><b>Гречка, сухая 61 г</b> → <span class="carbs">43,3 г · 3,6 ХЕ</span></div>
+                <div class="ec-food"><b>Гречка, сухая 61 г</b> → <span class="carbs">43,3 г углеводов</span></div>
               </div>
 
               <div class="entry-card">
@@ -577,62 +573,9 @@
           </div>
         </div>
       </div>
-      <p class="note"><b>Как работает:</b> каждая запись — один тип показания, поэтому её легко узнать в ленте. Сахар показывается крупно, еда — продуктами и итогом ХЕ/углеводов, инсулин — бейджами «короткий» и «длинный».</p>
+      <p class="note"><b>Как работает:</b> каждая запись — один тип показания, поэтому её легко узнать в ленте. Сахар показывается крупно, еда — продуктами и итогом углеводов, инсулин — бейджами «короткий» и «длинный».</p>
     </article>
 
-    <article class="card" data-id="W7" data-title="Настройка ХЕ: по умолчанию 12 г, можно изменить">
-      <div class="card-head">
-        <input type="checkbox" aria-label="Выбрать W7">
-        <span class="id-badge">W7</span>
-        <h3 class="card-title">Настройки: 1 ХЕ = 12 г по умолчанию, можно переопределить</h3>
-        <span class="tag rec">рекомендуем</span>
-      </div>
-      <div class="phones">
-        <div class="pane">
-          <span class="pane-label after">Настройки</span>
-          <div class="phone">
-            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
-            <div class="screen">
-              <div class="hrow">
-                <div class="icbtn"><svg class="ic" style="width:14px;height:14px;"><use href="#i-back"/></svg></div>
-                <span class="htitle">Настройки</span>
-              </div>
-
-              <div class="group-cap">Питание</div>
-              <div class="group-card">
-                <div class="opt-row highlight">
-                  <div>1 ХЕ = 12 г углеводов<span class="sub">По умолчанию · используется в калькуляторе</span></div>
-                  <span class="chev">›</span>
-                </div>
-              </div>
-
-              <div class="group-cap">Язык интерфейса</div>
-              <div class="group-card">
-                <div class="opt-row">Русский</div>
-                <div class="opt-row">English</div>
-              </div>
-
-              <div class="group-cap">Данные</div>
-              <div class="group-card">
-                <div class="opt-row">Экспорт / Импорт <span class="chev">›</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="strip">
-        <span class="strip-title">Изменение значения</span>
-        <div class="dialog-mock">
-          <div class="dt">Граммов углеводов в 1 ХЕ</div>
-          <div style="border:1.5px solid #00897b;border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-            <span style="font-size:14px;font-weight:800;">12</span><span style="color:#6d8085;font-size:9px;">г</span>
-          </div>
-          <div style="font-size:8px;color:#6d8085;margin-top:4px;">По умолчанию 12 г. Применяется к новым записям и пересчёту ХЕ.</div>
-          <div class="dbtns"><span class="muted">Отмена</span><span>Сохранить</span></div>
-        </div>
-      </div>
-      <p class="note"><b>Как работает:</b> значение по умолчанию 12 г; в настройках можно изменить. Калькулятор еды и пересчёт ХЕ ↔ углеводы используют это значение.</p>
-    </article>
 
   </section>
 
@@ -646,7 +589,7 @@
     </div>
   </section>
 
-  <footer>Sugar Diary · дневник v3 · 1 ХЕ = 12 г по умолчанию, настраивается</footer>
+  <footer>Sugar Diary · дневник v3</footer>
 </main>
 
 <script>

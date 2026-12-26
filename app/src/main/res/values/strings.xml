@@ -15,7 +15,7 @@
     <string name="quick_sugar">Sugar</string>
     <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
     <string name="quick_food">Food</string>
-    <string name="quick_food_sub">Bread units, carbs or calculator</string>
+    <string name="quick_food_sub">Carbs or calculator</string>
     <string name="quick_insulin">Insulin</string>
     <string name="quick_insulin_sub">Short and long-acting, units</string>
 
@@ -33,12 +33,6 @@
     <string name="version_label">Version 0.1.0</string>
     <string name="data_local_only">Data is stored only on this device</string>
     <string name="language_changed">Language changed: %1$s</string>
-    <string name="nutrition_section">Nutrition</string>
-    <string name="xe_setting_title">1 BU = %1$s g carbs</string>
-    <string name="xe_setting_sub">Default 12 g · used in food calculator</string>
-    <string name="xe_dialog_title">Grams of carbs in 1 BU</string>
-    <string name="xe_dialog_hint">From 1 to 100</string>
-    <string name="xe_error_range">Enter a value from 1 to 100</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
@@ -54,20 +48,15 @@
     <string name="sugar_unit">mmol/L</string>
     <string name="sugar_error_range">Enter a value from 0.5 to 35</string>
     <string name="food_mode_calculator">Calculator</string>
-    <string name="food_mode_xe">BU</string>
     <string name="food_mode_carbs">Carbs</string>
     <string name="food_add_product">Add product</string>
     <string name="food_total">Total</string>
-    <string name="food_xe_label">Bread units</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
     <string name="food_fats_proteins">Fats and proteins</string>
     <string name="food_optional">optional</string>
     <string name="collapse">Collapse</string>
     <string name="food_fat_label">Fats, g</string>
     <string name="food_protein_label">Proteins, g</string>
-    <string name="food_approx_carbs">≈ %1$s g carbs</string>
-    <string name="food_approx_xe">≈ %1$s BU</string>
-    <string name="xe_hint">1 BU = %1$s g (change in Settings)</string>
     <string name="food_error">Enter a value greater than 0</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>
@@ -95,7 +84,6 @@
     <string name="product_carbs_per_100">Carbs per 100 g</string>
     <string name="product_result_formula">%1$s × %2$s ÷ 100</string>
     <string name="product_result_carbs">%1$s g carbs</string>
-    <string name="product_result_xe">≈ %1$s BU · 1 BU = %2$s g</string>
     <string name="product_save_template">Save “%1$s” to templates</string>
     <string name="product_add">Add to food</string>
     <string name="product_name_required">Enter product name</string>
@@ -109,7 +97,7 @@
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
-    <string name="record_food_value">%1$s g carbs · %2$s BU</string>
+    <string name="record_food_value">%1$s g carbs</string>
     <string name="record_insulin_short">short-acting %1$s units</string>
     <string name="record_insulin_long">long-acting %1$s units</string>
     <string name="record_sugar_value">%1$s mmol/L</string>

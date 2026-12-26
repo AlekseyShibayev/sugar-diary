@@ -4,8 +4,6 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -44,7 +42,6 @@ public class EntryActivity extends BaseActivity {
     private DiaryRepository repository;
     private ActivityResultLauncher<Intent> productLauncher;
 
-    private float xeGrams;
     private long editId = -1;
     private EntryRecord editing;
     private static final String STATE_TIMESTAMP = "selected_timestamp";
@@ -64,7 +61,6 @@ public class EntryActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         repository = new DiaryRepository(this);
-        xeGrams = Prefs.getXeGrams(this);
         selectedTimestamp = System.currentTimeMillis();
 
         productLauncher = registerForActivityResult(
@@ -133,9 +129,7 @@ public class EntryActivity extends BaseActivity {
         binding.removeFood.setOnClickListener(v -> {
             products.clear();
             renderProducts();
-            binding.xeInput.setText("");
             binding.carbsInput.setText("");
-            binding.xeInputLayout.setError(null);
             binding.carbsInputLayout.setError(null);
             binding.foodBlock.setVisibility(View.GONE);
         });
@@ -157,30 +151,10 @@ public class EntryActivity extends BaseActivity {
             }
             if (checkedId == R.id.foodModeCalculator) {
                 setFoodMode("calc");
-            } else if (checkedId == R.id.foodModeXe) {
-                setFoodMode("xe");
             } else if (checkedId == R.id.foodModeCarbs) {
                 setFoodMode("carbs");
             }
         });
-
-        TextWatcher conversionWatcher = new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                updateFoodConversions();
-            }
-        };
-        binding.xeInput.addTextChangedListener(conversionWatcher);
-        binding.carbsInput.addTextChangedListener(conversionWatcher);
-        binding.xeHintText.setText(getString(R.string.xe_hint, FormatUtils.formatNumber(xeGrams)));
     }
 
     private void populate() {
@@ -198,19 +172,16 @@ public class EntryActivity extends BaseActivity {
             }
             if (editing.foodCarbs != null) {
                 binding.foodBlock.setVisibility(View.VISIBLE);
-                String mode = editing.foodMode != null ? editing.foodMode : "carbs";
+                String mode = "calc".equals(editing.foodMode) ? "calc" : "carbs";
                 checkFoodModeButton(mode);
                 if ("calc".equals(mode)) {
                     products.clear();
                     parseProducts(editing.foodItems);
                     renderProducts();
-                } else if ("xe".equals(mode)) {
-                    binding.xeInput.setText(FormatUtils.formatNumber(editing.foodCarbs / xeGrams));
                 } else {
                     binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
                 }
                 setFoodMode(mode);
-                updateFoodConversions();
             }
             if (editing.insulinShort != null || editing.insulinLong != null) {
                 binding.insulinBlock.setVisibility(View.VISIBLE);
@@ -279,9 +250,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void checkFoodModeButton(String mode) {
-        if ("xe".equals(mode)) {
-            binding.foodModeGroup.check(R.id.foodModeXe);
-        } else if ("carbs".equals(mode)) {
+        if ("carbs".equals(mode)) {
             binding.foodModeGroup.check(R.id.foodModeCarbs);
         } else {
             binding.foodModeGroup.check(R.id.foodModeCalculator);
@@ -291,9 +260,6 @@ public class EntryActivity extends BaseActivity {
     private void setFoodMode(String mode) {
         foodMode = mode;
         binding.calculatorSection.setVisibility("calc".equals(mode) ? View.VISIBLE : View.GONE);
-        binding.xeSection.setVisibility("xe".equals(mode) ? View.VISIBLE : View.GONE);
-        binding.carbsSection.setVisibility("carbs".equals(mode) ? View.VISIBLE : View.GONE);
-        updateFoodConversions();
     }
 
     private void showDateTimePicker() {
@@ -404,8 +370,7 @@ public class EntryActivity extends BaseActivity {
             textColumn.addView(calc);
 
             TextView result = new TextView(this);
-            result.setText(FormatUtils.formatNumber(itemCarbs) + " " + grams + "\n"
-                    + FormatUtils.formatNumber(itemCarbs / xeGrams) + " " + getString(R.string.food_mode_xe));
+            result.setText(FormatUtils.formatNumber(itemCarbs) + " " + grams);
             result.setTextSize(12);
             result.setGravity(Gravity.END);
             result.setTextColor(MaterialColors.getColor(binding.productsContainer,
@@ -434,35 +399,12 @@ public class EntryActivity extends BaseActivity {
             binding.foodTotalText.setText(getString(R.string.food_total) + ": —");
         } else {
             binding.foodTotalText.setText(getString(R.string.food_total) + ": "
-                    + FormatUtils.formatNumber(total) + " " + gramsLabel + " · "
-                    + FormatUtils.formatNumber(total / xeGrams) + " " + getString(R.string.food_mode_xe));
-        }
-    }
-
-    private void updateFoodConversions() {
-        if (binding.xeSection.getVisibility() == View.VISIBLE) {
-            Double xe = FormatUtils.parseNumber(textOf(binding.xeInput));
-            if (xe != null && xe > 0) {
-                binding.xeConversionText.setText(getString(R.string.food_approx_carbs,
-                        FormatUtils.formatNumber(xe * xeGrams)));
-            } else {
-                binding.xeConversionText.setText("");
-            }
-        }
-        if (binding.carbsSection.getVisibility() == View.VISIBLE) {
-            Double carbs = FormatUtils.parseNumber(textOf(binding.carbsInput));
-            if (carbs != null && carbs >= 0) {
-                binding.carbsConversionText.setText(getString(R.string.food_approx_xe,
-                        FormatUtils.formatNumber(carbs / xeGrams)));
-            } else {
-                binding.carbsConversionText.setText("");
-            }
+                    + FormatUtils.formatNumber(total) + " " + gramsLabel);
         }
     }
 
     private void save() {
         binding.sugarInputLayout.setError(null);
-        binding.xeInputLayout.setError(null);
         binding.carbsInputLayout.setError(null);
         binding.insulinShortLayout.setError(null);
         binding.insulinLongLayout.setError(null);
@@ -508,18 +450,6 @@ public class EntryActivity extends BaseActivity {
                     foodDesc = desc.toString();
                     savedFoodMode = "calc";
                     foodItemsJson = items.toString();
-                }
-            } else if ("xe".equals(foodMode)) {
-                String raw = textOf(binding.xeInput).trim();
-                if (!raw.isEmpty()) {
-                    Double parsed = FormatUtils.parseNumber(raw);
-                    if (parsed == null || parsed <= 0) {
-                        binding.xeInputLayout.setError(getString(R.string.food_error));
-                        valid = false;
-                    } else {
-                        foodCarbs = parsed * xeGrams;
-                        savedFoodMode = "xe";
-                    }
                 }
             } else {
                 String raw = textOf(binding.carbsInput).trim();

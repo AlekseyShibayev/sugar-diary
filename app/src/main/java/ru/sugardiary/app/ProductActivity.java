@@ -90,18 +90,13 @@ public class ProductActivity extends BaseActivity {
         if (weight == null || carbsPer100 == null || weight <= 0 || carbsPer100 < 0) {
             binding.resultFormula.setText("");
             binding.resultCarbs.setText("—");
-            binding.resultXe.setText("");
             return;
         }
         double totalCarbs = weight * carbsPer100 / 100.0;
-        float xeGrams = Prefs.getXeGrams(this);
         binding.resultFormula.setText(getString(R.string.product_result_formula,
                 FormatUtils.formatNumber(weight), FormatUtils.formatNumber(carbsPer100)));
         binding.resultCarbs.setText(getString(R.string.product_result_carbs,
                 FormatUtils.formatNumber(totalCarbs)));
-        binding.resultXe.setText(getString(R.string.product_result_xe,
-                FormatUtils.formatNumber(totalCarbs / xeGrams),
-                FormatUtils.formatNumber(xeGrams)));
     }
 
     private void addProduct() {

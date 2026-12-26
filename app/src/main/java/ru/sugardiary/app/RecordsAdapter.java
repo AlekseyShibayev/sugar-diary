@@ -131,10 +131,8 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (hasDesc) {
                     binding.recordFoodDesc.setText(record.foodDesc);
                 }
-                float xeGrams = Prefs.getXeGrams(context);
                 String grams = FormatUtils.formatNumber(record.foodCarbs);
-                String xe = FormatUtils.formatNumber(record.foodCarbs / xeGrams);
-                binding.recordFood.setText(context.getString(R.string.record_food_value, grams, xe));
+                binding.recordFood.setText(context.getString(R.string.record_food_value, grams));
             }
 
             if (hasInsulin) {
