@@ -1,0 +1,10 @@
+<resources>
+    <string name="records">Записи</string>
+    <string name="settings">Настройки</string>
+    <string name="export_import">Экспорт / Импорт</string>
+    <string name="language">Язык</string>
+    <string name="coming_soon">Скоро</string>
+    <string name="back">Назад</string>
+    <string name="menu">Меню</string>
+    <string name="add_entry">Добавить запись</string>
+</resources>
