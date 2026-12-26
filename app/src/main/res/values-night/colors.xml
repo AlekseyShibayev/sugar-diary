@@ -15,8 +15,17 @@
     <color name="color_surface_variant">#3F4948</color>
     <color name="color_on_surface_variant">#BEC9C7</color>
     <color name="color_outline">#899391</color>
+    <color name="color_outline_variant">#3F4948</color>
     <color name="color_error">#FFB4AB</color>
     <color name="color_on_error">#690005</color>
     <color name="color_error_container">#93000A</color>
     <color name="color_on_error_container">#FFDAD6</color>
+
+    <!-- Indicator semantic accents, dark theme -->
+    <color name="sugar_fg">#7FD8CC</color>
+    <color name="sugar_bg">#153F3A</color>
+    <color name="food_fg">#F0C36E</color>
+    <color name="food_bg">#45330F</color>
+    <color name="insulin_fg">#9FCBEA</color>
+    <color name="insulin_bg">#1B364B</color>
 </resources>

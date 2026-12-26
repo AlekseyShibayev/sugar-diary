@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="12dp"
         android:text="@string/add_to_entry"
         android:textColor="?attr/colorOnSurface"
         android:textSize="16sp"
@@ -35,31 +35,33 @@
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="14dp"
+        app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutline"
+        app:strokeColor="?attr/colorOutlineVariant"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
             <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_sugar"
                 android:contentDescription="@null"
-                android:padding="9dp"
+                android:padding="8dp"
                 android:src="@drawable/ic_drop"
-                app:tint="#00695C" />
+                app:tint="@color/sugar_fg" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -68,17 +70,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_sugar"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/optSugarSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
+                    android:layout_marginTop="2dp"
                     android:text="@string/quick_sugar_sub"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <TextView
@@ -98,7 +100,7 @@
                 android:importantForAccessibility="no"
                 android:text="›"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="20sp" />
+                android:textSize="22sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -111,31 +113,33 @@
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="14dp"
+        app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutline"
+        app:strokeColor="?attr/colorOutlineVariant"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
             <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_food"
                 android:contentDescription="@null"
-                android:padding="9dp"
+                android:padding="8dp"
                 android:src="@drawable/ic_food"
-                app:tint="#8A5A00" />
+                app:tint="@color/food_fg" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -144,17 +148,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_food"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/optFoodSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
+                    android:layout_marginTop="2dp"
                     android:text="@string/quick_food_sub"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <TextView
@@ -174,7 +178,7 @@
                 android:importantForAccessibility="no"
                 android:text="›"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="20sp" />
+                android:textSize="22sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -182,36 +186,38 @@
         android:id="@+id/optInsulin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="8dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         app:cardBackgroundColor="?attr/colorSurface"
-        app:cardCornerRadius="14dp"
+        app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutline"
+        app:strokeColor="?attr/colorOutlineVariant"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
             <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_insulin"
                 android:contentDescription="@null"
-                android:padding="9dp"
+                android:padding="8dp"
                 android:src="@drawable/ic_syringe"
-                app:tint="#245F85" />
+                app:tint="@color/insulin_fg" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -220,17 +226,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_insulin"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/optInsulinSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
+                    android:layout_marginTop="2dp"
                     android:text="@string/quick_insulin_sub"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <TextView
@@ -250,21 +256,14 @@
                 android:importantForAccessibility="no"
                 android:text="›"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="20sp" />
+                android:textSize="22sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <TextView
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/cancelButton"
+        style="@style/Widget.SugarDiary.Button.Tertiary"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:paddingVertical="12dp"
-        android:text="@string/action_cancel"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:layout_height="48dp"
+        android:text="@string/action_cancel" />
 </LinearLayout>
