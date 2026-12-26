@@ -102,11 +102,7 @@
     <string name="records_choose">Что добавить?</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
-    <string name="records_type_sugar">Сахар</string>
-    <string name="records_type_food">Еда</string>
-    <string name="records_type_insulin">Инсулин</string>
-    <string name="record_food_carbs_xe">%1$s г · %2$s ХЕ</string>
-    <string name="record_food_carbs_only">%1$s г углеводов · %2$s ХЕ</string>
+    <string name="record_food_value">%1$s г углеводов · %2$s ХЕ</string>
     <string name="record_insulin_short">короткий %1$s ед.</string>
     <string name="record_insulin_long">длинный %1$s ед.</string>
     <string name="record_sugar_value">%1$s ммоль/л</string>

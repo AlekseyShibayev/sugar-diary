@@ -105,13 +105,9 @@
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
-    <string name="records_type_sugar">Sugar</string>
-    <string name="records_type_food">Food</string>
-    <string name="records_type_insulin">Insulin</string>
-    <string name="record_food_carbs_xe">%1$s g · %2$s BU</string>
-    <string name="record_food_carbs_only">%1$s g carbs · %2$s BU</string>
-    <string name="record_insulin_short">short %1$s u</string>
-    <string name="record_insulin_long">long %1$s u</string>
+    <string name="record_food_value">%1$s g carbs · %2$s BU</string>
+    <string name="record_insulin_short">short-acting %1$s units</string>
+    <string name="record_insulin_long">long-acting %1$s units</string>
     <string name="record_sugar_value">%1$s mmol/L</string>
     <string name="unit_g">g</string>
     <string name="delete_from_list">Delete</string>
