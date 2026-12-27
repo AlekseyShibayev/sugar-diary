@@ -26,6 +26,8 @@
     <!-- Settings -->
     <string name="language_interface">Язык интерфейса</string>
     <string name="data_section">Данные</string>
+    <string name="time_zone_title">Часовой пояс</string>
+    <string name="time_zone_dialog_title">Выберите часовой пояс</string>
     <string name="about_section">О приложении</string>
     <string name="version_label">Версия 0.1.0</string>
     <string name="data_local_only">Данные хранятся только на устройстве</string>
@@ -43,9 +45,9 @@
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
-    <string name="sugar_error_range">Введите значение от 0,5 до 35</string>
+    <string name="sugar_error_range">Введите значение от 0,5 до 35 с одним знаком после запятой</string>
     <string name="food_carbs_label">Углеводы, г</string>
-    <string name="food_error">Введите значение больше 0</string>
+    <string name="food_error">Введите целое число больше 0</string>
     <string name="insulin_label">Инсулин</string>
     <string name="insulin_short">Короткий</string>
     <string name="insulin_long">Длинный</string>
@@ -53,7 +55,7 @@
     <string name="insulin_long_label">Длинный</string>
     <string name="insulin_unit">ед.</string>
     <string name="insulin_placeholder">—</string>
-    <string name="insulin_error_range">Введите значение от 0 до 100</string>
+    <string name="insulin_error_range">Введите целое число от 1 до 100</string>
     <string name="entry_error_empty">Добавьте хотя бы одно значение</string>
     <string name="save">Сохранить</string>
     <string name="delete_record">Удалить запись</string>
@@ -88,7 +90,8 @@
     <string name="export_action">Экспортировать</string>
     <string name="export_action_sub">Сохранить копию в файл</string>
     <string name="import_action">Импортировать</string>
-    <string name="import_action_sub">Заменить данные из файла</string>
+    <string name="import_action_sub">Будет добавлено позже</string>
+    <string name="import_todo">Импорт будет добавлен позже</string>
     <string name="protect_password">Защитить паролем (рекомендуется)</string>
     <string name="password">Пароль</string>
     <string name="password_repeat">Повторите пароль</string>

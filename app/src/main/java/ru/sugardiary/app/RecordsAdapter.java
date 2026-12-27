@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ItemDayHeaderBinding;
 import ru.sugardiary.app.databinding.ItemRecordBinding;
@@ -47,9 +48,16 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private final List<Row> rows = new ArrayList<>();
     private final OnRecordClickListener listener;
+    private TimeZone timeZone;
 
-    public RecordsAdapter(OnRecordClickListener listener) {
+    public RecordsAdapter(TimeZone timeZone, OnRecordClickListener listener) {
+        this.timeZone = timeZone;
         this.listener = listener;
+    }
+
+    public void setTimeZone(TimeZone timeZone) {
+        this.timeZone = timeZone;
+        notifyDataSetChanged();
     }
 
     public void submit(List<Row> newRows) {
@@ -110,6 +118,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         void bind(EntryRecord record) {
             android.content.Context context = binding.getRoot().getContext();
             SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+            timeFormat.setTimeZone(timeZone);
             binding.recordTime.setText(timeFormat.format(new Date(record.timestamp)));
 
             boolean hasSugar = record.hasSugar();

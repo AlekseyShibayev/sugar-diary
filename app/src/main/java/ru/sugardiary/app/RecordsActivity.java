@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivityRecordsBinding;
 
@@ -23,12 +24,14 @@ public class RecordsActivity extends BaseActivity {
     private ActivityRecordsBinding binding;
     private DiaryRepository repository;
     private RecordsAdapter adapter;
+    private TimeZone timeZone;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         repository = new DiaryRepository(this);
+        timeZone = TimeZone.getTimeZone(repository.getTimeZoneId());
         binding = ActivityRecordsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
@@ -37,7 +40,7 @@ public class RecordsActivity extends BaseActivity {
         binding.addButton.setOnClickListener(v -> showAddChooser());
         binding.emptyAddButton.setOnClickListener(v -> showAddChooser());
 
-        adapter = new RecordsAdapter(record -> {
+        adapter = new RecordsAdapter(timeZone, record -> {
             Intent intent = new Intent(this, EntryActivity.class);
             intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, record.id);
             startActivity(intent);
@@ -53,6 +56,11 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void loadEntries() {
+        TimeZone currentZone = TimeZone.getTimeZone(repository.getTimeZoneId());
+        if (!currentZone.getID().equals(timeZone.getID())) {
+            timeZone = currentZone;
+            adapter.setTimeZone(timeZone);
+        }
         List<EntryRecord> entries = repository.getAllEntries();
         if (entries.isEmpty()) {
             binding.recordsList.setVisibility(View.GONE);
@@ -87,25 +95,26 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private String dayKey(long timestamp) {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(timeZone);
         calendar.setTimeInMillis(timestamp);
         return calendar.get(Calendar.YEAR) + "-" + calendar.get(Calendar.DAY_OF_YEAR);
     }
 
     private String dayLabel(long timestamp) {
-        Calendar now = Calendar.getInstance();
-        Calendar target = Calendar.getInstance();
+        Calendar now = Calendar.getInstance(timeZone);
+        Calendar target = Calendar.getInstance(timeZone);
         target.setTimeInMillis(timestamp);
 
         if (sameDay(now, target)) {
             return getString(R.string.today);
         }
-        Calendar yesterday = Calendar.getInstance();
+        Calendar yesterday = Calendar.getInstance(timeZone);
         yesterday.add(Calendar.DAY_OF_YEAR, -1);
         if (sameDay(yesterday, target)) {
             return getString(R.string.yesterday);
         }
         SimpleDateFormat format = new SimpleDateFormat("d MMMM, EEEE", Locale.getDefault());
+        format.setTimeZone(timeZone);
         return format.format(new Date(timestamp));
     }
 

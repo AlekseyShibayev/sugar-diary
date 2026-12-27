@@ -7,9 +7,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivitySettingsBinding;
 
@@ -18,6 +21,7 @@ public class SettingsActivity extends BaseActivity {
     private static final String KEY_PENDING_LANGUAGE = "pending_language_name";
 
     private ActivitySettingsBinding binding;
+    private DiaryRepository repository;
     private String pendingLanguageName;
 
     @Override
@@ -29,9 +33,13 @@ public class SettingsActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
 
+        repository = new DiaryRepository(this);
+
         binding.backButton.setOnClickListener(v -> finish());
         binding.exportImportRow.setOnClickListener(v ->
                 startActivity(new Intent(this, ExportImportActivity.class)));
+        binding.timeZoneRow.setOnClickListener(v -> showTimeZoneDialog());
+        updateTimeZoneValue();
 
         String language = currentLanguage();
         binding.radioRussian.setChecked("ru".equals(language));
@@ -50,6 +58,27 @@ public class SettingsActivity extends BaseActivity {
                                 Snackbar.LENGTH_SHORT).show());
             }
         }
+    }
+
+    private void updateTimeZoneValue() {
+        binding.timeZoneValue.setText(repository.getTimeZoneId());
+    }
+
+    private void showTimeZoneDialog() {
+        String[] ids = TimeZone.getAvailableIDs();
+        Arrays.sort(ids);
+        String current = repository.getTimeZoneId();
+        int checked = Arrays.asList(ids).indexOf(current);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.time_zone_dialog_title)
+                .setSingleChoiceItems(ids, checked, (dialog, which) -> {
+                    repository.setTimeZoneId(ids[which]);
+                    updateTimeZoneValue();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void selectLanguage(String tag) {
@@ -77,5 +106,11 @@ public class SettingsActivity extends BaseActivity {
             }
         }
         return "ru".equalsIgnoreCase(Locale.getDefault().getLanguage()) ? "ru" : "en";
+    }
+
+    @Override
+    protected void onDestroy() {
+        repository.close();
+        super.onDestroy();
     }
 }

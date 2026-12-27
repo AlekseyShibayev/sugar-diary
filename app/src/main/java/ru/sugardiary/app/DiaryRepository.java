@@ -1,6 +1,9 @@
 package ru.sugardiary.app;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -8,65 +11,95 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TimeZone;
 
 /**
- * In-memory storage for diary entries.
- * The database schema will be designed later; for now data lives only
- * while the application process is alive.
+ * SQLite storage for diary entries and app settings.
  */
 public class DiaryRepository {
 
-    private static final List<EntryRecord> ENTRIES = new ArrayList<>();
-    private static long nextEntryId = 1;
+    public static final String DEFAULT_TIME_ZONE_ID = "Europe/Moscow";
+
+    private static final String TABLE_ENTRIES = "entries";
+    private static final String TABLE_SETTINGS = "app_settings";
+    private static final String KEY_TIME_ZONE_ID = "time_zone_id";
+
+    private static final String[] ENTRY_COLUMNS = {
+            "id",
+            "timestamp",
+            "sugar_tenths",
+            "food_carbs_g",
+            "insulin_short",
+            "insulin_long"
+    };
+
+    private final DiaryDatabaseHelper helper;
+    private final SQLiteDatabase db;
 
     public DiaryRepository(Context context) {
-        // In-memory store; context is kept in the signature for future storage implementations.
+        helper = new DiaryDatabaseHelper(context);
+        db = helper.getWritableDatabase();
     }
 
     public void close() {
-        // Nothing to close for in-memory storage.
+        helper.close();
     }
 
     public List<EntryRecord> getAllEntries() {
         List<EntryRecord> result = new ArrayList<>();
-        for (EntryRecord entry : ENTRIES) {
-            result.add(copy(entry));
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, null, null, null, null,
+                "timestamp DESC, id ASC")) {
+            while (cursor.moveToNext()) {
+                result.add(readEntry(cursor));
+            }
         }
-        result.sort((a, b) -> {
-            int byTime = Long.compare(b.timestamp, a.timestamp);
-            return byTime != 0 ? byTime : Long.compare(b.id, a.id);
-        });
         return result;
     }
 
     public EntryRecord getEntry(long id) {
-        for (EntryRecord entry : ENTRIES) {
-            if (entry.id == id) {
-                return copy(entry);
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, "id = ?",
+                new String[]{String.valueOf(id)}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                return readEntry(cursor);
             }
         }
         return null;
     }
 
     public long insertEntry(EntryRecord entry) {
-        EntryRecord stored = copy(entry);
-        stored.id = nextEntryId++;
-        ENTRIES.add(stored);
-        return stored.id;
+        validateEntry(entry);
+        return db.insertOrThrow(TABLE_ENTRIES, null, toValues(entry));
     }
 
     public int updateEntry(EntryRecord entry) {
-        for (int i = 0; i < ENTRIES.size(); i++) {
-            if (ENTRIES.get(i).id == entry.id) {
-                ENTRIES.set(i, copy(entry));
-                return 1;
-            }
-        }
-        return 0;
+        validateEntry(entry);
+        return db.update(TABLE_ENTRIES, toValues(entry), "id = ?",
+                new String[]{String.valueOf(entry.id)});
     }
 
     public void deleteEntry(long id) {
-        ENTRIES.removeIf(entry -> entry.id == id);
+        db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public String getTimeZoneId() {
+        try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
+                new String[]{KEY_TIME_ZONE_ID}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                String value = cursor.getString(0);
+                if (value != null && !value.isEmpty()) {
+                    return value;
+                }
+            }
+        }
+        return DEFAULT_TIME_ZONE_ID;
+    }
+
+    public void setTimeZoneId(String timeZoneId) {
+        TimeZone.getTimeZone(timeZoneId);
+        ContentValues values = new ContentValues();
+        values.put("key", KEY_TIME_ZONE_ID);
+        values.put("value", timeZoneId);
+        db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
     }
 
     public String exportPayload() throws JSONException {
@@ -85,51 +118,80 @@ public class DiaryRepository {
         return root.toString();
     }
 
-    public void importPayload(String payloadJson) throws JSONException {
-        JSONObject root = new JSONObject(payloadJson);
-        JSONArray entriesArray = root.optJSONArray("entries");
-        if (entriesArray == null) {
-            throw new JSONException("Missing entries");
-        }
-
-        List<EntryRecord> parsedEntries = new ArrayList<>();
-        for (int i = 0; i < entriesArray.length(); i++) {
-            JSONObject obj = entriesArray.getJSONObject(i);
-            if (!obj.has("timestamp")) {
-                throw new JSONException("Entry has no timestamp");
-            }
-            EntryRecord entry = new EntryRecord();
-            entry.timestamp = obj.getLong("timestamp");
-            entry.sugar = nullableDouble(obj, "sugar");
-            entry.foodCarbs = nullableDouble(obj, "food_carbs");
-            entry.insulinShort = nullableDouble(obj, "insulin_short");
-            entry.insulinLong = nullableDouble(obj, "insulin_long");
-            parsedEntries.add(entry);
-        }
-
-        ENTRIES.clear();
-        nextEntryId = 1;
-        for (EntryRecord entry : parsedEntries) {
-            entry.id = nextEntryId++;
-            ENTRIES.add(entry);
-        }
+    private EntryRecord readEntry(Cursor cursor) {
+        EntryRecord entry = new EntryRecord();
+        entry.id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
+        entry.timestamp = cursor.getLong(cursor.getColumnIndexOrThrow("timestamp"));
+        entry.sugar = readNullableDouble(cursor, "sugar_tenths", 10.0);
+        entry.foodCarbs = readNullableDouble(cursor, "food_carbs_g", 1.0);
+        entry.insulinShort = readNullableDouble(cursor, "insulin_short", 1.0);
+        entry.insulinLong = readNullableDouble(cursor, "insulin_long", 1.0);
+        return entry;
     }
 
-    private static EntryRecord copy(EntryRecord src) {
-        EntryRecord dst = new EntryRecord();
-        dst.id = src.id;
-        dst.timestamp = src.timestamp;
-        dst.sugar = src.sugar;
-        dst.foodCarbs = src.foodCarbs;
-        dst.insulinShort = src.insulinShort;
-        dst.insulinLong = src.insulinLong;
-        return dst;
-    }
-
-    private static Double nullableDouble(JSONObject obj, String key) throws JSONException {
-        if (!obj.has(key) || obj.isNull(key)) {
+    private static Double readNullableDouble(Cursor cursor, String column, double divisor) {
+        int index = cursor.getColumnIndexOrThrow(column);
+        if (cursor.isNull(index)) {
             return null;
         }
-        return obj.getDouble(key);
+        return cursor.getInt(index) / divisor;
+    }
+
+    private static ContentValues toValues(EntryRecord entry) {
+        ContentValues values = new ContentValues();
+        values.put("timestamp", entry.timestamp);
+        putNullableInt(values, "sugar_tenths",
+                entry.sugar == null ? null : (int) Math.round(entry.sugar * 10.0));
+        putNullableInt(values, "food_carbs_g",
+                entry.foodCarbs == null ? null : (int) Math.round(entry.foodCarbs));
+        putNullableInt(values, "insulin_short",
+                entry.insulinShort == null ? null : (int) Math.round(entry.insulinShort));
+        putNullableInt(values, "insulin_long",
+                entry.insulinLong == null ? null : (int) Math.round(entry.insulinLong));
+        return values;
+    }
+
+    private static void putNullableInt(ContentValues values, String key, Integer value) {
+        if (value == null) {
+            values.putNull(key);
+        } else {
+            values.put(key, value);
+        }
+    }
+
+    private static void validateEntry(EntryRecord entry) {
+        if (entry.timestamp < 0) {
+            throw new IllegalArgumentException("Invalid timestamp");
+        }
+        if (entry.sugar == null && entry.foodCarbs == null
+                && entry.insulinShort == null && entry.insulinLong == null) {
+            throw new IllegalArgumentException("Entry must contain at least one value");
+        }
+        if (entry.sugar != null) {
+            double tenths = entry.sugar * 10.0;
+            if (!isWhole(tenths) || Math.round(tenths) < 5 || Math.round(tenths) > 350) {
+                throw new IllegalArgumentException("Invalid sugar value");
+            }
+        }
+        if (entry.foodCarbs != null) {
+            if (!isWhole(entry.foodCarbs) || Math.round(entry.foodCarbs) <= 0) {
+                throw new IllegalArgumentException("Invalid carbohydrates value");
+            }
+        }
+        validateInsulin(entry.insulinShort);
+        validateInsulin(entry.insulinLong);
+    }
+
+    private static void validateInsulin(Double value) {
+        if (value == null) {
+            return;
+        }
+        if (!isWhole(value) || Math.round(value) < 1 || Math.round(value) > 100) {
+            throw new IllegalArgumentException("Invalid insulin value");
+        }
+    }
+
+    private static boolean isWhole(double value) {
+        return Math.abs(value - Math.rint(value)) < 1e-6;
     }
 }

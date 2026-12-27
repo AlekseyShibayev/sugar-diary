@@ -15,6 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivityEntryBinding;
 
@@ -29,6 +30,7 @@ public class EntryActivity extends BaseActivity {
 
     private ActivityEntryBinding binding;
     private DiaryRepository repository;
+    private TimeZone timeZone;
 
     private long editId = -1;
     private EntryRecord editing;
@@ -45,6 +47,7 @@ public class EntryActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         repository = new DiaryRepository(this);
+        timeZone = TimeZone.getTimeZone(repository.getTimeZoneId());
         selectedTimestamp = System.currentTimeMillis();
 
         binding = ActivityEntryBinding.inflate(getLayoutInflater());
@@ -157,7 +160,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showDateTimePicker() {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(timeZone);
         calendar.setTimeInMillis(selectedTimestamp);
         DatePickerDialog dateDialog = new DatePickerDialog(this,
                 (view, year, month, dayOfMonth) -> {
@@ -186,6 +189,7 @@ public class EntryActivity extends BaseActivity {
 
     private void updateTimeText() {
         SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        format.setTimeZone(timeZone);
         binding.timeText.setText(format.format(new Date(selectedTimestamp)));
     }
 
@@ -235,7 +239,8 @@ public class EntryActivity extends BaseActivity {
             String raw = textOf(binding.sugarInput).trim();
             if (!raw.isEmpty()) {
                 Double parsed = FormatUtils.parseNumber(raw);
-                if (parsed == null || parsed < 0.5 || parsed > 35) {
+                if (parsed == null || parsed < 0.5 || parsed > 35
+                        || Math.abs(parsed * 10.0 - Math.rint(parsed * 10.0)) > 1e-6) {
                     binding.sugarInputLayout.setError(getString(R.string.sugar_error_range));
                     valid = false;
                 } else {
@@ -249,7 +254,8 @@ public class EntryActivity extends BaseActivity {
             String raw = textOf(binding.carbsInput).trim();
             if (!raw.isEmpty()) {
                 Double parsed = FormatUtils.parseNumber(raw);
-                if (parsed == null || parsed <= 0) {
+                if (parsed == null || parsed <= 0
+                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
                     binding.carbsInputLayout.setError(getString(R.string.food_error));
                     valid = false;
                 } else {
@@ -264,7 +270,8 @@ public class EntryActivity extends BaseActivity {
             String shortRaw = textOf(binding.insulinShortInput).trim();
             if (!shortRaw.isEmpty()) {
                 Double parsed = FormatUtils.parseNumber(shortRaw);
-                if (parsed == null || parsed < 0 || parsed > 100) {
+                if (parsed == null || parsed < 1 || parsed > 100
+                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
                     binding.insulinShortLayout.setError(getString(R.string.insulin_error_range));
                     valid = false;
                 } else {
@@ -274,7 +281,8 @@ public class EntryActivity extends BaseActivity {
             String longRaw = textOf(binding.insulinLongInput).trim();
             if (!longRaw.isEmpty()) {
                 Double parsed = FormatUtils.parseNumber(longRaw);
-                if (parsed == null || parsed < 0 || parsed > 100) {
+                if (parsed == null || parsed < 1 || parsed > 100
+                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
                     binding.insulinLongLayout.setError(getString(R.string.insulin_error_range));
                     valid = false;
                 } else {

@@ -29,6 +29,8 @@
     <!-- Settings -->
     <string name="language_interface">Interface language</string>
     <string name="data_section">Data</string>
+    <string name="time_zone_title">Time zone</string>
+    <string name="time_zone_dialog_title">Choose time zone</string>
     <string name="about_section">About</string>
     <string name="version_label">Version 0.1.0</string>
     <string name="data_local_only">Data is stored only on this device</string>
@@ -46,9 +48,9 @@
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>
-    <string name="sugar_error_range">Enter a value from 0.5 to 35</string>
+    <string name="sugar_error_range">Enter a value from 0.5 to 35 with one decimal place</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
-    <string name="food_error">Enter a value greater than 0</string>
+    <string name="food_error">Enter a whole number greater than 0</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>
     <string name="insulin_long">Long-acting</string>
@@ -56,7 +58,7 @@
     <string name="insulin_long_label">Long</string>
     <string name="insulin_unit">units</string>
     <string name="insulin_placeholder">—</string>
-    <string name="insulin_error_range">Enter a value from 0 to 100</string>
+    <string name="insulin_error_range">Enter a whole number from 1 to 100</string>
     <string name="entry_error_empty">Add at least one value</string>
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
@@ -89,7 +91,8 @@
     <string name="export_action">Export</string>
     <string name="export_action_sub">Save a backup to a file</string>
     <string name="import_action">Import</string>
-    <string name="import_action_sub">Replace data from a file</string>
+    <string name="import_action_sub">Coming later</string>
+    <string name="import_todo">Import will be added later</string>
     <string name="protect_password">Protect with password (recommended)</string>
     <string name="password">Password</string>
     <string name="password_repeat">Repeat password</string>

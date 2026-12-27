@@ -1,28 +1,19 @@
 package ru.sugardiary.app;
 
-import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -40,11 +31,9 @@ public class ExportImportActivity extends BaseActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private ActivityResultLauncher<String> createDocumentLauncher;
-    private ActivityResultLauncher<String[]> openDocumentLauncher;
 
     private boolean exportWithPassword;
     private String exportPassword;
-    private AlertDialog passwordDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -55,14 +44,6 @@ public class ExportImportActivity extends BaseActivity {
                 uri -> {
                     if (uri != null) {
                         writeExport(uri);
-                    }
-                });
-
-        openDocumentLauncher = registerForActivityResult(
-                new ActivityResultContracts.OpenDocument(),
-                uri -> {
-                    if (uri != null) {
-                        readImportFile(uri);
                     }
                 });
 
@@ -77,8 +58,9 @@ public class ExportImportActivity extends BaseActivity {
         updatePasswordSection(binding.protectCheckbox.isChecked());
 
         binding.exportCard.setOnClickListener(v -> onExportClicked());
+        // TODO: implement import later. For now the import entry point is a stub.
         binding.importCard.setOnClickListener(v ->
-                openDocumentLauncher.launch(new String[]{"application/json", "application/octet-stream", "text/plain"}));
+                showSnackbar(R.string.import_todo, Snackbar.LENGTH_SHORT));
     }
 
     private void updatePasswordSection(boolean checked) {
@@ -146,124 +128,6 @@ public class ExportImportActivity extends BaseActivity {
         });
     }
 
-    private void readImportFile(Uri uri) {
-        executor.execute(() -> {
-            try {
-                String raw = readAll(uri);
-                BackupCrypto.ParsedEnvelope envelope = BackupCrypto.parseEnvelope(raw);
-                runOnUi(() -> {
-                    if (envelope.encrypted) {
-                        showPasswordDialog(envelope);
-                    } else {
-                        confirmImport(envelope.payload);
-                    }
-                });
-            } catch (Exception e) {
-                runOnUi(() -> showSnackbar(R.string.invalid_file, Snackbar.LENGTH_LONG));
-            }
-        });
-    }
-
-    private String readAll(Uri uri) throws IOException {
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) {
-                throw new IOException("No input stream");
-            }
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            byte[] chunk = new byte[8 * 1024];
-            int read;
-            while ((read = in.read(chunk)) != -1) {
-                buffer.write(chunk, 0, read);
-            }
-            return buffer.toString(StandardCharsets.UTF_8.name());
-        }
-    }
-
-    private void showPasswordDialog(BackupCrypto.ParsedEnvelope envelope) {
-        float dp = getResources().getDisplayMetrics().density;
-        int pad = Math.round(24 * dp);
-
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(pad, pad / 2, pad, 0);
-
-        EditText passwordInput = new EditText(this);
-        passwordInput.setHint(R.string.password);
-        passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        passwordInput.setSingleLine(true);
-        container.addView(passwordInput, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        TextView errorView = new TextView(this);
-        errorView.setText(R.string.wrong_password);
-        errorView.setTextColor(getColor(R.color.color_error));
-        errorView.setVisibility(View.GONE);
-        container.addView(errorView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.password_dialog_title)
-                .setView(container)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_import, null)
-                .create();
-
-        dialog.setOnShowListener(unused -> {
-            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String password = passwordInput.getText().toString();
-                if (password.isEmpty()) {
-                    errorView.setVisibility(View.VISIBLE);
-                    return;
-                }
-                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
-                executor.execute(() -> {
-                    try {
-                        String payload = BackupCrypto.decryptPayload(envelope.raw, password);
-                        runOnUi(() -> {
-                            if (dialog.isShowing()) {
-                                dialog.dismiss();
-                            }
-                            confirmImport(payload);
-                        });
-                    } catch (Exception e) {
-                        runOnUi(() -> {
-                            if (dialog.isShowing()) {
-                                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
-                                errorView.setVisibility(View.VISIBLE);
-                            }
-                        });
-                    }
-                });
-            });
-        });
-
-        passwordDialog = dialog;
-        dialog.show();
-    }
-
-    private void confirmImport(String payload) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.import_confirm_title)
-                .setMessage(R.string.import_confirm_message)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_import, (dialog, which) -> applyImport(payload))
-                .show();
-    }
-
-    private void applyImport(String payload) {
-        executor.execute(() -> {
-            DiaryRepository repository = new DiaryRepository(this);
-            try {
-                repository.importPayload(payload);
-                runOnUi(() -> showSnackbar(R.string.import_success, Snackbar.LENGTH_SHORT));
-            } catch (Exception e) {
-                runOnUi(() -> showSnackbar(R.string.invalid_file, Snackbar.LENGTH_LONG));
-            } finally {
-                repository.close();
-            }
-        });
-    }
-
     private void showSnackbar(int messageRes, int duration) {
         Snackbar.make(binding.getRoot(), messageRes, duration).show();
     }
@@ -282,9 +146,6 @@ public class ExportImportActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
-        if (passwordDialog != null && passwordDialog.isShowing()) {
-            passwordDialog.dismiss();
-        }
         executor.shutdownNow();
         super.onDestroy();
     }
