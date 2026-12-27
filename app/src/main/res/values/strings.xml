@@ -107,4 +107,17 @@
     <string name="export_success">File saved</string>
     <string name="export_failed">Could not save the file. Choose another location</string>
     <string name="import_success">Import completed</string>
+
+    <!-- Design system -->
+    <string name="main_title">Diary</string>
+    <string name="field_sugar_suffix">mmol/L</string>
+    <string name="field_food_suffix">carbs, g</string>
+    <string name="field_insulin_short_suffix">short, units</string>
+    <string name="field_insulin_long_suffix">long, units</string>
+    <string name="field_password_suffix">password</string>
+    <string name="field_password_repeat_suffix">repeat</string>
+    <string name="field_placeholder">—</string>
+    <string name="language_title">Choose language</string>
+    <string name="language_lead">The app interface and hints will be in the selected language.</string>
+    <string name="language_note">You can change the language later in settings</string>
 </resources>

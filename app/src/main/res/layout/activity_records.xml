@@ -4,7 +4,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:padding="@dimen/space_screen">
 
     <ImageButton
         android:id="@+id/backButton"
@@ -33,7 +33,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/addButton"
-        style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+        style="@style/Widget.SugarDiary.IconButton.Tonal"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="@string/add_entry"
@@ -78,12 +78,12 @@
             android:contentDescription="@null"
             android:padding="18dp"
             android:src="@drawable/ic_list"
-            app:tint="?attr/colorPrimary" />
+            app:tint="?attr/colorOnSecondaryContainer" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:text="@string/records_empty_title"
             android:textColor="?attr/colorOnSurface"
             android:textSize="16sp"
@@ -100,11 +100,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/emptyAddButton"
+            style="@style/Widget.SugarDiary.Button.Primary"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:minWidth="200dp"
             android:text="@string/records_add"
-            app:cornerRadius="12dp" />
+            app:icon="@drawable/ic_add"
+            app:iconGravity="textStart" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

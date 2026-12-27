@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — дизайн-система и экраны</title>
+<style>
+  :root {
+    --primary: #00695C;
+    --on-primary: #FFFFFF;
+    --primary-container: #B2DFDB;
+    --on-primary-container: #00332E;
+    --secondary-container: #CDEDE9;
+    --on-secondary-container: #00201D;
+    --surface: #F7FAF9;
+    --on-surface: #191C1C;
+    --surface-container: #EDF1F0;
+    --surface-container-high: #E7ECEB;
+    --surface-variant: #DCE5E3;
+    --on-surface-variant: #3F4948;
+    --outline: #6F7978;
+    --outline-variant: #BFCBC9;
+    --error: #BA1A1A;
+    --error-container: #FFDAD6;
+    --on-error-container: #410002;
+
+    --sugar-fg: #00695C; --sugar-bg: #D9F2EE;
+    --food-fg: #8A5A00;  --food-bg: #FBF0D9;
+    --insulin-fg: #245F85; --insulin-bg: #E3F0F8;
+
+    --r-interactive: 12px;
+    --r-container: 16px;
+    --r-sheet: 24px;
+    --r-empty: 20px;
+
+    --s-screen: 24px;
+    --s-card: 16px;
+    --s-stack: 12px;
+    --s-inner: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #E8EEED; color: var(--on-surface);
+    font-family: "Noto Sans", "DejaVu Sans", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* ===== Страница-презентация ===== */
+  .ds-wrap { max-width: 1400px; margin: 0 auto; padding: 0 28px 80px; }
+  .page-head { max-width: 1400px; margin: 0 auto; padding: 28px 28px 16px; }
+  .page-head h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.15; letter-spacing: -.3px; }
+  .page-head p { margin: 0; font-size: 14px; line-height: 1.5; color: #34403E; max-width: 1000px; }
+  .head-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .head-tag { font-size: 12px; font-weight: 700; color: var(--on-primary-container); background: var(--primary-container); border-radius: 12px; padding: 4px 10px; }
+  .head-tag.alt { background: #fff; color: var(--primary); border: 1px solid var(--outline-variant); }
+
+  .tokens { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+  .panel { background: #fff; border: 1px solid #CFDAD8; border-radius: 16px; padding: 18px; }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; line-height: 1.2; }
+  .panel h3 { margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); }
+  .side-stack { display: flex; flex-direction: column; gap: 20px; }
+  .comp-panel { grid-column: 1 / -1; }
+
+  .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .sw { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sw-chip { width: 36px; height: 26px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid #C7D2D0; flex: 0 0 auto; }
+  .sw-chip i { display: block; width: 50%; height: 100%; }
+  .sw-meta { min-width: 0; line-height: 1.25; }
+  .sw-name { font-size: 12px; font-weight: 700; color: var(--on-surface); }
+  .sw-hex { font-size: 12px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+  .sem-item { border: 1px solid #DCE5E3; border-radius: 12px; padding: 8px; }
+  .sem-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .sem-dot { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 auto; }
+  .sem-hex { font-size: 12px; color: var(--on-surface-variant); line-height: 1.35; }
+
+  .type-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #E7ECEB; }
+  .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .type-sample { min-width: 0; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .type-meta { font-size: 12px; color: var(--on-surface-variant); white-space: nowrap; }
+  .t-screen-title { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .t-card-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .t-body { font-size: 16px; font-weight: 400; line-height: 1.4; }
+  .t-value { font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .t-btn { font-size: 14px; font-weight: 600; line-height: 1; }
+  .t-secondary { font-size: 13px; font-weight: 400; line-height: 1.35; }
+  .t-label { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .t-caption { font-size: 13px; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); }
+
+  .radius-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .radius-item { text-align: center; font-size: 12px; color: var(--on-surface-variant); line-height: 1.35; }
+  .radius-box { height: 40px; background: var(--secondary-container); border: 1.5px solid var(--primary); margin-bottom: 5px; }
+  .radius-box.r12 { border-radius: 12px; }
+  .radius-box.r16 { border-radius: 16px; }
+  .radius-box.r24 { border-radius: 24px 24px 4px 4px; }
+  .radius-box.r20 { border-radius: 20px; width: 40px; margin-left: auto; margin-right: auto; }
+  .space-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 12px; }
+  .space-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--on-surface-variant); }
+  .space-val { font-size: 13px; font-weight: 700; color: var(--on-surface); min-width: 30px; }
+  .space-bar { height: 6px; border-radius: 3px; background: var(--primary-container); }
+  .rules { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .rules li { font-size: 12.5px; line-height: 1.4; color: #33403E; padding-left: 12px; position: relative; }
+  .rules li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 2px; background: var(--primary); }
+
+  .comp-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 20px; align-items: start; }
+  .comp-col h3 { margin-top: 0; }
+  .comp-col .field + .field { margin-top: 8px; }
+  .comp-stack { display: flex; flex-direction: column; gap: 8px; }
+  .comp-stack .btn { width: 100%; }
+  .comp-note { font-size: 12px; color: var(--on-surface-variant); line-height: 1.4; margin: 8px 0 0; }
+  .token-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #E7ECEB; }
+  .token-row:last-child { border-bottom: 0; }
+  .token-card-demo { flex: 1; padding: 12px; }
+
+  /* ===== Общие компоненты приложения ===== */
+  .phone { width: 360px; background: var(--surface); border-radius: 24px; border: 1px solid #C9D5D3; box-shadow: 0 10px 26px rgba(20, 50, 45, .14); overflow: hidden; }
+  .screen { padding: var(--s-screen); background: var(--surface); display: flex; flex-direction: column; position: relative; }
+  .shead { min-height: 48px; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .shead .iconbtn.edge { margin-left: -12px; }
+  .s-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; flex: 1; min-width: 0; color: var(--on-surface); }
+  .iconbtn { width: 48px; height: 48px; border-radius: 12px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--on-surface); flex: 0 0 auto; font: inherit; }
+  .iconbtn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .card { background: var(--surface-container-high); border: 1px solid var(--outline-variant); border-radius: 16px; padding: 16px; box-shadow: none; }
+  .sec-cap { font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); margin: 0 0 8px 4px; }
+
+  /* Единое поле ввода */
+  .field { min-height: 48px; height: 48px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--outline); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--on-surface); }
+  .fval { font-size: 18px; font-weight: 700; line-height: 1; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .frhs { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex: 0 0 auto; }
+  .flabel { font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--on-surface-variant); }
+  .field.focus { border-color: transparent; box-shadow: inset 0 0 0 2px var(--primary); }
+  .field.focus .flabel { color: var(--primary); }
+  .field.error { border-color: transparent; box-shadow: inset 0 0 0 2px var(--error); }
+  .field.error .fval, .field.error .flabel { color: var(--error); }
+  .field.empty .fval { color: var(--on-surface-variant); font-weight: 500; }
+  .err-line { display: flex; align-items: center; gap: 4px; margin: 4px 0 0 4px; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--error); }
+  .err-line .ic { width: 16px; height: 16px; }
+  .dots { letter-spacing: 1.5px; font-size: 18px; }
+  .eye { width: 22px; height: 22px; color: var(--on-surface-variant); }
+  .field-stack { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Кнопки */
+  .btn { min-height: 48px; height: 48px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px; width: 100%; box-sizing: border-box; cursor: default; }
+  .btn .ic { width: 20px; height: 20px; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .btn-secondary { background: transparent; color: var(--primary); border-color: var(--primary); }
+  .btn-tertiary { background: transparent; color: var(--primary); border-color: transparent; }
+  .btn-destructive { background: var(--error-container); color: var(--on-error-container); border-color: transparent; }
+  .btn-text { width: auto; padding: 0 12px; background: transparent; border-color: transparent; }
+  .btn-text.primary { color: var(--primary); }
+  .btn-text.danger { color: var(--error); }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+
+  /* Иконки-плитки */
+  .itile { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .itile .ic { width: 24px; height: 24px; }
+  .itile.sugar { background: var(--sugar-bg); color: var(--sugar-fg); }
+  .itile.food { background: var(--food-bg); color: var(--food-fg); }
+  .itile.insulin { background: var(--insulin-bg); color: var(--insulin-fg); }
+  .itile.neutral { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .itile.muted { background: var(--surface-variant); color: var(--on-surface-variant); }
+
+  /* Строки-списки */
+  .list-card { min-height: 56px; border-radius: 16px; background: var(--surface-container-high); border: 1px solid var(--outline-variant); padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+  .list-card .txt { flex: 1; min-width: 0; }
+  .list-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--on-surface); }
+  .list-sub { font-size: 13px; line-height: 1.35; color: var(--on-surface-variant); margin-top: 1px; }
+  .chev { width: 24px; height: 24px; color: var(--on-surface-variant); flex: 0 0 auto; }
+  .list-card.disabled { background: var(--surface-container); }
+  .list-card.disabled .list-title { color: var(--on-surface-variant); }
+
+  /* ===== Секция экранов ===== */
+  .screens-head { margin: 34px 0 16px; }
+  .screens-head h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; }
+  .screens-head p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #34403E; max-width: 1050px; }
+  .screens-grid { display: grid; grid-template-columns: repeat(3, 360px); gap: 30px 36px; justify-content: center; align-items: start; }
+  .mock { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .mock-cap { width: 360px; display: flex; align-items: flex-start; gap: 8px; }
+  .mock-num { flex: 0 0 auto; min-width: 28px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--secondary-container); color: var(--on-secondary-container); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .mock-cap h3 { margin: 0; font-size: 15px; line-height: 1.3; }
+  .mock-cap p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: #4B5755; }
+
+  /* ===== Экран: Главная ===== */
+  .screen.home { min-height: 640px; }
+  .home-stack { margin: auto 0; display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
+  .quick-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .quick-card .txt { flex: 1; min-width: 0; }
+  .quick-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .quick-sub { font-size: 13px; line-height: 1.35; color: var(--on-surface-variant); margin-top: 2px; }
+
+  /* ===== Экран: формы ===== */
+  .form-block { margin-bottom: 12px; }
+  .form-block:last-of-type { margin-bottom: 0; }
+  .time-plate { height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .time-text { font-size: 16px; font-weight: 600; color: var(--on-surface); }
+  .time-edit { font-size: 14px; font-weight: 600; color: var(--primary); }
+
+  /* ===== Экран: записи ===== */
+  .records-list { display: flex; flex-direction: column; gap: 12px; }
+  .day-head { font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--primary); padding: 4px 4px 0; }
+  .day-head + .record { margin-top: -4px; }
+  .record { padding: 16px; }
+  .record-time { font-size: 13px; line-height: 1.3; color: var(--on-surface-variant); margin-bottom: 4px; }
+  .rec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--outline-variant); }
+  .rec-row:last-child { padding-bottom: 0; }
+  .rec-row .fval { font-size: 18px; }
+  .rec-row .flabel { font-size: 12px; }
+  .screen.empty-screen { min-height: 600px; }
+  .empty-box { margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 36px; }
+  .empty-tile { width: 64px; height: 64px; border-radius: 20px; background: var(--secondary-container); color: var(--on-secondary-container); display: flex; align-items: center; justify-content: center; }
+  .empty-tile .ic { width: 30px; height: 30px; }
+  .empty-title { font-size: 16px; font-weight: 700; margin-top: 16px; }
+  .empty-sub { font-size: 13px; line-height: 1.4; color: var(--on-surface-variant); margin-top: 4px; max-width: 240px; }
+  .empty-box .btn { margin-top: 16px; width: auto; min-width: 200px; }
+
+  /* ===== Экран: разделы / настройки ===== */
+  .stack12 { display: flex; flex-direction: column; gap: 12px; }
+  .settings-group { margin-bottom: 20px; }
+  .settings-group:last-child { margin-bottom: 0; }
+  .settings-group .sec-cap { margin-left: 4px; }
+  .rows-card { padding: 0; overflow: hidden; }
+  .setting-row { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+  .setting-row + .setting-row { border-top: 1px solid var(--outline-variant); }
+  .setting-row .row-label { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; white-space: nowrap; }
+  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--outline); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .radio.on { border-color: var(--primary); }
+  .radio.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+  .about-card { padding: 16px; }
+  .about-ver { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .about-sub { font-size: 13px; line-height: 1.4; color: var(--on-surface-variant); margin-top: 4px; }
+
+  .flag { width: 64px; height: 44px; border-radius: 4px; overflow: hidden; position: relative; border: 1px solid var(--outline-variant); flex: 0 0 auto; }
+  .flag.ru { background: linear-gradient(#FFFFFF 0 33.33%, #0039A6 33.33% 66.66%, #D52B1E 66.66% 100%); }
+  .flag.us { background: repeating-linear-gradient(#B22234 0 3.38px, #FFFFFF 3.38px 6.77px); }
+  .flag.us::before { content: ""; position: absolute; left: 0; top: 0; width: 42%; height: 54%; background: #3C3B6E; }
+  .flag.sm { width: 24px; height: 16px; border-radius: 2px; }
+
+  /* ===== Экран: экспорт / импорт ===== */
+  .action-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .action-card .txt { flex: 1; min-width: 0; }
+  .check-row { min-height: 48px; display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .checkbox { width: 22px; height: 22px; border-radius: 4px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; border: 1.5px solid var(--primary); }
+  .checkbox .ic { width: 16px; height: 16px; }
+  .check-label { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--on-surface); }
+  .hint { font-size: 13px; line-height: 1.4; color: var(--on-surface-variant); margin: 8px 0 0 4px; }
+
+  /* ===== Экран: язык ===== */
+  .screen.lang-screen { min-height: 600px; }
+  .lang-lead { margin: 24px 0 0; font-size: 13px; line-height: 1.45; color: var(--on-surface-variant); }
+  .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .lang-card { height: 168px; border-radius: 16px; background: var(--surface-container-high); border: 1px solid var(--outline-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; position: relative; }
+  .lang-card.selected { background: var(--primary-container); border-color: transparent; box-shadow: inset 0 0 0 2px var(--primary); }
+  .lang-name { font-size: 16px; font-weight: 700; color: var(--on-surface); }
+  .lang-card.selected .lang-name { color: var(--on-primary-container); }
+  .lang-check { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .lang-check .ic { width: 16px; height: 16px; }
+  .lang-note { margin-top: 16px; text-align: center; font-size: 13px; line-height: 1.4; color: var(--on-surface-variant); }
+
+  /* ===== Шторка и диалог ===== */
+  .sheet-phone { height: 680px; display: flex; flex-direction: column; }
+  .sheet-screen { height: 100%; padding: var(--s-screen); overflow: hidden; display: flex; flex-direction: column; }
+  .dim-layer { position: absolute; inset: 0; background: rgba(0, 0, 0, .36); z-index: 2; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--surface-container-high); border-radius: 24px 24px 0 0; padding: 8px 16px 16px; box-shadow: 0 -6px 24px rgba(0, 0, 0, .22); }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--outline-variant); margin: 0 auto 8px; }
+  .sheet-title { font-size: 16px; font-weight: 700; line-height: 1.3; margin: 0 4px 12px; }
+  .option { min-height: 56px; border-radius: 16px; background: var(--surface); border: 1px solid var(--outline-variant); padding: 8px 12px; display: flex; align-items: center; gap: 12px; }
+  .option + .option { margin-top: 8px; }
+  .option .txt { flex: 1; min-width: 0; }
+  .option .otitle { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--on-surface); }
+  .option .osub { font-size: 13px; line-height: 1.35; color: var(--on-surface-variant); margin-top: 1px; }
+  .option.added { background: var(--surface-container); }
+  .option.added .otitle { color: var(--on-surface-variant); }
+  .option.added .itile { background: var(--surface-variant); color: var(--on-surface-variant); }
+  .option .trail { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; color: var(--on-surface-variant); }
+  .option.added .trail { color: var(--primary); }
+  .sheet .btn-tertiary { margin-top: 8px; }
+
+  .dialog-phone { height: 600px; display: flex; flex-direction: column; }
+  .dialog-screen { height: 100%; padding: var(--s-screen); overflow: hidden; display: flex; flex-direction: column; }
+  .dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 296px; background: var(--surface-container-high); border-radius: 16px; padding: 24px; z-index: 3; box-shadow: 0 16px 40px rgba(0, 0, 0, .30); }
+  .dialog-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--on-surface); }
+  .dialog-text { font-size: 13px; line-height: 1.5; color: var(--on-surface-variant); margin: 8px 0 0; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 20px; }
+  .dialog-actions .btn { min-width: 0; height: 48px; }
+
+  .page-foot { text-align: center; font-size: 12.5px; color: #4B5755; padding: 8px 24px 0; line-height: 1.5; }
+
+  @media (max-width: 1260px) {
+    .screens-grid { grid-template-columns: repeat(2, 360px); }
+    .tokens { grid-template-columns: 1fr; }
+    .comp-panel { grid-column: auto; }
+  }
+  @media (max-width: 880px) {
+    .screens-grid { grid-template-columns: 360px; }
+    .comp-grid { grid-template-columns: 1fr 1fr; }
+    .swatches { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v7m0 0v11M5 3v4a2 2 0 0 0 4 0V3M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></symbol>
+  <symbol id="i-syringe" viewBox="0 0 24 24"><path d="M14 4l6 6M17 7l-9 9-3 1 1-3 9-9M11 9l4 4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 5v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.4v.1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></symbol>
+</svg>
+
+<header class="page-head">
+  <h1>Дизайн-система Sugar Diary</h1>
+  <p>Токены, правила и все ключевые экраны в одном стиле. Material 3 + Android XML: радиусы 12/16, поля 48 dp, сетка 4 dp, палитра ролей M3. Макеты показывают светлую тему; тёмные пары перечислены в блоке токенов. Системные бары не входят в макеты.</p>
+  <div class="head-tags">
+    <span class="head-tag">primary #00695C</span>
+    <span class="head-tag">радиусы 12 / 16 / 24</span>
+    <span class="head-tag">экран 24 · карточка 16 · стек 12 · внутри 8</span>
+    <span class="head-tag alt">без текста мельче 12px</span>
+    <span class="head-tag alt">одна primary-кнопка на экран</span>
+  </div>
+</header>
+
+<main class="ds-wrap">
+  <section class="tokens" aria-label="Токены дизайн-системы">
+    <div class="panel colors-panel">
+      <h2>Цвета · роли M3</h2>
+      <p class="comp-note" style="margin: 0 0 10px;">В каждом образце слева — light, справа — dark из <code>values-night/colors.xml</code>. В разметке использовать только <code>?attr/color…</code>.</p>
+      <div class="swatches">
+        <div class="sw"><span class="sw-chip"><i style="background:#00695C"></i><i style="background:#4DB6AC"></i></span><span class="sw-meta"><span class="sw-name">primary</span><br><span class="sw-hex">#00695C / #4DB6AC</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#FFFFFF"></i><i style="background:#00332E"></i></span><span class="sw-meta"><span class="sw-name">onPrimary</span><br><span class="sw-hex">#FFFFFF / #00332E</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#B2DFDB"></i><i style="background:#00504A"></i></span><span class="sw-meta"><span class="sw-name">primaryContainer</span><br><span class="sw-hex">#B2DFDB / #00504A</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#00332E"></i><i style="background:#B2DFDB"></i></span><span class="sw-meta"><span class="sw-name">onPrimaryContainer</span><br><span class="sw-hex">#00332E / #B2DFDB</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#CDEDE9"></i><i style="background:#004F49"></i></span><span class="sw-meta"><span class="sw-name">secondaryContainer</span><br><span class="sw-hex">#CDEDE9 / #004F49</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#00201D"></i><i style="background:#CDEDE9"></i></span><span class="sw-meta"><span class="sw-name">onSecondaryContainer</span><br><span class="sw-hex">#00201D / #CDEDE9</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#F7FAF9"></i><i style="background:#121212"></i></span><span class="sw-meta"><span class="sw-name">surface</span><br><span class="sw-hex">#F7FAF9 / #121212</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#191C1C"></i><i style="background:#E6E1E5"></i></span><span class="sw-meta"><span class="sw-name">onSurface</span><br><span class="sw-hex">#191C1C / #E6E1E5</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#EDF1F0"></i><i style="background:#1E1E1E"></i></span><span class="sw-meta"><span class="sw-name">surfaceContainer</span><br><span class="sw-hex">#EDF1F0 / #1E1E1E</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#E7ECEB"></i><i style="background:#252525"></i></span><span class="sw-meta"><span class="sw-name">surfaceContainerHigh</span><br><span class="sw-hex">#E7ECEB / #252525</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#DCE5E3"></i><i style="background:#3F4948"></i></span><span class="sw-meta"><span class="sw-name">surfaceVariant</span><br><span class="sw-hex">#DCE5E3 / #3F4948</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#3F4948"></i><i style="background:#BEC9C7"></i></span><span class="sw-meta"><span class="sw-name">onSurfaceVariant</span><br><span class="sw-hex">#3F4948 / #BEC9C7</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#6F7978"></i><i style="background:#899391"></i></span><span class="sw-meta"><span class="sw-name">outline</span><br><span class="sw-hex">#6F7978 / #899391</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#BFCBC9"></i><i style="background:#3F4948"></i></span><span class="sw-meta"><span class="sw-name">outlineVariant</span><br><span class="sw-hex">#BFCBC9 / #3F4948</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#BA1A1A"></i><i style="background:#FFB4AB"></i></span><span class="sw-meta"><span class="sw-name">error</span><br><span class="sw-hex">#BA1A1A / #FFB4AB</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#FFDAD6"></i><i style="background:#93000A"></i></span><span class="sw-meta"><span class="sw-name">errorContainer</span><br><span class="sw-hex">#FFDAD6 / #93000A</span></span></div>
+        <div class="sw"><span class="sw-chip"><i style="background:#410002"></i><i style="background:#FFDAD6"></i></span><span class="sw-meta"><span class="sw-name">onErrorContainer</span><br><span class="sw-hex">#410002 / #FFDAD6</span></span></div>
+      </div>
+
+      <h3>Семантика показателей · только иконки и акценты</h3>
+      <div class="sem-grid">
+        <div class="sem-item"><div class="sem-top"><span class="sem-dot" style="background:#00695C"></span>Сахар</div><div class="sem-hex">fg #00695C · bg #D9F2EE<br>dark: #7FD8CC / #153F3A</div></div>
+        <div class="sem-item"><div class="sem-top"><span class="sem-dot" style="background:#8A5A00"></span>Еда</div><div class="sem-hex">fg #8A5A00 · bg #FBF0D9<br>dark: #F0C36E / #45330F</div></div>
+        <div class="sem-item"><div class="sem-top"><span class="sem-dot" style="background:#245F85"></span>Инсулин</div><div class="sem-hex">fg #245F85 · bg #E3F0F8<br>dark: #9FCBEA / #1B364B</div></div>
+      </div>
+      <p class="comp-note">Контраст текста ≥ 4.5:1, рамок и фокуса ≥ 3:1. В тёмной теме — только приглушённые контейнеры, не светлые пастели. Состояние всегда дублируется формой/иконкой/текстом.</p>
+    </div>
+
+    <div class="side-stack">
+      <div class="panel">
+        <h2>Типографика</h2>
+        <div class="type-row"><span class="type-sample t-screen-title">Новая запись</span><span class="type-meta">ScreenTitle · 22 bold</span></div>
+        <div class="type-row"><span class="type-sample t-card-title">Инсулин</span><span class="type-meta">Card/Row title · 16 bold</span></div>
+        <div class="type-row"><span class="type-sample t-body">Данные хранятся только на устройстве</span><span class="type-meta">Body/input · 16</span></div>
+        <div class="type-row"><span class="type-sample t-value">6,8 <span class="t-label" style="color:var(--on-surface-variant)">ммоль/л</span></span><span class="type-meta">Field value · 18 bold</span></div>
+        <div class="type-row"><span class="type-sample t-btn" style="color:var(--primary)">Сохранить</span><span class="type-meta">Button · 14 semibold</span></div>
+        <div class="type-row"><span class="type-sample t-secondary">Замер глюкозы, ммоль/л</span><span class="type-meta">Secondary · 13</span></div>
+        <div class="type-row"><span class="type-sample t-label">углеводы, г · короткий, ед.</span><span class="type-meta">Field label/unit · 12 / 600</span></div>
+        <div class="type-row"><span class="type-sample t-caption">Инсулин</span><span class="type-meta">Section caption · 13, .06</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>Радиусы и отступы</h2>
+        <div class="radius-row">
+          <div class="radius-item"><div class="radius-box r12"></div>12<br>интерактив</div>
+          <div class="radius-item"><div class="radius-box r16"></div>16<br>контейнер</div>
+          <div class="radius-item"><div class="radius-box r24"></div>24<br>верх шторки</div>
+          <div class="radius-item"><div class="radius-box r20"></div>20<br>пустое состояние</div>
+        </div>
+        <div class="space-list">
+          <div class="space-item"><span class="space-val">24</span><span class="space-bar" style="width:24px"></span>padding экрана</div>
+          <div class="space-item"><span class="space-val">16</span><span class="space-bar" style="width:16px"></span>padding карточки</div>
+          <div class="space-item"><span class="space-val">12</span><span class="space-bar" style="width:12px"></span>между карточками</div>
+          <div class="space-item"><span class="space-val">8</span><span class="space-bar" style="width:8px"></span>внутри карточки</div>
+          <div class="space-item"><span class="space-val">48</span><span class="space-bar" style="width:48px"></span>заголовок / тач</div>
+          <div class="space-item"><span class="space-val">56</span><span class="space-bar" style="width:56px"></span>строка списка</div>
+        </div>
+        <ul class="rules">
+          <li>Сетка 4 dp; тач-зоны не меньше 48×48 dp.</li>
+          <li>Фокус и ошибка — inset-кольцо 2 dp без сдвига контента.</li>
+          <li>Никаких случайных радиусов 14/18/28.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel comp-panel">
+      <h2>Компоненты</h2>
+      <div class="comp-grid">
+        <div class="comp-col">
+          <h3>Единое поле ввода</h3>
+          <div class="field"><span class="fval">6,8</span><span class="frhs"><span class="flabel">ммоль/л</span></span></div>
+          <div class="field focus" style="margin-top:8px"><span class="fval">45</span><span class="frhs"><span class="flabel">углеводы, г</span></span></div>
+          <div class="field empty" style="margin-top:8px"><span class="fval">—</span><span class="frhs"><span class="flabel">длинный, ед.</span></span></div>
+          <div class="field error" style="margin-top:8px"><span class="fval">40</span><span class="frhs"><span class="flabel">ммоль/л</span></span></div>
+          <div class="err-line"><svg class="ic"><use href="#i-alert"/></svg>Допустимо 0,5–35</div>
+          <div class="field" style="margin-top:8px"><span class="fval dots">••••••••</span><span class="frhs"><span class="flabel">пароль</span><svg class="ic eye"><use href="#i-eye"/></svg></span></div>
+          <p class="comp-note">48 dp · radius 12 · фон surface · рамка 1.5 outline. Значение 18 bold слева, подпись/единица 12/600 справа. Без дублей.</p>
+        </div>
+
+        <div class="comp-col">
+          <h3>Кнопки · 48 dp, radius 12</h3>
+          <div class="comp-stack">
+            <button type="button" class="btn btn-primary">Сохранить</button>
+            <button type="button" class="btn btn-secondary">Изменить</button>
+            <button type="button" class="btn btn-tertiary"><svg class="ic"><use href="#i-plus"/></svg>Добавить ещё показатель</button>
+            <button type="button" class="btn btn-destructive"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+          </div>
+          <p class="comp-note">Primary — одна на экран. Secondary — outline primary. Tertiary — лёгкое действие. Destructive — tonal errorContainer.</p>
+        </div>
+
+        <div class="comp-col">
+          <h3>Иконки-плитки · 40 dp</h3>
+          <div class="token-row" style="border-bottom:0; padding-top:0; gap:8px;">
+            <span class="itile sugar"><svg class="ic"><use href="#i-drop"/></svg></span>
+            <span class="itile food"><svg class="ic"><use href="#i-food"/></svg></span>
+            <span class="itile insulin"><svg class="ic"><use href="#i-syringe"/></svg></span>
+            <span class="itile neutral"><svg class="ic"><use href="#i-settings"/></svg></span>
+            <span class="itile muted"><svg class="ic"><use href="#i-report"/></svg></span>
+          </div>
+          <h3>Строка-список · 56 dp</h3>
+          <div class="list-card">
+            <span class="itile neutral"><svg class="ic"><use href="#i-list"/></svg></span>
+            <div class="txt"><div class="list-title">Записи</div><div class="list-sub">Сахар, еда и инсулин</div></div>
+            <svg class="ic chev"><use href="#i-chev"/></svg>
+          </div>
+          <p class="comp-note">Иконки 24 dp line, stroke 1.9. Плитка radius 12. Тач вокруг иконки ≥ 48 dp.</p>
+        </div>
+
+        <div class="comp-col">
+          <h3>Карточка · 16 dp</h3>
+          <div class="card token-card-demo">
+            <div class="t-card-title">Карточка</div>
+            <div class="list-sub">surfaceContainerHigh · stroke 1 outlineVariant · elevation 0</div>
+          </div>
+          <h3>Шторка и диалог</h3>
+          <div class="token-row" style="padding-top:0;">
+            <span class="sheet-handle" style="margin:0; background:var(--outline);"></span>
+            <span class="t-secondary">ручка 36×4 · верх 24 dp</span>
+          </div>
+          <div class="token-row">
+            <span class="lang-card" style="height:36px; width:52px; border-radius:16px; box-shadow:inset 0 0 0 2px var(--primary);"></span>
+            <span class="t-secondary">диалог · radius 16 · кнопки 48</span>
+          </div>
+          <p class="comp-note">Шторка: фон surfaceContainerHigh. Диалог M3: кнопки текстовые 48 dp radius 12.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="screens-head">
+    <h2>Экраны</h2>
+    <p>Все ключевые экраны в одном стиле. Поля везде — один компонент: значение слева, справа строчными подпись и единица в одну строку; без дублей. Значения — с русской запятой. Показаны светлая тема и область приложения без системных баров.</p>
+  </div>
+
+  <section class="screens-grid" aria-label="Экраны приложения">
+
+    <!-- 01 Главная -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">01</span><div><h3>Главная</h3><p>Быстрые карточки в один тап; иконки-плитки 40 dp.</p></div></div>
+      <div class="phone">
+        <div class="screen home">
+          <div class="shead">
+            <h2 class="s-title">Дневник</h2>
+            <button type="button" class="iconbtn tonal"><svg class="ic"><use href="#i-menu"/></svg></button>
+          </div>
+          <div class="home-stack">
+            <div class="card quick-card">
+              <span class="itile sugar"><svg class="ic"><use href="#i-drop"/></svg></span>
+              <div class="txt"><div class="quick-title">Сахар</div><div class="quick-sub">Замер глюкозы, ммоль/л</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="card quick-card">
+              <span class="itile food"><svg class="ic"><use href="#i-food"/></svg></span>
+              <div class="txt"><div class="quick-title">Еда</div><div class="quick-sub">Углеводы, г</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="card quick-card">
+              <span class="itile insulin"><svg class="ic"><use href="#i-syringe"/></svg></span>
+              <div class="txt"><div class="quick-title">Инсулин</div><div class="quick-sub">Короткий и длинный, ед.</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 Новая запись -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">02</span><div><h3>Новая запись</h3><p>Поля 48 dp, секции-капшены, лёгкое добавление и одна primary.</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="s-title">Новая запись</h2>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Сахар</div>
+            <div class="field focus"><span class="fval">6,8</span><span class="frhs"><span class="flabel">ммоль/л</span></span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Еда</div>
+            <div class="field"><span class="fval">45</span><span class="frhs"><span class="flabel">углеводы, г</span></span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Инсулин</div>
+            <div class="field-stack">
+              <div class="field"><span class="fval">4</span><span class="frhs"><span class="flabel">короткий, ед.</span></span></div>
+              <div class="field"><span class="fval">12</span><span class="frhs"><span class="flabel">длинный, ед.</span></span></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-tertiary"><svg class="ic"><use href="#i-plus"/></svg>Добавить ещё показатель</button>
+            <button type="button" class="btn btn-primary">Сохранить</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 Редактирование -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">03</span><div><h3>Редактирование записи</h3><p>Та же форма + плашка времени и destructive-кнопка отдельным действием.</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Запись</h2>
+          </div>
+          <div class="card time-plate">
+            <span class="time-text">27.12 · 14:32</span>
+            <span class="time-edit">Изменить</span>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Сахар</div>
+            <div class="field"><span class="fval">6,8</span><span class="frhs"><span class="flabel">ммоль/л</span></span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Еда</div>
+            <div class="field"><span class="fval">45</span><span class="frhs"><span class="flabel">углеводы, г</span></span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Инсулин</div>
+            <div class="field-stack">
+              <div class="field"><span class="fval">4</span><span class="frhs"><span class="flabel">короткий, ед.</span></span></div>
+              <div class="field"><span class="fval">12</span><span class="frhs"><span class="flabel">длинный, ед.</span></span></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-tertiary"><svg class="ic"><use href="#i-plus"/></svg>Добавить ещё показатель</button>
+            <button type="button" class="btn btn-primary">Сохранить</button>
+            <button type="button" class="btn btn-destructive"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 04 Записи -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">04</span><div><h3>Записи</h3><p>Карточки с датой/временем; строки показателей как поля — значение слева, подпись справа.</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Записи</h2>
+            <button type="button" class="iconbtn tonal"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="records-list">
+            <div class="day-head">Сегодня</div>
+            <div class="card record">
+              <div class="record-time">14:32</div>
+              <div class="rec-row"><span class="fval">6,8</span><span class="flabel">ммоль/л</span></div>
+              <div class="rec-row"><span class="fval">45</span><span class="flabel">углеводы, г</span></div>
+              <div class="rec-row"><span class="fval">4</span><span class="flabel">короткий, ед.</span></div>
+            </div>
+            <div class="card record">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="fval">5,4</span><span class="flabel">ммоль/л</span></div>
+              <div class="rec-row"><span class="fval">30</span><span class="flabel">углеводы, г</span></div>
+            </div>
+            <div class="day-head">Вчера</div>
+            <div class="card record">
+              <div class="record-time">20:10</div>
+              <div class="rec-row"><span class="fval">7,1</span><span class="flabel">ммоль/л</span></div>
+              <div class="rec-row"><span class="fval">80</span><span class="flabel">углеводы, г</span></div>
+              <div class="rec-row"><span class="fval">6</span><span class="flabel">короткий, ед.</span></div>
+              <div class="rec-row"><span class="fval">10</span><span class="flabel">длинный, ед.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 05 Записи пусто -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">05</span><div><h3>Записи — пусто</h3><p>Иконка-плитка 64 dp radius 20, короткий текст и одна primary-кнопка.</p></div></div>
+      <div class="phone">
+        <div class="screen empty-screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Записи</h2>
+          </div>
+          <div class="empty-box">
+            <span class="empty-tile"><svg class="ic"><use href="#i-list"/></svg></span>
+            <div class="empty-title">Пока нет записей</div>
+            <div class="empty-sub">Нажмите «+» на главном экране или выберите тип ниже</div>
+            <button type="button" class="btn btn-primary"><svg class="ic"><use href="#i-plus"/></svg>Добавить запись</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 06 Разделы -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">06</span><div><h3>Разделы</h3><p>Строки-карточки 56 dp: иконка-плитка, заголовок 16, подзаголовок 13, шеврон.</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Разделы</h2>
+          </div>
+          <div class="stack12">
+            <div class="list-card">
+              <span class="itile neutral"><svg class="ic"><use href="#i-list"/></svg></span>
+              <div class="txt"><div class="list-title">Записи</div><div class="list-sub">Сахар, еда и инсулин</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="list-card disabled">
+              <span class="itile muted"><svg class="ic"><use href="#i-report"/></svg></span>
+              <div class="txt"><div class="list-title">Отчёт для врача</div><div class="list-sub">Появится позже</div></div>
+            </div>
+            <div class="list-card">
+              <span class="itile neutral"><svg class="ic"><use href="#i-settings"/></svg></span>
+              <div class="txt"><div class="list-title">Настройки</div><div class="list-sub">Язык, экспорт / импорт, о приложении</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 07 Настройки -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">07</span><div><h3>Настройки</h3><p>Секции-капшены, строки 56 dp с радио и шевроном, карточка «О приложении».</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Настройки</h2>
+          </div>
+          <div class="settings-group">
+            <div class="sec-cap">Язык интерфейса</div>
+            <div class="card rows-card">
+              <div class="setting-row">
+                <span class="flag sm ru"></span>
+                <span class="row-label regular">Русский</span>
+                <span class="radio on"></span>
+              </div>
+              <div class="setting-row">
+                <span class="flag sm us"></span>
+                <span class="row-label regular">English</span>
+                <span class="radio"></span>
+              </div>
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="sec-cap">Данные</div>
+            <div class="card rows-card">
+              <div class="setting-row">
+                <span class="itile neutral"><svg class="ic"><use href="#i-swap"/></svg></span>
+                <span class="row-label regular">Экспорт / Импорт</span>
+                <svg class="ic chev"><use href="#i-chev"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="sec-cap">О приложении</div>
+            <div class="card about-card">
+              <div class="about-ver">Версия 0.1.0</div>
+              <div class="about-sub">Данные хранятся только на устройстве</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 08 Экспорт / импорт -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">08</span><div><h3>Экспорт / Импорт</h3><p>Карточки действий, чекбокс и единые поля пароля с иконкой глаза.</p></div></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Экспорт / Импорт</h2>
+          </div>
+          <div class="stack12">
+            <div class="card action-card">
+              <span class="itile neutral"><svg class="ic"><use href="#i-upload"/></svg></span>
+              <div class="txt"><div class="list-title">Экспортировать</div><div class="list-sub">Сохранить копию в файл</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="card action-card">
+              <span class="itile neutral"><svg class="ic"><use href="#i-download"/></svg></span>
+              <div class="txt"><div class="list-title">Импортировать</div><div class="list-sub">Заменить данные из файла</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+          <div class="check-row">
+            <span class="checkbox"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="check-label">Защитить паролем (рекомендуется)</span>
+          </div>
+          <div class="field-stack" style="margin-top: 12px;">
+            <div class="field"><span class="fval dots">••••••••</span><span class="frhs"><span class="flabel">пароль</span><svg class="ic eye"><use href="#i-eye"/></svg></span></div>
+            <div class="field focus"><span class="fval dots">••••••••</span><span class="frhs"><span class="flabel">повтор</span><svg class="ic eye"><use href="#i-eye"/></svg></span></div>
+          </div>
+          <div class="hint">Пароль не сохраняется в приложении. Восстановить его невозможно.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 09 Язык -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">09</span><div><h3>Выбор языка</h3><p>Две карточки с флагами; выбранная — primaryContainer + галочка, не только цвет.</p></div></div>
+      <div class="phone">
+        <div class="screen lang-screen">
+          <div class="shead">
+            <h2 class="s-title">Выберите язык</h2>
+          </div>
+          <div class="lang-lead">Интерфейс приложения и подсказки будут на выбранном языке.</div>
+          <div class="lang-grid">
+            <div class="lang-card selected">
+              <span class="lang-check"><svg class="ic"><use href="#i-check"/></svg></span>
+              <span class="flag ru"></span>
+              <span class="lang-name">Русский</span>
+            </div>
+            <div class="lang-card">
+              <span class="flag us"></span>
+              <span class="lang-name">English</span>
+            </div>
+          </div>
+          <div class="lang-note">Язык можно изменить позже в настройках</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10 Шторка -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">10</span><div><h3>Шторка «Что добавить?»</h3><p>Верх 24 dp, ручка 36×4, опции-карточки 56 dp; добавленное приглушено с галочкой.</p></div></div>
+      <div class="phone sheet-phone">
+        <div class="screen sheet-screen">
+          <div class="shead">
+            <h2 class="s-title">Дневник</h2>
+            <button type="button" class="iconbtn tonal"><svg class="ic"><use href="#i-menu"/></svg></button>
+          </div>
+          <div class="home-stack">
+            <div class="card quick-card">
+              <span class="itile sugar"><svg class="ic"><use href="#i-drop"/></svg></span>
+              <div class="txt"><div class="quick-title">Сахар</div><div class="quick-sub">Замер глюкозы, ммоль/л</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="card quick-card">
+              <span class="itile food"><svg class="ic"><use href="#i-food"/></svg></span>
+              <div class="txt"><div class="quick-title">Еда</div><div class="quick-sub">Углеводы, г</div></div>
+              <svg class="ic chev"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+          <div class="dim-layer"></div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">Что добавить?</div>
+            <div class="option added">
+              <span class="itile sugar"><svg class="ic"><use href="#i-drop"/></svg></span>
+              <div class="txt"><div class="otitle">Сахар</div><div class="osub">Уже добавлено</div></div>
+              <span class="trail"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="option">
+              <span class="itile food"><svg class="ic"><use href="#i-food"/></svg></span>
+              <div class="txt"><div class="otitle">Еда</div><div class="osub">Углеводы, г</div></div>
+              <span class="trail"><svg class="ic"><use href="#i-chev"/></svg></span>
+            </div>
+            <div class="option">
+              <span class="itile insulin"><svg class="ic"><use href="#i-syringe"/></svg></span>
+              <div class="txt"><div class="otitle">Инсулин</div><div class="osub">Короткий и длинный, ед.</div></div>
+              <span class="trail"><svg class="ic"><use href="#i-chev"/></svg></span>
+            </div>
+            <button type="button" class="btn btn-tertiary">Отмена</button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 11 Диалог -->
+    <article class="mock">
+      <div class="mock-cap"><span class="mock-num">11</span><div><h3>Диалог удаления</h3><p>M3-диалог: radius 16, короткий текст, две текстовые кнопки 48 dp.</p></div></div>
+      <div class="phone dialog-phone">
+        <div class="screen dialog-screen">
+          <div class="shead">
+            <button type="button" class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="s-title">Запись</h2>
+          </div>
+          <div class="card time-plate">
+            <span class="time-text">27.12 · 14:32</span>
+            <span class="time-edit">Изменить</span>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Сахар</div>
+            <div class="field"><span class="fval">6,8</span><span class="frhs"><span class="flabel">ммоль/л</span></span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Еда</div>
+            <div class="field"><span class="fval">45</span><span class="frhs"><span class="flabel">углеводы, г</span></span></div>
+          </div>
+          <div class="dim-layer"></div>
+          <div class="dialog" role="alertdialog" aria-label="Удалить запись?">
+            <div class="dialog-title">Удалить запись?</div>
+            <p class="dialog-text">Запись будет удалена. Отменить это действие нельзя.</p>
+            <div class="dialog-actions">
+              <button type="button" class="btn btn-text primary">Отмена</button>
+              <button type="button" class="btn btn-text danger">Удалить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </section>
+</main>
+
+<div class="page-foot">Sugar Diary · дизайн-система · макеты показывают область приложения без системных баров · подробные правила в docs/design-system.md</div>
+
+</body>
+</html>

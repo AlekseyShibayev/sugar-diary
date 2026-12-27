@@ -1,0 +1,12 @@
+<resources>
+    <dimen name="space_screen">24dp</dimen>
+    <dimen name="space_card">16dp</dimen>
+    <dimen name="space_stack">12dp</dimen>
+    <dimen name="space_inner">8dp</dimen>
+    <dimen name="corner_card">16dp</dimen>
+    <dimen name="corner_interactive">12dp</dimen>
+    <dimen name="corner_sheet">24dp</dimen>
+    <dimen name="corner_empty_tile">20dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="row_list">56dp</dimen>
+</resources>

@@ -106,4 +106,17 @@
     <string name="export_success">Файл сохранён</string>
     <string name="export_failed">Не удалось сохранить файл. Выберите другое место</string>
     <string name="import_success">Импорт завершён</string>
+
+    <!-- Design system -->
+    <string name="main_title">Дневник</string>
+    <string name="field_sugar_suffix">ммоль/л</string>
+    <string name="field_food_suffix">углеводы, г</string>
+    <string name="field_insulin_short_suffix">короткий, ед.</string>
+    <string name="field_insulin_long_suffix">длинный, ед.</string>
+    <string name="field_password_suffix">пароль</string>
+    <string name="field_password_repeat_suffix">повтор</string>
+    <string name="field_placeholder">—</string>
+    <string name="language_title">Выберите язык</string>
+    <string name="language_lead">Интерфейс приложения и подсказки будут на выбранном языке.</string>
+    <string name="language_note">Язык можно изменить позже в настройках</string>
 </resources>

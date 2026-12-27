@@ -2,7 +2,7 @@
     <color name="ic_launcher_background">#00897B</color>
 
     <!-- Brand palette, light theme -->
-    <color name="color_primary">#00897B</color>
+    <color name="color_primary">#00695C</color>
     <color name="color_on_primary">#FFFFFF</color>
     <color name="color_primary_container">#B2DFDB</color>
     <color name="color_on_primary_container">#00332E</color>
@@ -17,8 +17,17 @@
     <color name="color_surface_variant">#DCE5E3</color>
     <color name="color_on_surface_variant">#3F4948</color>
     <color name="color_outline">#6F7978</color>
+    <color name="color_outline_variant">#BFCBC9</color>
     <color name="color_error">#BA1A1A</color>
     <color name="color_on_error">#FFFFFF</color>
     <color name="color_error_container">#FFDAD6</color>
     <color name="color_on_error_container">#410002</color>
+
+    <!-- Indicator semantic accents, light theme -->
+    <color name="sugar_fg">#00695C</color>
+    <color name="sugar_bg">#D9F2EE</color>
+    <color name="food_fg">#8A5A00</color>
+    <color name="food_bg">#FBF0D9</color>
+    <color name="insulin_fg">#245F85</color>
+    <color name="insulin_bg">#E3F0F8</color>
 </resources>
