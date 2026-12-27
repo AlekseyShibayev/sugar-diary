@@ -5,10 +5,6 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
@@ -100,22 +96,6 @@ public class DiaryRepository {
         values.put("key", KEY_TIME_ZONE_ID);
         values.put("value", timeZoneId);
         db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
-    }
-
-    public String exportPayload() throws JSONException {
-        JSONObject root = new JSONObject();
-        JSONArray entriesArray = new JSONArray();
-        for (EntryRecord entry : getAllEntries()) {
-            JSONObject obj = new JSONObject();
-            obj.put("timestamp", entry.timestamp);
-            if (entry.sugar != null) obj.put("sugar", entry.sugar);
-            if (entry.foodCarbs != null) obj.put("food_carbs", entry.foodCarbs);
-            if (entry.insulinShort != null) obj.put("insulin_short", entry.insulinShort);
-            if (entry.insulinLong != null) obj.put("insulin_long", entry.insulinLong);
-            entriesArray.put(obj);
-        }
-        root.put("entries", entriesArray);
-        return root.toString();
     }
 
     private EntryRecord readEntry(Cursor cursor) {

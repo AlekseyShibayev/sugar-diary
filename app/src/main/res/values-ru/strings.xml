@@ -20,7 +20,7 @@
     <string name="sections_title">Разделы</string>
     <string name="report_title">Отчёт для врача</string>
     <string name="coming_later">Появится позже</string>
-    <string name="settings_subtitle">Язык, экспорт / импорт, о приложении</string>
+    <string name="settings_subtitle">Язык, о приложении</string>
     <string name="records_subtitle">Сахар, еда и инсулин</string>
 
     <!-- Settings -->
@@ -86,22 +86,7 @@
         <item quantity="other">%d записи</item>
     </plurals>
 
-    <!-- Export / import -->
-    <string name="export_action">Экспортировать</string>
-    <string name="export_action_sub">Сохранить копию в файл</string>
-    <string name="import_action">Импортировать</string>
-    <string name="import_action_sub">Будет добавлено позже</string>
-    <string name="import_todo">Импорт будет добавлен позже</string>
-    <string name="protect_password">Защитить паролем (рекомендуется)</string>
-    <string name="password">Пароль</string>
-    <string name="password_repeat">Повторите пароль</string>
-    <string name="password_hint_saved">Пароль не сохраняется в приложении. Восстановить его невозможно.</string>
-    <string name="password_warning_plain">Файл без пароля сможет прочитать любой человек.</string>
-    <string name="password_required">Введите пароль</string>
-    <string name="password_mismatch">Пароли не совпадают</string>
     <string name="action_cancel">Отмена</string>
-    <string name="export_success">Файл сохранён</string>
-    <string name="export_failed">Не удалось сохранить файл. Выберите другое место</string>
 
     <!-- Design system -->
     <string name="main_title">Дневник</string>
@@ -109,8 +94,6 @@
     <string name="field_food_suffix">углеводы, г</string>
     <string name="field_insulin_short_suffix">короткий, ед.</string>
     <string name="field_insulin_long_suffix">длинный, ед.</string>
-    <string name="field_password_suffix">пароль</string>
-    <string name="field_password_repeat_suffix">повтор</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Выберите язык</string>
     <string name="language_lead">Интерфейс приложения и подсказки будут на выбранном языке.</string>

@@ -23,7 +23,7 @@
     <string name="sections_title">Sections</string>
     <string name="report_title">Doctor report</string>
     <string name="coming_later">Coming later</string>
-    <string name="settings_subtitle">Language, export / import, about</string>
+    <string name="settings_subtitle">Language, about</string>
     <string name="records_subtitle">Sugar, food and insulin</string>
 
     <!-- Settings -->
@@ -87,22 +87,7 @@
         <item quantity="other">%d records</item>
     </plurals>
 
-    <!-- Export / import -->
-    <string name="export_action">Export</string>
-    <string name="export_action_sub">Save a backup to a file</string>
-    <string name="import_action">Import</string>
-    <string name="import_action_sub">Coming later</string>
-    <string name="import_todo">Import will be added later</string>
-    <string name="protect_password">Protect with password (recommended)</string>
-    <string name="password">Password</string>
-    <string name="password_repeat">Repeat password</string>
-    <string name="password_hint_saved">The password is not stored in the app. It cannot be recovered.</string>
-    <string name="password_warning_plain">Anyone will be able to read a file without a password.</string>
-    <string name="password_required">Enter a password</string>
-    <string name="password_mismatch">Passwords do not match</string>
     <string name="action_cancel">Cancel</string>
-    <string name="export_success">File saved</string>
-    <string name="export_failed">Could not save the file. Choose another location</string>
 
     <!-- Design system -->
     <string name="main_title">Diary</string>
@@ -110,8 +95,6 @@
     <string name="field_food_suffix">carbs, g</string>
     <string name="field_insulin_short_suffix">short, units</string>
     <string name="field_insulin_long_suffix">long, units</string>
-    <string name="field_password_suffix">password</string>
-    <string name="field_password_repeat_suffix">repeat</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Choose language</string>
     <string name="language_lead">The app interface and hints will be in the selected language.</string>
