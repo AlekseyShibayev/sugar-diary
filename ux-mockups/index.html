@@ -201,16 +201,6 @@
   .preview-line { display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: #455b61; padding: 2px 0; }
   .preview-line b { color: #15343a; }
 
-  /* M7 export */
-  .action-card { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #d9e6e4; border-radius: 11px; padding: 9px 10px; margin-bottom: 7px; }
-  .action-card .abox { width: 28px; height: 28px; border-radius: 8px; background: #e3f3f0; color: var(--teal-strong); display: flex; align-items: center; justify-content: center; }
-  .action-card .atitle { font-size: 11px; font-weight: 700; }
-  .action-card .asub { font-size: 8.5px; color: #708187; }
-  .check-row { display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; margin: 8px 1px 5px; color: #173036; }
-  .check-box { width: 12px; height: 12px; border-radius: 3px; background: var(--teal-strong); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; }
-  .pwd { background: #fff; border: 1px solid #c9dcd9; border-radius: 9px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 2px; color: #374a50; }
-  .micro { font-size: 8px; color: #7a8b90; line-height: 1.3; margin-top: 4px; }
-
   /* strips under phones */
   .strip { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .strip-title { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 700; }
@@ -301,7 +291,6 @@
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -419,7 +408,6 @@
               <div class="sections-before">
                 <div class="btn btn-primary purple">Записи</div>
                 <div class="btn btn-primary purple">Настройки</div>
-                <div class="btn btn-primary purple">Экспорт / Импорт</div>
               </div>
               <div class="toast">Скоро</div>
             </div>
@@ -434,8 +422,7 @@
               <div class="section-after">
                 <div class="sec-item"><svg class="ic"><use href="#i-list"/></svg> Записи</div>
                 <div class="sec-item"><svg class="ic"><use href="#i-doc"/></svg> Отчёт для врача</div>
-                <div class="sec-item"><svg class="ic"><use href="#i-swap"/></svg> Экспорт / Импорт</div>
-                <div class="sec-item"><svg class="ic"><use href="#i-gear"/></svg> Настройки</div>
+                  <div class="sec-item"><svg class="ic"><use href="#i-gear"/></svg> Настройки</div>
               </div>
             </div>
           </div>
@@ -552,7 +539,6 @@
               <div class="sections-before" style="margin-top:8px;">
                 <div class="btn btn-primary purple">Записи</div>
                 <div class="btn btn-primary purple">Настройки</div>
-                <div class="btn btn-primary purple">Экспорт / Импорт</div>
               </div>
               <div class="dashed">Отчёта для врача<br>нет</div>
             </div>
@@ -582,64 +568,6 @@
         </div>
       </div>
       <p class="note"><b>Что меняется:</b> отдельный пункт «Отчёт для врача», выбор периода и предпросмотр состава до генерации; понятно, какие данные попадут в файл.</p>
-    </article>
-
-    <!-- M7 -->
-    <article class="card" data-id="M7" data-priority="p1" data-title="Экспорт / импорт и пароль">
-      <div class="card-head">
-        <input type="checkbox" aria-label="Выбрать M7">
-        <span class="id-badge">M7</span>
-        <h3 class="card-title">Экспорт / импорт и пароль</h3>
-        <span class="prio p1">P1</span>
-      </div>
-      <div class="phones">
-        <div class="pane">
-          <span class="pane-label">Было</span>
-          <div class="phone">
-            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
-            <div class="screen">
-              <div class="sections-before">
-                <div class="btn btn-primary purple">Записи</div>
-                <div class="btn btn-primary purple">Настройки</div>
-                <div class="btn btn-primary purple">Экспорт / Импорт</div>
-              </div>
-              <div class="toast">Скоро</div>
-            </div>
-          </div>
-        </div>
-        <div class="pane">
-          <span class="pane-label after">Стало</span>
-          <div class="phone after">
-            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
-            <div class="screen">
-              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Экспорт / Импорт</span></div>
-              <div style="height:9px"></div>
-              <div class="action-card">
-                <div class="abox"><svg class="ic"><use href="#i-upload"/></svg></div>
-                <div><div class="atitle">Экспортировать</div><div class="asub">Сохранить копию в файл</div></div>
-              </div>
-              <div class="action-card">
-                <div class="abox"><svg class="ic"><use href="#i-download"/></svg></div>
-                <div><div class="atitle">Импортировать</div><div class="asub">Заменить данные из файла</div></div>
-              </div>
-              <div class="check-row"><span class="check-box">✓</span> Защитить паролем (рекомендуется)</div>
-              <div class="pwd"><span>••••••••</span><span style="letter-spacing:0; color:#7a8b90;">👁</span></div>
-              <div class="micro">Пароль не сохраняется в приложении. Восстановить его невозможно.</div>
-              <div class="spacer"></div>
-              <div class="btn btn-primary">Экспортировать файл</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="strip">
-        <span class="strip-title">Подтверждение импорта</span>
-        <div class="dialog-mock">
-          <div class="dt">Импорт заменит все записи</div>
-          Данные на этом телефоне будут заменены содержимым файла. Отменить нельзя.
-          <div class="dbtns"><span>Отмена</span><span>Импортировать</span></div>
-        </div>
-      </div>
-      <p class="note"><b>Что меняется:</b> отдельный экран с двумя действиями, пароль с пояснением, подтверждение перед заменой данных и понятные ошибки формата/пароля.</p>
     </article>
 
     <!-- M8 -->
@@ -771,7 +699,7 @@
               </div>
               <div class="group-cap">Данные</div>
               <div class="group-card">
-                <div class="opt-row">Экспорт / Импорт <span class="chev">›</span></div>
+                <div class="opt-row" style="opacity:.55;">Экспорт / Импорт <span style="font-size:8px;color:#7d8d92;margin-left:auto;">Появится позже</span></div>
               </div>
               <div class="group-cap">О приложении</div>
               <div class="group-card">
@@ -805,7 +733,6 @@
               <div class="big-before">
                 <div class="big-btn-fixed">Записи</div>
                 <div class="big-btn-fixed">Настройки</div>
-                <div class="big-btn-fixed">Экспорт / Имп…</div>
               </div>
             </div>
           </div>
@@ -819,7 +746,6 @@
               <div class="big-before-wrap">
                 <div class="big-btn-auto">Записи</div>
                 <div class="big-btn-auto">Настройки</div>
-                <div class="big-btn-auto">Экспорт /<br>Импорт</div>
               </div>
               <div class="tooltip-mock">Добавить запись</div>
             </div>

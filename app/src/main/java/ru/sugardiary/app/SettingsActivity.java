@@ -1,6 +1,5 @@
 package ru.sugardiary.app;
 
-import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -36,8 +35,6 @@ public class SettingsActivity extends BaseActivity {
         repository = new DiaryRepository(this);
 
         binding.backButton.setOnClickListener(v -> finish());
-        binding.exportImportRow.setOnClickListener(v ->
-                startActivity(new Intent(this, ExportImportActivity.class)));
         binding.timeZoneRow.setOnClickListener(v -> showTimeZoneDialog());
         updateTimeZoneValue();
 

@@ -29,10 +29,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".ExportImportActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".RecordsActivity"
             android:exported="false" />
 
