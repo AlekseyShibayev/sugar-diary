@@ -100,16 +100,9 @@
     <string name="password_warning_plain">Anyone will be able to read a file without a password.</string>
     <string name="password_required">Enter a password</string>
     <string name="password_mismatch">Passwords do not match</string>
-    <string name="import_confirm_title">Import will replace all records</string>
-    <string name="import_confirm_message">Data on this phone will be replaced with the file contents. This cannot be undone.</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_import">Import</string>
-    <string name="password_dialog_title">File is password-protected</string>
-    <string name="wrong_password">Wrong password or corrupted file</string>
-    <string name="invalid_file">The file is corrupted or not supported</string>
     <string name="export_success">File saved</string>
     <string name="export_failed">Could not save the file. Choose another location</string>
-    <string name="import_success">Import completed</string>
 
     <!-- Design system -->
     <string name="main_title">Diary</string>

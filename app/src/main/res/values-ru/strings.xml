@@ -99,16 +99,9 @@
     <string name="password_warning_plain">Файл без пароля сможет прочитать любой человек.</string>
     <string name="password_required">Введите пароль</string>
     <string name="password_mismatch">Пароли не совпадают</string>
-    <string name="import_confirm_title">Импорт заменит все записи</string>
-    <string name="import_confirm_message">Данные на этом телефоне будут заменены содержимым файла. Отменить нельзя.</string>
     <string name="action_cancel">Отмена</string>
-    <string name="action_import">Импортировать</string>
-    <string name="password_dialog_title">Файл защищён паролем</string>
-    <string name="wrong_password">Неверный пароль или файл повреждён</string>
-    <string name="invalid_file">Файл повреждён или не поддерживается</string>
     <string name="export_success">Файл сохранён</string>
     <string name="export_failed">Не удалось сохранить файл. Выберите другое место</string>
-    <string name="import_success">Импорт завершён</string>
 
     <!-- Design system -->
     <string name="main_title">Дневник</string>

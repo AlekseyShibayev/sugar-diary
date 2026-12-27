@@ -2,7 +2,6 @@ package ru.sugardiary.app;
 
 import android.util.Base64;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -33,18 +32,6 @@ final class BackupCrypto {
     private BackupCrypto() {
     }
 
-    static final class ParsedEnvelope {
-        final boolean encrypted;
-        final String payload;
-        final String raw;
-
-        ParsedEnvelope(boolean encrypted, String payload, String raw) {
-            this.encrypted = encrypted;
-            this.payload = payload;
-            this.raw = raw;
-        }
-    }
-
     static String buildPlainBackup(String payloadJson) throws JSONException {
         JSONObject envelope = new JSONObject();
         envelope.put("format", FORMAT);
@@ -71,62 +58,6 @@ final class BackupCrypto {
         envelope.put("iv", Base64.encodeToString(iv, Base64.NO_WRAP));
         envelope.put("ciphertext", Base64.encodeToString(ciphertext, Base64.NO_WRAP));
         return envelope.toString();
-    }
-
-    static ParsedEnvelope parseEnvelope(String raw) throws JSONException {
-        JSONObject envelope = new JSONObject(raw);
-        if (!FORMAT.equals(envelope.optString("format"))) {
-            throw new JSONException("Unsupported backup format");
-        }
-        if (envelope.optInt("version", -1) != VERSION) {
-            throw new JSONException("Unsupported backup version");
-        }
-        boolean encrypted = envelope.optBoolean("encrypted", false);
-        if (encrypted) {
-            requireString(envelope, "salt");
-            requireString(envelope, "iv");
-            requireString(envelope, "ciphertext");
-            return new ParsedEnvelope(true, null, raw);
-        }
-        JSONObject payload = envelope.optJSONObject("payload");
-        if (payload == null) {
-            throw new JSONException("Missing payload");
-        }
-        String payloadJson = payload.toString();
-        validatePayload(payloadJson);
-        return new ParsedEnvelope(false, payloadJson, raw);
-    }
-
-    static String decryptPayload(String rawEnvelope, String password) throws Exception {
-        JSONObject envelope = new JSONObject(rawEnvelope);
-        if (!FORMAT.equals(envelope.optString("format")) || envelope.optInt("version", -1) != VERSION) {
-            throw new JSONException("Unsupported backup");
-        }
-        byte[] salt = Base64.decode(requireString(envelope, "salt"), Base64.NO_WRAP);
-        byte[] iv = Base64.decode(requireString(envelope, "iv"), Base64.NO_WRAP);
-        byte[] ciphertext = Base64.decode(requireString(envelope, "ciphertext"), Base64.NO_WRAP);
-
-        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, deriveKey(password, salt), new GCMParameterSpec(GCM_TAG_BITS, iv));
-        byte[] plain = cipher.doFinal(ciphertext);
-        String payload = new String(plain, StandardCharsets.UTF_8);
-        validatePayload(payload);
-        return payload;
-    }
-
-    private static void validatePayload(String payloadJson) throws JSONException {
-        JSONObject payload = new JSONObject(payloadJson);
-        if (!payload.has("entries") || !(payload.opt("entries") instanceof JSONArray)) {
-            throw new JSONException("Payload has no entries array");
-        }
-    }
-
-    private static String requireString(JSONObject object, String key) throws JSONException {
-        String value = object.optString(key, "");
-        if (value.isEmpty()) {
-            throw new JSONException("Missing " + key);
-        }
-        return value;
     }
 
     private static byte[] randomBytes(int size) {
