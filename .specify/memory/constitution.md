@@ -1,50 +1,67 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Конституция Sugar Diary
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Офлайн-only и локальные данные
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Приложение работает полностью офлайн: без сервера, аккаунтов, облачной синхронизации, монетизации, рекламы и телеметрии.
+- Разрешение `INTERNET` не запрашивается, сетевые HTTP-клиенты не подключаются.
+- Все пользовательские данные хранятся только локально на устройстве в SQLite. Автобэкап Android отключён (`allowBackup=false`); компоненты не экспортируются, данные не пишутся в логи.
+- Любая функция, требующая сеть, внешний сервис или учётную запись, отклоняется как противоречащая конституции.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Android, Java 17 и нативный XML-UI
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- Платформа — только Android, один модуль `app`; язык — Java 17; сборка — Gradle (Groovy DSL), minSdk 26, compileSdk/targetSdk 36.
+- UI строится на XML-разметке, ViewBinding и Material Components (Material3). Jetpack Compose не используется.
+- Навигация — отдельные Activity; существующие экраны и их Java-логика переиспользуются, изменения по внешнему виду выполняются ресурсами.
+- Хранение данных — SQLite через `SQLiteOpenHelper` (`DiaryDatabaseHelper`) и SQL-схему из `assets/db/schema_v1.sql`. Схема и ограничения целостности задаются в SQL; альтернативные ORM и хранилища не вводятся без изменения конституции.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Spec-first
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- Источник требований — короткие заметки пользователя в `features/<раздел>.md`; заметки фиксируются дословно и по разделам, а не по отдельным фичам.
+- Для каждой новой или изменяемой фичи обязательна актуальная спецификация в `specs/<###-feature-name>/spec.md` по шаблону `.specify/templates/spec-template.md` и чек-лист `checklists/requirements.md`.
+- Спецификация должна покрывать все заметки затронутого раздела `features/`; перед реализацией покрытие проверяется вручную, так как `/speckit.analyze` анализирует spec/plan/tasks/data-model, а не `features/`.
+- Для новой или изменяемой фичи перед реализацией создаются `plan.md`, `research.md`, `data-model.md`, `quickstart.md` (контракты — при необходимости) через `/speckit.plan` и `tasks.md` через `/speckit.tasks`. Для уже реализованных спецификаций 002 и 003 ретроспективные plan/tasks не требуются.
+- Обязательные автоматизированные тесты и TDD не устанавливаются: в проекте нет тестового контура, достаточность проверки определяется спецификацией и ручной проверкой сценариев.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Единая дизайн-система и доступность
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Все экраны следуют `docs/design-system.md` и макетам `ux-mockups/design-system.html`: цвета берутся только из ролей темы `Theme.SugarDiary` (`?attr/color…`), радиусы — 12 dp для интерактивных элементов, 16 dp для карточек и диалогов, 24 dp для верхних углов шторки; отступы кратны 4 dp (экран 24 dp, карточка 16 dp, между блоками 12 dp, внутри 8 dp).
+- Типографика едина: заголовок экрана 22 sp bold, значения полей 18 sp bold, подписи/единицы 12 sp weight 600, кнопки 14 sp semibold. Текст меньше 12 sp запрещён.
+- Все поля ввода используют единый компонент `Widget.SugarDiary.TextField`: значение слева, подпись и единица строчными справа, состояния пусто/фокус/ошибка без сдвига контента, ошибка сопровождается иконкой, текстом и допустимым диапазоном.
+- Доступность обязательна: тач-зоны не меньше 48×48 dp, контраст текста не ниже 4.5:1, состояние передаётся не только цветом, поддерживаются TalkBack-подписи.
+- Интерфейс поддерживает русский и английский языки и светлую/тёмную темы; тёмная тема использует те же роли и приглушённые контейнеры семантических цветов.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Простота и минимализм
+
+- Интерфейс минимально нагружен: один заголовок экрана, одна primary-кнопка, остальные действия — secondary/tertiary/destructive; лишние элементы, дубли подписей и декоративные эффекты не добавляются.
+- Реализуются только функции, явно следующие из заметок `features/` и утверждённой спецификации; изменения выполняются по делу, без преждевременных абстракций и расширения области.
+- Предпочтение отдаётся простому читаемому коду и существующим компонентам проекта; усложнение требует обоснования в спецификации.
+
+## Additional Constraints
+
+- Один общий часовой пояс на всё приложение: по умолчанию `Europe/Moscow`, меняется только вручную в настройках, хранится локально; физическая смена пояса устройства настройку не меняет. Моменты времени хранятся в UTC как epoch в миллисекундах и отображаются в выбранном поясе.
+- Доменные ограничения записи: сахар — в десятых долях (0,5–35,0), углеводы — целое 1–1000, инсулин короткий и длинный — целое 1–100; пустые показатели хранятся как `NULL`; запись сохраняется только при хотя бы одном заполненном показателе; записи с одинаковым временем не склеиваются.
+- Валидация и ограничения целостности дублируются в интерфейсе и на уровне SQLite-схемы; пользовательские строки локализованы в `res/values` и `res/values-ru`.
+- В репозитории запрещены секреты, токены и приватные ключи; конфигурационные файлы с секретами не коммитятся.
+- `README.md` редактируется только по явной команде пользователя. Основная рабочая копия всегда остаётся на ветке `main` без незакоммиченных изменений; фичевая работа ведётся в отдельном git worktree.
+
+## Development Workflow
+
+1. Заметки пользователя по разделу фиксируются в `features/<раздел>.md`.
+2. Для новой или изменяемой фичи обновляется `specs/<###-feature-name>/spec.md` по шаблону `.specify/templates/spec-template.md` и чек-лист `checklists/requirements.md`.
+3. Перед реализацией проверяется, что каждая заметка из `features/` покрыта спецификацией; при неясностях фиксируются уточнения в спецификации.
+4. Запускается `/speckit.plan` (создаёт `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, при необходимости контракты), затем `/speckit.tasks` (создаёт `tasks.md`), затем `/speckit.analyze` и ручная сверка покрытия заметок.
+5. Реализация ведётся в отдельном git worktree небольшими изменениями по спецификации и задачам; внешний вид меняется ресурсами без изменения Java-логики экранов, если это не требуется задачей.
+6. Проверка включает сборку `assembleDebug`, ручной прогон сценариев спецификации на эмуляторе или устройстве, проверку светлой/тёмной темы, обоих языков и доступности; наличие автоматизированных тестов не требуется.
+7. Перед завершением обновляются спецификация, чек-лист и заметки, если поведение уточнилось; изменения не коммитятся и не отправляются без явной команды.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Конституция имеет приоритет над локальными договорённостями и шаблонами; при противоречии побеждает конституция.
+- Изменения конституции требуют явного запроса пользователя, описания причины, обновления версии и даты; при несовместимом изменении принципов повышается мажорная версия, при добавлении или уточнении правил — минорная или патч-версия.
+- Каждое изменение фичи проверяется на соответствие принципам I–V и ограничениям; отклонения обосновываются в спецификации и не допускаются молча.
+- Шаблоны Spec Kit в `.specify/templates/` и команды в `.opencode/commands/` используются как руководство по процессу с учётом правил этой конституции; требования TDD из шаблонов не применяются.
+- Соблюдение конституции проверяется при ревью спецификаций, задач и изменений кода; нарушения устраняются до завершения работы.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
