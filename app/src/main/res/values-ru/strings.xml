@@ -47,7 +47,7 @@
     <string name="sugar_unit">ммоль/л</string>
     <string name="sugar_error_range">Введите значение от 0,5 до 35 с одним знаком после запятой</string>
     <string name="food_carbs_label">Углеводы, г</string>
-    <string name="food_error">Введите целое число больше 0</string>
+    <string name="food_error">Введите целое число от 1 до 1000</string>
     <string name="insulin_label">Инсулин</string>
     <string name="insulin_short">Короткий</string>
     <string name="insulin_long">Длинный</string>

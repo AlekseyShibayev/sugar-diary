@@ -50,7 +50,7 @@
     <string name="sugar_unit">mmol/L</string>
     <string name="sugar_error_range">Enter a value from 0.5 to 35 with one decimal place</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
-    <string name="food_error">Enter a whole number greater than 0</string>
+    <string name="food_error">Enter a whole number from 1 to 1000</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>
     <string name="insulin_long">Long-acting</string>

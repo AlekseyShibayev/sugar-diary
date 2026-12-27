@@ -254,7 +254,7 @@ public class EntryActivity extends BaseActivity {
             String raw = textOf(binding.carbsInput).trim();
             if (!raw.isEmpty()) {
                 Double parsed = FormatUtils.parseNumber(raw);
-                if (parsed == null || parsed <= 0
+                if (parsed == null || parsed < 1 || parsed > 1000
                         || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
                     binding.carbsInputLayout.setError(getString(R.string.food_error));
                     valid = false;

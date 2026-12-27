@@ -174,7 +174,7 @@ public class DiaryRepository {
             }
         }
         if (entry.foodCarbs != null) {
-            if (!isWhole(entry.foodCarbs) || Math.round(entry.foodCarbs) <= 0) {
+            if (!isWhole(entry.foodCarbs) || entry.foodCarbs < 1 || entry.foodCarbs > 1000) {
                 throw new IllegalArgumentException("Invalid carbohydrates value");
             }
         }
