@@ -161,7 +161,7 @@ public class DiaryRepository {
             throw new IllegalArgumentException("Invalid timestamp");
         }
         String comment = normalizeComment(entry.comment);
-        if (comment != null && comment.length() > MAX_COMMENT_LENGTH) {
+        if (comment != null && commentLength(comment) > MAX_COMMENT_LENGTH) {
             throw new IllegalArgumentException("Invalid comment length");
         }
         if (entry.sugar == null && entry.foodCarbs == null
@@ -184,12 +184,37 @@ public class DiaryRepository {
         validateInsulin(entry.insulinLong);
     }
 
-    private static String normalizeComment(String value) {
+    public static String normalizeComment(String value) {
         if (value == null) {
             return null;
         }
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
+        int start = 0;
+        int end = value.length();
+        while (start < end) {
+            int codePoint = value.codePointAt(start);
+            if (!isTrimmedCodePoint(codePoint)) {
+                break;
+            }
+            start += Character.charCount(codePoint);
+        }
+        while (end > start) {
+            int codePoint = value.codePointBefore(end);
+            if (!isTrimmedCodePoint(codePoint)) {
+                break;
+            }
+            end -= Character.charCount(codePoint);
+        }
+        return start == end ? null : value.substring(start, end);
+    }
+
+    public static int commentLength(String value) {
+        return value == null ? 0 : value.codePointCount(0, value.length());
+    }
+
+    private static boolean isTrimmedCodePoint(int codePoint) {
+        return Character.isWhitespace(codePoint)
+                || Character.isSpaceChar(codePoint)
+                || Character.getType(codePoint) == Character.FORMAT;
     }
 
     private static void validateInsulin(Double value) {

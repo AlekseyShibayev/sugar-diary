@@ -22,6 +22,6 @@ public class EntryRecord {
     }
 
     public boolean hasComment() {
-        return comment != null && !comment.trim().isEmpty();
+        return DiaryRepository.normalizeComment(comment) != null;
     }
 }

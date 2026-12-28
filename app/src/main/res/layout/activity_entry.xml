@@ -115,12 +115,6 @@
                         android:layout_weight="1"
                         android:text="@string/indicator_sugar"
                         android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
-
-                    <TextView
-                        android:id="@+id/removeSugar"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -163,12 +157,6 @@
                         android:layout_weight="1"
                         android:text="@string/indicator_food"
                         android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
-
-                    <TextView
-                        android:id="@+id/removeFood"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -211,12 +199,6 @@
                         android:layout_weight="1"
                         android:text="@string/insulin_label"
                         android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
-
-                    <TextView
-                        android:id="@+id/removeInsulin"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -288,8 +270,8 @@
                             android:layout_height="wrap_content"
                             android:hint="@string/comment_hint"
                             android:imeOptions="actionNone"
-                            android:inputType="textCapSentences|textMultiLine"
-                            android:maxLength="500" />
+                            android:importantForAutofill="no"
+                            android:inputType="textCapSentences|textMultiLine|textNoSuggestions" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
@@ -316,9 +298,10 @@
                     android:id="@+id/addIndicatorButton"
                     style="@style/Widget.SugarDiary.Button.Tertiary"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
+                    android:minHeight="48dp"
                     android:paddingHorizontal="8dp"
                     android:text="@string/add_indicator"
                     app:icon="@drawable/ic_add"
@@ -329,9 +312,10 @@
                     android:id="@+id/addAllButton"
                     style="@style/Widget.SugarDiary.Button.Tertiary"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
+                    android:minHeight="48dp"
                     android:text="@string/add_all" />
             </LinearLayout>
 

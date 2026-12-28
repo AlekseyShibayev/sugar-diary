@@ -43,7 +43,7 @@
     <string name="indicator_food">Еда</string>
     <string name="indicator_insulin">Инсулин</string>
     <string name="indicator_comment">Комментарий</string>
-    <string name="comment_hint">Например, после тренировки или перед сном</string>
+    <string name="comment_hint">Добавьте комментарий...</string>
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
@@ -58,7 +58,6 @@
     <string name="insulin_unit">ед.</string>
     <string name="insulin_placeholder">—</string>
     <string name="insulin_error_range">Введите целое число от 1 до 100</string>
-    <string name="entry_error_empty">Добавьте хотя бы одно значение</string>
     <string name="save">Сохранить</string>
     <string name="delete_record">Удалить запись</string>
     <string name="delete_confirm_title">Удалить запись?</string>

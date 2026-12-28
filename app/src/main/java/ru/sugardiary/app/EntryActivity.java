@@ -4,14 +4,17 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -94,24 +97,13 @@ public class EntryActivity extends BaseActivity {
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
         binding.addAllButton.setOnClickListener(v -> addAllBlocks());
 
-        TextWatcher saveStateWatcher = new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                updateSaveState();
-            }
-        };
-        binding.sugarInput.addTextChangedListener(saveStateWatcher);
-        binding.carbsInput.addTextChangedListener(saveStateWatcher);
-        binding.insulinShortInput.addTextChangedListener(saveStateWatcher);
-        binding.insulinLongInput.addTextChangedListener(saveStateWatcher);
+        binding.commentInput.setFilters(new InputFilter[]{
+                new CodePointLengthFilter(DiaryRepository.MAX_COMMENT_LENGTH)
+        });
+        addFieldWatcher(binding.sugarInput, binding.sugarInputLayout);
+        addFieldWatcher(binding.carbsInput, binding.carbsInputLayout);
+        addFieldWatcher(binding.insulinShortInput, binding.insulinShortLayout);
+        addFieldWatcher(binding.insulinLongInput, binding.insulinLongLayout);
         binding.commentInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -129,6 +121,24 @@ public class EntryActivity extends BaseActivity {
         });
     }
 
+    private void addFieldWatcher(TextView input, TextInputLayout layout) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                layout.setError(null);
+                updateSaveState();
+            }
+        });
+    }
+
     private void populate() {
         if (editing != null) {
             binding.titleText.setText(R.string.edit_entry_title);
@@ -138,26 +148,30 @@ public class EntryActivity extends BaseActivity {
             }
             binding.timeChip.setVisibility(View.VISIBLE);
 
-            if (editing.sugar != null) {
-                binding.sugarBlock.setVisibility(View.VISIBLE);
-                binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
-            }
-            if (editing.foodCarbs != null) {
-                binding.foodBlock.setVisibility(View.VISIBLE);
-                binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
-            }
-            if (editing.insulinShort != null || editing.insulinLong != null) {
-                binding.insulinBlock.setVisibility(View.VISIBLE);
-                if (editing.insulinShort != null) {
-                    binding.insulinShortInput.setText(FormatUtils.formatNumber(editing.insulinShort));
+            if (restoredState == null) {
+                if (editing.sugar != null) {
+                    binding.sugarBlock.setVisibility(View.VISIBLE);
+                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
                 }
-                if (editing.insulinLong != null) {
-                    binding.insulinLongInput.setText(FormatUtils.formatNumber(editing.insulinLong));
+                if (editing.foodCarbs != null) {
+                    binding.foodBlock.setVisibility(View.VISIBLE);
+                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
                 }
-            }
-            if (editing.hasComment()) {
-                binding.commentBlock.setVisibility(View.VISIBLE);
-                binding.commentInput.setText(editing.comment);
+                if (editing.insulinShort != null || editing.insulinLong != null) {
+                    binding.insulinBlock.setVisibility(View.VISIBLE);
+                    if (editing.insulinShort != null) {
+                        binding.insulinShortInput.setText(
+                                FormatUtils.formatNumber(editing.insulinShort));
+                    }
+                    if (editing.insulinLong != null) {
+                        binding.insulinLongInput.setText(
+                                FormatUtils.formatNumber(editing.insulinLong));
+                    }
+                }
+                if (editing.hasComment()) {
+                    binding.commentBlock.setVisibility(View.VISIBLE);
+                    binding.commentInput.setText(editing.comment);
+                }
             }
         } else {
             binding.titleText.setText(R.string.new_entry_title);
@@ -192,8 +206,14 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateCommentCounter() {
+        String text = textOf(binding.commentInput);
+        if (text.isEmpty()) {
+            binding.commentCounter.setVisibility(View.GONE);
+            return;
+        }
+        binding.commentCounter.setVisibility(View.VISIBLE);
         binding.commentCounter.setText(getString(R.string.comment_counter,
-                textOf(binding.commentInput).length(), DiaryRepository.MAX_COMMENT_LENGTH));
+                DiaryRepository.commentLength(text), DiaryRepository.MAX_COMMENT_LENGTH));
     }
 
     private void updateBlockControls() {
@@ -223,7 +243,7 @@ public class EntryActivity extends BaseActivity {
             return true;
         }
         return binding.commentBlock.getVisibility() == View.VISIBLE
-                && !textOf(binding.commentInput).trim().isEmpty();
+                && DiaryRepository.normalizeComment(textOf(binding.commentInput)) != null;
     }
 
     private void showDateTimePicker() {
@@ -308,6 +328,15 @@ public class EntryActivity extends BaseActivity {
         binding.commentBlock.setVisibility(View.VISIBLE);
         updateBlockControls();
         updateSaveState();
+        View focused = getCurrentFocus();
+        if (focused != null) {
+            focused.clearFocus();
+        }
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (inputMethodManager != null) {
+            inputMethodManager.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
+        }
     }
 
     private void save() {
@@ -377,9 +406,10 @@ public class EntryActivity extends BaseActivity {
 
         String comment = null;
         if (binding.commentBlock.getVisibility() == View.VISIBLE) {
-            String raw = textOf(binding.commentInput).trim();
-            if (!raw.isEmpty()) {
-                comment = raw;
+            comment = DiaryRepository.normalizeComment(textOf(binding.commentInput));
+            if (comment != null
+                    && DiaryRepository.commentLength(comment) > DiaryRepository.MAX_COMMENT_LENGTH) {
+                return;
             }
         }
 

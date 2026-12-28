@@ -38,7 +38,7 @@
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
     <string name="edit_entry_title">Entry</string>
-    <string name="add_indicator">More indicator</string>
+    <string name="add_indicator">Add indicator</string>
     <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>
     <string name="already_added">Already added</string>
@@ -46,7 +46,7 @@
     <string name="indicator_food">Food</string>
     <string name="indicator_insulin">Insulin</string>
     <string name="indicator_comment">Comment</string>
-    <string name="comment_hint">For example, after workout or before bed</string>
+    <string name="comment_hint">Add a comment...</string>
     <string name="comment_counter" translatable="false">%1$d/%2$d</string>
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
@@ -62,7 +62,6 @@
     <string name="insulin_unit">units</string>
     <string name="insulin_placeholder">—</string>
     <string name="insulin_error_range">Enter a whole number from 1 to 100</string>
-    <string name="entry_error_empty">Add at least one value</string>
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
     <string name="delete_confirm_title">Delete record?</string>
