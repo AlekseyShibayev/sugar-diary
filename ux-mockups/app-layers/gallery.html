@@ -546,7 +546,7 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Разделы — экран по гамбургеру</h2>
     </div>
-    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, три карточки-строки: «Записи», неактивная заглушка «Отчёт» (alpha 0.55, без шеврона и без подписи) и «Настройки».</p>
+    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, две карточки-строки: «Записи» и «Настройки». Пункта отчёта здесь нет — отчёт планируется формировать из раздела «Записи».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
@@ -562,10 +562,6 @@
                 <div class="quick-text"><div class="row-title">Записи</div></div>
                 <div class="chevron">›</div>
               </div>
-              <div class="card sections-card is-disabled">
-                <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Отчёт</div></div>
-              </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
                 <div class="quick-text"><div class="row-title">Настройки</div></div>
@@ -579,7 +575,7 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — «Отчёт» неактивен: приглушён и без шеврона.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — две карточки: «Записи» и «Настройки».</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
@@ -595,10 +591,6 @@
                 <div class="quick-text"><div class="row-title">Records</div></div>
                 <div class="chevron">›</div>
               </div>
-              <div class="card sections-card is-disabled">
-                <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Report</div></div>
-              </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
                 <div class="quick-text"><div class="row-title">Settings</div></div>
@@ -612,10 +604,10 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">2</span><b>English</b> — те же три строки и порядок.</div>
+        <div class="phone-cap"><span class="cap-num">2</span><b>English</b> — те же две карточки и порядок.</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек. Нажатие на заглушку «Отчёт» ничего не делает; карточка не получает фокус. Карточек экспорта/импорта здесь нет.</div>
+    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек. Карточек отчёта и экспорта/импорта здесь нет.</div>
   </section>
 
   <!-- LAYER 4 -->
@@ -746,21 +738,6 @@
           <div class="sheet">
             <div class="sheet-handle"></div>
             <div class="sheet-title">Добавить в запись</div>
-            <div class="sheet-option disabled">
-              <div class="tile sugar"><svg class="ic"><use href="#i-drop"/></svg></div>
-              <div class="quick-text"><div class="row-title">Сахар</div><div class="row-sub">Уже добавлено</div></div>
-              <div class="check"><svg class="ic"><use href="#i-check"/></svg></div>
-            </div>
-            <div class="sheet-option">
-              <div class="tile food"><svg class="ic"><use href="#i-food"/></svg></div>
-              <div class="quick-text"><div class="row-title">Еда</div></div>
-              <div class="chevron">›</div>
-            </div>
-            <div class="sheet-option">
-              <div class="tile insulin"><svg class="ic"><use href="#i-syringe"/></svg></div>
-              <div class="quick-text"><div class="row-title">Инсулин</div></div>
-              <div class="chevron">›</div>
-            </div>
             <div class="sheet-option selected">
               <div class="tile comment"><svg class="ic"><use href="#i-comment"/></svg></div>
               <div class="quick-text"><div class="row-title">Комментарий</div><div class="row-sub">Заметка к записи</div></div>
@@ -774,7 +751,7 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить ещё показатель»</b> — уже видимый блок приглушён, отмечен галочкой и подписью «Уже добавлено».</div>
+        <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить в запись»</b> — в шторке оставлен только пункт «Комментарий».</div>
       </div>
     </div>
     <div class="layer-note"><b>Поведение:</b> «Ещё показатель» открывает шторку; «Добавить всё» добавляет недостающие блоки в порядке <b>Сахар → Еда → Инсулин → Комментарий</b> и скрывается, когда все 4 на месте. После добавления блок появляется, форма прокручивается вниз; для сахара фокус на поле. Когда остаётся один блок, крестика у него нет (по комментарию пользователя). Поле комментария — план: <b>вопрос</b> — оставляем счётчик 500 символов и пустой комментарий не сохраняется?</div>
