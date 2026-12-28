@@ -32,15 +32,19 @@
   .time-field .fval { font-variant-numeric: tabular-nums; }
   .footer { flex-wrap: wrap; }
   .set-row { min-height: 56px; border-radius: 16px; background: var(--surface-container-high); border: 1px solid var(--outline-variant); display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 12px; }
-  .set-row .itile.flag { background: #fff; border: 1px solid var(--outline-variant); overflow: hidden; }
+  .set-row .itile.flag { background: var(--surface); }
+  .set-row .itile.flag svg { width: 24px; height: 16px; border-radius: 3px; border: 1px solid rgba(0,0,0,.16); }
+  .set-row .itile.neutral { background: var(--surface); color: var(--on-secondary-container); }
   .set-row .txt { flex: 1; min-width: 0; }
   .set-row .stitle { display: block; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--on-surface); }
   .set-row .stitle.off { color: var(--on-surface-variant); font-weight: 600; }
   .set-row .ssub { display: block; font-size: 12px; line-height: 1.35; color: var(--on-surface-variant); margin-top: 1px; }
   .set-row .trail { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); flex: 0 0 auto; }
   .set-row .trail .ic { width: 20px; height: 20px; }
-  .set-row.disabled { background: var(--surface-container); }
-  .set-row.disabled .stitle, .set-row.disabled .ssub { color: var(--on-surface-variant); opacity: .75; }
+  .set-row.disabled { background: var(--surface-container-high); }
+  .set-row.disabled .itile.muted { background: #E1E8E7; color: #8A9291; }
+  .set-row.disabled .stitle { color: #757979; opacity: 1; }
+  .set-row.disabled .ssub { color: #8A9291; opacity: 1; }
   .notes-row { font-size: 12px; line-height: 1.45; color: #4B5755; margin: 10px 4px 0; }
 </style>
 </head>
@@ -105,7 +109,7 @@
             </div>
             <div class="sec-cap">Редактирование записи</div>
             <div class="set-row">
-              <span class="itile neutral"><svg class="ic"><use href="#i-close"/></svg></span>
+              <span class="itile neutral"><svg class="ic"><use href="#i-edit"/></svg></span>
               <span class="txt"><span class="stitle">Подтверждать закрытие</span><span class="ssub">Если запись изменена и не сохранена</span></span>
               <span class="switch" style="flex:0 0 auto"></span>
             </div>
@@ -156,7 +160,7 @@
             </div>
             <div class="sec-cap">Редактирование записи</div>
             <div class="set-row">
-              <span class="itile neutral"><svg class="ic"><use href="#i-close"/></svg></span>
+              <span class="itile neutral"><svg class="ic"><use href="#i-edit"/></svg></span>
               <span class="txt"><span class="stitle">Подтверждать закрытие</span><span class="ssub">Если запись изменена и не сохранена</span></span>
               <span class="switch off" style="flex:0 0 auto"></span>
             </div>
