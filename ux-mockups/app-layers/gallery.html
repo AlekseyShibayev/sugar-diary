@@ -395,11 +395,6 @@
   .popover-hint { font-size: 12px; color: var(--on-surface-variant); margin-top: 8px; line-height: 1.35; }
   .popover-divider { height: 1px; background: var(--outline-variant); margin: 6px 0; }
 
-  /* Planned: report */
-  .report-card { padding: 16px; margin-top: 8px; }
-  .report-label { font-size: 13px; color: var(--on-surface-variant); }
-  .report-range { font-size: 18px; font-weight: 800; margin-top: 4px; }
-  .report-meta { font-size: 13px; color: var(--on-surface-variant); margin-top: 6px; }
   .date-row { display: flex; gap: 8px; margin-top: 8px; }
   .date-box { flex: 1; border: 1.5px solid var(--outline); border-radius: 12px; padding: 7px 12px; background: var(--surface); }
   .date-box .lbl { font-size: 12px; color: var(--on-surface-variant); }
@@ -430,7 +425,6 @@
     <symbol id="i-syringe" viewBox="0 0 24 24"><path d="M17.5 3.5l3 3M15 6l3 3M13 8l3 3M16 5l-9.5 9.5-2.7.8-.8 2.7 2.7-.8.8-2.7L16 5zM10.5 10.5l3 3M4 20l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 5h14v11H9.2L5 19.2V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12.2h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-    <symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3zM14 3v4h4M10 17v-3.5M13 17v-6M16 17v-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5L2.8 20h18.4L12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -534,6 +528,7 @@
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Главный экран</b> — четыре равноправных входа, «Комментарий» открывает форму с блоком комментария.</div>
       </div>
+    </div>
     <div class="layer-note"><b>Поведение:</b> четыре равноправные карточки; «Комментарий» открывает новую запись с блоком комментария. Остальные экраны (текущее состояние с тремя карточками и форма только с комментарием) отложены в <code>pending.md</code>.</div>
   </section>
 
@@ -543,7 +538,7 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Разделы — экран по гамбургеру</h2>
     </div>
-    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, две карточки-строки: «Записи» и «Настройки». Пункта отчёта здесь нет — отчёт планируется формировать из раздела «Записи».</p>
+    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, две карточки-строки: «Записи» и «Настройки».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
@@ -604,7 +599,7 @@
         <div class="phone-cap"><span class="cap-num">2</span><b>English</b> — те же две карточки и порядок.</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек. Карточек отчёта и экспорта/импорта здесь нет.</div>
+    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек.</div>
   </section>
 
   <!-- LAYER 4 -->

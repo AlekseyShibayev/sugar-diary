@@ -21,7 +21,6 @@
 
     <!-- Sections -->
     <string name="sections_title">Sections</string>
-    <string name="report_title">Doctor report</string>
     <string name="coming_later">Coming later</string>
     <string name="settings_subtitle">Language, about</string>
     <string name="records_subtitle">Sugar, food and insulin</string>

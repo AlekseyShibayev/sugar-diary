@@ -193,13 +193,6 @@
   .record .rsugar { font-size: 14px; font-weight: 750; color: #123036; white-space: nowrap; }
   .record .rsugar small { font-size: 8px; font-weight: 600; color: #6e7f85; margin-left: 2px; }
 
-  /* M6 report */
-  .chips { display: flex; gap: 4px; flex-wrap: wrap; }
-  .chip { font-size: 8.5px; padding: 4px 6px; border-radius: 999px; border: 1px solid #b8d8d3; color: #005f55; background: #fff; font-weight: 600; }
-  .chip.sel { background: var(--teal-strong); border-color: var(--teal-strong); color: #fff; }
-  .range { font-size: 9px; color: #63757b; margin: 7px 1px; }
-  .preview-line { display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: #455b61; padding: 2px 0; }
-  .preview-line b { color: #15343a; }
 
   /* strips under phones */
   .strip { margin-top: 12px; background: rgba(255, 255, 255, .04); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -287,7 +280,6 @@
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></symbol>
@@ -421,14 +413,13 @@
               <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Разделы</span></div>
               <div class="section-after">
                 <div class="sec-item"><svg class="ic"><use href="#i-list"/></svg> Записи</div>
-                <div class="sec-item"><svg class="ic"><use href="#i-doc"/></svg> Отчёт для врача</div>
                   <div class="sec-item"><svg class="ic"><use href="#i-gear"/></svg> Настройки</div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <p class="note"><b>Что меняется:</b> вместо Toast «Скоро» — реальные переходы и единая шапка; неготовые пункты выглядят неактивными с подписью, а не молчат.</p>
+      <p class="note"><b>Что меняется:</b> вместо Toast «Скоро» — реальные переходы и единая шапка.</p>
     </article>
 
     <!-- M4 -->
@@ -522,53 +513,6 @@
       <p class="note"><b>Что меняется:</b> список группируется по дням, записи открываются на редактирование по тапу, а пустой экран объясняет, что делать дальше.</p>
     </article>
 
-    <!-- M6 -->
-    <article class="card" data-id="M6" data-priority="p1" data-title="Отчёт для врача (PDF)">
-      <div class="card-head">
-        <input type="checkbox" aria-label="Выбрать M6">
-        <span class="id-badge">M6</span>
-        <h3 class="card-title">Отчёт для врача (PDF)</h3>
-        <span class="prio p1">P1</span>
-      </div>
-      <div class="phones">
-        <div class="pane">
-          <span class="pane-label">Было</span>
-          <div class="phone">
-            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
-            <div class="screen">
-              <div class="sections-before" style="margin-top:8px;">
-                <div class="btn btn-primary purple">Записи</div>
-                <div class="btn btn-primary purple">Настройки</div>
-              </div>
-              <div class="dashed">Отчёта для врача<br>нет</div>
-            </div>
-          </div>
-        </div>
-        <div class="pane">
-          <span class="pane-label after">Стало</span>
-          <div class="phone after">
-            <div class="statusbar"><span>9:41</span><span class="cam"></span><span>●●●</span></div>
-            <div class="screen">
-              <div class="hrow"><span class="back"><svg class="ic"><use href="#i-back"/></svg></span><span class="htitle">Отчёт для врача</span></div>
-              <div style="height:9px"></div>
-              <div class="label">Период</div>
-              <div class="chips"><span class="chip">7 дней</span><span class="chip sel">30 дней</span><span class="chip">90 дней</span><span class="chip">Свой</span></div>
-              <div class="range">01.12.2026 – 31.12.2026 · 30 дней</div>
-              <div class="card-m">
-                <div style="font-size:11px; font-weight:750; margin-bottom:3px;">42 записи за период</div>
-                <div class="preview-line"><span>Сахар и время</span><b>42</b></div>
-                <div class="preview-line"><span>Заметки</span><b>17</b></div>
-                <div class="preview-line"><span>Пропуски</span><b>2 дня</b></div>
-              </div>
-              <div class="micro" style="margin-top:6px;">PDF на выбранном языке. Файл сохраняется только на устройстве.</div>
-              <div class="spacer"></div>
-              <div class="btn btn-primary">Скачать PDF</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p class="note"><b>Что меняется:</b> отдельный пункт «Отчёт для врача», выбор периода и предпросмотр состава до генерации; понятно, какие данные попадут в файл.</p>
-    </article>
 
     <!-- M8 -->
     <article class="card" data-id="M8" data-priority="p1" data-title="Защита экрана (FLAG_SECURE)">
@@ -838,6 +782,8 @@
 
   try { selected = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }
   catch (e) { selected = new Set(); }
+  var validIds = new Set(cards.map(function (c) { return c.dataset.id; }));
+  selected = new Set(Array.from(selected).filter(function (id) { return validIds.has(id); }));
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(Array.from(selected))); } catch (e) {}

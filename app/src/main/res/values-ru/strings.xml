@@ -18,7 +18,6 @@
 
     <!-- Sections -->
     <string name="sections_title">Разделы</string>
-    <string name="report_title">Отчёт для врача</string>
     <string name="coming_later">Появится позже</string>
     <string name="settings_subtitle">Язык, о приложении</string>
     <string name="records_subtitle">Сахар, еда и инсулин</string>
