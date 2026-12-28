@@ -78,19 +78,12 @@
     <string name="records_choose">Что добавить?</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
-    <string name="record_food_value">%1$s г углеводов</string>
-    <string name="record_insulin_short">короткий %1$s ед.</string>
-    <string name="record_insulin_long">длинный %1$s ед.</string>
-    <string name="record_sugar_value">%1$s ммоль/л</string>
+    <string name="record_sugar_desc">Сахар %1$s ммоль/л</string>
+    <string name="record_food_desc">Еда %1$s г углеводов</string>
+    <string name="record_insulin_short_desc">Короткий инсулин %1$s ед.</string>
+    <string name="record_insulin_long_desc">Длинный инсулин %1$s ед.</string>
     <string name="unit_g">г</string>
     <string name="delete_from_list">Удалить</string>
-
-    <plurals name="records_count">
-        <item quantity="one">%d запись</item>
-        <item quantity="few">%d записи</item>
-        <item quantity="many">%d записей</item>
-        <item quantity="other">%d записи</item>
-    </plurals>
 
     <string name="action_cancel">Отмена</string>
 

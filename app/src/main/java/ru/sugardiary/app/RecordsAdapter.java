@@ -1,5 +1,6 @@
 package ru.sugardiary.app;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,44 +10,21 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import ru.sugardiary.app.databinding.ItemDayHeaderBinding;
 import ru.sugardiary.app.databinding.ItemRecordBinding;
 
-public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final int TYPE_DAY = 0;
-    private static final int TYPE_RECORD = 1;
+public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHolder> {
 
     public interface OnRecordClickListener {
         void onRecordClick(EntryRecord record);
     }
 
-    public static class Row {
-        final int type;
-        final String header;
-        final EntryRecord record;
-
-        private Row(int type, String header, EntryRecord record) {
-            this.type = type;
-            this.header = header;
-            this.record = record;
-        }
-
-        static Row day(String header) {
-            return new Row(TYPE_DAY, header, null);
-        }
-
-        static Row entry(EntryRecord record) {
-            return new Row(TYPE_RECORD, null, record);
-        }
-    }
-
-    private final List<Row> rows = new ArrayList<>();
+    private final List<EntryRecord> records = new ArrayList<>();
     private final OnRecordClickListener listener;
     private TimeZone timeZone;
 
@@ -60,51 +38,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         notifyDataSetChanged();
     }
 
-    public void submit(List<Row> newRows) {
-        rows.clear();
-        rows.addAll(newRows);
+    public void submit(List<EntryRecord> newRecords) {
+        records.clear();
+        records.addAll(newRecords);
         notifyDataSetChanged();
-    }
-
-    @Override
-    public int getItemViewType(int position) {
-        return rows.get(position).type;
     }
 
     @NonNull
     @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        if (viewType == TYPE_DAY) {
-            ItemDayHeaderBinding binding = ItemDayHeaderBinding.inflate(inflater, parent, false);
-            return new DayHolder(binding);
-        }
-        ItemRecordBinding binding = ItemRecordBinding.inflate(inflater, parent, false);
+    public RecordHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemRecordBinding binding = ItemRecordBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false);
         return new RecordHolder(binding);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        Row row = rows.get(position);
-        if (holder instanceof DayHolder) {
-            ((DayHolder) holder).binding.dayHeaderText.setText(row.header);
-        } else if (holder instanceof RecordHolder) {
-            ((RecordHolder) holder).bind(row.record);
-        }
+    public void onBindViewHolder(@NonNull RecordHolder holder, int position) {
+        holder.bind(records.get(position));
     }
 
     @Override
     public int getItemCount() {
-        return rows.size();
-    }
-
-    static class DayHolder extends RecyclerView.ViewHolder {
-        final ItemDayHeaderBinding binding;
-
-        DayHolder(ItemDayHeaderBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
-        }
+        return records.size();
     }
 
     class RecordHolder extends RecyclerView.ViewHolder {
@@ -116,52 +71,88 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
 
         void bind(EntryRecord record) {
-            android.content.Context context = binding.getRoot().getContext();
-            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-            timeFormat.setTimeZone(timeZone);
-            binding.recordTime.setText(timeFormat.format(new Date(record.timestamp)));
+            Context context = binding.getRoot().getContext();
+            binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
             boolean hasSugar = record.hasSugar();
             boolean hasFood = record.hasFood();
-            boolean hasInsulin = record.hasInsulin();
+            boolean hasShortInsulin = record.insulinShort != null;
+            boolean hasLongInsulin = record.insulinLong != null;
             boolean hasComment = record.hasComment();
 
-            binding.sugarRow.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
-            binding.foodRow.setVisibility(hasFood ? View.VISIBLE : View.GONE);
-            binding.insulinRow.setVisibility(hasInsulin ? View.VISIBLE : View.GONE);
-            binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
+            boolean hasChips = hasSugar || hasFood || hasShortInsulin || hasLongInsulin;
+            binding.chipsRow.setVisibility(hasChips ? View.VISIBLE : View.GONE);
+
+            binding.sugarChip.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
+            binding.foodChip.setVisibility(hasFood ? View.VISIBLE : View.GONE);
+            binding.insulinShortChip.setVisibility(hasShortInsulin ? View.VISIBLE : View.GONE);
+            binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                binding.recordSugar.setText(context.getString(R.string.record_sugar_value,
-                        FormatUtils.formatNumber(record.sugar)));
+                String value = FormatUtils.formatNumber(record.sugar);
+                binding.recordSugar.setText(value);
+                binding.sugarChip.setContentDescription(
+                        context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
-                String grams = FormatUtils.formatNumber(record.foodCarbs);
-                binding.recordFood.setText(context.getString(R.string.record_food_value, grams));
+                String value = FormatUtils.formatNumber(record.foodCarbs);
+                binding.recordFood.setText(value);
+                binding.foodChip.setContentDescription(
+                        context.getString(R.string.record_food_desc, value));
             }
 
-            if (hasInsulin) {
-                StringBuilder insulin = new StringBuilder();
-                if (record.insulinShort != null) {
-                    insulin.append(context.getString(R.string.record_insulin_short,
-                            FormatUtils.formatNumber(record.insulinShort)));
-                }
-                if (record.insulinLong != null) {
-                    if (insulin.length() > 0) {
-                        insulin.append(" · ");
-                    }
-                    insulin.append(context.getString(R.string.record_insulin_long,
-                            FormatUtils.formatNumber(record.insulinLong)));
-                }
-                binding.recordInsulin.setText(insulin.toString());
+            if (hasShortInsulin) {
+                String value = FormatUtils.formatNumber(record.insulinShort);
+                binding.recordInsulinShort.setText(value);
+                binding.insulinShortChip.setContentDescription(
+                        context.getString(R.string.record_insulin_short_desc, value));
             }
 
+            if (hasLongInsulin) {
+                String value = FormatUtils.formatNumber(record.insulinLong);
+                binding.recordInsulinLong.setText(value);
+                binding.insulinLongChip.setContentDescription(
+                        context.getString(R.string.record_insulin_long_desc, value));
+            }
+
+            binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
             if (hasComment) {
                 binding.recordComment.setText(record.comment);
             }
 
             binding.recordCard.setOnClickListener(v -> listener.onRecordClick(record));
         }
+    }
+
+    private String formatDateTime(Context context, long timestamp) {
+        Calendar now = Calendar.getInstance(timeZone);
+        Calendar target = Calendar.getInstance(timeZone);
+        target.setTimeInMillis(timestamp);
+
+        String dayLabel;
+        if (sameDay(now, target)) {
+            dayLabel = context.getString(R.string.today);
+        } else {
+            Calendar yesterday = Calendar.getInstance(timeZone);
+            yesterday.add(Calendar.DAY_OF_YEAR, -1);
+            if (sameDay(yesterday, target)) {
+                dayLabel = context.getString(R.string.yesterday);
+            } else {
+                SimpleDateFormat dateFormat = new SimpleDateFormat("d MMMM, EEEE",
+                        Locale.getDefault());
+                dateFormat.setTimeZone(timeZone);
+                dayLabel = dateFormat.format(new Date(timestamp));
+            }
+        }
+
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        timeFormat.setTimeZone(timeZone);
+        return dayLabel + " · " + timeFormat.format(new Date(timestamp));
+    }
+
+    private static boolean sameDay(Calendar a, Calendar b) {
+        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR)
+                && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
     }
 }

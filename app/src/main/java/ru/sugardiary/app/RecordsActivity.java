@@ -13,14 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivityRecordsBinding;
@@ -93,57 +87,7 @@ public class RecordsActivity extends BaseActivity {
         }
         binding.recordsList.setVisibility(View.VISIBLE);
         binding.emptyState.setVisibility(View.GONE);
-
-        Map<String, Integer> dayCounts = new HashMap<>();
-        for (EntryRecord entry : entries) {
-            String key = dayKey(entry.timestamp);
-            Integer count = dayCounts.get(key);
-            dayCounts.put(key, count == null ? 1 : count + 1);
-        }
-
-        List<RecordsAdapter.Row> rows = new ArrayList<>();
-        String lastKey = null;
-        for (EntryRecord entry : entries) {
-            String key = dayKey(entry.timestamp);
-            if (!key.equals(lastKey)) {
-                lastKey = key;
-                int count = dayCounts.get(key);
-                String countLabel = getResources().getQuantityString(
-                        R.plurals.records_count, count, count);
-                rows.add(RecordsAdapter.Row.day(dayLabel(entry.timestamp) + " · " + countLabel));
-            }
-            rows.add(RecordsAdapter.Row.entry(entry));
-        }
-        adapter.submit(rows);
-    }
-
-    private String dayKey(long timestamp) {
-        Calendar calendar = Calendar.getInstance(timeZone);
-        calendar.setTimeInMillis(timestamp);
-        return calendar.get(Calendar.YEAR) + "-" + calendar.get(Calendar.DAY_OF_YEAR);
-    }
-
-    private String dayLabel(long timestamp) {
-        Calendar now = Calendar.getInstance(timeZone);
-        Calendar target = Calendar.getInstance(timeZone);
-        target.setTimeInMillis(timestamp);
-
-        if (sameDay(now, target)) {
-            return getString(R.string.today);
-        }
-        Calendar yesterday = Calendar.getInstance(timeZone);
-        yesterday.add(Calendar.DAY_OF_YEAR, -1);
-        if (sameDay(yesterday, target)) {
-            return getString(R.string.yesterday);
-        }
-        SimpleDateFormat format = new SimpleDateFormat("d MMMM, EEEE", Locale.getDefault());
-        format.setTimeZone(timeZone);
-        return format.format(new Date(timestamp));
-    }
-
-    private static boolean sameDay(Calendar a, Calendar b) {
-        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR)
-                && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
+        adapter.submit(entries);
     }
 
     private void openEditor(EntryRecord record) {
