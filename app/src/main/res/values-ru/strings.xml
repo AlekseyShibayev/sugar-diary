@@ -47,6 +47,7 @@
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
+    <string name="close">Закрыть</string>
     <string name="sugar_error_range">Допустимо 0,5–35</string>
     <string name="food_carbs_label">Углеводы, г</string>
     <string name="food_error">Допустимо 1–1000, целое число</string>

@@ -2,7 +2,7 @@
 
 Короткая практичная спецификация для Android (XML + Material3 + ViewBinding). Все размеры — в `dp`, шрифты — в `sp`. Светлая схема — основная; тёмная использует те же роли, значения берутся из `res/values-night/colors.xml`.
 
-Макеты всех экранов: `ux-mockups/design-system.html`.
+Макеты всех экранов: `ux-mockups/registry.md` (просмотр — `ux-mockups/screens/review.html`).
 
 ---
 
@@ -114,7 +114,7 @@
 - При проверке по «Сохранить» ошибки показываются все сразу; исправление или очистка поля убирает только свою ошибку.
 - Пусто: слева `—` приглушённым `onSurfaceVariant`, справа подпись/единица остаётся.
 
-Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид меняется только ресурсами, Java-логика экранов не меняется.
+Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид и состояния ошибок настраиваются ресурсами и стилями; ввод обоих разделителей (`,` и `.`) и восстановление ошибок при повороте обеспечиваются логикой формы.
 
 ### 5.3 Кнопки
 

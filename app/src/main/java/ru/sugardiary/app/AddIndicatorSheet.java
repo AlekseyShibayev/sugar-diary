@@ -57,7 +57,7 @@ public final class AddIndicatorSheet {
         dialog.show();
     }
 
-    private static void bindRow(View row, TextView subtitle, TextView check, TextView chevron,
+    private static void bindRow(View row, TextView subtitle, View check, View chevron,
                                 String block, Listener listener, BottomSheetDialog dialog) {
         if (listener.isAdded(block)) {
             subtitle.setText(R.string.already_added);

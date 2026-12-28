@@ -57,11 +57,19 @@ public class EntryActivity extends BaseActivity {
     private static final String STATE_FOOD_VISIBLE = "food_visible";
     private static final String STATE_INSULIN_VISIBLE = "insulin_visible";
     private static final String STATE_COMMENT_VISIBLE = "comment_visible";
+    private static final String STATE_SUGAR_ERROR = "sugar_error";
+    private static final String STATE_FOOD_ERROR = "food_error";
+    private static final String STATE_INSULIN_SHORT_ERROR = "insulin_short_error";
+    private static final String STATE_INSULIN_LONG_ERROR = "insulin_long_error";
 
     private long selectedTimestamp;
     private Bundle restoredState;
     private ColorStateList defaultInputTextColor;
     private ColorStateList defaultSuffixTextColor;
+
+    private interface FieldValidator {
+        boolean isValid(String raw);
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -101,6 +109,35 @@ public class EntryActivity extends BaseActivity {
         outState.putInt(STATE_FOOD_VISIBLE, binding.foodBlock.getVisibility());
         outState.putInt(STATE_INSULIN_VISIBLE, binding.insulinBlock.getVisibility());
         outState.putInt(STATE_COMMENT_VISIBLE, binding.commentBlock.getVisibility());
+        outState.putBoolean(STATE_SUGAR_ERROR, binding.sugarInputLayout.getError() != null);
+        outState.putBoolean(STATE_FOOD_ERROR, binding.carbsInputLayout.getError() != null);
+        outState.putBoolean(STATE_INSULIN_SHORT_ERROR,
+                binding.insulinShortLayout.getError() != null);
+        outState.putBoolean(STATE_INSULIN_LONG_ERROR,
+                binding.insulinLongLayout.getError() != null);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        if (savedInstanceState.getBoolean(STATE_SUGAR_ERROR, false)) {
+            setFieldError(binding.sugarInputLayout, binding.sugarInput,
+                    R.string.sugar_error_range);
+        }
+        if (savedInstanceState.getBoolean(STATE_FOOD_ERROR, false)) {
+            setFieldError(binding.carbsInputLayout, binding.carbsInput, R.string.food_error);
+        }
+        if (savedInstanceState.getBoolean(STATE_INSULIN_SHORT_ERROR, false)) {
+            setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
+                    R.string.insulin_error_range);
+        }
+        if (savedInstanceState.getBoolean(STATE_INSULIN_LONG_ERROR, false)) {
+            setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
+                    R.string.insulin_error_range);
+        }
+        updateCommentCounter();
+        updateBlockControls();
+        updateSaveState();
     }
 
     private void setupListeners() {
@@ -122,10 +159,18 @@ public class EntryActivity extends BaseActivity {
         binding.commentInput.setFilters(new InputFilter[]{
                 new CodePointLengthFilter(DiaryRepository.MAX_COMMENT_LENGTH)
         });
-        addFieldWatcher(binding.sugarInput, binding.sugarInputLayout);
-        addFieldWatcher(binding.carbsInput, binding.carbsInputLayout);
-        addFieldWatcher(binding.insulinShortInput, binding.insulinShortLayout);
-        addFieldWatcher(binding.insulinLongInput, binding.insulinLongLayout);
+        binding.sugarInput.setKeyListener(new DecimalKeyListener());
+        binding.carbsInput.setKeyListener(new DecimalKeyListener());
+        binding.insulinShortInput.setKeyListener(new DecimalKeyListener());
+        binding.insulinLongInput.setKeyListener(new DecimalKeyListener());
+        addFieldWatcher(binding.sugarInput, binding.sugarInputLayout,
+                EntryActivity::isSugarInputValid);
+        addFieldWatcher(binding.carbsInput, binding.carbsInputLayout,
+                raw -> isWholeNumberValid(raw, 1, 1000));
+        addFieldWatcher(binding.insulinShortInput, binding.insulinShortLayout,
+                raw -> isWholeNumberValid(raw, 1, 100));
+        addFieldWatcher(binding.insulinLongInput, binding.insulinLongLayout,
+                raw -> isWholeNumberValid(raw, 1, 100));
         binding.commentInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -143,7 +188,8 @@ public class EntryActivity extends BaseActivity {
         });
     }
 
-    private void addFieldWatcher(TextView input, TextInputLayout layout) {
+    private void addFieldWatcher(TextView input, TextInputLayout layout,
+                                 FieldValidator validator) {
         input.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -155,7 +201,7 @@ public class EntryActivity extends BaseActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (layout.getError() != null) {
+                if (layout.getError() != null && validator.isValid(textOf(input).trim())) {
                     clearFieldError(layout, input);
                 }
                 updateSaveState();
@@ -375,14 +421,12 @@ public class EntryActivity extends BaseActivity {
         if (binding.sugarBlock.getVisibility() == View.VISIBLE) {
             String raw = textOf(binding.sugarInput).trim();
             if (!raw.isEmpty()) {
-                Double parsed = FormatUtils.parseNumber(raw);
-                if (parsed == null || parsed < 0.5 || parsed > 35
-                        || Math.abs(parsed * 10.0 - Math.rint(parsed * 10.0)) > 1e-6) {
+                if (!isSugarInputValid(raw)) {
                     setFieldError(binding.sugarInputLayout, binding.sugarInput,
                             R.string.sugar_error_range);
                     valid = false;
                 } else {
-                    sugar = parsed;
+                    sugar = FormatUtils.parseNumber(raw);
                 }
             }
         }
@@ -391,14 +435,12 @@ public class EntryActivity extends BaseActivity {
         if (binding.foodBlock.getVisibility() == View.VISIBLE) {
             String raw = textOf(binding.carbsInput).trim();
             if (!raw.isEmpty()) {
-                Double parsed = FormatUtils.parseNumber(raw);
-                if (parsed == null || parsed < 1 || parsed > 1000
-                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
+                if (!isWholeNumberValid(raw, 1, 1000)) {
                     setFieldError(binding.carbsInputLayout, binding.carbsInput,
                             R.string.food_error);
                     valid = false;
                 } else {
-                    foodCarbs = parsed;
+                    foodCarbs = FormatUtils.parseNumber(raw);
                 }
             }
         }
@@ -408,26 +450,22 @@ public class EntryActivity extends BaseActivity {
         if (binding.insulinBlock.getVisibility() == View.VISIBLE) {
             String shortRaw = textOf(binding.insulinShortInput).trim();
             if (!shortRaw.isEmpty()) {
-                Double parsed = FormatUtils.parseNumber(shortRaw);
-                if (parsed == null || parsed < 1 || parsed > 100
-                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
+                if (!isWholeNumberValid(shortRaw, 1, 100)) {
                     setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
                             R.string.insulin_error_range);
                     valid = false;
                 } else {
-                    insulinShort = parsed;
+                    insulinShort = FormatUtils.parseNumber(shortRaw);
                 }
             }
             String longRaw = textOf(binding.insulinLongInput).trim();
             if (!longRaw.isEmpty()) {
-                Double parsed = FormatUtils.parseNumber(longRaw);
-                if (parsed == null || parsed < 1 || parsed > 100
-                        || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
+                if (!isWholeNumberValid(longRaw, 1, 100)) {
                     setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
                             R.string.insulin_error_range);
                     valid = false;
                 } else {
-                    insulinLong = parsed;
+                    insulinLong = FormatUtils.parseNumber(longRaw);
                 }
             }
         }
@@ -494,6 +532,24 @@ public class EntryActivity extends BaseActivity {
                 .show();
     }
 
+    private static boolean isSugarInputValid(String raw) {
+        if (raw.isEmpty()) {
+            return true;
+        }
+        Double parsed = FormatUtils.parseNumber(raw);
+        return parsed != null && parsed >= 0.5 && parsed <= 35
+                && Math.abs(parsed * 10.0 - Math.rint(parsed * 10.0)) <= 1e-6;
+    }
+
+    private static boolean isWholeNumberValid(String raw, int min, int max) {
+        if (raw.isEmpty()) {
+            return true;
+        }
+        Double parsed = FormatUtils.parseNumber(raw);
+        return parsed != null && parsed >= min && parsed <= max
+                && Math.abs(parsed - Math.rint(parsed)) <= 1e-6;
+    }
+
     private void setFieldError(TextInputLayout layout, TextView input, int messageRes) {
         int errorColor = MaterialColors.getColor(
                 layout, com.google.android.material.R.attr.colorError);
@@ -502,11 +558,13 @@ public class EntryActivity extends BaseActivity {
         if (icon != null) {
             icon = DrawableCompat.wrap(icon).mutate();
             DrawableCompat.setTint(icon, errorColor);
-            int size = Math.round(14 * getResources().getDisplayMetrics().density);
+            int size = getResources().getDimensionPixelSize(R.dimen.error_icon_size);
             icon.setBounds(0, 0, size, size);
-            errorText.setSpan(new ErrorIconSpan(icon, dpToPx(4)), 0, 1,
+            int padding = getResources().getDimensionPixelSize(R.dimen.error_icon_padding);
+            errorText.setSpan(new ErrorIconSpan(icon, padding), 0, 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        layout.setBoxStrokeWidthResource(R.dimen.field_stroke_width_error);
         layout.setError(errorText);
         input.setTextColor(errorColor);
         layout.setSuffixTextColor(ColorStateList.valueOf(errorColor));
@@ -514,16 +572,13 @@ public class EntryActivity extends BaseActivity {
 
     private void clearFieldError(TextInputLayout layout, TextView input) {
         layout.setError(null);
+        layout.setBoxStrokeWidthResource(R.dimen.field_stroke_width);
         if (defaultInputTextColor != null) {
             input.setTextColor(defaultInputTextColor);
         }
         if (defaultSuffixTextColor != null) {
             layout.setSuffixTextColor(defaultSuffixTextColor);
         }
-    }
-
-    private int dpToPx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     private static final class ErrorIconSpan extends ImageSpan {

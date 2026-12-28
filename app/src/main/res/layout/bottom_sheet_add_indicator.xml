@@ -88,24 +88,24 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
+            <ImageView
                 android:id="@+id/optSugarCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✓"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/optSugarChevron"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
                 android:importantForAccessibility="no"
-                android:text="›"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="22sp" />
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
+                android:id="@+id/optSugarChevron"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -166,24 +166,24 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
+            <ImageView
                 android:id="@+id/optFoodCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✓"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/optFoodChevron"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
                 android:importantForAccessibility="no"
-                android:text="›"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="22sp" />
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
+                android:id="@+id/optFoodChevron"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -244,24 +244,24 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
+            <ImageView
                 android:id="@+id/optInsulinCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✓"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/optInsulinChevron"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
                 android:importantForAccessibility="no"
-                android:text="›"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="22sp" />
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
+                android:id="@+id/optInsulinChevron"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -322,24 +322,24 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
+            <ImageView
                 android:id="@+id/optCommentCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✓"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/optCommentChevron"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
                 android:importantForAccessibility="no"
-                android:text="›"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="22sp" />
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageView
+                android:id="@+id/optCommentChevron"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
