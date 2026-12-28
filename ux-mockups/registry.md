@@ -1,0 +1,52 @@
+# Реестр согласованных макетов
+
+Единый список макетов приложения. Статус каждого макета фиксируется здесь.
+
+## Первый вход
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [01-first-launch.png](screens/first-launch/01-first-launch.png) | Выбор языка при первом запуске | Да |
+
+## Главный экран
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [02-main.png](screens/main/02-main.png) | Главный экран | Да |
+
+## Разделы
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [03-sections-ru.png](screens/sections/03-sections-ru.png) | Экран «Разделы» (RU) | Да |
+
+## Записи
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [04-records-empty.png](screens/records/04-records-empty.png) | Пустое состояние списка записей | Да |
+| [12-records-fields-popover.png](screens/records/12-records-fields-popover.png) | Поповер «Поля в списке» | Да |
+
+## Отображение записей
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [insulin-final-v1.png](records-display/t01-long-screens-v2/insulin-final-v1.png) | Список записей, итоговый вариант с инсулином | Да |
+
+## Форма записи
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [05-entry-start.png](screens/entry-form/05-entry-start.png) | Новая запись, старт с сахара | Да |
+| [06-entry-all-four.png](screens/entry-form/06-entry-all-four.png) | Новая запись, все четыре блока | Да |
+| [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
+| [08-entry-empty.png](screens/entry-form/08-entry-empty.png) | Пустая форма, «Сохранить» неактивна | Да |
+| [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
+
+## Настройки
+
+| Макет | Описание | Согласовано |
+|---|---|---|
+| [10-settings.png](screens/settings/10-settings.png) | Экран «Настройки» | Да |
+| [11-settings-language.png](screens/settings/11-settings-language.png) | Выбор языка в настройках | Да |
+| [12-timezone.png](screens/settings/12-timezone.png) | Выбор часового пояса | Да |
