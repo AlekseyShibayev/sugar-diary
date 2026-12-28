@@ -2,6 +2,7 @@ package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -421,6 +422,7 @@ public class EntryActivity extends BaseActivity {
             return;
         }
 
+        EntryRecord previous = editId >= 0 ? editing.copy() : null;
         EntryRecord record = editing != null ? editing : new EntryRecord();
         record.timestamp = editId < 0 ? System.currentTimeMillis() : selectedTimestamp;
         record.sugar = sugar;
@@ -431,21 +433,28 @@ public class EntryActivity extends BaseActivity {
 
         if (editId >= 0) {
             repository.updateEntry(record);
+            setResult(RESULT_OK,
+                    UndoState.resultIntent(UndoState.ACTION_EDITED, previous));
         } else {
             repository.insertEntry(record);
+            Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
         }
-        Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
         finish();
     }
 
     private void confirmDelete() {
+        if (editId < 0 || editing == null) {
+            return;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_confirm_title)
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                    EntryRecord deleted = editing.copy();
                     repository.deleteEntry(editId);
-                    Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK,
+                            UndoState.resultIntent(UndoState.ACTION_DELETED, deleted));
                     finish();
                 })
                 .show();

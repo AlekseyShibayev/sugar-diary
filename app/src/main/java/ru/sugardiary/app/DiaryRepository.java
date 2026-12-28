@@ -79,6 +79,20 @@ public class DiaryRepository {
         db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
     }
 
+    public void restoreEntry(EntryRecord entry) {
+        if (entry == null || entry.id <= 0) {
+            throw new IllegalArgumentException("Invalid entry id");
+        }
+        validateEntry(entry);
+        ContentValues values = toValues(entry);
+        values.put("id", entry.id);
+        long result = db.insertWithOnConflict(TABLE_ENTRIES, null, values,
+                SQLiteDatabase.CONFLICT_REPLACE);
+        if (result == -1) {
+            throw new IllegalStateException("Cannot restore entry");
+        }
+    }
+
     public String getTimeZoneId() {
         try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
                 new String[]{KEY_TIME_ZONE_ID}, null, null, null)) {

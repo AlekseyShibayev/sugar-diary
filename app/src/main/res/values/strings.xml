@@ -65,9 +65,11 @@
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
     <string name="delete_confirm_title">Delete record?</string>
-    <string name="delete_confirm_message">The record will be deleted. This cannot be undone.</string>
+    <string name="delete_confirm_message">The record will be deleted. You can undo this right after.</string>
     <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
     <string name="record_saved">Record saved</string>
+    <string name="record_updated">Record updated</string>
     <string name="record_deleted">Record deleted</string>
 
     <!-- Records list -->
