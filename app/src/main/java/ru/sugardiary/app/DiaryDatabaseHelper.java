@@ -1,7 +1,6 @@
 package ru.sugardiary.app;
 
 import android.content.Context;
-import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -14,15 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Opens the local Sugar Diary database and applies the current SQL schema or
- * runs explicit migration scripts for existing databases.
+ * Opens the local Sugar Diary database and applies the initial SQL schema
+ * from assets/db/schema_v1.sql.
  */
 public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "sugar_diary.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 1;
     private static final String SCHEMA_ASSET = "db/schema_v1.sql";
-    private static final String MIGRATION_1_2_ASSET = "db/migration_v1_to_v2.sql";
 
     private final Context context;
 
@@ -33,45 +31,19 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        applySchema(db, SCHEMA_ASSET);
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion < 2) {
-            migrateV1ToV2(db);
-        }
-    }
-
-    private void applySchema(SQLiteDatabase db, String assetName) {
-        for (String statement : loadSql(assetName)) {
+        for (String statement : loadSchemaStatements()) {
             db.execSQL(statement);
         }
     }
 
-    private void migrateV1ToV2(SQLiteDatabase db) {
-        Long oldSequence = null;
-        try (Cursor cursor = db.rawQuery(
-                "SELECT seq FROM sqlite_sequence WHERE name = ?",
-                new String[]{"entries"})) {
-            if (cursor.moveToFirst()) {
-                oldSequence = cursor.getLong(0);
-            }
-        }
-
-        applySchema(db, MIGRATION_1_2_ASSET);
-
-        if (oldSequence != null) {
-            db.execSQL("DELETE FROM sqlite_sequence WHERE name = ?",
-                    new Object[]{"entries"});
-            db.execSQL("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)",
-                    new Object[]{"entries", oldSequence});
-        }
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Version 1 is the initial schema; future versions will add migrations here.
     }
 
-    private List<String> loadSql(String assetName) {
+    private List<String> loadSchemaStatements() {
         StringBuilder sql = new StringBuilder();
-        try (InputStream in = context.getAssets().open(assetName);
+        try (InputStream in = context.getAssets().open(SCHEMA_ASSET);
              BufferedReader reader = new BufferedReader(
                      new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String line;
@@ -83,7 +55,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
                 sql.append(line).append('\n');
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Cannot read SQL asset " + assetName, e);
+            throw new IllegalStateException("Cannot read database schema " + SCHEMA_ASSET, e);
         }
 
         List<String> statements = new ArrayList<>();
