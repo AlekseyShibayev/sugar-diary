@@ -738,9 +738,24 @@
           <div class="sheet">
             <div class="sheet-handle"></div>
             <div class="sheet-title">Добавить в запись</div>
+            <div class="sheet-option disabled">
+              <div class="tile sugar"><svg class="ic"><use href="#i-drop"/></svg></div>
+              <div class="quick-text"><div class="row-title">Сахар</div><div class="row-sub">Уже добавлено</div></div>
+              <div class="check"><svg class="ic"><use href="#i-check"/></svg></div>
+            </div>
+            <div class="sheet-option">
+              <div class="tile food"><svg class="ic"><use href="#i-food"/></svg></div>
+              <div class="quick-text"><div class="row-title">Еда</div></div>
+              <div class="chevron">›</div>
+            </div>
+            <div class="sheet-option">
+              <div class="tile insulin"><svg class="ic"><use href="#i-syringe"/></svg></div>
+              <div class="quick-text"><div class="row-title">Инсулин</div></div>
+              <div class="chevron">›</div>
+            </div>
             <div class="sheet-option selected">
               <div class="tile comment"><svg class="ic"><use href="#i-comment"/></svg></div>
-              <div class="quick-text"><div class="row-title">Комментарий</div><div class="row-sub">Заметка к записи</div></div>
+              <div class="quick-text"><div class="row-title">Комментарий</div></div>
               <div class="chevron">›</div>
             </div>
             <div class="btn-tertiary sheet-cancel">Отмена</div>
@@ -751,7 +766,7 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить в запись»</b> — в шторке оставлен только пункт «Комментарий».</div>
+        <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить в запись»</b> — уже видимый блок приглушён, отмечен галочкой и подписью «Уже добавлено»; у «Еда», «Инсулин» и «Комментарий» только названия.</div>
       </div>
     </div>
     <div class="layer-note"><b>Поведение:</b> «Ещё показатель» открывает шторку; «Добавить всё» добавляет недостающие блоки в порядке <b>Сахар → Еда → Инсулин → Комментарий</b> и скрывается, когда все 4 на месте. После добавления блок появляется, форма прокручивается вниз; для сахара фокус на поле. Когда остаётся один блок, крестика у него нет (по комментарию пользователя). Поле комментария — план: <b>вопрос</b> — оставляем счётчик 500 символов и пустой комментарий не сохраняется?</div>
