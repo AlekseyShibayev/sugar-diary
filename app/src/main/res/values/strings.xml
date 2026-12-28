@@ -38,12 +38,16 @@
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
     <string name="edit_entry_title">Entry</string>
-    <string name="add_indicator">Add another indicator</string>
+    <string name="add_indicator">More indicator</string>
+    <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>
     <string name="already_added">Already added</string>
     <string name="indicator_sugar">Sugar</string>
     <string name="indicator_food">Food</string>
     <string name="indicator_insulin">Insulin</string>
+    <string name="indicator_comment">Comment</string>
+    <string name="comment_hint">For example, after workout or before bed</string>
+    <string name="comment_counter" translatable="false">%1$d/%2$d</string>
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>

@@ -15,6 +15,7 @@ import java.util.TimeZone;
 public class DiaryRepository {
 
     public static final String DEFAULT_TIME_ZONE_ID = "Europe/Moscow";
+    public static final int MAX_COMMENT_LENGTH = 500;
 
     private static final String TABLE_ENTRIES = "entries";
     private static final String TABLE_SETTINGS = "app_settings";
@@ -26,7 +27,8 @@ public class DiaryRepository {
             "sugar_tenths",
             "food_carbs_g",
             "insulin_short",
-            "insulin_long"
+            "insulin_long",
+            "comment"
     };
 
     private final DiaryDatabaseHelper helper;
@@ -106,7 +108,16 @@ public class DiaryRepository {
         entry.foodCarbs = readNullableDouble(cursor, "food_carbs_g", 1.0);
         entry.insulinShort = readNullableDouble(cursor, "insulin_short", 1.0);
         entry.insulinLong = readNullableDouble(cursor, "insulin_long", 1.0);
+        entry.comment = readNullableString(cursor, "comment");
         return entry;
+    }
+
+    private static String readNullableString(Cursor cursor, String column) {
+        int index = cursor.getColumnIndexOrThrow(column);
+        if (cursor.isNull(index)) {
+            return null;
+        }
+        return cursor.getString(index);
     }
 
     private static Double readNullableDouble(Cursor cursor, String column, double divisor) {
@@ -128,6 +139,12 @@ public class DiaryRepository {
                 entry.insulinShort == null ? null : (int) Math.round(entry.insulinShort));
         putNullableInt(values, "insulin_long",
                 entry.insulinLong == null ? null : (int) Math.round(entry.insulinLong));
+        String comment = normalizeComment(entry.comment);
+        if (comment == null) {
+            values.putNull("comment");
+        } else {
+            values.put("comment", comment);
+        }
         return values;
     }
 
@@ -143,8 +160,13 @@ public class DiaryRepository {
         if (entry.timestamp < 0) {
             throw new IllegalArgumentException("Invalid timestamp");
         }
+        String comment = normalizeComment(entry.comment);
+        if (comment != null && comment.length() > MAX_COMMENT_LENGTH) {
+            throw new IllegalArgumentException("Invalid comment length");
+        }
         if (entry.sugar == null && entry.foodCarbs == null
-                && entry.insulinShort == null && entry.insulinLong == null) {
+                && entry.insulinShort == null && entry.insulinLong == null
+                && comment == null) {
             throw new IllegalArgumentException("Entry must contain at least one value");
         }
         if (entry.sugar != null) {
@@ -160,6 +182,14 @@ public class DiaryRepository {
         }
         validateInsulin(entry.insulinShort);
         validateInsulin(entry.insulinLong);
+    }
+
+    private static String normalizeComment(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private static void validateInsulin(Double value) {

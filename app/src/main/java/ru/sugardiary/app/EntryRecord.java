@@ -7,6 +7,7 @@ public class EntryRecord {
     public Double foodCarbs;
     public Double insulinShort;
     public Double insulinLong;
+    public String comment;
 
     public boolean hasSugar() {
         return sugar != null;
@@ -18,5 +19,9 @@ public class EntryRecord {
 
     public boolean hasInsulin() {
         return insulinShort != null || insulinLong != null;
+    }
+
+    public boolean hasComment() {
+        return comment != null && !comment.trim().isEmpty();
     }
 }

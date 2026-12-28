@@ -13,13 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Opens the local Sugar Diary database and applies the initial SQL schema
- * from assets/db/schema_v1.sql.
+ * Opens the local Sugar Diary database and applies the SQL schema
+ * from assets/db/schema_v1.sql, migrating existing version 1 databases.
  */
 public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "sugar_diary.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
     private static final String SCHEMA_ASSET = "db/schema_v1.sql";
 
     private final Context context;
@@ -31,14 +31,31 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
+        applySchema(db);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            migrateToV2(db);
+        }
+    }
+
+    private void applySchema(SQLiteDatabase db) {
         for (String statement : loadSchemaStatements()) {
             db.execSQL(statement);
         }
     }
 
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the initial schema; future versions will add migrations here.
+    private void migrateToV2(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE entries RENAME TO entries_old");
+        db.execSQL("DROP INDEX IF EXISTS idx_entries_timestamp_id");
+        applySchema(db);
+        db.execSQL("INSERT INTO entries (id, timestamp, sugar_tenths, food_carbs_g, "
+                + "insulin_short, insulin_long) "
+                + "SELECT id, timestamp, sugar_tenths, food_carbs_g, insulin_short, insulin_long "
+                + "FROM entries_old");
+        db.execSQL("DROP TABLE entries_old");
     }
 
     private List<String> loadSchemaStatements() {

@@ -39,6 +39,9 @@ public final class AddIndicatorSheet {
         bindRow(binding.optInsulin, binding.optInsulinSub, binding.optInsulinCheck,
                 binding.optInsulinChevron, R.string.quick_insulin_sub,
                 EntryActivity.BLOCK_INSULIN, listener, dialog);
+        bindRow(binding.optComment, binding.optCommentSub, binding.optCommentCheck,
+                binding.optCommentChevron, 0,
+                EntryActivity.BLOCK_COMMENT, listener, dialog);
 
         binding.cancelButton.setOnClickListener(v -> dialog.dismiss());
 
@@ -65,6 +68,7 @@ public final class AddIndicatorSheet {
                                 BottomSheetDialog dialog) {
         if (listener.isAdded(block)) {
             subtitle.setText(R.string.already_added);
+            subtitle.setVisibility(View.VISIBLE);
             check.setVisibility(View.VISIBLE);
             chevron.setVisibility(View.GONE);
             row.setEnabled(false);
@@ -72,7 +76,12 @@ public final class AddIndicatorSheet {
             row.setFocusable(false);
             row.setAlpha(0.55f);
         } else {
-            subtitle.setText(defaultSubtitle);
+            if (defaultSubtitle == 0) {
+                subtitle.setVisibility(View.GONE);
+            } else {
+                subtitle.setText(defaultSubtitle);
+                subtitle.setVisibility(View.VISIBLE);
+            }
             check.setVisibility(View.GONE);
             chevron.setVisibility(View.VISIBLE);
             row.setAlpha(1f);

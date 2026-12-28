@@ -124,10 +124,12 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             boolean hasSugar = record.hasSugar();
             boolean hasFood = record.hasFood();
             boolean hasInsulin = record.hasInsulin();
+            boolean hasComment = record.hasComment();
 
             binding.sugarRow.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
             binding.foodRow.setVisibility(hasFood ? View.VISIBLE : View.GONE);
             binding.insulinRow.setVisibility(hasInsulin ? View.VISIBLE : View.GONE);
+            binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
                 binding.recordSugar.setText(context.getString(R.string.record_sugar_value,
@@ -153,6 +155,10 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             FormatUtils.formatNumber(record.insulinLong)));
                 }
                 binding.recordInsulin.setText(insulin.toString());
+            }
+
+            if (hasComment) {
+                binding.recordComment.setText(record.comment);
             }
 
             binding.recordCard.setOnClickListener(v -> listener.onRecordClick(record));

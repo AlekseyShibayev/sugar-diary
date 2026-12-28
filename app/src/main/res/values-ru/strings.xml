@@ -35,12 +35,15 @@
     <!-- Entry form -->
     <string name="new_entry_title">Новая запись</string>
     <string name="edit_entry_title">Запись</string>
-    <string name="add_indicator">Добавить ещё показатель</string>
+    <string name="add_indicator">Ещё показатель</string>
+    <string name="add_all">Добавить всё</string>
     <string name="add_to_entry">Добавить в запись</string>
     <string name="already_added">Уже добавлено</string>
     <string name="indicator_sugar">Сахар</string>
     <string name="indicator_food">Еда</string>
     <string name="indicator_insulin">Инсулин</string>
+    <string name="indicator_comment">Комментарий</string>
+    <string name="comment_hint">Например, после тренировки или перед сном</string>
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
