@@ -73,7 +73,7 @@
   <!-- Согласованный вариант и настройка -->
   <section class="group">
     <h2 class="group-title">Куда попадает галочка «Не спрашивать снова»: настройки</h2>
-    <p class="sub" style="margin-bottom:16px">Выбран вариант 04. Галочка сохраняется в настройках приложения (таблица <b>app_settings</b>, ключ <b>skip_discard_confirmation</b>, по умолчанию выключена). В экране «Настройки» появляется новый раздел <b>«ЗАПИСИ»</b> между «Часовой пояс» и «Данные»: переключатель можно выключить, и тогда форма снова спрашивает подтверждение.</p>
+    <p class="sub" style="margin-bottom:16px">Выбран вариант 04. Галочка сохраняется в настройках приложения (таблица <b>app_settings</b>, ключ <b>skip_discard_confirmation</b>, по умолчанию подтверждение включено). В экране «Настройки» появляется новый раздел <b>«ЗАПИСИ»</b> между «Часовой пояс» и «Данные»: переключатель <b>«Подтверждать закрытие»</b> включён по умолчанию, а после галочки «Не спрашивать снова» выключается — его можно включить обратно.</p>
     <div class="variants">
 
       <article class="mock-card" id="settings-off">
@@ -81,7 +81,7 @@
           <span class="mock-num">A</span>
           <div>
             <h3>Настройки: по умолчанию</h3>
-            <p>Переключатель «Не спрашивать при закрытии» выключен — форма подтверждает выход.</p>
+            <p>Переключатель «Подтверждать закрытие» включён — форма спрашивает подтверждение.</p>
           </div>
         </div>
         <div class="phone">
@@ -106,8 +106,8 @@
             <div class="sec-cap">Записи</div>
             <div class="set-row">
               <span class="itile neutral"><svg class="ic"><use href="#i-close"/></svg></span>
-              <span class="txt"><span class="stitle">Не спрашивать при закрытии</span><span class="ssub">Форма закроется сразу, без подтверждения</span></span>
-              <span class="switch off" style="flex:0 0 auto"></span>
+              <span class="txt"><span class="stitle">Подтверждать закрытие</span><span class="ssub">Если есть несохранённые изменения</span></span>
+              <span class="switch" style="flex:0 0 auto"></span>
             </div>
             <div class="sec-cap">Данные</div>
             <div class="set-row disabled">
@@ -132,7 +132,7 @@
           <span class="mock-num">B</span>
           <div>
             <h3>Настройки: после галочки</h3>
-            <p>Пользователь поставил «Не спрашивать снова» — переключатель включён. Его можно выключить, чтобы вернуть подтверждение.</p>
+            <p>Пользователь поставил «Не спрашивать снова» — переключатель выключен. Его можно включить, чтобы вернуть подтверждение.</p>
           </div>
         </div>
         <div class="phone">
@@ -157,8 +157,8 @@
             <div class="sec-cap">Записи</div>
             <div class="set-row">
               <span class="itile neutral"><svg class="ic"><use href="#i-close"/></svg></span>
-              <span class="txt"><span class="stitle">Не спрашивать при закрытии</span><span class="ssub">Форма закроется сразу, без подтверждения</span></span>
-              <span class="switch" style="flex:0 0 auto"></span>
+              <span class="txt"><span class="stitle">Подтверждать закрытие</span><span class="ssub">Если есть несохранённые изменения</span></span>
+              <span class="switch off" style="flex:0 0 auto"></span>
             </div>
             <div class="sec-cap">Данные</div>
             <div class="set-row disabled">
@@ -722,7 +722,7 @@
   </section>
 
   <div class="footer">
-    <span><b>Статус:</b> согласован вариант 04 — диалог с галочкой «Не спрашивать снова». Настройка отключается в «Настройки → Записи».</span>
+    <span><b>Статус:</b> согласован вариант 04 — диалог с галочкой «Не спрашивать снова». Настройка — «Настройки → Записи → Подтверждать закрытие».</span>
     <span>ux-mockups/proposals/12-edit-discard/index.html</span>
   </div>
 </div>
