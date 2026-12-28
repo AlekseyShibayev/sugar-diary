@@ -12,12 +12,17 @@
     <string name="add_entry">Add entry</string>
 
     <!-- Main screen quick actions -->
+    <string name="quick_caption">Quick entry</string>
     <string name="quick_sugar">Sugar</string>
     <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
     <string name="quick_food">Food</string>
     <string name="quick_food_sub">Carbohydrates, g</string>
     <string name="quick_insulin">Insulin</string>
     <string name="quick_insulin_sub">Short and long-acting, units</string>
+    <string name="quick_comment">Comment</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_diary">Diary</string>
 
     <!-- Sections -->
     <string name="sections_title">Sections</string>

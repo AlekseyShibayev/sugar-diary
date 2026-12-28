@@ -23,11 +23,15 @@ public class MainActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
 
-        binding.menuButton.setOnClickListener(v ->
-                startActivity(new Intent(this, SectionsActivity.class)));
         binding.quickSugar.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_SUGAR));
         binding.quickFood.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_FOOD));
         binding.quickInsulin.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_INSULIN));
+        binding.quickComment.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_COMMENT));
+        binding.navDiary.setSelected(true);
+        binding.navRecords.setOnClickListener(v ->
+                startActivity(new Intent(this, RecordsActivity.class)));
+        binding.navSettings.setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
     }
 
     private void openEntry(String block) {
