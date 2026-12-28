@@ -33,7 +33,7 @@
 
 | Макет | Описание | Согласовано |
 |---|---|---|
-| [insulin-final-v1.png](records-display/t01-long-screens-v2/insulin-final-v1.png) | Список записей, итоговый вариант с инсулином | Да |
+| [13-records-list.png](screens/records/13-records-list.png) | Список записей | Да |
 
 ## Форма записи
 
@@ -44,6 +44,7 @@
 | [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
 | [08-entry-empty.png](screens/entry-form/08-entry-empty.png) | Пустая форма, «Сохранить» неактивна | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
+| [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU) | Да |
 
 ## Настройки
 
@@ -51,4 +52,4 @@
 |---|---|---|
 | [10-settings.png](screens/settings/10-settings.png) | Экран «Настройки» | Да |
 | [11-settings-language.png](screens/settings/11-settings-language.png) | Выбор языка в настройках | Да |
-| [12-timezone.png](screens/settings/12-timezone.png) | Выбор часового пояса | Да |
+| [14-timezone.png](screens/settings/14-timezone.png) | Выбор часового пояса | Да |

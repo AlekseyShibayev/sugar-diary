@@ -29,7 +29,7 @@
 
 ## Согласованные экраны
 
-- Актуальные отдельные экраны лежат в `ux-mockups/screens/`: `entry-form/09-entry-from-comment.png` (уникальный экран из `approved-main.png`), остальные согласованные экраны — `first-launch/01-first-launch.png`, `main/02-main.png`, `sections/03-sections-ru.png`, `records/04-records-empty.png`, `entry-form/05-entry-start.png`, `entry-form/06-entry-all-four.png`, `entry-form/07-entry-sheet.png`, `entry-form/08-entry-empty.png`, `settings/10-settings.png`, `settings/11-settings-language.png`.
+- Актуальный список — в `ux-mockups/registry.md`; просмотр — `ux-mockups/screens/review.html`.
 - Старые общие `approved-main.png` и `approved-form.png`, а также другие старые согласованные PNG удалены.
 
 ## Связанные заметки
