@@ -457,37 +457,31 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Первый вход — выбор языка</h2>
     </div>
-    <p class="layer-desc">Экран выбора языка при первом запуске. Две крупные карточки 170 dp в ряд с флагами и подписями, без кнопки «Назад». Тексты до выбора зависят от системного языка устройства.</p>
+    <p class="layer-desc">Экран выбора языка при первом запуске: только две крупные карточки 170 dp в ряд с флагами и подписями, без заголовка, пояснений и кнопки «Назад».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
           <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
-            <div style="font-size:22px;font-weight:800;margin-top:8px;">Выберите язык</div>
-            <div class="lead">Интерфейс приложения и подсказки будут на выбранном языке.</div>
             <div class="lang-choices">
               <div class="card lang-card"><div class="flag ru"></div><div class="lang-name">Русский</div></div>
               <div class="card lang-card"><div class="flag us"></div><div class="lang-name">English</div></div>
             </div>
-            <div class="footnote">Язык можно изменить позже в настройках</div>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Системный язык русский</b> — стартовый экран на русском, без «Назад».</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Первый запуск</b> — только две карточки с флагами и подписями, без текстов сверху и снизу.</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
           <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
-            <div style="font-size:22px;font-weight:800;margin-top:8px;">Choose language</div>
-            <div class="lead">The app interface and hints will be in the selected language.</div>
             <div class="lang-choices">
               <div class="card lang-card"><div class="flag ru"></div><div class="lang-name">Русский</div></div>
               <div class="card lang-card"><div class="flag us"></div><div class="lang-name">English</div></div>
             </div>
-            <div class="footnote">You can change the language later in settings</div>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">2</span><b>Системный язык другой</b> — до выбора показывается английский вариант.</div>
+        <div class="phone-cap"><span class="cap-num">2</span><b>Системный язык другой</b> — экран выглядит так же: на нём остались только флаги и подписи.</div>
       </div>
     </div>
     <div class="layer-note"><b>Поведение:</b> после выбора язык сохраняется, экран выбора удаляется из стека и открывается главный экран; при повторном запуске выбор языка не показывается. Кнопки «Назад» на этом экране нет.</div>
