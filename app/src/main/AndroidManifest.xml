@@ -22,9 +22,6 @@
             android:name=".LanguageActivity"
             android:exported="false" />
         <activity
-            android:name=".SectionsActivity"
-            android:exported="false" />
-        <activity
             android:name=".SettingsActivity"
             android:exported="false" />
 

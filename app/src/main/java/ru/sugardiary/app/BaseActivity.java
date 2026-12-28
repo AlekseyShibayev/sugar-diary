@@ -47,4 +47,30 @@ public abstract class BaseActivity extends AppCompatActivity {
         });
         ViewCompat.requestApplyInsets(root);
     }
+
+    protected void applySystemBarInsets(View root, View bottomView) {
+        final int initialLeft = root.getPaddingLeft();
+        final int initialTop = root.getPaddingTop();
+        final int initialRight = root.getPaddingRight();
+        final int initialBottom = root.getPaddingBottom();
+        final int initialBottomViewPadding = bottomView.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            view.setPadding(
+                    initialLeft + bars.left,
+                    initialTop + bars.top,
+                    initialRight + bars.right,
+                    initialBottom);
+            bottomView.setPadding(
+                    bottomView.getPaddingLeft(),
+                    bottomView.getPaddingTop(),
+                    bottomView.getPaddingRight(),
+                    initialBottomViewPadding + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
 }

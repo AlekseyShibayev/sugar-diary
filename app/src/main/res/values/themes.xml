@@ -35,6 +35,7 @@
 
     <style name="TextAppearance.SugarDiary.SectionCaption" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.06</item>
         <item name="android:textStyle">bold</item>

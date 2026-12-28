@@ -8,7 +8,6 @@
     <string name="language">Language</string>
     <string name="coming_soon">Coming soon</string>
     <string name="back">Back</string>
-    <string name="menu">Menu</string>
     <string name="add_entry">Add entry</string>
 
     <!-- Main screen quick actions -->
@@ -23,12 +22,10 @@
 
     <!-- Bottom navigation -->
     <string name="nav_diary">Diary</string>
+    <string name="nav_tab_role">Tab</string>
 
     <!-- Sections -->
-    <string name="sections_title">Sections</string>
     <string name="coming_later">Coming later</string>
-    <string name="settings_subtitle">Language, about</string>
-    <string name="records_subtitle">Sugar, food and insulin</string>
 
     <!-- Settings -->
     <string name="language_interface">Interface language</string>
