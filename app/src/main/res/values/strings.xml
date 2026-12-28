@@ -38,7 +38,7 @@
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
     <string name="edit_entry_title">Entry</string>
-    <string name="add_indicator">Add indicator</string>
+    <string name="add_indicator">More indicator</string>
     <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>
     <string name="already_added">Already added</string>
@@ -51,9 +51,9 @@
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>
-    <string name="sugar_error_range">Enter a value from 0.5 to 35 with one decimal place</string>
+    <string name="sugar_error_range">Allowed 0.5–35</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
-    <string name="food_error">Enter a whole number from 1 to 1000</string>
+    <string name="food_error">Allowed 1–1000, whole number</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>
     <string name="insulin_long">Long-acting</string>
@@ -61,7 +61,7 @@
     <string name="insulin_long_label">Long</string>
     <string name="insulin_unit">units</string>
     <string name="insulin_placeholder">—</string>
-    <string name="insulin_error_range">Enter a whole number from 1 to 100</string>
+    <string name="insulin_error_range">Allowed 1–100, whole number</string>
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
     <string name="delete_confirm_title">Delete record?</string>
@@ -100,8 +100,8 @@
     <string name="main_title">Diary</string>
     <string name="field_sugar_suffix">mmol/L</string>
     <string name="field_food_suffix">carbs, g</string>
-    <string name="field_insulin_short_suffix">short, units</string>
-    <string name="field_insulin_long_suffix">long, units</string>
+    <string name="field_insulin_short_suffix">units</string>
+    <string name="field_insulin_long_suffix">units</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Choose language</string>
     <string name="language_lead">The app interface and hints will be in the selected language.</string>

@@ -2,17 +2,29 @@ package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextWatcher;
+import android.text.style.ImageSpan;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -48,6 +60,8 @@ public class EntryActivity extends BaseActivity {
 
     private long selectedTimestamp;
     private Bundle restoredState;
+    private ColorStateList defaultInputTextColor;
+    private ColorStateList defaultSuffixTextColor;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -97,6 +111,14 @@ public class EntryActivity extends BaseActivity {
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
         binding.addAllButton.setOnClickListener(v -> addAllBlocks());
 
+        defaultInputTextColor = binding.sugarInput.getTextColors();
+        defaultSuffixTextColor = binding.sugarInputLayout.getSuffixTextColor();
+        if (defaultSuffixTextColor == null) {
+            defaultSuffixTextColor = ColorStateList.valueOf(MaterialColors.getColor(
+                    binding.sugarInputLayout,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant));
+        }
+
         binding.commentInput.setFilters(new InputFilter[]{
                 new CodePointLengthFilter(DiaryRepository.MAX_COMMENT_LENGTH)
         });
@@ -133,7 +155,9 @@ public class EntryActivity extends BaseActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                layout.setError(null);
+                if (layout.getError() != null) {
+                    clearFieldError(layout, input);
+                }
                 updateSaveState();
             }
         });
@@ -340,10 +364,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void save() {
-        binding.sugarInputLayout.setError(null);
-        binding.carbsInputLayout.setError(null);
-        binding.insulinShortLayout.setError(null);
-        binding.insulinLongLayout.setError(null);
+        clearFieldError(binding.sugarInputLayout, binding.sugarInput);
+        clearFieldError(binding.carbsInputLayout, binding.carbsInput);
+        clearFieldError(binding.insulinShortLayout, binding.insulinShortInput);
+        clearFieldError(binding.insulinLongLayout, binding.insulinLongInput);
 
         boolean valid = true;
 
@@ -354,7 +378,8 @@ public class EntryActivity extends BaseActivity {
                 Double parsed = FormatUtils.parseNumber(raw);
                 if (parsed == null || parsed < 0.5 || parsed > 35
                         || Math.abs(parsed * 10.0 - Math.rint(parsed * 10.0)) > 1e-6) {
-                    binding.sugarInputLayout.setError(getString(R.string.sugar_error_range));
+                    setFieldError(binding.sugarInputLayout, binding.sugarInput,
+                            R.string.sugar_error_range);
                     valid = false;
                 } else {
                     sugar = parsed;
@@ -369,7 +394,8 @@ public class EntryActivity extends BaseActivity {
                 Double parsed = FormatUtils.parseNumber(raw);
                 if (parsed == null || parsed < 1 || parsed > 1000
                         || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
-                    binding.carbsInputLayout.setError(getString(R.string.food_error));
+                    setFieldError(binding.carbsInputLayout, binding.carbsInput,
+                            R.string.food_error);
                     valid = false;
                 } else {
                     foodCarbs = parsed;
@@ -385,7 +411,8 @@ public class EntryActivity extends BaseActivity {
                 Double parsed = FormatUtils.parseNumber(shortRaw);
                 if (parsed == null || parsed < 1 || parsed > 100
                         || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
-                    binding.insulinShortLayout.setError(getString(R.string.insulin_error_range));
+                    setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
+                            R.string.insulin_error_range);
                     valid = false;
                 } else {
                     insulinShort = parsed;
@@ -396,7 +423,8 @@ public class EntryActivity extends BaseActivity {
                 Double parsed = FormatUtils.parseNumber(longRaw);
                 if (parsed == null || parsed < 1 || parsed > 100
                         || Math.abs(parsed - Math.rint(parsed)) > 1e-6) {
-                    binding.insulinLongLayout.setError(getString(R.string.insulin_error_range));
+                    setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
+                            R.string.insulin_error_range);
                     valid = false;
                 } else {
                     insulinLong = parsed;
@@ -464,6 +492,84 @@ public class EntryActivity extends BaseActivity {
                     }
                 })
                 .show();
+    }
+
+    private void setFieldError(TextInputLayout layout, TextView input, int messageRes) {
+        int errorColor = MaterialColors.getColor(
+                layout, com.google.android.material.R.attr.colorError);
+        Drawable icon = ContextCompat.getDrawable(this, R.drawable.ic_error);
+        SpannableString errorText = new SpannableString(" " + getString(messageRes));
+        if (icon != null) {
+            icon = DrawableCompat.wrap(icon).mutate();
+            DrawableCompat.setTint(icon, errorColor);
+            int size = Math.round(14 * getResources().getDisplayMetrics().density);
+            icon.setBounds(0, 0, size, size);
+            errorText.setSpan(new ErrorIconSpan(icon, dpToPx(4)), 0, 1,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        layout.setError(errorText);
+        input.setTextColor(errorColor);
+        layout.setSuffixTextColor(ColorStateList.valueOf(errorColor));
+    }
+
+    private void clearFieldError(TextInputLayout layout, TextView input) {
+        layout.setError(null);
+        if (defaultInputTextColor != null) {
+            input.setTextColor(defaultInputTextColor);
+        }
+        if (defaultSuffixTextColor != null) {
+            layout.setSuffixTextColor(defaultSuffixTextColor);
+        }
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    private static final class ErrorIconSpan extends ImageSpan {
+        private final int endPadding;
+
+        ErrorIconSpan(Drawable drawable, int endPadding) {
+            super(drawable);
+            this.endPadding = endPadding;
+        }
+
+        @Override
+        public int getSize(@NonNull Paint paint, CharSequence text, int start, int end,
+                           Paint.FontMetricsInt fm) {
+            Rect bounds = getDrawable().getBounds();
+            if (fm != null) {
+                Paint.FontMetricsInt paintMetrics = paint.getFontMetricsInt();
+                int fontHeight = paintMetrics.descent - paintMetrics.ascent;
+                int drawableHeight = bounds.height();
+                if (drawableHeight > fontHeight) {
+                    int extra = (drawableHeight - fontHeight + 1) / 2;
+                    fm.ascent = paintMetrics.ascent - extra;
+                    fm.top = paintMetrics.top - extra;
+                    fm.descent = paintMetrics.descent + extra;
+                    fm.bottom = paintMetrics.bottom + extra;
+                } else {
+                    fm.ascent = paintMetrics.ascent;
+                    fm.top = paintMetrics.top;
+                    fm.descent = paintMetrics.descent;
+                    fm.bottom = paintMetrics.bottom;
+                }
+            }
+            return bounds.width() + endPadding;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end,
+                         float x, int top, int y, int bottom, @NonNull Paint paint) {
+            Drawable drawable = getDrawable();
+            Paint.FontMetricsInt fm = paint.getFontMetricsInt();
+            int textCenterY = y + (fm.ascent + fm.descent) / 2;
+            int translateY = textCenterY - drawable.getBounds().height() / 2;
+            canvas.save();
+            canvas.translate(x, translateY);
+            drawable.draw(canvas);
+            canvas.restore();
+        }
     }
 
     private static String textOf(TextView view) {

@@ -45,6 +45,10 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="TextAppearance.SugarDiary.Error" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+    </style>
+
     <style name="Widget.SugarDiary.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
@@ -57,6 +61,7 @@
         <item name="boxBackgroundColor">?attr/colorSurface</item>
         <item name="hintEnabled">false</item>
         <item name="errorEnabled">true</item>
+        <item name="errorTextAppearance">@style/TextAppearance.SugarDiary.Error</item>
         <item name="errorTextColor">?attr/colorError</item>
         <item name="suffixTextAppearance">@style/TextAppearance.SugarDiary.FieldSuffix</item>
         <item name="suffixTextColor">?attr/colorOnSurfaceVariant</item>
