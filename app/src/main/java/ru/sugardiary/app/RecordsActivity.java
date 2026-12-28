@@ -7,11 +7,11 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 
-import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -26,16 +26,12 @@ import ru.sugardiary.app.databinding.ActivityRecordsBinding;
 
 public class RecordsActivity extends BaseActivity {
 
-    private static final String STATE_PENDING_UNDO = "pending_undo";
-    private static final int UNDO_SNACKBAR_DURATION_MS = 3000;
-
     private ActivityRecordsBinding binding;
     private DiaryRepository repository;
     private RecordsAdapter adapter;
     private TimeZone timeZone;
     private ActivityResultLauncher<Intent> entryLauncher;
-    private UndoState pendingUndo;
-    private boolean undoSnackbarShown;
+    private UndoViewModel undoViewModel;
     private Snackbar undoSnackbar;
 
     @Override
@@ -48,28 +44,16 @@ public class RecordsActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
 
+        undoViewModel = new ViewModelProvider(this).get(UndoViewModel.class);
         entryLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        handleUndoResult(UndoState.fromIntent(result.getData()));
-                    }
-                });
-        if (savedInstanceState != null) {
-            Serializable saved = savedInstanceState.getSerializable(STATE_PENDING_UNDO);
-            if (saved instanceof UndoState) {
-                pendingUndo = (UndoState) saved;
-            }
-        }
-        if (pendingUndo == null) {
-            pendingUndo = repository.getPendingUndo();
-        }
+                result -> handleEntryResult(result.getData()));
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.addButton.setOnClickListener(v -> showAddChooser());
         binding.emptyAddButton.setOnClickListener(v -> showAddChooser());
 
-        adapter = new RecordsAdapter(timeZone, record -> openEditor(record.id));
+        adapter = new RecordsAdapter(timeZone, this::openEditor);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
     }
@@ -78,14 +62,16 @@ public class RecordsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         loadEntries();
-        binding.getRoot().post(this::showPendingUndo);
+        binding.getRoot().post(this::showUndoIfNeeded);
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (pendingUndo != null) {
-            outState.putSerializable(STATE_PENDING_UNDO, pendingUndo);
+    protected void onStop() {
+        super.onStop();
+        if (isChangingConfigurations()) {
+            dismissSnackbarSilently();
+        } else {
+            clearActiveUndo();
         }
     }
 
@@ -157,49 +143,51 @@ public class RecordsActivity extends BaseActivity {
                 && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
     }
 
-    private void openEditor(long entryId) {
+    private void openEditor(EntryRecord record) {
+        undoViewModel.rememberOriginal(record);
         Intent intent = new Intent(this, EntryActivity.class);
-        intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, entryId);
+        intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, record.id);
         openEntry(intent);
     }
 
     private void openEntry(Intent intent) {
-        clearPendingUndo();
+        clearActiveUndo();
         entryLauncher.launch(intent);
     }
 
-    private void handleUndoResult(UndoState state) {
+    private void handleEntryResult(Intent data) {
+        String action = UndoState.actionFromIntent(data);
+        clearActiveUndo();
+        undoViewModel.completeAction(action);
+        loadEntries();
+        binding.getRoot().post(this::showUndoIfNeeded);
+    }
+
+    private void showUndoIfNeeded() {
+        if (isFinishing() || isDestroyed() || undoSnackbar != null) {
+            return;
+        }
+        UndoState state = undoViewModel.getActiveUndo();
         if (state == null) {
             return;
         }
-        pendingUndo = state;
-        undoSnackbarShown = false;
-        loadEntries();
-        binding.getRoot().post(this::showPendingUndo);
-    }
-
-    private void showPendingUndo() {
-        if (pendingUndo == null || undoSnackbarShown || isFinishing() || isDestroyed()) {
+        long remaining = undoViewModel.getRemainingMillis();
+        if (remaining <= 0) {
+            undoViewModel.clearActive();
             return;
         }
-        undoSnackbarShown = true;
-        repository.savePendingUndo(pendingUndo);
-        int messageRes = UndoState.ACTION_DELETED.equals(pendingUndo.action)
+        int messageRes = UndoState.ACTION_DELETED.equals(state.action)
                 ? R.string.record_deleted
                 : R.string.record_updated;
         Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG)
-                .setDuration(UNDO_SNACKBAR_DURATION_MS)
+                .setDuration((int) Math.max(1, remaining))
                 .setAction(R.string.action_undo, v -> undoPendingChange());
         snackbar.addCallback(new Snackbar.Callback() {
             @Override
             public void onDismissed(Snackbar transientBottomBar, int event) {
                 if (undoSnackbar == transientBottomBar) {
                     undoSnackbar = null;
-                    pendingUndo = null;
-                    undoSnackbarShown = false;
-                    if (!isChangingConfigurations()) {
-                        repository.clearPendingUndo();
-                    }
+                    undoViewModel.clearActive();
                 }
             }
         });
@@ -208,25 +196,35 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void undoPendingChange() {
-        UndoState state = pendingUndo;
+        UndoState state = undoViewModel.takeActive();
         if (state == null) {
             return;
         }
-        pendingUndo = null;
-        undoSnackbarShown = false;
-        repository.applyUndo(state);
-        if (undoSnackbar != null) {
-            Snackbar current = undoSnackbar;
-            undoSnackbar = null;
-            current.dismiss();
+        dismissSnackbarSilently();
+        if (canApplyUndo(state)) {
+            try {
+                repository.restoreEntry(state.entry);
+            } catch (RuntimeException ignored) {
+                // The snapshot is gone; do not crash the list screen.
+            }
         }
         loadEntries();
     }
 
-    private void clearPendingUndo() {
-        pendingUndo = null;
-        undoSnackbarShown = false;
-        repository.clearPendingUndo();
+    private boolean canApplyUndo(UndoState state) {
+        EntryRecord current = repository.getEntry(state.entry.id);
+        if (UndoState.ACTION_DELETED.equals(state.action)) {
+            return current == null;
+        }
+        return UndoState.ACTION_EDITED.equals(state.action) && current != null;
+    }
+
+    private void clearActiveUndo() {
+        undoViewModel.clearActive();
+        dismissSnackbarSilently();
+    }
+
+    private void dismissSnackbarSilently() {
         if (undoSnackbar != null) {
             Snackbar current = undoSnackbar;
             undoSnackbar = null;
@@ -235,9 +233,12 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showAddChooser() {
+        undoViewModel.rememberOriginal(null);
+        clearActiveUndo();
         AddIndicatorSheet.show(this, new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
+                undoViewModel.rememberOriginal(null);
                 Intent intent = new Intent(RecordsActivity.this, EntryActivity.class);
                 intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
                 openEntry(intent);
@@ -252,8 +253,9 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
-        if (isFinishing() && !isChangingConfigurations() && pendingUndo != null) {
-            repository.clearPendingUndo();
+        dismissSnackbarSilently();
+        if (!isChangingConfigurations()) {
+            undoViewModel.clearAll();
         }
         repository.close();
         super.onDestroy();

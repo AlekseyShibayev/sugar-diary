@@ -1,10 +1,6 @@
 package ru.sugardiary.app;
 
-import java.io.Serializable;
-
-public class EntryRecord implements Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class EntryRecord {
     public long id;
     public long timestamp;
     public Double sugar;
