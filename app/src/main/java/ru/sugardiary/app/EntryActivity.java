@@ -432,11 +432,11 @@ public class EntryActivity extends BaseActivity {
         record.comment = comment;
 
         if (editId >= 0) {
-            repository.updateEntry(record);
-            setResult(RESULT_OK,
-                    UndoState.resultIntent(UndoState.ACTION_EDITED, previous));
+            UndoState undo = repository.updateEntryWithUndo(record, previous);
+            setResult(RESULT_OK, undo.toResultIntent());
         } else {
             repository.insertEntry(record);
+            repository.clearPendingUndo();
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
         }
         finish();
@@ -451,10 +451,8 @@ public class EntryActivity extends BaseActivity {
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    EntryRecord deleted = editing.copy();
-                    repository.deleteEntry(editId);
-                    setResult(RESULT_OK,
-                            UndoState.resultIntent(UndoState.ACTION_DELETED, deleted));
+                    UndoState undo = repository.deleteEntryWithUndo(editing);
+                    setResult(RESULT_OK, undo.toResultIntent());
                     finish();
                 })
                 .show();

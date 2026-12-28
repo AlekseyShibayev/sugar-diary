@@ -27,6 +27,7 @@ import ru.sugardiary.app.databinding.ActivityRecordsBinding;
 public class RecordsActivity extends BaseActivity {
 
     private static final String STATE_PENDING_UNDO = "pending_undo";
+    private static final int UNDO_SNACKBAR_DURATION_MS = 3000;
 
     private ActivityRecordsBinding binding;
     private DiaryRepository repository;
@@ -59,6 +60,9 @@ public class RecordsActivity extends BaseActivity {
             if (saved instanceof UndoState) {
                 pendingUndo = (UndoState) saved;
             }
+        }
+        if (pendingUndo == null) {
+            pendingUndo = repository.getPendingUndo();
         }
 
         binding.backButton.setOnClickListener(v -> finish());
@@ -179,10 +183,12 @@ public class RecordsActivity extends BaseActivity {
             return;
         }
         undoSnackbarShown = true;
+        repository.savePendingUndo(pendingUndo);
         int messageRes = UndoState.ACTION_DELETED.equals(pendingUndo.action)
                 ? R.string.record_deleted
                 : R.string.record_updated;
         Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG)
+                .setDuration(UNDO_SNACKBAR_DURATION_MS)
                 .setAction(R.string.action_undo, v -> undoPendingChange());
         snackbar.addCallback(new Snackbar.Callback() {
             @Override
@@ -191,6 +197,9 @@ public class RecordsActivity extends BaseActivity {
                     undoSnackbar = null;
                     pendingUndo = null;
                     undoSnackbarShown = false;
+                    if (!isChangingConfigurations()) {
+                        repository.clearPendingUndo();
+                    }
                 }
             }
         });
@@ -205,7 +214,7 @@ public class RecordsActivity extends BaseActivity {
         }
         pendingUndo = null;
         undoSnackbarShown = false;
-        repository.restoreEntry(state.entry);
+        repository.applyUndo(state);
         if (undoSnackbar != null) {
             Snackbar current = undoSnackbar;
             undoSnackbar = null;
@@ -217,6 +226,7 @@ public class RecordsActivity extends BaseActivity {
     private void clearPendingUndo() {
         pendingUndo = null;
         undoSnackbarShown = false;
+        repository.clearPendingUndo();
         if (undoSnackbar != null) {
             Snackbar current = undoSnackbar;
             undoSnackbar = null;
@@ -242,6 +252,9 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (isFinishing() && !isChangingConfigurations() && pendingUndo != null) {
+            repository.clearPendingUndo();
+        }
         repository.close();
         super.onDestroy();
     }

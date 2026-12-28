@@ -20,6 +20,7 @@ public class DiaryRepository {
     private static final String TABLE_ENTRIES = "entries";
     private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
+    private static final String KEY_PENDING_UNDO = "pending_undo";
 
     private static final String[] ENTRY_COLUMNS = {
             "id",
@@ -75,8 +76,34 @@ public class DiaryRepository {
                 new String[]{String.valueOf(entry.id)});
     }
 
+    public UndoState updateEntryWithUndo(EntryRecord entry, EntryRecord previous) {
+        UndoState undo = new UndoState(UndoState.ACTION_EDITED, previous);
+        db.beginTransaction();
+        try {
+            updateEntry(entry);
+            savePendingUndo(undo);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return undo;
+    }
+
     public void deleteEntry(long id) {
         db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public UndoState deleteEntryWithUndo(EntryRecord entry) {
+        UndoState undo = new UndoState(UndoState.ACTION_DELETED, entry.copy());
+        db.beginTransaction();
+        try {
+            deleteEntry(entry.id);
+            savePendingUndo(undo);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return undo;
     }
 
     public void restoreEntry(EntryRecord entry) {
@@ -91,6 +118,50 @@ public class DiaryRepository {
         if (result == -1) {
             throw new IllegalStateException("Cannot restore entry");
         }
+    }
+
+    public void applyUndo(UndoState state) {
+        db.beginTransaction();
+        try {
+            restoreEntry(state.entry);
+            clearPendingUndo();
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void savePendingUndo(UndoState state) {
+        if (state == null) {
+            clearPendingUndo();
+            return;
+        }
+        ContentValues values = new ContentValues();
+        values.put("key", KEY_PENDING_UNDO);
+        values.put("value", state.toJson());
+        db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public UndoState getPendingUndo() {
+        boolean discardInvalid = false;
+        try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
+                new String[]{KEY_PENDING_UNDO}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                UndoState state = UndoState.fromJson(cursor.getString(0));
+                if (state != null) {
+                    return state;
+                }
+                discardInvalid = true;
+            }
+        }
+        if (discardInvalid) {
+            clearPendingUndo();
+        }
+        return null;
+    }
+
+    public void clearPendingUndo() {
+        db.delete(TABLE_SETTINGS, "key = ?", new String[]{KEY_PENDING_UNDO});
     }
 
     public String getTimeZoneId() {
