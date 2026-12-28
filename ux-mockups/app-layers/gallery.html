@@ -115,7 +115,9 @@
   }
   .navbar {
     height: 40px; flex: none; display: flex; align-items: center; justify-content: space-around;
-    padding: 0 34px; background: var(--surface); color: var(--on-surface-variant);
+    padding: 0 34px;
+    background: var(--surface-variant); color: var(--on-surface-variant);
+    border-top: 1px solid var(--outline-variant);
     position: relative; z-index: 12;
   }
   .navbar svg { width: 20px; height: 20px; display: block; opacity: .82; }
@@ -148,8 +150,12 @@
   .statusbar {
     height: 26px; flex: none; padding: 0 18px;
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 700; color: var(--on-surface);
+    font-size: 11px; font-weight: 700;
+    background: var(--surface-variant); color: var(--on-surface-variant);
+    border-bottom: 1px solid var(--outline-variant);
+    position: relative; z-index: 12;
   }
+  .phone.dark .statusbar, .phone.dark .navbar { border-color: var(--outline); }
   .sb-right { display: flex; align-items: center; gap: 5px; }
   .sb-right svg { width: 13px; height: 13px; opacity: .85; }
   .screen {
