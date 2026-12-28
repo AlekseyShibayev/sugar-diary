@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Locale;
@@ -19,6 +20,7 @@ public class SettingsActivity extends BaseActivity {
     private ActivitySettingsBinding binding;
     private DiaryRepository repository;
     private String pendingLanguageName;
+    private BottomSheetDialog timeZoneDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -68,9 +70,21 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showTimeZoneSheet() {
-        TimeZoneSheet.show(this, repository.getTimeZoneId(), zoneId -> {
+        if (timeZoneDialog != null && timeZoneDialog.isShowing()) {
+            return;
+        }
+        BottomSheetDialog dialog = TimeZoneSheet.show(this, repository.getTimeZoneId(), zoneId -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
             repository.setTimeZoneId(zoneId);
             updateTimeZoneValue();
+        });
+        timeZoneDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (timeZoneDialog == d) {
+                timeZoneDialog = null;
+            }
         });
     }
 
@@ -103,6 +117,10 @@ public class SettingsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (timeZoneDialog != null) {
+            timeZoneDialog.dismiss();
+            timeZoneDialog = null;
+        }
         repository.close();
         super.onDestroy();
     }

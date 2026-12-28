@@ -30,6 +30,7 @@
     <string name="time_zone_sheet_subtitle">Записи показываются в выбранном поясе</string>
     <string name="time_zone_search_hint">Поиск города или пояса</string>
     <string name="time_zone_no_results">Ничего не найдено</string>
+    <string name="time_zone_row_desc">%1$s, %2$s</string>
     <string name="tz_city_almaty">Алматы</string>
     <string name="tz_city_amsterdam">Амстердам</string>
     <string name="tz_city_athens">Афины</string>

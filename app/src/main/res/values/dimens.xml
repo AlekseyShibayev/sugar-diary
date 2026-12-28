@@ -7,6 +7,11 @@
     <dimen name="corner_interactive">12dp</dimen>
     <dimen name="corner_sheet">24dp</dimen>
     <dimen name="corner_empty_tile">20dp</dimen>
+    <dimen name="corner_pill">24dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="row_list">56dp</dimen>
+    <dimen name="time_zone_list_min">80dp</dimen>
+    <dimen name="time_zone_list_max">440dp</dimen>
+    <dimen name="time_zone_sheet_chrome">224dp</dimen>
+    <dimen name="time_zone_row_estimate">60dp</dimen>
 </resources>

@@ -1,6 +1,7 @@
 package ru.sugardiary.app;
 
 import android.content.Context;
+import android.os.LocaleList;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -73,7 +74,9 @@ public final class TimeZoneCatalog {
     public static List<Option> sortedOptions(Context context) {
         List<Option> result = new ArrayList<>();
         Collections.addAll(result, OPTIONS);
-        final Collator collator = Collator.getInstance(Locale.getDefault());
+        LocaleList locales = context.getResources().getConfiguration().getLocales();
+        Locale locale = locales.isEmpty() ? Locale.getDefault() : locales.get(0);
+        final Collator collator = Collator.getInstance(locale);
         Collections.sort(result, (a, b) -> collator.compare(
                 context.getString(a.nameRes), context.getString(b.nameRes)));
         return result;
@@ -97,6 +100,9 @@ public final class TimeZoneCatalog {
     }
 
     public static String utcOffset(String zoneId) {
+        if (zoneId == null || zoneId.isEmpty()) {
+            return "UTC+0";
+        }
         TimeZone zone = TimeZone.getTimeZone(zoneId);
         int offsetMinutes = zone.getOffset(System.currentTimeMillis()) / 60000;
         int sign = offsetMinutes < 0 ? -1 : 1;

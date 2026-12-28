@@ -1,19 +1,26 @@
 package ru.sugardiary.app;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.os.LocaleList;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.RadioButton;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
+import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -36,31 +43,38 @@ public final class TimeZoneSheet {
     private TimeZoneSheet() {
     }
 
-    public static void show(Activity activity, String currentZoneId, Listener listener) {
+    public static BottomSheetDialog show(Activity activity, String currentZoneId, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
         BottomSheetTimeZoneBinding binding =
                 BottomSheetTimeZoneBinding.inflate(activity.getLayoutInflater());
         dialog.setContentView(binding.getRoot());
 
-        int screenHeight = activity.getResources().getDisplayMetrics().heightPixels;
-        float density = activity.getResources().getDisplayMetrics().density;
-        int maxSheet = (int) (screenHeight * 0.86f);
-        int chrome = (int) (230 * density);
-        int desired = (int) (440 * density);
-        int minList = (int) (240 * density);
-        int listHeight = Math.max(minList, Math.min(desired, maxSheet - chrome));
-        ViewGroup.LayoutParams listParams = binding.timeZoneList.getLayoutParams();
-        listParams.height = listHeight;
-        binding.timeZoneList.setLayoutParams(listParams);
+        final int minList = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_list_min);
+        final int maxList = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_list_max);
+        final int chrome = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_sheet_chrome);
+        final int rowEstimate = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_row_estimate);
+        final int listPaddingBottom = activity.getResources().getDimensionPixelSize(R.dimen.space_inner);
+        final int[] baseListHeight = {0};
+        final String[] currentQuery = {""};
 
         List<TimeZoneCatalog.Option> options = TimeZoneCatalog.sortedOptions(activity);
         TimeZoneAdapter adapter = new TimeZoneAdapter(activity, options, currentZoneId, zoneId -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
             dialog.dismiss();
             listener.onSelected(zoneId);
         });
         binding.timeZoneList.setLayoutManager(new LinearLayoutManager(activity));
         binding.timeZoneList.setAdapter(adapter);
-        binding.emptyText.setVisibility(View.GONE);
+
+        baseListHeight[0] = Math.max(minList,
+                Math.min(maxList, windowHeight(activity) - chrome));
+        updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
+                baseListHeight[0], rowEstimate, listPaddingBottom, false);
         for (int i = 0; i < options.size(); i++) {
             if (options.get(i).zoneId.equals(currentZoneId)) {
                 ((LinearLayoutManager) binding.timeZoneList.getLayoutManager())
@@ -80,20 +94,42 @@ public final class TimeZoneSheet {
 
             @Override
             public void afterTextChanged(Editable s) {
-                adapter.filter(s == null ? "" : s.toString());
+                String query = s == null ? "" : s.toString();
+                currentQuery[0] = query;
+                adapter.filter(query);
                 boolean empty = adapter.getItemCount() == 0;
-                binding.timeZoneList.setVisibility(empty ? View.GONE : View.VISIBLE);
-                binding.emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
+                boolean wasEmpty = binding.emptyText.getVisibility() == View.VISIBLE;
+                updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
+                        baseListHeight[0], rowEstimate, listPaddingBottom,
+                        !query.trim().isEmpty());
+                if (empty && !wasEmpty) {
+                    binding.emptyText.announceForAccessibility(
+                            activity.getString(R.string.time_zone_no_results));
+                }
+                binding.timeZoneList.scrollToPosition(0);
             }
         });
 
         binding.cancelButton.setOnClickListener(v -> dialog.dismiss());
 
+        final int initialLeft = binding.getRoot().getPaddingLeft();
+        final int initialTop = binding.getRoot().getPaddingTop();
+        final int initialRight = binding.getRoot().getPaddingRight();
         final int initialBottom = binding.getRoot().getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.ime());
+            v.setPadding(
+                    initialLeft + bars.left,
+                    initialTop,
+                    initialRight + bars.right,
                     initialBottom + bars.bottom);
+            int available = windowHeight(activity) - bars.top - bars.bottom - chrome;
+            baseListHeight[0] = Math.max(minList, Math.min(maxList, available));
+            updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
+                    baseListHeight[0], rowEstimate, listPaddingBottom,
+                    !currentQuery[0].trim().isEmpty());
             return insets;
         });
         ViewCompat.requestApplyInsets(binding.getRoot());
@@ -106,11 +142,41 @@ public final class TimeZoneSheet {
                 behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
                 behavior.setSkipCollapsed(true);
             }
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            }
         });
         dialog.show();
+        return dialog;
+    }
+
+    private static void updateListHeight(RecyclerView list, View emptyText, int count,
+                                         int baseHeight, int rowEstimate, int paddingBottom,
+                                         boolean hasQuery) {
+        if (count == 0) {
+            list.setVisibility(View.GONE);
+            emptyText.setVisibility(View.VISIBLE);
+            return;
+        }
+        emptyText.setVisibility(View.GONE);
+        list.setVisibility(View.VISIBLE);
+        int height = baseHeight;
+        if (hasQuery) {
+            height = Math.min(baseHeight,
+                    Math.max(rowEstimate, count * rowEstimate + paddingBottom));
+        }
+        ViewGroup.LayoutParams params = list.getLayoutParams();
+        if (params.height != height) {
+            params.height = height;
+            list.setLayoutParams(params);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int windowHeight(Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return activity.getWindowManager().getCurrentWindowMetrics().getBounds().height();
+        }
+        DisplayMetrics metrics = new DisplayMetrics();
+        activity.getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
+        return metrics.heightPixels;
     }
 
     private static final class TimeZoneAdapter
@@ -121,6 +187,7 @@ public final class TimeZoneSheet {
         private final List<TimeZoneCatalog.Option> visibleOptions = new ArrayList<>();
         private final String selectedZoneId;
         private final Listener listener;
+        private final Locale locale;
 
         TimeZoneAdapter(Activity activity, List<TimeZoneCatalog.Option> options,
                         String selectedZoneId, Listener listener) {
@@ -128,11 +195,14 @@ public final class TimeZoneSheet {
             this.allOptions = options;
             this.selectedZoneId = selectedZoneId;
             this.listener = listener;
+            Configuration configuration = activity.getResources().getConfiguration();
+            LocaleList locales = configuration.getLocales();
+            this.locale = locales.isEmpty() ? Locale.getDefault() : locales.get(0);
             visibleOptions.addAll(options);
         }
 
         void filter(String rawQuery) {
-            String query = rawQuery.trim().toLowerCase(Locale.getDefault());
+            String query = rawQuery.trim().toLowerCase(locale);
             visibleOptions.clear();
             if (query.isEmpty()) {
                 visibleOptions.addAll(allOptions);
@@ -142,7 +212,7 @@ public final class TimeZoneSheet {
                     String name = activity.getString(option.nameRes);
                     String offset = TimeZoneCatalog.utcOffset(option.zoneId);
                     String haystack = (name + " " + option.zoneId + " " + offset)
-                            .toLowerCase(Locale.getDefault());
+                            .toLowerCase(locale);
                     boolean matches = true;
                     for (String token : tokens) {
                         if (!token.isEmpty() && !haystack.contains(token)) {
@@ -196,7 +266,20 @@ public final class TimeZoneSheet {
                 binding.utcBadge.setSelected(selected);
                 binding.radio.setChecked(selected);
                 binding.row.setSelected(selected);
-                binding.row.setContentDescription(name + ", " + offset);
+                binding.row.setContentDescription(
+                        activity.getString(R.string.time_zone_row_desc, name, offset));
+                ViewCompat.setAccessibilityDelegate(binding.row,
+                        new AccessibilityDelegateCompat() {
+                            @Override
+                            public void onInitializeAccessibilityNodeInfo(
+                                    @NonNull View host,
+                                    @NonNull AccessibilityNodeInfoCompat info) {
+                                super.onInitializeAccessibilityNodeInfo(host, info);
+                                info.setClassName(RadioButton.class.getName());
+                                info.setCheckable(true);
+                                info.setChecked(selected);
+                            }
+                        });
                 binding.row.setOnClickListener(v -> listener.onSelected(option.zoneId));
             }
         }
