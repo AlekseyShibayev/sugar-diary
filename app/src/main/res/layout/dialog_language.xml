@@ -5,28 +5,31 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog"
     android:orientation="vertical"
-    android:paddingStart="8dp"
-    android:paddingTop="16dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="@dimen/space_inner"
+    android:paddingTop="@dimen/space_card"
+    android:paddingEnd="@dimen/space_inner"
+    android:paddingBottom="@dimen/space_inner">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_inner"
         android:text="@string/language_title"
         android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
     <LinearLayout
         android:id="@+id/rowRussian"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:background="@drawable/bg_language_option"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/row_list"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_inner"
+        android:paddingVertical="@dimen/space_inner">
 
         <ImageView
             android:id="@+id/flagRussian"
@@ -55,20 +58,23 @@
             android:layout_height="48dp"
             android:clickable="false"
             android:focusable="false"
+            android:importantForAccessibility="no"
             app:buttonTint="@color/radio_tint" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/rowEnglish"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:background="@drawable/bg_language_option"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/row_list"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingHorizontal="@dimen/space_inner"
+        android:paddingVertical="@dimen/space_inner">
 
         <ImageView
             android:id="@+id/flagEnglish"
@@ -97,6 +103,7 @@
             android:layout_height="48dp"
             android:clickable="false"
             android:focusable="false"
+            android:importantForAccessibility="no"
             app:buttonTint="@color/radio_tint" />
     </LinearLayout>
 </LinearLayout>

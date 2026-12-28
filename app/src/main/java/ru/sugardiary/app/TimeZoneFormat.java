@@ -1,5 +1,7 @@
 package ru.sugardiary.app;
 
+import android.icu.text.TimeZoneNames;
+
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -125,18 +127,44 @@ final class TimeZoneFormat {
         String offset = minutes == 0
                 ? String.format(Locale.US, "UTC%s%d", sign, hours)
                 : String.format(Locale.US, "UTC%s%d:%02d", sign, hours, minutes);
-        return offset + " · " + cityName(timeZoneId, russian);
+        String city = cityName(timeZoneId, russian);
+        return city == null ? offset : offset + " · " + city;
     }
 
     private static String cityName(String timeZoneId, boolean russian) {
+        String canonicalId = android.icu.util.TimeZone.getCanonicalID(timeZoneId);
+        if (canonicalId == null || canonicalId.isEmpty()) {
+            canonicalId = timeZoneId;
+        }
         if (russian) {
-            String localized = RU_CITIES.get(timeZoneId);
+            String localized = RU_CITIES.get(canonicalId);
+            if (localized == null) {
+                localized = RU_CITIES.get(timeZoneId);
+            }
             if (localized != null) {
                 return localized;
             }
         }
-        int slash = timeZoneId.lastIndexOf('/');
-        String city = slash >= 0 ? timeZoneId.substring(slash + 1) : timeZoneId;
+        if (isServiceZone(canonicalId)) {
+            return null;
+        }
+        Locale locale = Locale.forLanguageTag(russian ? "ru" : "en");
+        try {
+            TimeZoneNames names = TimeZoneNames.getInstance(locale);
+            String displayName = names.getDisplayName(canonicalId,
+                    TimeZoneNames.NameType.EXEMPLAR_LOCATION, System.currentTimeMillis());
+            if (displayName != null && !displayName.isEmpty()) {
+                return displayName;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to the city part of the identifier below.
+        }
+        int slash = canonicalId.lastIndexOf('/');
+        String city = slash >= 0 ? canonicalId.substring(slash + 1) : canonicalId;
         return city.replace('_', ' ');
+    }
+
+    private static boolean isServiceZone(String id) {
+        return !id.contains("/") || id.startsWith("Etc/");
     }
 }
