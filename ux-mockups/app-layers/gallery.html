@@ -189,6 +189,7 @@
     font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;
   }
   .btn-primary .ic { width: 20px; height: 20px; }
+  .btn-primary.disabled { background: var(--surface-variant); color: var(--on-surface-variant); opacity: .65; }
   .btn-destructive {
     height: 48px; border-radius: 12px; background: var(--error-container); color: var(--on-error-container);
     font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -458,6 +459,7 @@
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="lang-choices">
               <div class="card lang-card"><div class="flag ru"></div><div class="lang-name">Русский</div></div>
@@ -465,18 +467,7 @@
             </div>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Первый запуск</b> — только две карточки с флагами и подписями, без текстов сверху и снизу.</div>
-      </div>
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="screen">
-            <div class="lang-choices">
-              <div class="card lang-card"><div class="flag ru"></div><div class="lang-name">Русский</div></div>
-              <div class="card lang-card"><div class="flag us"></div><div class="lang-name">English</div></div>
-            </div>
-          </div>
-        </div>
-        <div class="phone-cap"><span class="cap-num">2</span><b>Системный язык другой</b> — экран выглядит так же: на нём остались только флаги и подписи.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Выбор языка</b> — только две карточки с флагами и подписями, без текстов сверху и снизу.</div>
       </div>
     </div>
     <div class="layer-note"><b>Поведение:</b> после выбора язык сохраняется, экран выбора удаляется из стека и открывается главный экран; при повторном запуске выбор языка не показывается. Кнопки «Назад» на этом экране нет.</div>
@@ -492,6 +483,7 @@
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="title">Дневник</div><div class="spacer"></div>
@@ -500,22 +492,22 @@
             <div class="quick-stack">
               <div class="card quick-card">
                 <div class="tile sugar"><svg class="ic"><use href="#i-drop"/></svg></div>
-                <div class="quick-text"><div class="row-title">Сахар</div><div class="row-sub">Замер глюкозы, ммоль/л</div></div>
+                <div class="quick-text"><div class="row-title">Сахар</div></div>
                 <div class="chevron">›</div>
               </div>
               <div class="card quick-card">
                 <div class="tile food"><svg class="ic"><use href="#i-food"/></svg></div>
-                <div class="quick-text"><div class="row-title">Еда</div><div class="row-sub">Углеводы, г</div></div>
+                <div class="quick-text"><div class="row-title">Еда</div></div>
                 <div class="chevron">›</div>
               </div>
               <div class="card quick-card">
                 <div class="tile insulin"><svg class="ic"><use href="#i-syringe"/></svg></div>
-                <div class="quick-text"><div class="row-title">Инсулин</div><div class="row-sub">Короткий и длинный, ед.</div></div>
+                <div class="quick-text"><div class="row-title">Инсулин</div></div>
                 <div class="chevron">›</div>
               </div>
               <div class="card quick-card">
                 <div class="tile comment"><svg class="ic"><use href="#i-comment"/></svg></div>
-                <div class="quick-text"><div class="row-title">Комментарий</div><div class="row-sub">Заметка к записи</div></div>
+                <div class="quick-text"><div class="row-title">Комментарий</div></div>
                 <div class="chevron">›</div>
               </div>
             </div>
@@ -532,10 +524,11 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Разделы — экран по гамбургеру</h2>
     </div>
-    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, три карточки-строки: «Записи», неактивная заглушка «Отчёт для врача» (alpha 0.55, без шеврона) и «Настройки».</p>
+    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, три карточки-строки: «Записи», неактивная заглушка «Отчёт для врача» (alpha 0.55, без шеврона и без подписи) и «Настройки».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-back"/></svg></div>
@@ -544,25 +537,26 @@
             <div class="list-stack">
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-list"/></svg></div>
-                <div class="quick-text"><div class="row-title">Записи</div><div class="row-sub">Сахар, еда и инсулин</div></div>
+                <div class="quick-text"><div class="row-title">Записи</div></div>
                 <div class="chevron">›</div>
               </div>
               <div class="card sections-card is-disabled">
                 <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Отчёт для врача</div><div class="row-sub">Появится позже</div></div>
+                <div class="quick-text"><div class="row-title">Отчёт для врача</div></div>
               </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
-                <div class="quick-text"><div class="row-title">Настройки</div><div class="row-sub">Язык, о приложении</div></div>
+                <div class="quick-text"><div class="row-title">Настройки</div></div>
                 <div class="chevron">›</div>
               </div>
             </div>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — неактивный «Отчёт для врача» без шеврона.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — «Отчёт для врача» неактивен: приглушён и без шеврона.</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-back"/></svg></div>
@@ -571,16 +565,16 @@
             <div class="list-stack">
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-list"/></svg></div>
-                <div class="quick-text"><div class="row-title">Records</div><div class="row-sub">Sugar, food and insulin</div></div>
+                <div class="quick-text"><div class="row-title">Records</div></div>
                 <div class="chevron">›</div>
               </div>
               <div class="card sections-card is-disabled">
                 <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Doctor report</div><div class="row-sub">Coming later</div></div>
+                <div class="quick-text"><div class="row-title">Doctor report</div></div>
               </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
-                <div class="quick-text"><div class="row-title">Settings</div><div class="row-sub">Language, about</div></div>
+                <div class="quick-text"><div class="row-title">Settings</div></div>
                 <div class="chevron">›</div>
               </div>
             </div>
@@ -598,10 +592,11 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Записи — пустое состояние</h2>
     </div>
-    <p class="layer-desc">Пустое состояние экрана записей: кнопка «Назад», заголовок «Записи», кнопка «+» справа в шапке, иконка-плитка, заголовок, подсказка и primary-кнопка «Добавить запись».</p>
+    <p class="layer-desc">Пустое состояние экрана записей: кнопка «Назад», заголовок «Записи», кнопка «+» справа в шапке, иконка-плитка, заголовок и primary-кнопка «Добавить запись».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-back"/></svg></div>
@@ -611,12 +606,11 @@
             <div class="empty-state">
               <div class="empty-icon"><svg class="ic"><use href="#i-list"/></svg></div>
               <div class="empty-title">Пока нет записей</div>
-              <div class="empty-sub">Нажмите «+» на главном экране или выберите тип ниже</div>
               <div class="btn-primary"><svg class="ic"><use href="#i-plus"/></svg>Добавить запись</div>
             </div>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Пустое состояние</b> — иконка-плитка 64 dp, заголовок, подсказка и primary-кнопка «Добавить запись».</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Пустое состояние</b> — иконка-плитка 64 dp, заголовок и primary-кнопка «Добавить запись».</div>
       </div>
     </div>
     <div class="layer-note"><b>Поведение:</b> при отсутствии записей показывается пустое состояние; кнопка «+» и кнопка «Добавить запись» открывают выбор показателя. Список записей и шторка выбора показателя вынесены в <code>pending.md</code> — обсудим отдельно.</div>
@@ -632,6 +626,7 @@
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-close"/></svg></div>
@@ -652,6 +647,7 @@
       </div>
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-close"/></svg></div>
@@ -673,8 +669,8 @@
             <div class="block">
               <div class="block-head"><span class="caption">Комментарий</span><div class="block-remove"><svg class="ic"><use href="#i-close"/></svg></div></div>
               <div class="comment-box">
-                <div class="comment-text">Плохое самочувствие после обеда.</div>
-                <div class="comment-counter">36/500</div>
+                <div class="comment-text">Прошёл 15 тысяч шагов.</div>
+                <div class="comment-counter">22/500</div>
               </div>
             </div>
             <div class="btn-primary save-pinned">Сохранить</div>
@@ -684,6 +680,7 @@
       </div>
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-close"/></svg></div>
@@ -738,10 +735,11 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Форма записи — пустая форма</h2>
     </div>
-    <p class="layer-desc">Пустая форма новой записи: при нажатии «Сохранить» показывается toast «Добавьте хотя бы одно значение», запись не сохраняется.</p>
+    <p class="layer-desc">Пустая форма новой записи: пока не заполнен хотя бы один показатель, кнопка «Сохранить» неактивна (приглушена).</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sb-right"><svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg><svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
           <div class="screen">
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-close"/></svg></div>
@@ -755,14 +753,13 @@
               <div class="btn-tertiary"><svg class="ic sm"><use href="#i-plus"/></svg>Ещё показатель</div>
               <div class="btn-tertiary">Добавить всё</div>
             </div>
-            <div class="btn-primary save-pinned">Сохранить</div>
+            <div class="btn-primary save-pinned disabled">Сохранить</div>
           </div>
-          <div class="toast">Добавьте хотя бы одно значение</div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Пустая форма</b> — «Сохранить» показывает toast, запись не создаётся.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Пустая форма</b> — кнопка «Сохранить» неактивна, пока не заполнено хотя бы одно поле.</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> если ни один показатель не заполнен, показывается toast «Добавьте хотя бы одно значение», запись не сохраняется. Ошибки полей, редактирование и диалог удаления вынесены в <code>pending.md</code> — обсудим отдельно.</div>
+    <div class="layer-note"><b>Поведение:</b> пока не заполнено хотя бы одно поле, кнопка «Сохранить» неактивна; сообщение об ошибке пустой формы не выводится. Ошибки полей, редактирование и диалог удаления вынесены в <code>pending.md</code> — обсудим отдельно.</div>
   </section>
 
 
