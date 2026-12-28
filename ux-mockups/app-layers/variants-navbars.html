@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — 10 вариантов выделения системных полос</title>
+<style>
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { background:#edf4f2; color:#16211f; font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(237,244,242,.95); backdrop-filter:blur(10px); border-bottom:1px solid #d3e0dd; padding:12px 28px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .topbar h1 { font-size:18px; margin:0; }
+  .topbar .hint { font-size:13px; color:#4b5d5a; }
+  .topbar .choose { margin-left:auto; font-size:13px; font-weight:800; color:#00695c; }
+  main { max-width:1400px; margin:0 auto; padding:24px 26px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(5, 252px); gap:22px 20px; justify-content:center; }
+  .variant { width:252px; }
+  .vhead { display:flex; align-items:center; gap:8px; min-height:24px; margin-bottom:8px; }
+  .vnum { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:24px; padding:0 7px; border-radius:8px; background:#00695c; color:#fff; font-size:12px; font-weight:800; }
+  .vname { font-size:12px; font-weight:800; line-height:1.2; color:#16211f; }
+  .vphone { width:252px; height:520px; border-radius:24px; background:#F7FAF9; border:1px solid #cbd8d5; box-shadow:0 10px 24px rgba(17,43,40,.12); overflow:hidden; display:flex; flex-direction:column; }
+  .vtopbar { height:26px; flex:none; padding:0 14px; display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:700; }
+  .vsysicons { display:flex; align-items:center; gap:4px; }
+  .vsysicons svg { width:12px; height:12px; opacity:.9; }
+  .vscreen { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 14px; }
+  .vlangs { display:flex; gap:6px; width:100%; }
+  .vcard { flex:1; height:124px; border-radius:12px; background:#E7ECEB; border:1px solid #BFCBC9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; font-size:13px; font-weight:800; color:#191C1C; }
+  .vflag { width:64px; height:43px; border-radius:5px; overflow:hidden; border:1px solid rgba(0,0,0,.14); flex:none; position:relative; }
+  .vflag.ru { background:linear-gradient(to bottom, #fff 0 33.33%, #1f5fbf 33.33% 66.66%, #d52b1e 66.66% 100%); }
+  .vflag.us { background:repeating-linear-gradient(to bottom, #b22234 0 7.7%, #fff 7.7% 15.4%); }
+  .vflag.us::after { content:""; position:absolute; left:0; top:0; width:44%; height:54%; background:#3c3b6e; }
+  .vnavbar { height:34px; flex:none; padding:0 26px; display:flex; align-items:center; justify-content:space-around; }
+  .vnavbar svg { width:16px; height:16px; display:block; opacity:.9; }
+  .vdesc { margin-top:8px; font-size:12px; line-height:1.4; color:#4b5d5a; }
+  
+  /* 01 tonal */
+  .vp-tonal .vtopbar, .vp-tonal .vnavbar { background:#DCE5E3; color:#3F4948; }
+  .vp-tonal .vtopbar { border-bottom:1px solid #BFCBC9; }
+  .vp-tonal .vnavbar { border-top:1px solid #BFCBC9; }
+
+  /* 02 dark */
+  .vp-dark .vtopbar, .vp-dark .vnavbar { background:#1F2B29; color:#FFFFFF; }
+
+  /* 03 brand light */
+  .vp-brandlight .vtopbar, .vp-brandlight .vnavbar { background:#B2DFDB; color:#00332E; }
+
+  /* 04 brand dark */
+  .vp-branddark .vtopbar, .vp-branddark .vnavbar { background:#00695C; color:#FFFFFF; }
+
+  /* 05 line */
+  .vp-line .vtopbar, .vp-line .vnavbar { background:#F7FAF9; color:#3F4948; }
+  .vp-line .vtopbar { border-bottom:1px solid #6F7978; }
+  .vp-line .vnavbar { border-top:1px solid #6F7978; }
+
+  /* 06 shadow */
+  .vp-shadow .vtopbar, .vp-shadow .vnavbar { background:#F7FAF9; color:#3F4948; position:relative; z-index:2; }
+  .vp-shadow .vtopbar { border-bottom:1px solid #BFCBC9; box-shadow:0 2px 6px rgba(25,28,28,.16); }
+  .vp-shadow .vnavbar { border-top:1px solid #BFCBC9; box-shadow:0 -2px 6px rgba(25,28,28,.16); }
+
+  /* 07 floating capsules */
+  .vp-floating { background:#F7FAF9; }
+  .vp-floating .vtopbar {
+    height:24px; margin:6px 10px 0; padding:0 12px; border-radius:999px;
+    background:#FFFFFF; color:#3F4948; border:1px solid #BFCBC9; box-shadow:0 2px 6px rgba(25,28,28,.12);
+    position:relative; z-index:2;
+  }
+  .vp-floating .vnavbar {
+    height:30px; margin:0 22px 6px; padding:0 20px; border-radius:999px;
+    background:#E7ECEB; color:#3F4948; border:1px solid #BFCBC9; box-shadow:0 2px 6px rgba(25,28,28,.12);
+    position:relative; z-index:2;
+  }
+
+  /* 08 neutral accent */
+  .vp-neutralaccent .vtopbar, .vp-neutralaccent .vnavbar { background:#E7ECEB; color:#00695C; }
+
+  /* 09 accent line */
+  .vp-accentline .vtopbar, .vp-accentline .vnavbar { background:#EDF1F0; color:#3F4948; }
+  .vp-accentline .vtopbar { border-bottom:3px solid #00695C; }
+  .vp-accentline .vnavbar { border-top:3px solid #00695C; }
+
+  /* 10 dark accent */
+  .vp-darkaccent .vtopbar, .vp-darkaccent .vnavbar { background:#1F2B29; color:#FFFFFF; }
+  .vp-darkaccent .vtopbar { border-bottom:2px solid #4DB6AC; }
+  .vp-darkaccent .vnavbar { border-top:2px solid #4DB6AC; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>Первый вход — 10 вариантов выделения верхней и нижней системных полос</h1>
+  <span class="hint">выберите номер варианта 01–10 и напишите комментарий</span>
+  <span class="choose">Нужен один вариант</span>
+</header>
+<main>
+  <div class="grid">
+    <div class="variant">
+      <div class="vhead"><span class="vnum">01</span><span class="vname">Тональная подложка + разделитель</span></div>
+      <div class="vphone vp-tonal">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон полос surface-variant #DCE5E3, иконки on-surface-variant, тонкая линия outline-variant по границе с контентом.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">02</span><span class="vname">Тёмные контрастные полосы</span></div>
+      <div class="vphone vp-dark">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон #1F2B29, белые иконки и время. Максимальное отделение системной зоны, как классические Android-панели.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">03</span><span class="vname">Бирюзовая брендовая подложка</span></div>
+      <div class="vphone vp-brandlight">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон primary-container #B2DFDB, иконки on-primary-container #00332E. Мягкий акцент цветом бренда.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">04</span><span class="vname">Тёмно-бирюзовая полоса</span></div>
+      <div class="vphone vp-branddark">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон primary #00695C, белые иконки. Насыщенный акцент бренда.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">05</span><span class="vname">Только тонкая линия</span></div>
+      <div class="vphone vp-line">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон как у экрана #F7FAF9, иконки on-surface-variant, линия 1 dp outline #6F7978 по границе с контентом.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">06</span><span class="vname">Линия + мягкая тень</span></div>
+      <div class="vphone vp-shadow">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон как у экрана, линия 1 dp outline-variant и мягкая тень в сторону контента. Эффект приподнятой панели.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">07</span><span class="vname">Плавающие капсулы</span></div>
+      <div class="vphone vp-floating">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Верх и низ — отдельные скруглённые капсулы с отступами от краёв, белая/серая подложка, рамка и лёгкая тень.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">08</span><span class="vname">Нейтральная полоса + акцентные иконки</span></div>
+      <div class="vphone vp-neutralaccent">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон surface-container-high #E7ECEB, время и иконки цвета primary #00695C.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">09</span><span class="vname">Цветная линия-акцент</span></div>
+      <div class="vphone vp-accentline">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Светлый фон surface-container #EDF1F0, иконки on-surface-variant, граница с контентом — линия 3 dp цвета primary #00695C.</div>
+    </div>
+    <div class="variant">
+      <div class="vhead"><span class="vnum">10</span><span class="vname">Тёмная полоса с бирюзовой линией</span></div>
+      <div class="vphone vp-darkaccent">
+        <div class="vtopbar">
+          <span>9:41</span>
+          <span class="vsysicons">
+            <svg viewBox="0 0 24 24"><path d="M3 17h3v4H3zM8 13h3v8H8zM13 9h3v12h-3zM18 5h3v16h-3z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 0 0 .01M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="currentColor"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="vscreen">
+          <div class="vlangs">
+            <div class="vcard"><div class="vflag ru"></div><div>Русский</div></div>
+            <div class="vcard"><div class="vflag us"></div><div>English</div></div>
+          </div>
+        </div>
+        <div class="vnavbar">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+      </div>
+      <div class="vdesc">Фон #1F2B29, белые иконки, по границе с контентом линия 2 dp #4DB6AC.</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
