@@ -11,7 +11,11 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -35,6 +39,8 @@ public class RecordsActivity extends BaseActivity {
     private DiaryRepository repository;
     private RecordsAdapter adapter;
     private TimeZone timeZone;
+    private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
+
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
     private Snackbar undoSnackbar;
@@ -82,6 +88,24 @@ public class RecordsActivity extends BaseActivity {
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
+
+        binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if ((right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)
+                    && isFieldsPopoverVisible()) {
+                positionFieldsPopover();
+            }
+        });
+        if (savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_FIELDS_POPOVER_VISIBLE, false)) {
+            binding.root.post(this::showFieldsPopover);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_FIELDS_POPOVER_VISIBLE, isFieldsPopoverVisible());
     }
 
     @Override
@@ -363,17 +387,29 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showFieldsPopover() {
+        if (isFieldsPopoverVisible()) {
+            return;
+        }
         syncSwitchesFromState();
         positionFieldsPopover();
         binding.fieldsScrim.setVisibility(View.VISIBLE);
         binding.fieldsPopoverLayer.setVisibility(View.VISIBLE);
-        binding.fieldsButton.setSelected(true);
+        ViewCompat.setImportantForAccessibility(binding.recordsContent,
+                ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        ViewCompat.setAccessibilityPaneTitle(binding.fieldsPopoverCard,
+                getString(R.string.records_fields_title));
+        binding.switchSugar.post(() -> binding.switchSugar.requestFocus());
     }
 
     private void hideFieldsPopover() {
+        if (!isFieldsPopoverVisible()) {
+            return;
+        }
         binding.fieldsPopoverLayer.setVisibility(View.GONE);
         binding.fieldsScrim.setVisibility(View.GONE);
-        binding.fieldsButton.setSelected(false);
+        ViewCompat.setImportantForAccessibility(binding.recordsContent,
+                ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        binding.fieldsButton.requestFocus();
     }
 
     private void syncSwitchesFromState() {
@@ -390,7 +426,8 @@ public class RecordsActivity extends BaseActivity {
 
     private void positionFieldsPopover() {
         int layerWidth = binding.root.getWidth();
-        if (layerWidth <= 0) {
+        int layerHeight = binding.root.getHeight();
+        if (layerWidth <= 0 || layerHeight <= 0) {
             binding.root.post(this::positionFieldsPopover);
             return;
         }
@@ -398,6 +435,19 @@ public class RecordsActivity extends BaseActivity {
         int[] gearLocation = new int[2];
         binding.root.getLocationInWindow(rootLocation);
         binding.fieldsButton.getLocationInWindow(gearLocation);
+
+        int leftInset = 0;
+        int rightInset = 0;
+        int bottomInset = 0;
+        WindowInsetsCompat windowInsets = ViewCompat.getRootWindowInsets(binding.root);
+        if (windowInsets != null) {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            leftInset = bars.left;
+            rightInset = bars.right;
+            bottomInset = bars.bottom;
+        }
 
         int arrowHeight = getResources().getDimensionPixelSize(R.dimen.popover_arrow_height);
         int arrowWidth = getResources().getDimensionPixelSize(R.dimen.popover_arrow_width);
@@ -407,17 +457,35 @@ public class RecordsActivity extends BaseActivity {
 
         FrameLayout.LayoutParams cardParams =
                 (FrameLayout.LayoutParams) binding.fieldsPopoverCard.getLayoutParams();
+        int horizontalMargin = dp(16);
+        cardParams.leftMargin = horizontalMargin + leftInset;
+        cardParams.rightMargin = horizontalMargin + rightInset;
         cardParams.topMargin = cardTop;
+
+        int maxHeight = Math.max(dp(120), layerHeight - cardTop - bottomInset - dp(16));
+        int cardWidth = Math.max(0, layerWidth - cardParams.leftMargin - cardParams.rightMargin);
+        int cardHeight = FrameLayout.LayoutParams.WRAP_CONTENT;
+        if (cardWidth > 0) {
+            binding.fieldsPopoverCard.measure(
+                    View.MeasureSpec.makeMeasureSpec(cardWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int desiredHeight = binding.fieldsPopoverCard.getMeasuredHeight();
+            if (desiredHeight > maxHeight) {
+                cardHeight = maxHeight;
+            }
+        }
+        cardParams.height = cardHeight;
         binding.fieldsPopoverCard.setLayoutParams(cardParams);
 
         int gearCenterX = gearLocation[0] - rootLocation[0]
                 + binding.fieldsButton.getWidth() / 2;
-        int arrowEndMargin = layerWidth - gearCenterX - arrowWidth / 2;
         FrameLayout.LayoutParams arrowParams =
                 (FrameLayout.LayoutParams) binding.fieldsPopoverArrow.getLayoutParams();
-        arrowParams.gravity = Gravity.TOP | Gravity.END;
+        arrowParams.gravity = Gravity.TOP | Gravity.LEFT;
         arrowParams.topMargin = cardTop - arrowHeight + dp(1);
-        arrowParams.setMarginEnd(Math.max(0, arrowEndMargin));
+        arrowParams.leftMargin = Math.max(0,
+                Math.min(layerWidth - arrowWidth, gearCenterX - arrowWidth / 2));
+        arrowParams.rightMargin = 0;
         binding.fieldsPopoverArrow.setLayoutParams(arrowParams);
     }
 

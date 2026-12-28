@@ -45,7 +45,8 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/records_fields_title"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_settings"
+            android:src="@drawable/ic_settings_outline"
+            android:tooltipText="@string/records_fields_title"
             app:layout_constraintBottom_toBottomOf="@id/backButton"
             app:layout_constraintEnd_toStartOf="@id/addButton"
             app:layout_constraintTop_toTopOf="@id/backButton"
@@ -135,9 +136,10 @@
         android:id="@+id/fieldsScrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/popover_scrim"
+        android:background="?attr/colorScrim"
         android:clickable="true"
-        android:focusable="true"
+        android:focusable="false"
+        android:importantForAccessibility="no"
         android:visibility="gone" />
 
     <FrameLayout
@@ -151,9 +153,9 @@
             android:id="@+id/fieldsPopoverArrow"
             android:layout_width="@dimen/popover_arrow_width"
             android:layout_height="@dimen/popover_arrow_height"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="80dp"
+            android:layout_gravity="top|left"
             android:contentDescription="@null"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_popover_arrow" />
 
         <com.google.android.material.card.MaterialCardView
@@ -169,43 +171,54 @@
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/fieldsPopoverScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="24dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/records_fields_title"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                android:fillViewport="false"
+                android:overScrollMode="never">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="24dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/records_fields_title"
+                        android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:orientation="vertical">
 
                     <LinearLayout
                         android:id="@+id/fieldRowSugar"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
+                        android:focusable="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:importantForAccessibility="no"
+                        android:minHeight="@dimen/row_list"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_inner">
 
                         <TextView
+                            android:id="@+id/labelSugar"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/switchSugar"
                             android:text="@string/indicator_sugar"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp" />
@@ -225,18 +238,23 @@
                     <LinearLayout
                         android:id="@+id/fieldRowFood"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
+                        android:focusable="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:importantForAccessibility="no"
+                        android:minHeight="@dimen/row_list"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_inner">
 
                         <TextView
+                            android:id="@+id/labelFood"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/switchFood"
                             android:text="@string/indicator_food"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp" />
@@ -256,18 +274,23 @@
                     <LinearLayout
                         android:id="@+id/fieldRowInsulinShort"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
+                        android:focusable="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:importantForAccessibility="no"
+                        android:minHeight="@dimen/row_list"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_inner">
 
                         <TextView
+                            android:id="@+id/labelInsulinShort"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/switchInsulinShort"
                             android:text="@string/indicator_insulin_short"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp" />
@@ -287,18 +310,23 @@
                     <LinearLayout
                         android:id="@+id/fieldRowInsulinLong"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
+                        android:focusable="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:importantForAccessibility="no"
+                        android:minHeight="@dimen/row_list"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_inner">
 
                         <TextView
+                            android:id="@+id/labelInsulinLong"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/switchInsulinLong"
                             android:text="@string/indicator_insulin_long"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp" />
@@ -318,18 +346,23 @@
                     <LinearLayout
                         android:id="@+id/fieldRowComment"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
+                        android:focusable="false"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:importantForAccessibility="no"
+                        android:minHeight="@dimen/row_list"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_inner">
 
                         <TextView
+                            android:id="@+id/labelComment"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/switchComment"
                             android:text="@string/indicator_comment"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp" />
@@ -341,6 +374,7 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
         </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 </FrameLayout>

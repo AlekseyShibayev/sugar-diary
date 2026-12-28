@@ -29,10 +29,6 @@ public class EntryRecord {
         return foodCarbs != null;
     }
 
-    public boolean hasInsulin() {
-        return insulinShort != null || insulinLong != null;
-    }
-
     public boolean hasComment() {
         return DiaryRepository.normalizeComment(comment) != null;
     }

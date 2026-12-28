@@ -7,6 +7,6 @@
     <path
         android:fillColor="?attr/colorSurfaceContainerLowest"
         android:strokeColor="?attr/colorOutlineVariant"
-        android:strokeWidth="0.7"
+        android:strokeWidth="1"
         android:pathData="M9,0.6 L17.4,9.2 L0.6,9.2 Z" />
 </vector>
