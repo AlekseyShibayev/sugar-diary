@@ -4,6 +4,7 @@ context: |
   Language: ru
   All artifacts must be written in ru.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  UI: UI-изменения реализуются только по согласованным макетам из `ux-mockups/<фича>/` (PNG/HTML и `decision.md`); без согласования внешний вид и поведение не менять.
 skillsScope: project
 
 # Per-artifact rules (optional)
