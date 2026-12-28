@@ -14,13 +14,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Opens the local Sugar Diary database and applies the SQL schema from assets.
+ * Opens the local Sugar Diary database and applies the current SQL schema or
+ * runs explicit migration scripts for existing databases.
  */
 public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "sugar_diary.db";
     private static final int DATABASE_VERSION = 2;
-    private static final String SCHEMA_V2_ASSET = "db/schema_v2.sql";
+    private static final String SCHEMA_ASSET = "db/schema_v1.sql";
+    private static final String MIGRATION_1_2_ASSET = "db/migration_v1_to_v2.sql";
 
     private final Context context;
 
@@ -31,7 +33,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        applySchema(db, SCHEMA_V2_ASSET);
+        applySchema(db, SCHEMA_ASSET);
     }
 
     @Override
@@ -42,7 +44,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void applySchema(SQLiteDatabase db, String assetName) {
-        for (String statement : loadSchemaStatements(assetName)) {
+        for (String statement : loadSql(assetName)) {
             db.execSQL(statement);
         }
     }
@@ -57,14 +59,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
             }
         }
 
-        db.execSQL("ALTER TABLE entries RENAME TO entries_old");
-        db.execSQL("DROP INDEX IF EXISTS idx_entries_timestamp_id");
-        applySchema(db, SCHEMA_V2_ASSET);
-        db.execSQL("INSERT INTO entries (id, timestamp, sugar_tenths, food_carbs_g, "
-                + "insulin_short, insulin_long) "
-                + "SELECT id, timestamp, sugar_tenths, food_carbs_g, insulin_short, insulin_long "
-                + "FROM entries_old");
-        db.execSQL("DROP TABLE entries_old");
+        applySchema(db, MIGRATION_1_2_ASSET);
 
         if (oldSequence != null) {
             db.execSQL("DELETE FROM sqlite_sequence WHERE name = ?",
@@ -74,7 +69,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    private List<String> loadSchemaStatements(String assetName) {
+    private List<String> loadSql(String assetName) {
         StringBuilder sql = new StringBuilder();
         try (InputStream in = context.getAssets().open(assetName);
              BufferedReader reader = new BufferedReader(
@@ -88,7 +83,7 @@ public class DiaryDatabaseHelper extends SQLiteOpenHelper {
                 sql.append(line).append('\n');
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Cannot read database schema " + assetName, e);
+            throw new IllegalStateException("Cannot read SQL asset " + assetName, e);
         }
 
         List<String> statements = new ArrayList<>();

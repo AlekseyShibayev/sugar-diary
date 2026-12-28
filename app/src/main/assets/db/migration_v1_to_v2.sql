@@ -1,7 +1,9 @@
--- Sugar Diary: database schema v2 (SQLite)
--- timestamp is Unix epoch time in milliseconds (UTC).
+-- Migration v1 -> v2: add comment column and allow comment-only entries.
 
-CREATE TABLE IF NOT EXISTS entries (
+ALTER TABLE entries RENAME TO entries_old;
+DROP INDEX IF EXISTS idx_entries_timestamp_id;
+
+CREATE TABLE entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     timestamp INTEGER NOT NULL,
 
@@ -28,10 +30,8 @@ CREATE TABLE IF NOT EXISTS entries (
 CREATE INDEX IF NOT EXISTS idx_entries_timestamp_id
     ON entries(timestamp, id);
 
-CREATE TABLE IF NOT EXISTS app_settings (
-    key TEXT PRIMARY KEY NOT NULL,
-    value TEXT NOT NULL
-);
+INSERT INTO entries (id, timestamp, sugar_tenths, food_carbs_g, insulin_short, insulin_long)
+SELECT id, timestamp, sugar_tenths, food_carbs_g, insulin_short, insulin_long
+FROM entries_old;
 
-INSERT OR IGNORE INTO app_settings (key, value)
-VALUES ('time_zone_id', 'Europe/Moscow');
+DROP TABLE entries_old;
