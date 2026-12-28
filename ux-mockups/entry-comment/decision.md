@@ -28,8 +28,8 @@
 
 ## Согласованные экраны
 
-- `approved-main.png` — главный экран с четырьмя быстрыми входами и форма из «Комментария».
-- `approved-form.png` — форма записи: старт с сахара, шторка с четырьмя пунктами, состояние после «Добавить всё».
+- Актуальные отдельные экраны лежат в `ux-mockups/screens/`: `entry-form/09-entry-from-comment.png` (уникальный экран из `approved-main.png`), остальные согласованные экраны — `first-launch/01-first-launch.png`, `main/02-main.png`, `sections/03-sections-ru.png`, `records/04-records-empty.png`, `entry-form/05-entry-start.png`, `entry-form/06-entry-all-four.png`, `entry-form/07-entry-sheet.png`, `entry-form/08-entry-empty.png`, `settings/10-settings.png`, `settings/11-settings-language.png`.
+- Старые общие `approved-main.png` и `approved-form.png`, а также другие старые согласованные PNG удалены.
 
 ## Связанные заметки
 
