@@ -295,10 +295,6 @@
   .block { margin-top: 12px; }
   .block-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 0; padding-left: 4px; }
   .caption { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
-  .block-remove {
-    width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center;
-    color: var(--on-surface-variant); margin-right: -12px;
-  }
   .field {
     min-height: 48px; border: 1.5px solid var(--outline); border-radius: 12px; background: var(--surface);
     display: flex; align-items: center; gap: 8px; padding: 0 12px;
@@ -650,7 +646,7 @@
       <span class="badge mixed">Реализовано + план</span>
       <h2 class="layer-title">Форма записи — новая запись и шторка добавления</h2>
     </div>
-    <p class="layer-desc">Старт с сахара: заголовок «Новая запись», крестик закрывает без сохранения, плашки времени нет. Единые поля: значение слева 18 sp bold, подпись и единица справа 12 sp bold. Применены согласованные решения: две равные tertiary-кнопки в ряду действий и крестик удаления блока в заголовке, когда блоков несколько.</p>
+    <p class="layer-desc">Старт с сахара: заголовок «Новая запись», крестик закрывает без сохранения, плашки времени нет. Единые поля: значение слева 18 sp bold, подпись и единица справа 12 sp bold. Применены согласованные решения: две равные tertiary-кнопки в ряду действий; иконок удаления блоков нет.</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
@@ -676,7 +672,7 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Старт с сахара</b> — один блок, крестика удаления у блока нет.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Старт с сахара</b> — один блок без иконок удаления.</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
@@ -687,20 +683,20 @@
               <div class="title">Новая запись</div>
             </div>
             <div class="block">
-              <div class="block-head"><span class="caption">Сахар</span><div class="block-remove"><svg class="ic"><use href="#i-close"/></svg></div></div>
+              <div class="block-head"><span class="caption">Сахар</span></div>
               <div class="field"><span class="value">6,2</span><span class="suffix">ммоль/л</span></div>
             </div>
             <div class="block">
-              <div class="block-head"><span class="caption">Еда</span><div class="block-remove"><svg class="ic"><use href="#i-close"/></svg></div></div>
+              <div class="block-head"><span class="caption">Еда</span></div>
               <div class="field"><span class="value">45</span><span class="suffix">углеводы, г</span></div>
             </div>
             <div class="block">
-              <div class="block-head"><span class="caption">Инсулин</span><div class="block-remove"><svg class="ic"><use href="#i-close"/></svg></div></div>
+              <div class="block-head"><span class="caption">Инсулин</span></div>
               <div class="field"><span class="value">4</span><span class="suffix">короткий, ед.</span></div>
               <div class="field field-gap"><span class="value">10</span><span class="suffix">длинный, ед.</span></div>
             </div>
             <div class="block">
-              <div class="block-head"><span class="caption">Комментарий</span><div class="block-remove"><svg class="ic"><use href="#i-close"/></svg></div></div>
+              <div class="block-head"><span class="caption">Комментарий</span></div>
               <div class="comment-box">
                 <div class="comment-text">Прошёл 15 тысяч шагов.</div>
                 <div class="comment-counter">22/500</div>
@@ -714,7 +710,7 @@
             <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">2</span><b>Все четыре блока</b> — ряд «Ещё показатель / Добавить всё» скрыт; крестики у блоков есть, пока блоков больше одного.</div>
+        <div class="phone-cap"><span class="cap-num">2</span><b>Все четыре блока</b> — ряд «Ещё показатель / Добавить всё» скрыт; иконок удаления у блоков нет.</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
@@ -769,7 +765,7 @@
         <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить в запись»</b> — уже видимый блок приглушён, отмечен галочкой и подписью «Уже добавлено»; у «Еда», «Инсулин» и «Комментарий» только названия.</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> «Ещё показатель» открывает шторку; «Добавить всё» добавляет недостающие блоки в порядке <b>Сахар → Еда → Инсулин → Комментарий</b> и скрывается, когда все 4 на месте. После добавления блок появляется, форма прокручивается вниз; для сахара фокус на поле. Когда остаётся один блок, крестика у него нет (по комментарию пользователя). Поле комментария — план: <b>вопрос</b> — оставляем счётчик 500 символов и пустой комментарий не сохраняется?</div>
+    <div class="layer-note"><b>Поведение:</b> «Ещё показатель» открывает шторку; «Добавить всё» добавляет недостающие блоки в порядке <b>Сахар → Еда → Инсулин → Комментарий</b> и скрывается, когда все 4 на месте. После добавления блок появляется, форма прокручивается вниз; для сахара фокус на поле. Иконок удаления блоков нет. Поле комментария — план: <b>вопрос</b> — оставляем счётчик 500 символов и пустой комментарий не сохраняется?</div>
   </section>
 
   <!-- LAYER 6 -->
