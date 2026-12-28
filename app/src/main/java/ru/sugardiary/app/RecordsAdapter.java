@@ -78,7 +78,8 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             boolean hasFood = record.hasFood();
             boolean hasShortInsulin = record.insulinShort != null;
             boolean hasLongInsulin = record.insulinLong != null;
-            boolean hasComment = record.hasComment();
+            String comment = DiaryRepository.normalizeComment(record.comment);
+            boolean hasComment = comment != null;
 
             boolean hasChips = hasSugar || hasFood || hasShortInsulin || hasLongInsulin;
             binding.chipsRow.setVisibility(hasChips ? View.VISIBLE : View.GONE);
@@ -91,34 +92,34 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             if (hasSugar) {
                 String value = FormatUtils.formatNumber(record.sugar);
                 binding.recordSugar.setText(value);
-                binding.sugarChip.setContentDescription(
+                binding.recordSugar.setContentDescription(
                         context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
                 String value = FormatUtils.formatNumber(record.foodCarbs);
                 binding.recordFood.setText(value);
-                binding.foodChip.setContentDescription(
+                binding.recordFood.setContentDescription(
                         context.getString(R.string.record_food_desc, value));
             }
 
             if (hasShortInsulin) {
                 String value = FormatUtils.formatNumber(record.insulinShort);
                 binding.recordInsulinShort.setText(value);
-                binding.insulinShortChip.setContentDescription(
+                binding.recordInsulinShort.setContentDescription(
                         context.getString(R.string.record_insulin_short_desc, value));
             }
 
             if (hasLongInsulin) {
                 String value = FormatUtils.formatNumber(record.insulinLong);
                 binding.recordInsulinLong.setText(value);
-                binding.insulinLongChip.setContentDescription(
+                binding.recordInsulinLong.setContentDescription(
                         context.getString(R.string.record_insulin_long_desc, value));
             }
 
             binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
             if (hasComment) {
-                binding.recordComment.setText(record.comment);
+                binding.recordComment.setText(comment);
             }
 
             binding.recordCard.setOnClickListener(v -> listener.onRecordClick(record));
@@ -126,6 +127,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     }
 
     private String formatDateTime(Context context, long timestamp) {
+        Locale locale = appLocale(context);
         Calendar now = Calendar.getInstance(timeZone);
         Calendar target = Calendar.getInstance(timeZone);
         target.setTimeInMillis(timestamp);
@@ -139,16 +141,27 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             if (sameDay(yesterday, target)) {
                 dayLabel = context.getString(R.string.yesterday);
             } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("d MMMM, EEEE",
-                        Locale.getDefault());
+                SimpleDateFormat dateFormat = new SimpleDateFormat("d MMMM", locale);
                 dateFormat.setTimeZone(timeZone);
                 dayLabel = dateFormat.format(new Date(timestamp));
             }
         }
 
-        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", locale);
         timeFormat.setTimeZone(timeZone);
         return dayLabel + " · " + timeFormat.format(new Date(timestamp));
+    }
+
+    private static Locale appLocale(Context context) {
+        android.os.LocaleList locales =
+                context.getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale locale = locales.get(0);
+            if (locale != null) {
+                return locale;
+            }
+        }
+        return Locale.getDefault();
     }
 
     private static boolean sameDay(Calendar a, Calendar b) {

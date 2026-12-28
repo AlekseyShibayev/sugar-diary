@@ -22,13 +22,13 @@
                     android:strokeColor="#FF000000"
                     android:strokeLineCap="round"
                     android:strokeLineJoin="round"
-                    android:strokeWidth="2.8" />
+                    android:strokeWidth="3.7" />
                 <path
                     android:fillColor="#00000000"
                     android:pathData="M12,2v3M12,15v7M10.5,19.5h3M9.5,8h2M13,11h2"
                     android:strokeColor="#FF000000"
                     android:strokeLineCap="round"
-                    android:strokeWidth="2.8" />
+                    android:strokeWidth="3.7" />
             </group>
         </group>
     </group>
@@ -38,12 +38,12 @@
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.7" />
+        android:strokeWidth="2.1" />
     <path
         android:fillColor="#00000000"
         android:pathData="M17,15.2V17h1.6"
         android:strokeColor="#FF000000"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.5" />
+        android:strokeWidth="1.9" />
 </vector>
