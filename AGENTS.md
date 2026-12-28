@@ -21,6 +21,8 @@
 ## Ссылки на PR
 
 - Когда пользователь просит ссылку на PR, всегда давать ссылку на вкладку Files changed: `https://github.com/<owner>/<repo>/pull/<number>/files`.
+- Пул-реквест создавать через `gh pr create`, предварительно проверив наличие `gh` и авторизации.
+- Если `gh` или авторизации нет, не открывать браузер и не управлять GUI (никаких `xdg-open`, `xdotool` и т.п.): создать ветку от `main`, закоммитить и запушить изменения, затем дать пользователю ссылку на ветку в GitHub: `https://github.com/<owner>/<repo>/tree/<branch>`. Можно дополнительно дать ссылку на создание PR: `https://github.com/<owner>/<repo>/compare/main...<branch>?expand=1`.
 
 ## Ветки и worktree
 
