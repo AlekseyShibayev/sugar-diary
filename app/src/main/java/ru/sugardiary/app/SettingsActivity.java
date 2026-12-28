@@ -1,6 +1,11 @@
 package ru.sugardiary.app;
 
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -14,6 +19,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivitySettingsBinding;
+import ru.sugardiary.app.databinding.DialogLanguageBinding;
 
 public class SettingsActivity extends BaseActivity {
 
@@ -35,15 +41,10 @@ public class SettingsActivity extends BaseActivity {
         repository = new DiaryRepository(this);
 
         binding.backButton.setOnClickListener(v -> finish());
-        binding.timeZoneRow.setOnClickListener(v -> showTimeZoneDialog());
+        binding.languageCard.setOnClickListener(v -> showLanguageDialog());
+        binding.timeZoneCard.setOnClickListener(v -> showTimeZoneDialog());
+        updateLanguageValue();
         updateTimeZoneValue();
-
-        String language = currentLanguage();
-        binding.radioRussian.setChecked("ru".equals(language));
-        binding.radioEnglish.setChecked("en".equals(language));
-
-        binding.rowRussian.setOnClickListener(v -> selectLanguage("ru"));
-        binding.rowEnglish.setOnClickListener(v -> selectLanguage("en"));
 
         if (savedInstanceState != null) {
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
@@ -57,8 +58,68 @@ public class SettingsActivity extends BaseActivity {
         }
     }
 
+    private void updateLanguageValue() {
+        boolean russian = "ru".equals(currentLanguage());
+        binding.languageValue.setText(russian ? R.string.language_ru : R.string.language_en);
+        binding.languageFlag.setImageResource(russian ? R.drawable.flag_ru : R.drawable.flag_us);
+    }
+
     private void updateTimeZoneValue() {
-        binding.timeZoneValue.setText(repository.getTimeZoneId());
+        String timeZoneId = repository.getTimeZoneId();
+        binding.timeZoneValue.setText(timeZoneId);
+        binding.timeZoneSubtitle.setText(
+                TimeZoneFormat.subtitle(timeZoneId, "ru".equals(currentLanguage())));
+    }
+
+    private void showLanguageDialog() {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        DialogLanguageBinding dialogBinding = DialogLanguageBinding.inflate(getLayoutInflater());
+        dialog.setContentView(dialogBinding.getRoot());
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = getResources().getDisplayMetrics().widthPixels
+                    - 2 * getResources().getDimensionPixelSize(R.dimen.space_screen);
+            window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+
+        updateLanguageDialogSelection(dialogBinding, currentLanguage());
+
+        dialogBinding.rowRussian.setOnClickListener(v -> {
+            dialog.dismiss();
+            selectLanguage("ru");
+        });
+        dialogBinding.rowEnglish.setOnClickListener(v -> {
+            dialog.dismiss();
+            selectLanguage("en");
+        });
+
+        dialog.show();
+    }
+
+    private void updateLanguageDialogSelection(DialogLanguageBinding dialogBinding, String language) {
+        boolean russian = "ru".equals(language);
+        bindLanguageOption(dialogBinding.rowRussian, dialogBinding.flagRussian,
+                dialogBinding.titleRussian, dialogBinding.radioRussian, russian);
+        bindLanguageOption(dialogBinding.rowEnglish, dialogBinding.flagEnglish,
+                dialogBinding.titleEnglish, dialogBinding.radioEnglish, !russian);
+    }
+
+    private void bindLanguageOption(android.view.View row, android.widget.ImageView flag,
+                                    android.widget.TextView title,
+                                    android.widget.RadioButton radio, boolean selected) {
+        row.setBackgroundResource(selected
+                ? R.drawable.bg_language_option_selected
+                : R.drawable.bg_language_option);
+        flag.setBackgroundResource(selected
+                ? R.drawable.bg_icon_tile_surface
+                : R.drawable.bg_icon_tile_surface_container);
+        title.setTextColor(getColor(selected
+                ? R.color.color_on_primary_container
+                : R.color.color_on_surface));
+        radio.setChecked(selected);
     }
 
     private void showTimeZoneDialog() {
