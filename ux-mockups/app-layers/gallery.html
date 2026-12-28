@@ -103,7 +103,7 @@
     --comment-fg: #4F5D5B; --comment-bg: #E1E8E7;
 
     position: relative;
-    width: 340px; height: 700px;
+    width: 340px; height: 740px;
     border-radius: 30px;
     background: var(--surface);
     border: 1px solid #cbd8d5;
@@ -113,6 +113,12 @@
     color: var(--on-surface);
     font-size: 14px;
   }
+  .navbar {
+    height: 40px; flex: none; display: flex; align-items: center; justify-content: space-around;
+    padding: 0 34px; background: var(--surface); color: var(--on-surface-variant);
+    position: relative; z-index: 12;
+  }
+  .navbar svg { width: 20px; height: 20px; display: block; opacity: .82; }
   .phone.dark {
     --primary: #4DB6AC;
     --on-primary: #00332E;
@@ -321,7 +327,7 @@
   /* Bottom sheet */
   .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.42); z-index: 5; }
   .sheet {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    position: absolute; left: 0; right: 0; bottom: 40px; z-index: 6;
     background: var(--surface-container-high); border-radius: 24px 24px 0 0;
     padding: 8px 16px 16px;
   }
@@ -466,6 +472,11 @@
               <div class="card lang-card"><div class="flag us"></div><div class="lang-name">English</div></div>
             </div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Выбор языка</b> — только две карточки с флагами и подписями, без текстов сверху и снизу.</div>
       </div>
@@ -512,6 +523,11 @@
               </div>
             </div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Главный экран</b> — четыре равноправных входа, «Комментарий» открывает форму с блоком комментария.</div>
       </div>
@@ -524,7 +540,7 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Разделы — экран по гамбургеру</h2>
     </div>
-    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, три карточки-строки: «Записи», неактивная заглушка «Отчёт для врача» (alpha 0.55, без шеврона и без подписи) и «Настройки».</p>
+    <p class="layer-desc">Отдельный экран, не шторка и не боковое меню. Кнопка «Назад» слева, три карточки-строки: «Записи», неактивная заглушка «Отчёт» (alpha 0.55, без шеврона и без подписи) и «Настройки».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
@@ -542,7 +558,7 @@
               </div>
               <div class="card sections-card is-disabled">
                 <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Отчёт для врача</div></div>
+                <div class="quick-text"><div class="row-title">Отчёт</div></div>
               </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
@@ -551,8 +567,13 @@
               </div>
             </div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
-        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — «Отчёт для врача» неактивен: приглушён и без шеврона.</div>
+        <div class="phone-cap"><span class="cap-num">1</span><b>Русский интерфейс</b> — «Отчёт» неактивен: приглушён и без шеврона.</div>
       </div>
       <div class="phone-wrap">
         <div class="phone">
@@ -570,7 +591,7 @@
               </div>
               <div class="card sections-card is-disabled">
                 <div class="tile neutral"><svg class="ic"><use href="#i-report"/></svg></div>
-                <div class="quick-text"><div class="row-title">Doctor report</div></div>
+                <div class="quick-text"><div class="row-title">Report</div></div>
               </div>
               <div class="card sections-card">
                 <div class="tile neutral"><svg class="ic"><use href="#i-settings"/></svg></div>
@@ -579,11 +600,16 @@
               </div>
             </div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
         <div class="phone-cap"><span class="cap-num">2</span><b>English</b> — те же три строки и порядок.</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек. Нажатие на заглушку «Отчёт для врача» ничего не делает; карточка не получает фокус. Карточек экспорта/импорта здесь нет.</div>
+    <div class="layer-note"><b>Поведение:</b> «Записи» открывает список записей, «Настройки» — экран настроек. Нажатие на заглушку «Отчёт» ничего не делает; карточка не получает фокус. Карточек экспорта/импорта здесь нет.</div>
   </section>
 
   <!-- LAYER 4 -->
@@ -592,7 +618,7 @@
       <span class="badge done">Реализовано</span>
       <h2 class="layer-title">Записи — пустое состояние</h2>
     </div>
-    <p class="layer-desc">Пустое состояние экрана записей: кнопка «Назад», заголовок «Записи», кнопка «+» справа в шапке, иконка-плитка, заголовок и primary-кнопка «Добавить запись».</p>
+    <p class="layer-desc">Пустое состояние экрана записей: кнопка «Назад», заголовок «Записи», иконка-плитка, заголовок и primary-кнопка «Добавить запись».</p>
     <div class="phones">
       <div class="phone-wrap">
         <div class="phone">
@@ -601,7 +627,6 @@
             <div class="appbar">
               <div class="icon-btn" style="margin-left:-10px"><svg class="ic"><use href="#i-back"/></svg></div>
               <div class="title">Записи</div><div class="spacer"></div>
-              <div class="icon-btn tonal"><svg class="ic"><use href="#i-plus"/></svg></div>
             </div>
             <div class="empty-state">
               <div class="empty-icon"><svg class="ic"><use href="#i-list"/></svg></div>
@@ -609,11 +634,16 @@
               <div class="btn-primary"><svg class="ic"><use href="#i-plus"/></svg>Добавить запись</div>
             </div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Пустое состояние</b> — иконка-плитка 64 dp, заголовок и primary-кнопка «Добавить запись».</div>
       </div>
     </div>
-    <div class="layer-note"><b>Поведение:</b> при отсутствии записей показывается пустое состояние; кнопка «+» и кнопка «Добавить запись» открывают выбор показателя. Список записей и шторка выбора показателя вынесены в <code>pending.md</code> — обсудим отдельно.</div>
+    <div class="layer-note"><b>Поведение:</b> при отсутствии записей показывается пустое состояние; кнопка «Добавить запись» открывает выбор показателя. Список записей и шторка выбора показателя вынесены в <code>pending.md</code> — обсудим отдельно.</div>
   </section>
 
   <!-- LAYER 5 -->
@@ -641,6 +671,11 @@
               <div class="btn-tertiary">Добавить всё</div>
             </div>
             <div class="btn-primary save-pinned">Сохранить</div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Старт с сахара</b> — один блок, крестика удаления у блока нет.</div>
@@ -675,6 +710,11 @@
             </div>
             <div class="btn-primary save-pinned">Сохранить</div>
           </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
         </div>
         <div class="phone-cap"><span class="cap-num">2</span><b>Все четыре блока</b> — ряд «Ещё показатель / Добавить всё» скрыт; крестики у блоков есть, пока блоков больше одного.</div>
       </div>
@@ -707,12 +747,12 @@
             </div>
             <div class="sheet-option">
               <div class="tile food"><svg class="ic"><use href="#i-food"/></svg></div>
-              <div class="quick-text"><div class="row-title">Еда</div><div class="row-sub">Углеводы, г</div></div>
+              <div class="quick-text"><div class="row-title">Еда</div></div>
               <div class="chevron">›</div>
             </div>
             <div class="sheet-option">
               <div class="tile insulin"><svg class="ic"><use href="#i-syringe"/></svg></div>
-              <div class="quick-text"><div class="row-title">Инсулин</div><div class="row-sub">Короткий и длинный, ед.</div></div>
+              <div class="quick-text"><div class="row-title">Инсулин</div></div>
               <div class="chevron">›</div>
             </div>
             <div class="sheet-option selected">
@@ -721,6 +761,11 @@
               <div class="chevron">›</div>
             </div>
             <div class="btn-tertiary sheet-cancel">Отмена</div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
         <div class="phone-cap"><span class="cap-num">3</span><b>Шторка «Добавить ещё показатель»</b> — уже видимый блок приглушён, отмечен галочкой и подписью «Уже добавлено».</div>
@@ -754,6 +799,11 @@
               <div class="btn-tertiary">Добавить всё</div>
             </div>
             <div class="btn-primary save-pinned disabled">Сохранить</div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </div>
         </div>
         <div class="phone-cap"><span class="cap-num">1</span><b>Пустая форма</b> — кнопка «Сохранить» неактивна, пока не заполнено хотя бы одно поле.</div>
