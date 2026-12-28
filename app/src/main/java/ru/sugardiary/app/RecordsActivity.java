@@ -2,9 +2,13 @@ package ru.sugardiary.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
@@ -35,6 +39,8 @@ public class RecordsActivity extends BaseActivity {
     private UndoViewModel undoViewModel;
     private Snackbar undoSnackbar;
     private Runnable undoTimeout;
+    private boolean[] listFields;
+    private boolean syncingSwitches;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -42,9 +48,10 @@ public class RecordsActivity extends BaseActivity {
 
         repository = new DiaryRepository(this);
         timeZone = TimeZone.getTimeZone(repository.getTimeZoneId());
+        listFields = repository.getRecordsListFields();
         binding = ActivityRecordsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        applySystemBarInsets(binding.getRoot());
+        applySystemBarInsets(binding.recordsContent);
 
         undoViewModel = new ViewModelProvider(this).get(UndoViewModel.class);
         entryLauncher = registerForActivityResult(
@@ -53,10 +60,26 @@ public class RecordsActivity extends BaseActivity {
                         result.getResultCode() == RESULT_OK ? result.getData() : null));
 
         binding.backButton.setOnClickListener(v -> finish());
+        binding.fieldsButton.setOnClickListener(v -> toggleFieldsPopover());
         binding.addButton.setOnClickListener(v -> showAddChooser());
         binding.emptyAddButton.setOnClickListener(v -> showAddChooser());
+        binding.fieldsScrim.setOnClickListener(v -> hideFieldsPopover());
+        setupFieldsPopover();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isFieldsPopoverVisible()) {
+                    hideFieldsPopover();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
 
         adapter = new RecordsAdapter(timeZone, this::openEditor);
+        adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
     }
@@ -283,6 +306,123 @@ public class RecordsActivity extends BaseActivity {
                 return false;
             }
         });
+    }
+
+    private void setupFieldsPopover() {
+        bindFieldSwitch(binding.fieldRowSugar, binding.switchSugar,
+                DiaryRepository.LIST_FIELD_SUGAR);
+        bindFieldSwitch(binding.fieldRowFood, binding.switchFood,
+                DiaryRepository.LIST_FIELD_FOOD);
+        bindFieldSwitch(binding.fieldRowInsulinShort, binding.switchInsulinShort,
+                DiaryRepository.LIST_FIELD_INSULIN_SHORT);
+        bindFieldSwitch(binding.fieldRowInsulinLong, binding.switchInsulinLong,
+                DiaryRepository.LIST_FIELD_INSULIN_LONG);
+        bindFieldSwitch(binding.fieldRowComment, binding.switchComment,
+                DiaryRepository.LIST_FIELD_COMMENT);
+    }
+
+    private void bindFieldSwitch(View row, CompoundButton toggle, int fieldIndex) {
+        row.setOnClickListener(v -> toggle.toggle());
+        toggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (syncingSwitches) {
+                return;
+            }
+            if (!isChecked && countEnabledFields() <= 1) {
+                syncingSwitches = true;
+                buttonView.setChecked(true);
+                syncingSwitches = false;
+                Toast.makeText(this, R.string.records_fields_min_one, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            listFields[fieldIndex] = isChecked;
+            repository.setRecordsListFields(listFields);
+            adapter.setListFields(listFields);
+        });
+    }
+
+    private int countEnabledFields() {
+        int count = 0;
+        for (boolean field : listFields) {
+            if (field) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private boolean isFieldsPopoverVisible() {
+        return binding.fieldsPopoverLayer.getVisibility() == View.VISIBLE;
+    }
+
+    private void toggleFieldsPopover() {
+        if (isFieldsPopoverVisible()) {
+            hideFieldsPopover();
+        } else {
+            showFieldsPopover();
+        }
+    }
+
+    private void showFieldsPopover() {
+        syncSwitchesFromState();
+        positionFieldsPopover();
+        binding.fieldsScrim.setVisibility(View.VISIBLE);
+        binding.fieldsPopoverLayer.setVisibility(View.VISIBLE);
+        binding.fieldsButton.setSelected(true);
+    }
+
+    private void hideFieldsPopover() {
+        binding.fieldsPopoverLayer.setVisibility(View.GONE);
+        binding.fieldsScrim.setVisibility(View.GONE);
+        binding.fieldsButton.setSelected(false);
+    }
+
+    private void syncSwitchesFromState() {
+        syncingSwitches = true;
+        binding.switchSugar.setChecked(listFields[DiaryRepository.LIST_FIELD_SUGAR]);
+        binding.switchFood.setChecked(listFields[DiaryRepository.LIST_FIELD_FOOD]);
+        binding.switchInsulinShort.setChecked(
+                listFields[DiaryRepository.LIST_FIELD_INSULIN_SHORT]);
+        binding.switchInsulinLong.setChecked(
+                listFields[DiaryRepository.LIST_FIELD_INSULIN_LONG]);
+        binding.switchComment.setChecked(listFields[DiaryRepository.LIST_FIELD_COMMENT]);
+        syncingSwitches = false;
+    }
+
+    private void positionFieldsPopover() {
+        int layerWidth = binding.root.getWidth();
+        if (layerWidth <= 0) {
+            binding.root.post(this::positionFieldsPopover);
+            return;
+        }
+        int[] rootLocation = new int[2];
+        int[] gearLocation = new int[2];
+        binding.root.getLocationInWindow(rootLocation);
+        binding.fieldsButton.getLocationInWindow(gearLocation);
+
+        int arrowHeight = getResources().getDimensionPixelSize(R.dimen.popover_arrow_height);
+        int arrowWidth = getResources().getDimensionPixelSize(R.dimen.popover_arrow_width);
+        int gapBelowGear = dp(16);
+        int cardTop = gearLocation[1] - rootLocation[1]
+                + binding.fieldsButton.getHeight() + gapBelowGear;
+
+        FrameLayout.LayoutParams cardParams =
+                (FrameLayout.LayoutParams) binding.fieldsPopoverCard.getLayoutParams();
+        cardParams.topMargin = cardTop;
+        binding.fieldsPopoverCard.setLayoutParams(cardParams);
+
+        int gearCenterX = gearLocation[0] - rootLocation[0]
+                + binding.fieldsButton.getWidth() / 2;
+        int arrowEndMargin = layerWidth - gearCenterX - arrowWidth / 2;
+        FrameLayout.LayoutParams arrowParams =
+                (FrameLayout.LayoutParams) binding.fieldsPopoverArrow.getLayoutParams();
+        arrowParams.gravity = Gravity.TOP | Gravity.END;
+        arrowParams.topMargin = cardTop - arrowHeight + dp(1);
+        arrowParams.setMarginEnd(Math.max(0, arrowEndMargin));
+        binding.fieldsPopoverArrow.setLayoutParams(arrowParams);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override

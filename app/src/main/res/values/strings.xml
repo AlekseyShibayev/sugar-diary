@@ -45,6 +45,8 @@
     <string name="indicator_sugar">Sugar</string>
     <string name="indicator_food">Food</string>
     <string name="indicator_insulin">Insulin</string>
+    <string name="indicator_insulin_short">Short-acting insulin</string>
+    <string name="indicator_insulin_long">Long-acting insulin</string>
     <string name="indicator_comment">Comment</string>
     <string name="comment_hint">Add a comment...</string>
     <string name="comment_counter" translatable="false">%1$d/%2$d</string>
@@ -79,10 +81,13 @@
     <string name="records_empty_title">No records yet</string>
     <string name="records_empty_sub">Use the quick buttons on the main screen or choose a type below</string>
     <string name="records_add">Add record</string>
+    <string name="records_fields_title">Fields in list</string>
+    <string name="records_fields_min_one">At least one field must stay enabled</string>
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
     <string name="record_food_value">%1$s g carbs</string>
+    <string name="record_insulin_value">%1$s units</string>
     <string name="record_insulin_short">short-acting %1$s units</string>
     <string name="record_insulin_long">long-acting %1$s units</string>
     <string name="record_sugar_value">%1$s mmol/L</string>

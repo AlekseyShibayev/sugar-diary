@@ -49,6 +49,9 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private final List<Row> rows = new ArrayList<>();
     private final OnRecordClickListener listener;
     private TimeZone timeZone;
+    private boolean[] listFields = {
+            true, true, true, true, true
+    };
 
     public RecordsAdapter(TimeZone timeZone, OnRecordClickListener listener) {
         this.timeZone = timeZone;
@@ -57,6 +60,14 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     public void setTimeZone(TimeZone timeZone) {
         this.timeZone = timeZone;
+        notifyDataSetChanged();
+    }
+
+    public void setListFields(boolean[] fields) {
+        if (fields == null || fields.length != DiaryRepository.LIST_FIELD_COUNT) {
+            return;
+        }
+        listFields = fields.clone();
         notifyDataSetChanged();
     }
 
@@ -121,43 +132,41 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             timeFormat.setTimeZone(timeZone);
             binding.recordTime.setText(timeFormat.format(new Date(record.timestamp)));
 
-            boolean hasSugar = record.hasSugar();
-            boolean hasFood = record.hasFood();
-            boolean hasInsulin = record.hasInsulin();
-            boolean hasComment = record.hasComment();
+            boolean showSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR] && record.hasSugar();
+            boolean showFood = listFields[DiaryRepository.LIST_FIELD_FOOD] && record.hasFood();
+            boolean showInsulinShort = listFields[DiaryRepository.LIST_FIELD_INSULIN_SHORT]
+                    && record.insulinShort != null;
+            boolean showInsulinLong = listFields[DiaryRepository.LIST_FIELD_INSULIN_LONG]
+                    && record.insulinLong != null;
+            boolean showComment = listFields[DiaryRepository.LIST_FIELD_COMMENT] && record.hasComment();
 
-            binding.sugarRow.setVisibility(hasSugar ? View.VISIBLE : View.GONE);
-            binding.foodRow.setVisibility(hasFood ? View.VISIBLE : View.GONE);
-            binding.insulinRow.setVisibility(hasInsulin ? View.VISIBLE : View.GONE);
-            binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
+            binding.sugarRow.setVisibility(showSugar ? View.VISIBLE : View.GONE);
+            binding.foodRow.setVisibility(showFood ? View.VISIBLE : View.GONE);
+            binding.insulinShortRow.setVisibility(showInsulinShort ? View.VISIBLE : View.GONE);
+            binding.insulinLongRow.setVisibility(showInsulinLong ? View.VISIBLE : View.GONE);
+            binding.commentRow.setVisibility(showComment ? View.VISIBLE : View.GONE);
 
-            if (hasSugar) {
+            if (showSugar) {
                 binding.recordSugar.setText(context.getString(R.string.record_sugar_value,
                         FormatUtils.formatNumber(record.sugar)));
             }
 
-            if (hasFood) {
+            if (showFood) {
                 String grams = FormatUtils.formatNumber(record.foodCarbs);
                 binding.recordFood.setText(context.getString(R.string.record_food_value, grams));
             }
 
-            if (hasInsulin) {
-                StringBuilder insulin = new StringBuilder();
-                if (record.insulinShort != null) {
-                    insulin.append(context.getString(R.string.record_insulin_short,
-                            FormatUtils.formatNumber(record.insulinShort)));
-                }
-                if (record.insulinLong != null) {
-                    if (insulin.length() > 0) {
-                        insulin.append(" · ");
-                    }
-                    insulin.append(context.getString(R.string.record_insulin_long,
-                            FormatUtils.formatNumber(record.insulinLong)));
-                }
-                binding.recordInsulin.setText(insulin.toString());
+            if (showInsulinShort) {
+                binding.recordInsulinShort.setText(context.getString(R.string.record_insulin_value,
+                        FormatUtils.formatNumber(record.insulinShort)));
             }
 
-            if (hasComment) {
+            if (showInsulinLong) {
+                binding.recordInsulinLong.setText(context.getString(R.string.record_insulin_value,
+                        FormatUtils.formatNumber(record.insulinLong)));
+            }
+
+            if (showComment) {
                 binding.recordComment.setText(record.comment);
             }
 
