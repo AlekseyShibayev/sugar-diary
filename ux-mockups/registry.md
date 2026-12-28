@@ -49,6 +49,7 @@
 | [08-entry-empty.png](screens/entry-form/08-entry-empty.png) | Пустая форма, «Сохранить» неактивна | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
 | [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU) | Да |
+| [19-edit-time.png](screens/entry-form/19-edit-time.png) | Редактирование записи: шапка «Редактировать запись», время — обычное поле «Время» (выбран вариант 04) | Да |
 
 ## Настройки
 
