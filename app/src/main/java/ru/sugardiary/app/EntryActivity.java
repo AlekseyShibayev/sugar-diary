@@ -694,6 +694,10 @@ public class EntryActivity extends BaseActivity {
         if (selectedTimestamp != editing.timestamp) {
             return true;
         }
+        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
+                || commentRemoved) {
+            return true;
+        }
         if (isBlockChanged(binding.sugarBlock, editing.sugar != null)
                 || isBlockChanged(binding.foodBlock, editing.foodCarbs != null)
                 || isBlockChanged(binding.insulinBlock,
@@ -702,16 +706,20 @@ public class EntryActivity extends BaseActivity {
             return true;
         }
         if (isVisible(binding.sugarBlock)
-                && numericFieldChanged(binding.sugarInput, editing.sugar)) {
+                && numericFieldChanged(binding.sugarInput, editing.sugar,
+                EntryActivity::isSugarInputValid)) {
             return true;
         }
         if (isVisible(binding.foodBlock)
-                && numericFieldChanged(binding.carbsInput, editing.foodCarbs)) {
+                && numericFieldChanged(binding.carbsInput, editing.foodCarbs,
+                raw -> isWholeNumberValid(raw, 1, 1000))) {
             return true;
         }
         if (isVisible(binding.insulinBlock)) {
-            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort)
-                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong)) {
+            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort,
+                    raw -> isWholeNumberValid(raw, 1, 100))
+                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong,
+                    raw -> isWholeNumberValid(raw, 1, 100))) {
                 return true;
             }
         }
@@ -727,10 +735,14 @@ public class EntryActivity extends BaseActivity {
         return isVisible(block) != originallyVisible;
     }
 
-    private static boolean numericFieldChanged(TextView input, Double original) {
+    private static boolean numericFieldChanged(TextView input, Double original,
+                                               FieldValidator validator) {
         String raw = textOf(input).trim();
         if (raw.isEmpty()) {
             return original != null;
+        }
+        if (!validator.isValid(raw)) {
+            return true;
         }
         Double parsed = FormatUtils.parseNumber(raw);
         if (parsed == null || original == null) {

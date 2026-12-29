@@ -55,6 +55,8 @@ public class SettingsActivity extends BaseActivity {
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
+        binding.discardConfirmRow.setOnClickListener(
+                v -> binding.discardConfirmSwitch.toggle());
         binding.discardConfirmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (updatingDiscardSwitch) {
                 return;

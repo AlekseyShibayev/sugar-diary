@@ -245,6 +245,9 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     applyCommentState(recordId, comment, true);
                 });
             } else if (expanded) {
+                binding.commentRow.setClickable(true);
+                binding.commentRow.setFocusable(false);
+                binding.commentRow.setContentDescription(comment);
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
                 binding.commentCollapse.setOnClickListener(v -> {
