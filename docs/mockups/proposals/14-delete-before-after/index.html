@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — удаление записи: до → после</title>
+<link rel="stylesheet" href="../07-missing-flows/proposal.css">
+<style>
+  .board { max-width: 1560px; margin: 0 auto; }
+  .appbar .title.edit-title { font-size: 20px; letter-spacing: -.1px; }
+  .time-field, .time-field .fval { font-variant-numeric: tabular-nums; }
+  .compare { display: flex; align-items: flex-start; gap: 26px; flex-wrap: wrap; }
+  .phase { display: flex; flex-direction: column; gap: 14px; }
+  .phase.before { flex: 0 0 380px; width: 380px; }
+  .phase.after { flex: 1 1 780px; min-width: 0; }
+  .phase-head { min-height: 92px; }
+  .phase-label { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+  .phase-label.before { background: var(--error-container); color: var(--on-error-container); }
+  .phase-label.after { background: var(--primary-container); color: var(--on-primary-container); }
+  .phase-head h2 { margin: 0; font-size: 18px; line-height: 1.25; color: #16211F; }
+  .phase-head p { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: #4B5755; max-width: 760px; }
+  .compare-arrow { flex: 0 0 42px; width: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 240px; color: var(--primary); font-size: 12px; font-weight: 800; text-align: center; }
+  .compare-arrow svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .after-flow { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .flow-arrow { flex: 0 0 34px; width: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding-top: 360px; color: var(--primary); font-size: 11px; font-weight: 800; text-align: center; line-height: 1.2; }
+  .flow-arrow svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tap-pill { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--primary-container); color: var(--on-primary-container); font-size: 10px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .phase-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .phase-points li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.44; color: #33403E; }
+  .phase-points li::before { content: ""; position: absolute; left: 0; top: 6px; width: 5px; height: 5px; border-radius: 2px; background: var(--primary); }
+  .before .phase-points li::before { background: var(--error); }
+  .phone { width: 360px; height: 780px; flex: 0 0 360px; }
+  .action-count { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--on-surface-variant); }
+  .action-count b { color: var(--error); }
+  .confirm-inline { min-height: 56px; border-radius: 12px; background: var(--error-container); color: var(--on-error-container); display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; }
+  .confirm-inline .ci-text { flex: 1; font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .confirm-inline .btn { width: auto; padding: 0 10px; font-size: 13px; height: 48px; min-height: 48px; }
+  .confirm-inline .btn-text.danger { color: #8F0000; }
+  .summary { margin-top: 34px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr); gap: 20px; align-items: stretch; }
+  .summary .notes { width: auto; flex: none; border: 1px solid #CFDAD8; border-radius: 16px; padding: 20px 22px; background: #fff; }
+  .summary .notes h2 { margin: 0 0 12px; font-size: 17px; line-height: 1.25; color: #16211F; }
+  .summary .notes ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .summary .notes li { position: relative; padding-left: 16px; font-size: 13px; line-height: 1.48; color: #33403E; }
+  .summary .notes li::before { content: ""; position: absolute; left: 0; top: 6px; width: 6px; height: 6px; border-radius: 2px; background: var(--primary); }
+  .summary .notes li b { color: var(--on-surface); }
+  .approve-card { border: 1px solid #E8D49F; border-radius: 16px; padding: 20px 22px; background: #FBF4E2; display: flex; flex-direction: column; gap: 10px; }
+  .approve-card h2 { margin: 0; font-size: 17px; line-height: 1.25; color: #4A3706; }
+  .approve-card p { margin: 0; font-size: 13px; line-height: 1.48; color: #4A3706; }
+  .approve-card .ask { font-size: 13px; line-height: 1.48; color: #4A3706; }
+  .approve-card .ask b { color: #2E2102; }
+  .approve-card .status-tag { align-self: flex-start; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; background: #F4E2B4; color: #5B4100; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .footer { flex-wrap: wrap; }
+  @media (max-width: 1320px) {
+    .compare-arrow { display: none; }
+    .phase.before { flex: 0 0 360px; width: 360px; }
+    .phase.after { flex: 1 1 100%; }
+  }
+  @media (max-width: 860px) {
+    .summary { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="board">
+  <div class="kicker">Тема 14 · удаление записи из редактирования</div>
+  <h1>Удаление записи: один тап вместо трёх кнопок</h1>
+  <p class="sub">Последний вариант с подтверждением внизу формы отклонён: три кнопки и лишние клики. Предложение ниже сохраняет отдельную destructive-кнопку в форме редактирования, убирает промежуточное подтверждение и делает удаление обратимым — запись сразу удаляется, а в списке 3 секунды доступна кнопка «Отменить».</p>
+  <div class="tagline">
+    <span class="tag green">основа — 06, 19</span>
+    <span class="tag green">отмена — тема 11, вариант 02</span>
+    <span class="tag amber">нужно согласовать</span>
+  </div>
+  <div class="rule-line"></div>
+
+  <section class="compare" aria-label="Сравнение до и после">
+    <div class="phase before">
+      <div class="phase-head">
+        <span class="phase-label before">До · отклонено</span>
+        <h2>Лишний шаг и три кнопки внизу</h2>
+        <p>После нажатия «Удалить запись» форма показывает подтверждение. Внизу оказываются сразу три кнопки, а до удаления — два нажатия.</p>
+      </div>
+
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+        <div class="appbar">
+          <button class="iconbtn edge" type="button" aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button>
+          <h2 class="title edit-title">Редактировать запись</h2>
+        </div>
+        <div class="content tight">
+          <div class="form-block">
+            <div class="sec-cap">Время</div>
+            <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Сахар</div>
+            <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Еда</div>
+            <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+          </div>
+          <div class="form-block">
+            <div class="sec-cap">Инсулин</div>
+            <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+            <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button">Сохранить</button>
+            <div class="confirm-inline">
+              <span class="ci-text">Удалить запись?</span>
+              <button class="btn btn-text primary" type="button">Отмена</button>
+              <button class="btn btn-text danger" type="button">Удалить</button>
+            </div>
+          </div>
+        </div>
+        <div class="navbar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </div>
+      </div>
+
+      <ul class="phase-points">
+        <li><b>2 нажатия:</b> «Удалить запись», затем подтверждение «Удалить».</li>
+        <li><b>3 кнопки внизу:</b> «Сохранить», «Отмена», «Удалить» — нижняя часть формы перегружена.</li>
+        <li>Подтверждение дублирует действие, хотя запись и так можно вернуть кнопкой «Отменить».</li>
+      </ul>
+      <div class="action-count">Цена решения: <b>2 тапа</b> и лишний слой в форме</div>
+    </div>
+
+    <div class="compare-arrow" aria-hidden="true">
+      <svg><use href="#i-arrow"/></svg>
+      <span>проще</span>
+    </div>
+
+    <div class="phase after">
+      <div class="phase-head">
+        <span class="phase-label after">После · предлагается</span>
+        <h2>Один тап + «Отменить» в списке</h2>
+        <p>Внизу формы остаются только две кнопки: primary «Сохранить» и destructive «Удалить запись». Нажатие удаляет запись сразу и возвращает к списку, где 3 секунды доступна кнопка «Отменить».</p>
+      </div>
+
+      <div class="after-flow">
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button" aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <span class="tap-pill">1 тап</span>
+          <svg><use href="#i-arrow"/></svg>
+        </div>
+
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Записи</h2>
+            <button class="iconbtn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="day-head">Сегодня <small>· 1 запись</small></div>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">5,4 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">30 г</span></div>
+            </article>
+            <div class="snackbar"><span>Запись удалена</span><span class="sb-action">Отменить</span></div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <ul class="phase-points">
+        <li><b>Две кнопки внизу:</b> «Сохранить» и destructive «Удалить запись» — без третьей кнопки и без конкуренции действий.</li>
+        <li><b>Один тап:</b> запись удаляется сразу, без подтверждающего диалога и промежуточного слоя.</li>
+        <li><b>Обратимо:</b> в списке 3 секунды видна плашка «Запись удалена · Отменить»; нажатие возвращает запись.</li>
+      </ul>
+      <div class="action-count">Цена решения: <b>1 тап</b>, откат — одна кнопка «Отменить»</div>
+    </div>
+  </section>
+
+  <section class="summary">
+    <div class="notes">
+      <h2>Почему предложение лучше</h2>
+      <ul>
+        <li><b>Меньше кликов:</b> удаление из редактирования занимает одно нажатие вместо двух; подтверждение больше не нужно, потому что действие обратимо.</li>
+        <li><b>Чистая форма:</b> внизу остаются ровно две кнопки — primary «Сохранить» и destructive «Удалить запись». Третья кнопка спорит с сохранением и загромождает нижнюю часть экрана.</li>
+        <li><b>По правилам проекта:</b> крестик в шапке только закрывает экран, удаление — отдельной destructive-кнопкой в форме (<b>docs/features/diary.md</b>); на экране одна primary-кнопка (<b>docs/design-system.md</b>).</li>
+        <li><b>Совпадает с уже согласованным откатом:</b> сообщение «Запись удалена · Отменить» на 3 секунды и возврат записи уже зафиксированы в теме 11 (вариант 02) и в ветке <b>feat/record-undo</b>. Подтверждающий диалог из ветки <b>feat/delete-confirm-mockup</b> больше не нужен.</li>
+        <li><b>Защита от случайного удаления:</b> запись сразу исчезает из списка, но её можно вернуть в течение 3 секунд; снимок хранится только в памяти, как уже решено для отмены.</li>
+      </ul>
+    </div>
+    <div class="approve-card">
+      <span class="status-tag">На согласовании</span>
+      <h2>Что нужно согласовать с пользователем</h2>
+      <p>Подходит ли вариант «один тап + Отменить» вместо подтверждения: убрать диалог/третью кнопку внизу формы и сразу удалять запись с возвратом к списку и плашкой «Запись удалена · Отменить» на 3 секунды.</p>
+      <p class="ask"><b>Если да:</b> зафиксировать выбор в <b>decision.md</b>, обновить <b>docs/mockups/registry.md</b> и реализовать; если нужен другой способ подтверждения — вернуться к вариантам.</p>
+      <p class="ask"><b>Связанные материалы:</b> <b>docs/features/diary.md</b>, <b>docs/design-system.md</b>, <b>docs/mockups/proposals/10-edit-delete/index.html</b>, <b>docs/mockups/proposals/11-edit-feedback/index.html</b>, ветка <b>feat/delete-confirm-mockup</b>.</p>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span><b>Статус:</b> предложение на согласование. Нужно подтвердить вариант «1 тап + Отменить» вместо трёх кнопок внизу.</span>
+    <span>docs/mockups/proposals/14-delete-before-after/index.html</span>
+  </div>
+</div>
+</body>
+</html>

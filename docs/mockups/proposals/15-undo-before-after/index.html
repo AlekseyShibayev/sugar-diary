@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — ветка feat/record-undo: до → после</title>
+<link rel="stylesheet" href="../07-missing-flows/proposal.css">
+<style>
+  /***** Страница *****/
+  body { background: #E8EEED; }
+  .board { max-width: 1720px; margin: 0 auto; padding: 40px 44px 48px; }
+  .board h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.16; letter-spacing: -.4px; color: #16211F; }
+  .board .sub { margin: 0; font-size: 14px; line-height: 1.5; color: #34403E; max-width: 1280px; }
+  .board .sub b { color: #16211F; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+  .kicker::before { content: ""; width: 22px; height: 3px; border-radius: 3px; background: var(--primary); }
+  .tagline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 5px 11px; background: #fff; color: #34403E; border: 1px solid #CFDAD8; }
+  .tag.green { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+  .tag.amber { background: #FBF0D9; color: #8A5A00; border-color: transparent; }
+  .rule-line { height: 1px; background: #CFDAD8; margin: 22px 0 26px; }
+
+  .flow-row { margin-bottom: 34px; }
+  .flow-title { margin: 0 0 14px; font-size: 19px; line-height: 1.25; color: #16211F; display: flex; align-items: center; gap: 10px; }
+  .flow-title .step { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 26px; padding: 0 9px; border-radius: 13px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 800; }
+  .compare { display: grid; grid-template-columns: 1fr 54px 1fr; align-items: start; gap: 16px; }
+  .side { min-width: 0; }
+  .side-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .side-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .side-badge.before { background: #fff; color: #4B5755; border: 1px solid #CFDAD8; }
+  .side-badge.after { background: var(--primary-container); color: var(--on-primary-container); }
+  .side-head span:last-child { font-size: 12.5px; line-height: 1.35; color: #4B5755; }
+  .phones-pair { display: flex; gap: 14px; align-items: flex-start; }
+  .shot { width: 360px; flex: 0 0 360px; display: flex; flex-direction: column; gap: 8px; }
+  .shot-cap { min-height: 46px; font-size: 12px; line-height: 1.4; color: #40504D; }
+  .shot-cap b { color: #16211F; }
+  .shot-cap .num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--secondary-container); color: var(--on-secondary-container); font-size: 11px; font-weight: 800; margin-right: 5px; vertical-align: 1px; }
+  .after-col .shot-cap .num { background: var(--primary); color: #fff; }
+  .arrow-col { display: flex; align-items: center; justify-content: center; height: 780px; }
+  .arrow-circle { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 1px solid #CFDAD8; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; box-shadow: 0 4px 12px rgba(20,50,45,.08); }
+
+  /***** Телефон и компоненты — по согласованным экранам 13, 19, 20, 21 и ветке 11 *****/
+  .phone {
+    position: relative; width: 360px; height: 780px; border-radius: 28px;
+    background: var(--surface); border: 1px solid #C9D5D3;
+    box-shadow: 0 10px 26px rgba(20, 50, 45, .14);
+    overflow: hidden; display: flex; flex-direction: column;
+    color: var(--on-surface);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+  }
+  .statusbar {
+    height: 26px; flex: 0 0 26px; background: var(--surface-variant); color: var(--on-surface-variant);
+    border-bottom: 1px solid var(--outline-variant); position: relative; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+    font-size: 12px; font-weight: 700;
+  }
+  .sb-right { display: flex; align-items: center; gap: 5px; }
+  .sb-right svg { width: 14px; height: 14px; opacity: .85; display: block; }
+  .navbar {
+    height: 40px; flex: 0 0 40px; background: var(--surface-variant); color: var(--on-surface-variant);
+    border-top: 1px solid var(--outline-variant); position: relative; z-index: 10;
+    display: flex; align-items: center; justify-content: space-around; padding: 0 38px;
+  }
+  .navbar svg { width: 20px; height: 20px; opacity: .82; display: block; }
+  .screen { flex: 1; min-height: 0; position: relative; overflow: hidden; padding: 0 24px 20px; display: flex; flex-direction: column; }
+  .appbar { height: 54px; flex: 0 0 54px; display: flex; align-items: center; gap: 4px; margin: 0 -12px; }
+  .appbar .title { flex: 1; min-width: 0; margin: 0 0 0 -4px; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -.2px; color: #191C1C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #191C1C; border: 0; background: transparent; padding: 0; font: inherit; }
+  .icon-btn.tonal { border-radius: 12px; background: var(--secondary-container); color: var(--on-secondary-container); }
+  .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+
+  /* Список записей — согласованный экран 13 */
+  .records-list { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+  .record-card { background: #FFFFFF; border: 1px solid var(--outline-variant); border-radius: 16px; padding: 13px 16px 12px; }
+  .record-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+  .record-time { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--on-surface-variant); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .record-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip-rec { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border: 1px solid var(--outline-variant); border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 800; line-height: 1; color: var(--on-surface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip-rec svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+  .chip-rec.sugar { color: var(--sugar-fg); }
+  .chip-rec.food svg { color: var(--food-fg); }
+  .chip-rec.insulin svg { color: var(--insulin-fg); }
+  .record-comment { display: flex; align-items: flex-start; gap: 7px; margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
+  .record-comment svg { width: 16px; height: 16px; flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; display: block; }
+
+  /* Форма — согласованный экран 19 */
+  .form-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 14px; }
+  .form-block { margin-bottom: 14px; }
+  .form-caption { margin: 0 0 8px 6px; font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+  .field { height: 48px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--outline); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .fval { font-size: 18px; font-weight: 700; color: var(--on-surface); line-height: 1; font-variant-numeric: tabular-nums; }
+  .flabel { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--on-surface-variant); white-space: nowrap; }
+  .form-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .btn-primary, .btn-destructive { height: 48px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 700; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-destructive { background: #FFDAD6; color: #410002; }
+  .btn-primary svg, .btn-destructive svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+
+  /* Сообщения и диалог — согласованные экраны 20, 21 */
+  .snackbar { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 20; background: #2E3534; color: #F1F5F4; border-radius: 12px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: 0 8px 20px rgba(0,0,0,.22); }
+  .snackbar .sb-action { color: #8CE3D6; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .snackbar .sb-timer { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: #BFD8D3; }
+  .toast-demo { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 20; background: #303030; color: #F5F5F5; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .dialog-layer { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.32); }
+  .dialog { width: 300px; background: var(--surface-container-high); border-radius: 16px; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+  .dialog-title { font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--on-surface); }
+  .dialog-text { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 20px; }
+  .btn-text { height: 48px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 800; border-radius: 12px; }
+  .btn-text.primary { color: var(--primary); }
+  .btn-text.danger { color: var(--error); }
+
+  .panel { background: #fff; border: 1px solid #CFDAD8; border-radius: 16px; padding: 20px 22px; }
+  .panel h2 { margin: 0 0 12px; font-size: 18px; line-height: 1.25; color: #16211F; }
+  .panel h3 { margin: 16px 0 7px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--primary); }
+  .analysis-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; margin-bottom: 24px; }
+  .verdict { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; padding: 6px 11px; border-radius: 999px; background: var(--primary-container); color: var(--on-primary-container); font-size: 12px; font-weight: 800; }
+  .verdict::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .list li { position: relative; padding-left: 15px; font-size: 13px; line-height: 1.45; color: #33403E; }
+  .list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 2px; background: var(--primary); }
+  .list.warn li::before { background: #8A5A00; }
+  .list li b { color: var(--on-surface); }
+  .commits { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .commits li { display: flex; gap: 8px; font-size: 12px; line-height: 1.4; color: #40504D; }
+  .commits code { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--surface-container); border-radius: 6px; padding: 1px 6px; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .compare-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #5C6E6A; padding: 0 8px 7px 0; border-bottom: 1px solid var(--surface-variant); }
+  .compare-table td { padding: 8px 8px 8px 0; border-top: 1px solid rgba(191,203,201,.65); vertical-align: top; line-height: 1.4; color: #33403E; }
+  .compare-table tr:first-child td { border-top: 0; }
+  .compare-table td:first-child { font-weight: 700; color: #16211F; white-space: nowrap; }
+  .compare-table .bad { color: var(--on-error-container); }
+  .compare-table .good { color: var(--primary); font-weight: 700; }
+  .changes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .change-card { background: #fff; border: 1px solid #CFDAD8; border-radius: 16px; padding: 16px 18px; }
+  .change-card h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.3; color: #16211F; }
+  .change-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .change-card li { font-size: 12px; line-height: 1.42; color: #33403E; }
+  .change-card code { font-size: 11.5px; color: var(--primary); background: var(--surface-container); border-radius: 4px; padding: 1px 4px; }
+  .change-card .file { display: block; font-weight: 700; color: #16211F; font-size: 12.5px; margin-bottom: 1px; }
+  .group-title { margin: 0 0 16px; font-size: 18px; line-height: 1.25; color: #16211F; }
+  .footer { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 12px; color: #53625F; }
+  .footer b { color: #263532; }
+  @media (max-width: 1600px) {
+    .compare { grid-template-columns: 1fr; }
+    .arrow-col { display: none; }
+    .phones-pair { flex-wrap: wrap; }
+  }
+  @media (max-width: 860px) {
+    .analysis-grid { grid-template-columns: 1fr; }
+    .changes-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-signal" viewBox="0 0 15 12"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 14 12"><path d="M1.5 4.5a8 8 0 0 1 11 0M4 7a4.6 4.6 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="10" r="1"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 20 11"><rect x=".8" y="1.3" width="15.8" height="8.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.6" y="3" width="10.5" height="5" rx="1"/><path d="M18 4v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v7m0 0v11M5 3v4a2 2 0 0 0 4 0V3M17 3c-2 0-3 2-3 5s1 4 3 4v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-syringe" viewBox="0 0 24 24"><path d="M14 4l6 6M17 7l-9 9-3 1 1-3 9-9M11 9l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-4 4V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="board">
+  <div class="kicker">Ветка feat/record-undo · до → после</div>
+  <h1>Откат удаления и редактирования записи</h1>
+  <p class="sub">Сравнение <b>main</b> (без отката) и ветки <b>feat/record-undo</b> на основе согласованных макетов <b>13</b> (список записей), <b>19</b> (редактирование), <b>20</b> и <b>21</b> (сообщения с «Отменить»). После удаления или изменения записи внизу списка на 3 секунды появляется плашка с кнопкой «Отменить».</p>
+  <div class="tagline">
+    <span class="tag green">основа — макеты 13, 19, 20, 21</span>
+    <span class="tag">5 коммитов · 16 файлов · +1240 / −17</span>
+    <span class="tag green">merge-tree без конфликтов</span>
+    <span class="tag amber">окно отмены 3 секунды</span>
+  </div>
+  <div class="rule-line"></div>
+
+  <!-- СЦЕНАРИЙ 1: УДАЛЕНИЕ -->
+  <section class="flow-row">
+    <h2 class="flow-title"><span class="step">1</span>Удаление записи</h2>
+    <div class="compare">
+      <div class="side before-col">
+        <div class="side-head">
+          <span class="side-badge before">До · main</span>
+          <span>В форме редактирования — destructive-кнопка и подтверждение; после удаления только Toast, вернуть нельзя.</span>
+        </div>
+        <div class="phones-pair">
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button>
+                  <h2 class="title">Редактировать запись</h2>
+                </div>
+                <div class="form-body">
+                  <div class="form-block">
+                    <div class="form-caption">Время</div>
+                    <div class="field"><span class="fval">28.12 · 14:32</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Сахар</div>
+                    <div class="field"><span class="fval">6,8</span><span class="flabel">ммоль/л</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Еда</div>
+                    <div class="field"><span class="fval">45</span><span class="flabel">углеводы, г</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Инсулин</div>
+                    <div class="field"><span class="fval">4</span><span class="flabel">короткий, ед.</span></div>
+                    <div class="field" style="margin-top:8px"><span class="fval">12</span><span class="flabel">длинный, ед.</span></div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn-primary" type="button">Сохранить</button>
+                    <button class="btn-destructive" type="button"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg>Удалить запись</button>
+                  </div>
+                </div>
+                <div class="dialog-layer">
+                  <div class="dialog">
+                    <div class="dialog-title">Удалить запись?</div>
+                    <p class="dialog-text">Запись будет удалена. Отменить это действие нельзя.</p>
+                    <div class="dialog-actions">
+                      <button class="btn-text primary" type="button">Отмена</button>
+                      <button class="btn-text danger" type="button">Удалить</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">1</span><b>Подтверждение:</b> «Отменить это действие нельзя» — запись удаляется после «Удалить».</div>
+          </div>
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 18:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>9,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>44</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>16</span>
+                    </div>
+                  </article>
+                </div>
+                <div class="toast-demo">Запись удалена</div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">2</span><b>Результат:</b> запись 14:32 исчезла из списка, внизу только Toast «Запись удалена» без кнопки.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col"><div class="arrow-circle">→</div></div>
+
+      <div class="side after-col">
+        <div class="side-head">
+          <span class="side-badge after">После · feat/record-undo</span>
+          <span>После удаления в списке на 3 секунды появляется плашка «Запись удалена» с кнопкой «Отменить».</span>
+        </div>
+        <div class="phones-pair">
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 18:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>9,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>44</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>16</span>
+                    </div>
+                  </article>
+                </div>
+                <div class="snackbar">
+                  <span>Запись удалена</span>
+                  <span class="sb-action">Отменить</span>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">1</span><b>После удаления:</b> согласованный экран 20 — плашка «Запись удалена» + «Отменить».</div>
+          </div>
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 14:32</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>6,8</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>45</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>4</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">2</span><b>После «Отменить»:</b> запись 14:32 вернулась на место с тем же id, временем и показателями.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЦЕНАРИЙ 2: РЕДАКТИРОВАНИЕ -->
+  <section class="flow-row">
+    <h2 class="flow-title"><span class="step">2</span>Редактирование записи</h2>
+    <div class="compare">
+      <div class="side before-col">
+        <div class="side-head">
+          <span class="side-badge before">До · main</span>
+          <span>После «Сохранить» — Toast «Запись сохранена» без кнопки, прежние значения вернуть нельзя.</span>
+        </div>
+        <div class="phones-pair">
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Закрыть"><svg class="ic"><use href="#i-close"/></svg></button>
+                  <h2 class="title">Редактировать запись</h2>
+                </div>
+                <div class="form-body">
+                  <div class="form-block">
+                    <div class="form-caption">Время</div>
+                    <div class="field"><span class="fval">28.12 · 14:32</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Сахар</div>
+                    <div class="field"><span class="fval">7,2</span><span class="flabel">ммоль/л</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Еда</div>
+                    <div class="field"><span class="fval">45</span><span class="flabel">углеводы, г</span></div>
+                  </div>
+                  <div class="form-block">
+                    <div class="form-caption">Инсулин</div>
+                    <div class="field"><span class="fval">4</span><span class="flabel">короткий, ед.</span></div>
+                    <div class="field" style="margin-top:8px"><span class="fval">12</span><span class="flabel">длинный, ед.</span></div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn-primary" type="button">Сохранить</button>
+                    <button class="btn-destructive" type="button"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg>Удалить запись</button>
+                  </div>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">1</span><b>Правка:</b> сахар изменён с 6,8 на 7,2, нажата кнопка «Сохранить».</div>
+          </div>
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 14:32</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>45</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>4</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                </div>
+                <div class="toast-demo">Запись сохранена</div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">2</span><b>Результат:</b> в списке значение 7,2 и Toast «Запись сохранена» без действия.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-col"><div class="arrow-circle">→</div></div>
+
+      <div class="side after-col">
+        <div class="side-head">
+          <span class="side-badge after">После · feat/record-undo</span>
+          <span>После сохранения правок — плашка «Запись изменена» с «Отменить» на 3 секунды.</span>
+        </div>
+        <div class="phones-pair">
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 14:32</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>45</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>4</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                </div>
+                <div class="snackbar">
+                  <span>Запись изменена</span>
+                  <span class="sb-action">Отменить</span>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">1</span><b>После сохранения:</b> согласованный экран 21 — плашка «Запись изменена» + «Отменить».</div>
+          </div>
+          <div class="shot">
+            <div class="phone">
+              <div class="statusbar"><span>9:41</span><span class="sb-right"><svg fill="currentColor"><use href="#i-signal"/></svg><svg fill="currentColor"><use href="#i-wifi"/></svg><svg fill="currentColor"><use href="#i-battery"/></svg></span></div>
+              <div class="screen">
+                <div class="appbar">
+                  <button class="icon-btn" type="button" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+                  <h2 class="title">Записи</h2>
+                  <button class="icon-btn" type="button" aria-label="Поля в списке"><svg class="ic"><use href="#i-gear"/></svg></button>
+                  <button class="icon-btn tonal" type="button" aria-label="Добавить запись"><svg class="ic"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="records-list">
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 14:32</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>6,8</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>45</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>4</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 11:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>10</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>2</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Сегодня · 09:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>8,2</span>
+                      <span class="chip-rec food"><svg viewBox="0 0 24 24"><use href="#i-food"/></svg>35</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>14</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 22:00</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-chips">
+                      <span class="chip-rec sugar"><svg viewBox="0 0 24 24"><use href="#i-drop"/></svg>7,2</span>
+                      <span class="chip-rec insulin"><svg viewBox="0 0 24 24"><use href="#i-syringe"/></svg>44</span>
+                    </div>
+                  </article>
+                  <article class="record-card">
+                    <div class="record-top"><span class="record-time">Вчера · 20:30</span><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+                    <div class="record-comment"><svg viewBox="0 0 24 24"><use href="#i-comment"/></svg>Тренировка</div>
+                  </article>
+                </div>
+              </div>
+              <div class="navbar">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+            </div>
+            <div class="shot-cap"><span class="num">2</span><b>После «Отменить»:</b> у записи снова прежний сахар 6,8; fingerprint не даст затереть чужие правки.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule-line"></div>
+
+  <!-- АНАЛИЗ -->
+  <section class="analysis-grid">
+    <div class="panel">
+      <h2>Краткий итог анализа ветки</h2>
+      <div class="verdict">Слияние возможно без конфликтов</div>
+      <ul class="list">
+        <li><b>Что делает ветка:</b> после удаления или редактирования существующей записи <code>EntryActivity</code> возвращает результат в <code>RecordsActivity</code>; экран «Записи» показывает плашку с «Отменить» и хранит снимок записи в памяти (<code>UndoViewModel</code>).</li>
+        <li><b>Откат:</b> удалённая запись восстанавливается тем же id, изменённая — прежними полями; запись в БД идёт через <code>INSERT OR REPLACE</code> после валидации. Схема БД и миграции не меняются.</li>
+        <li><b>Защита от гонок:</b> перед откатом изменения сверяется fingerprint текущей записи; если запись уже изменили или удалили, откат не применяется и показывается «Не удалось отменить действие».</li>
+        <li><b>Время и память:</b> окно отмены — 3 секунды; снимок живёт только в памяти, переживает поворот экрана с оставшимся временем, но очищается при уходе с экрана/закрытии сообщения/перезапуске. Для новой записи отмены нет.</li>
+        <li><b>Строки RU/EN:</b> добавлены «Отменить» / Undo, «Запись изменена» / Record updated, тексты ошибок сохранения, удаления и отката; обновлён текст подтверждения удаления.</li>
+      </ul>
+      <h3>Коммиты ветки</h3>
+      <ul class="commits">
+        <li><code>31b9374</code><span>feat: add undo actions for edited and deleted records</span></li>
+        <li><code>ac10ddc</code><span>fix: persist pending undo and show feedback for 3 seconds</span></li>
+        <li><code>c371b7c</code><span>refactor: keep undo snapshot in memory only</span></li>
+        <li><code>fc4d1a0</code><span>fix: address undo review findings</span></li>
+        <li><code>264b468</code><span>fix: address final review consensus findings</span></li>
+      </ul>
+      <h3>Проверка слияния и нюансы</h3>
+      <ul class="list warn">
+        <li><code>git merge-tree main feat/record-undo</code> проходит без конфликтов; ветка добавляет 10 файлов кода/строк/заметок и 6 файлов макетов/документации относительно <code>main</code>.</li>
+        <li>Локальный <code>main</code> отстаёт от <code>origin/main</code> на 8 коммитов; в <code>origin/main</code> ветка уже влита merge-коммитом <code>80b1eb9</code>. Перед слиянием стоит подтянуть <code>main</code>.</li>
+        <li>В текущем рабочем дереве есть незакоммиченные изменения <code>docs/mockups/registry.md</code> и untracked <code>docs/mockups/proposals/11-edit-feedback/index.html</code> (отличается от версии ветки) — для фактического merge рабочее дерево нужно очистить, иначе git заблокирует перезапись.</li>
+        <li>Новых разрешений, миграций и изменений схемы данных нет; единственная новая зависимость — <code>androidx.lifecycle:lifecycle-viewmodel:2.6.2</code>.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Что меняется в поведении</h2>
+      <table class="compare-table">
+        <thead><tr><th>Сценарий</th><th>До (main)</th><th>После (ветка)</th></tr></thead>
+        <tbody>
+          <tr><td>Удаление</td><td class="bad">Диалог «Отменить нельзя» → Toast «Запись удалена», вернуть нельзя</td><td class="good">Диалог с обновлённым текстом → плашка «Запись удалена» + «Отменить» (3 с)</td></tr>
+          <tr><td>Редактирование</td><td class="bad">Toast «Запись сохранена» без действия</td><td class="good">Плашка «Запись изменена» + «Отменить» (3 с)</td></tr>
+          <tr><td>Откат</td><td class="bad">Недоступен</td><td class="good">Возвращает запись с тем же id / прежние значения</td></tr>
+          <tr><td>Новая запись</td><td>Toast «Запись сохранена»</td><td>Без изменений — отмена не предлагается</td></tr>
+          <tr><td>Поворот экрана</td><td>—</td><td>Снимок и оставшееся время сохраняются в ViewModel</td></tr>
+          <tr><td>Уход с экрана / перезапуск</td><td>—</td><td>Снимок очищается, сообщение не восстанавливается</td></tr>
+          <tr><td>Ошибка действия</td><td>Молча / без отдельного текста</td><td>Toast «Не удалось сохранить / удалить / отменить действие»</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- СПИСОК ИЗМЕНЕНИЙ -->
+  <h2 class="group-title">Список изменений ветки</h2>
+  <section class="changes-grid">
+    <div class="change-card">
+      <h3>Код приложения · 7 файлов</h3>
+      <ul>
+        <li><span class="file">app/build.gradle</span><code>lifecycle-viewmodel 2.6.2</code></li>
+        <li><span class="file">DiaryRepository.java</span><code>deleteEntry</code> возвращает число строк; новый <code>restoreEntry</code> с валидацией и <code>CONFLICT_REPLACE</code>.</li>
+        <li><span class="file">EntryActivity.java</span>возвращает <code>RESULT_OK</code> с действием «изменено»/«удалено», fingerprint после сохранения, тосты ошибок, защита удаления без загруженной записи.</li>
+        <li><span class="file">EntryRecord.java</span>метод <code>copy()</code> для снимка записи.</li>
+        <li><span class="file">RecordsActivity.java</span>Activity Result launcher, <code>UndoViewModel</code>, плашка с «Отменить», таймер 3 с, очистка при stop/destroy, проверка fingerprint, восстановление записи.</li>
+        <li><span class="file">UndoState.java</span>новый класс: действие, снимок, fingerprint, Intent-хелперы.</li>
+        <li><span class="file">UndoViewModel.java</span>новый класс: один снимок в памяти, дедлайн по <code>elapsedRealtime</code>, оставшееся время.</li>
+      </ul>
+    </div>
+
+    <div class="change-card">
+      <h3>Строки · 2 файла</h3>
+      <ul>
+        <li><span class="file">res/values/strings.xml</span>EN: <code>action_undo</code>, <code>record_updated</code>, <code>record_save_failed</code>, <code>record_delete_failed</code>, <code>record_undo_failed</code>; новый текст подтверждения удаления.</li>
+        <li><span class="file">res/values-ru/strings.xml</span>RU-аналоги: «Отменить», «Запись изменена», «Не удалось сохранить запись» и др.</li>
+      </ul>
+      <h3>Документы и макеты · 7 файлов</h3>
+      <ul>
+        <li><span class="file">docs/features/diary.md</span>3 заметки: сообщение с «Отменить» после удаления и изменения, 3 секунды, только память.</li>
+        <li><span class="file">proposals/11-edit-feedback/</span><code>index.html</code> (10 вариантов) и <code>decision.md</code> (выбран вариант 02 — сообщения с «Отменить»).</li>
+        <li><span class="file">screens/records/</span><code>20-record-undo-delete.png</code>, <code>21-record-undo-edit.png</code> — согласованные экраны 360×780.</li>
+        <li><span class="file">docs/mockups/registry.md</span>добавлены два согласованных макета 20 и 21.</li>
+        <li><span class="file">docs/mockups/screens/review.html</span>добавлены экраны 19–21, счётчик обновлён на 18 экранов.</li>
+      </ul>
+    </div>
+
+    <div class="change-card">
+      <h3>Как устроен откат</h3>
+      <ul>
+        <li><b>1.</b> Открывая запись на редактирование, <code>RecordsActivity</code> запоминает её снимок через <code>UndoViewModel.rememberOriginal()</code>.</li>
+        <li><b>2.</b> При сохранении или удалении <code>EntryActivity</code> возвращает <code>RESULT_OK</code> с действием; для правки — fingerprint сохранённой записи.</li>
+        <li><b>3.</b> <code>handleEntryResult()</code> запускает активный снимок на 3 секунды, перезагружает список и показывает плашку с «Отменить».</li>
+        <li><b>4.</b> По нажатию «Отменить» проверяется, что состояние не устарело, затем <code>restoreEntry()</code> возвращает строку с прежним id; список перезагружается.</li>
+        <li><b>5.</b> Если запись уже изменена/удалена или истекли 3 секунды — откат не применяется, показывается сообщение об ошибке; после закрытия плашки снимок очищается.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span><b>Статус:</b> аналитическая страница по ветке feat/record-undo; экраны отрисованы по согласованным макетам 13, 19, 20, 21. Код, docs/features/, docs/, decision.md и registry.md не изменялись.</span>
+    <span>docs/mockups/proposals/15-undo-before-after/index.html</span>
+  </div>
+</div>
+</body>
+</html>

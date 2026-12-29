@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — тема 10: удаление записи</title>
+<link rel="stylesheet" href="../07-missing-flows/proposal.css">
+<style>
+  .board { max-width: 1620px; margin: 0 auto; }
+  .group { margin-bottom: 38px; }
+  .group-title { margin: 0 0 16px; font-size: 18px; line-height: 1.25; color: #16211F; }
+  .variants { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .mock-card { width: 360px; flex: 0 0 360px; display: flex; flex-direction: column; gap: 10px; }
+  .mock-head { min-height: 92px; display: flex; align-items: flex-start; gap: 10px; }
+  .mock-num { flex: 0 0 auto; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 13px; background: #00695C; color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .mock-head h3 { margin: 0; font-size: 15px; line-height: 1.28; color: #16211F; }
+  .mock-head p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: #4B5755; }
+  .pill { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; background: var(--primary-container); color: var(--on-primary-container); white-space: nowrap; }
+  .mock-card.reco .mock-num { background: #004D40; }
+  .appbar .title.edit-title { font-size: 20px; letter-spacing: -.1px; }
+  .time-field, .time-field .fval { font-variant-numeric: tabular-nums; }
+  .iconbtn.danger { color: var(--error); }
+  .dialog-actions .btn { width: auto; }
+  .dialog-actions .btn-filled-danger { background: var(--error); color: #fff; border-color: var(--error); }
+  .menu { position: absolute; top: 84px; right: 16px; width: 236px; z-index: 4; background: #fff; border: 1px solid rgba(111,121,120,.14); border-radius: 12px; padding: 6px; box-shadow: 0 12px 30px rgba(5,35,31,.15), 0 2px 6px rgba(5,35,31,.05); }
+  .menu-item { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--on-surface); }
+  .menu-item.danger { color: var(--error); }
+  .menu-item .ic { width: 20px; height: 20px; }
+  .confirm-inline { min-height: 56px; border-radius: 12px; background: var(--error-container); color: var(--on-error-container); display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; }
+  .confirm-inline .ci-text { flex: 1; font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .confirm-inline .btn { width: auto; padding: 0 10px; font-size: 13px; }
+  .confirm-inline .btn-text.danger { color: #8F0000; }
+  .btn-hold { position: relative; overflow: hidden; background: var(--error-container); color: var(--on-error-container); }
+  .btn-hold .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 68%; background: rgba(186,26,26,.22); }
+  .btn-hold .hold-label { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
+  .sheet-record { background: var(--surface); border: 1px solid var(--outline-variant); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
+  .sheet-record .sr-time { font-size: 13px; font-weight: 700; color: var(--on-surface-variant); margin-bottom: 4px; }
+  .sheet-record .sr-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--on-surface-variant); }
+  .sheet-record .sr-line b { color: var(--on-surface); }
+  .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+  .sheet-hint { margin: 0 4px 12px; font-size: 13px; line-height: 1.4; color: var(--on-surface-variant); }
+  .swipe-wrap { position: relative; margin-bottom: 10px; border-radius: 16px; }
+  .swipe-del { position: absolute; top: 0; bottom: 0; right: 0; width: 96px; border-radius: 16px; background: var(--error); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; }
+  .swipe-del .ic { width: 22px; height: 22px; }
+  .swipe-wrap .record-card { margin-bottom: 0; position: relative; z-index: 1; transform: translateX(-96px); }
+  .option.danger { background: var(--error-container); border-color: transparent; }
+  .option.danger .otitle { color: var(--on-error-container); }
+  .option.danger .osub { color: #6B2020; }
+  .option.danger .itile { background: rgba(186,26,26,.14); color: var(--error); }
+  .long-press-card { outline: 2px solid var(--primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18.5" r="1.4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<div class="board">
+  <div class="kicker">Тема 10 · удаление записи</div>
+  <h1>Удаление записи: где кнопка и как подтверждать</h1>
+  <p class="sub">Макеты на согласование. Основа — согласованные экраны 05, 06, 08, 19 и правила из <b>docs/features/diary.md</b> (крестик только закрывает экран, удаление — отдельной destructive-кнопкой). Форма редактирования обновлена по согласованному макету 19: заголовок «Редактировать запись» и время обычным полем «Время». Показаны разные места кнопки и разные способы подтверждения.</p>
+  <div class="tagline">
+    <span class="tag green">основа — 05, 06, 08</span>
+    <span class="tag">только предложения</span>
+    <span class="tag red">нужно выбрать вариант</span>
+  </div>
+  <div class="rule-line"></div>
+
+  <!-- ГРУППА 1 -->
+  <section class="group">
+    <h2 class="group-title">Подтверждение удаления · кнопка «Удалить запись» внизу формы</h2>
+    <div class="variants">
+
+      <!-- 01 -->
+      <article class="mock-card reco" id="v01">
+        <div class="mock-head">
+          <span class="mock-num">01</span>
+          <div>
+            <h3>Кнопка внизу + диалог подтверждения <span class="pill">рекомендуется</span></h3>
+            <p>«Удалить запись» под «Сохранить». После нажатия — диалог «Удалить запись?» с текстовыми «Отмена» и «Удалить».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="dialog-layer">
+            <div class="dialog">
+              <div class="dialog-title">Удалить запись?</div>
+              <p class="dialog-text">Запись будет удалена. Отменить это действие нельзя.</p>
+              <div class="dialog-actions">
+                <button class="btn btn-text primary" type="button">Отмена</button>
+                <button class="btn btn-text danger" type="button">Удалить</button>
+              </div>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="mock-card" id="v02">
+        <div class="mock-head">
+          <span class="mock-num">02</span>
+          <div>
+            <h3>Кнопка внизу + нижняя шторка подтверждения</h3>
+            <p>После нажатия снизу выезжает шторка с краткой карточкой записи, тональной кнопкой «Удалить запись» и «Отмена».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="overlay-dim"></div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="sheet-title">Удалить запись?</h3>
+            <div class="sheet-record">
+              <div class="sr-time">28.12 · 14:32</div>
+              <div class="sr-line"><span>Сахар</span><b>6,8 ммоль/л</b></div>
+              <div class="sr-line"><span>Еда</span><b>45 г</b></div>
+            </div>
+            <div class="sheet-actions">
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+              <button class="btn btn-tertiary" type="button">Отмена</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="mock-card" id="v03">
+        <div class="mock-head">
+          <span class="mock-num">03</span>
+          <div>
+            <h3>Удаление сразу + «Отменить»</h3>
+            <p>Без подтверждения: запись сразу удаляется, приложение возвращается к списку, внизу — сообщение «Запись удалена» с кнопкой «Отменить».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Записи</h2>
+            <button class="iconbtn tonal" type="button"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="day-head">Сегодня <small>· 1 запись</small></div>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">5,4 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">30 г</span></div>
+            </article>
+            <div class="snackbar"><span>Запись удалена</span><span class="sb-action">Отменить</span></div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="mock-card" id="v04">
+        <div class="mock-head">
+          <span class="mock-num">04</span>
+          <div>
+            <h3>Подтверждение прямо в форме</h3>
+            <p>Без диалога: на месте кнопки появляется плашка «Удалить запись?» с «Отмена» и «Удалить». Экономит лишний слой.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <div class="confirm-inline">
+                <span class="ci-text">Удалить запись?</span>
+                <button class="btn btn-text primary" type="button">Отмена</button>
+                <button class="btn btn-text danger" type="button">Удалить</button>
+              </div>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="mock-card" id="v05">
+        <div class="mock-head">
+          <span class="mock-num">05</span>
+          <div>
+            <h3>Удержание кнопки для удаления</h3>
+            <p>Удаление срабатывает, если удерживать «Удалить запись» около секунды: полоса заполняется, отпустили раньше — отмена.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-hold" type="button">
+                <span class="hold-fill"></span>
+                <span class="hold-label"><svg class="ic"><use href="#i-trash"/></svg>Удерживайте для удаления</span>
+              </button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="mock-card" id="v06">
+        <div class="mock-head">
+          <span class="mock-num">06</span>
+          <div>
+            <h3>Диалог с залитой красной кнопкой</h3>
+            <p>Как 01, но в диалоге «Удалить» — заметная залитая red-кнопка с иконкой корзины, «Отмена» — текстовая.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="dialog-layer">
+            <div class="dialog">
+              <div class="dialog-title">Удалить запись?</div>
+              <p class="dialog-text">Запись будет удалена. Отменить это действие нельзя.</p>
+              <div class="dialog-actions">
+                <button class="btn btn-text primary" type="button">Отмена</button>
+                <button class="btn btn-filled-danger" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить</button>
+              </div>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ГРУППА 2 -->
+  <section class="group">
+    <h2 class="group-title">Где находится кнопка удаления</h2>
+    <div class="variants">
+
+      <!-- 07 -->
+      <article class="mock-card" id="v07">
+        <div class="mock-head">
+          <span class="mock-num">07</span>
+          <div>
+            <h3>Иконка корзины в шапке формы</h3>
+            <p>Справа в шапке — красная иконка корзины (тач-зона 48dp). После нажатия — диалог подтверждения как в 01.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.9" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+            <button class="iconbtn danger" type="button" aria-label="Удалить запись"><svg class="ic"><use href="#i-trash"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+            </div>
+          </div>
+          <div class="dialog-layer">
+            <div class="dialog">
+              <div class="dialog-title">Удалить запись?</div>
+              <p class="dialog-text">Запись будет удалена. Отменить это действие нельзя.</p>
+              <div class="dialog-actions">
+                <button class="btn btn-text primary" type="button">Отмена</button>
+                <button class="btn btn-text danger" type="button">Удалить</button>
+              </div>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="mock-card" id="v08">
+        <div class="mock-head">
+          <span class="mock-num">08</span>
+          <div>
+            <h3>Пункт в меню «⋮» в шапке</h3>
+            <p>Удаление спрятано в меню «⋮» справа в шапке. В меню — красный пункт «Удалить запись», затем диалог подтверждения.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+            <button class="iconbtn" type="button" aria-label="Ещё"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+            </div>
+          </div>
+          <div class="menu">
+            <div class="menu-item danger"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="mock-card" id="v09">
+        <div class="mock-head">
+          <span class="mock-num">09</span>
+          <div>
+            <h3>Свайп карточки в списке</h3>
+            <p>В списке записей карточку сдвигают влево — справа появляется красная кнопка «Удалить». После неё — диалог подтверждения.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Записи</h2>
+            <button class="iconbtn tonal" type="button"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="day-head">Сегодня <small>· 2 записи</small></div>
+            <div class="swipe-wrap">
+              <div class="swipe-del"><svg class="ic"><use href="#i-trash"/></svg>Удалить</div>
+              <article class="record-card">
+                <div class="record-time">14:32</div>
+                <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">6,8 ммоль/л</span></div>
+                <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">45 г</span></div>
+              </article>
+            </div>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">5,4 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">30 г</span></div>
+            </article>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="mock-card" id="v10">
+        <div class="mock-head">
+          <span class="mock-num">10</span>
+          <div>
+            <h3>Долгое нажатие на карточку в списке</h3>
+            <p>Долгое нажатие на запись открывает шторку действий: «Изменить» и «Удалить запись». Удаление — с подтверждением диалогом.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Записи</h2>
+            <button class="iconbtn tonal" type="button"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight">
+            <div class="day-head">Сегодня <small>· 2 записи</small></div>
+            <article class="record-card long-press-card">
+              <div class="record-time">14:32</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">6,8 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">45 г</span></div>
+            </article>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">5,4 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">30 г</span></div>
+            </article>
+          </div>
+          <div class="overlay-dim"></div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="sheet-title">Запись · 14:32</h3>
+            <div class="option">
+              <span class="itile neutral"><svg class="ic"><use href="#i-edit"/></svg></span>
+              <div class="txt">
+                <div class="otitle">Изменить</div>
+                <div class="osub">Открыть форму редактирования</div>
+              </div>
+            </div>
+            <div class="option danger">
+              <span class="itile"><svg class="ic"><use href="#i-trash"/></svg></span>
+              <div class="txt">
+                <div class="otitle">Удалить запись</div>
+                <div class="osub">С подтверждением перед удалением</div>
+              </div>
+            </div>
+            <button class="btn btn-tertiary sheet-cancel" type="button">Отмена</button>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="footer">
+    <span><b>Статус:</b> варианты 01–10 на согласование. Рекомендуется 01: кнопка «Удалить запись» внизу формы + диалог подтверждения.</span>
+    <span>docs/mockups/proposals/10-edit-delete/index.html</span>
+  </div>
+</div>
+</body>
+</html>

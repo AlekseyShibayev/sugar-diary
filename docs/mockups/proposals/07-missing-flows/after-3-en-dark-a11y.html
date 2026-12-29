@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тема 7 — Предложение 3: EN, тёмная тема, крупный шрифт, TalkBack</title>
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 3.5v1.8M12 18.7v1.8M3.5 12h1.8M18.7 12h1.8M6 6l1.3 1.3M16.7 16.7L18 18M18 6l-1.3 1.3M7.3 16.7L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.4v.1"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M7 14l5 5 5-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></symbol>
+</svg>
+
+<div class="board" style="width:1740px">
+  <div class="kicker">Тема 7 · Предложение 3 · этап 3</div>
+  <h1>EN-интерфейс, тёмная тема, крупный шрифт и TalkBack</h1>
+  <p class="sub">Не новые фичи, а обязательные состояния по <b>AGENTS.md</b> и <b>design-system/spec.md</b>. Показаны ключевые экраны-образцы; остальные состояния следуют тем же токенам и подписям.</p>
+  <div class="tagline">
+    <span class="tag green">RU/EN · light/dark</span>
+    <span class="tag">крупный шрифт 200%</span>
+    <span class="tag">TalkBack</span>
+    <span class="tag amber">нужно решить объём матрицы</span>
+  </div>
+  <div class="rule-line"></div>
+
+  <div class="stage">
+    <div class="phones">
+      <!-- PHONE 1: DARK EN -->
+      <div class="pane">
+        <div class="pane-cap"><span class="pane-num">11</span><div><h3>Тёмная тема + EN · список записей</h3><p>Тёмные пары цветов, английские подписи, Snackbar в инверсной палитре.</p></div></div>
+        <div class="phone dark">
+          <div class="statusbar"><span>9:41</span><span class="sysicons">
+            <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg>
+            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5a8 8 0 0 1 11 0M4 7a4.6 4.6 0 0 1 6 0"/><circle cx="7" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="1.4"><rect x=".8" y="1.3" width="15.8" height="8.4" rx="2"/><rect x="2.6" y="3" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M18 4v3" stroke-linecap="round"/></svg>
+          </span></div>
+          <div class="appbar">
+            <button class="iconbtn edge"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Records</h2>
+            <button class="iconbtn"><svg class="ic"><use href="#i-gear"/></svg></button>
+            <button class="iconbtn tonal"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight" style="position:relative">
+            <div class="day-head">Today <span style="color:#9AA8A5">·</span> <small>3 entries</small></div>
+            <article class="record-card">
+              <div class="record-time">14:32</div>
+              <div class="rec-row"><span class="rec-label">Sugar</span><span class="rec-value sugar">6.8 mmol/L</span></div>
+              <div class="rec-row"><span class="rec-label">Food</span><span class="rec-value">45 g</span></div>
+              <div class="rec-row"><span class="rec-label">Insulin</span><span class="rec-value ins">short 4 · long 10 units</span></div>
+              <div class="rec-row"><span class="rec-label">Comment</span><span class="rec-value comment">Walked 15 thousand steps.</span></div>
+            </article>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Sugar</span><span class="rec-value sugar">5.4 mmol/L</span></div>
+              <div class="rec-row"><span class="rec-label">Comment</span><span class="rec-value comment">Long comment in two lines to check wrapping and truncation in the card…</span></div>
+            </article>
+            <div class="day-head">27 December, Saturday <span style="color:#9AA8A5">·</span> <small>2 entries</small></div>
+            <article class="record-card">
+              <div class="record-time">20:10</div>
+              <div class="rec-row"><span class="rec-label">Sugar</span><span class="rec-value sugar">7.1 mmol/L</span></div>
+              <div class="rec-row"><span class="rec-label">Food</span><span class="rec-value">80 g</span></div>
+            </article>
+            <div class="snackbar"><span>Entry saved</span></div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE 2: LARGE FONT -->
+      <div class="pane">
+        <div class="pane-cap"><span class="pane-num">12</span><div><h3>Крупный шрифт 200% · EN · ошибка и счётчик</h3><p>Текст переносится, ничего не обрезается; кнопки и поля растут по высоте.</p></div></div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons">
+            <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg>
+            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5a8 8 0 0 1 11 0M4 7a4.6 4.6 0 0 1 6 0"/><circle cx="7" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="1.4"><rect x=".8" y="1.3" width="15.8" height="8.4" rx="2"/><rect x="2.6" y="3" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M18 4v3" stroke-linecap="round"/></svg>
+          </span></div>
+          <div class="appbar" style="min-height:70px">
+            <button class="iconbtn edge"><svg class="ic" style="width:28px;height:28px"><use href="#i-close"/></svg></button>
+            <h2 class="title" style="font-size:30px;white-space:normal">New entry</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap lt-cap">Sugar</div>
+              <div class="field error lt-field"><span class="fval lt-value">40</span><div class="frhs"><span class="flabel lt-label">mmol/L</span></div></div>
+              <div class="err-line lt-err"><svg class="ic" style="width:20px;height:20px"><use href="#i-alert"/></svg><span>Enter a value from 0.5 to 35 with one decimal place</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap lt-cap">Food</div>
+              <div class="field lt-field"><span class="fval lt-value">45</span><div class="frhs"><span class="flabel lt-label">carbs, g</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap lt-cap">Comment</div>
+              <div class="comment-box" style="height:116px;padding:12px 14px">
+                <span class="comment-text" style="font-size:20px;line-height:1.3">Walked 15 thousand steps.</span>
+                <span class="comment-counter" style="font-size:16px">22/500</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary lt-btn">Save</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE 3: TALKBACK -->
+      <div class="pane">
+        <div class="pane-cap"><span class="pane-num">13</span><div><h3>TalkBack и тач-зоны 48×48 dp</h3><p>Фокус на карточке, озвучка показателей и значений, декоративные иконки скрыты.</p></div></div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons">
+            <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg>
+            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5a8 8 0 0 1 11 0M4 7a4.6 4.6 0 0 1 6 0"/><circle cx="7" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="20" height="11" viewBox="0 0 20 11" fill="none" stroke="currentColor" stroke-width="1.4"><rect x=".8" y="1.3" width="15.8" height="8.4" rx="2"/><rect x="2.6" y="3" width="10.5" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M18 4v3" stroke-linecap="round"/></svg>
+          </span></div>
+          <div class="appbar">
+            <button class="iconbtn edge a11y-box"><svg class="ic"><use href="#i-back"/></svg></button>
+            <h2 class="title">Записи</h2>
+            <button class="iconbtn a11y-box"><svg class="ic"><use href="#i-gear"/></svg></button>
+            <button class="iconbtn tonal a11y-box"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="content tight" style="position:relative">
+            <div class="day-head">Сегодня <span style="color:#5C706C">·</span> <small>3 записи</small></div>
+            <article class="record-card a11y-focus" style="position:relative">
+              <div class="record-time">14:32</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">6,8 ммоль/л</span></div>
+              <div class="rec-row"><span class="rec-label">Еда</span><span class="rec-value">45 г</span></div>
+              <div class="rec-row"><span class="rec-label">Инсулин</span><span class="rec-value ins">короткий 4 ед. · длинный 10 ед.</span></div>
+              <div class="rec-row"><span class="rec-label">Комментарий</span><span class="rec-value comment">Прошёл 15 тысяч шагов.</span></div>
+            </article>
+            <article class="record-card">
+              <div class="record-time">09:05</div>
+              <div class="rec-row"><span class="rec-label">Сахар</span><span class="rec-value sugar">5,4 ммоль/л</span></div>
+            </article>
+            <div class="tb-bubble">
+              <div class="tb-src">TalkBack · карточка записи 14:32</div>
+              <b>Сахар 6,8 ммоль/л. Еда 45 граммов. Инсулин: короткий 4 единицы, длинный 10 единиц. Комментарий: прошёл 15 тысяч шагов.</b><br>
+              Двойное нажатие — открыть запись.
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <h2>Что предложено</h2>
+      <ul>
+        <li><span class="badge new">EN</span><b>Подписи:</b> `Records`, `Today · 3 entries`, `Sugar / Food / Insulin / Comment`, `mmol/L`, `carbs, g`, `short, units`, `long, units`, `New entry`, `Save`, `Fields in list`, `Report`, `Time zone`.</li>
+        <li><span class="badge new">Тёмная</span><b>Токены:</b> surface `#121212`, surfaceContainer `#1E1E1E`, surfaceContainerHigh `#252525`, primary `#4DB6AC`, error `#FFB4AB`. Семантические пары показателей — из <b>values-night/colors.xml</b>, без светлых пастелей.</li>
+        <li><span class="badge new">Шрифт</span><b>200%:</b> заголовки, подписи полей и ошибки переносятся; поля и кнопки растут по высоте; счётчик `22/500` не перекрывает текст; экран прокручивается.</li>
+        <li><span class="badge new">TalkBack</span><b>Озвучка карточки:</b> «Сахар 6,8 миллимоль на литр. Еда 45 граммов. Инсулин: короткий 4 единицы, длинный 10 единиц. Комментарий: … Двойное нажатие — открыть запись».</li>
+        <li><span class="badge new">TalkBack</span><b>Иконки:</b> шестерёнка — «Поля в списке», «+» — «Добавить запись», «Отчёт» — «Отчёт», крестик — «Закрыть», удаление блока — «Убрать блок „Сахар“»; декоративные плитки скрыты.</li>
+        <li><span class="badge new">Тач</span><b>Зоны 48×48 dp:</b> крестик удаления блока, переключатели поповера (вся строка), стрелка «Назад», шестерёнка, «+», «Отчёт».</li>
+      </ul>
+
+      <h3>Развилка — объём EN/тёмной матрицы</h3>
+      <div class="variant reco">
+        <div class="variant-title">A · Рекомендуется: ключевые экраны + чек-лист</div>
+        <div class="variant-body">Согласовать 3–4 образца (список, форма с ошибкой, отчёт, диалог) и применять токены/подписи ко всем состояниям. Быстрее и не дублирует 20+ PNG.</div>
+      </div>
+      <div class="variant">
+        <div class="variant-title">B · Полная матрица всех состояний</div>
+        <div class="variant-body">Каждый экран и состояние в EN и в тёмной теме. Нагляднее для проверки, но это десятки дополнительных PNG и дольше до реализации.</div>
+      </div>
+
+      <h3>Развилка — крупный шрифт</h3>
+      <div class="variant reco">
+        <div class="variant-title">A · Один экран-образец + чек-лист</div>
+        <div class="variant-body">Показываем форму с ошибкой и карточку; остальное проверяем на устройстве. Достаточно для реализации адаптивной вёрстки.</div>
+      </div>
+      <div class="variant">
+        <div class="variant-title">B · Отдельные PNG для 200%</div>
+        <div class="variant-body">Требует макетов списка, шторки, поповера, диалогов и отчёта в увеличенном масштабе.</div>
+      </div>
+
+      <div class="big-note" style="margin-top:14px">
+        <b>Длинные значения:</b> в EN заголовок `27 December, Saturday · 2 entries` длиннее русского — допускаем перенос на 2 строки; IANA-пояс `America/Argentina/Buenos_Aires` переносится; комментарий 500 символов в карточке — 2 строки с `…`, в форме редактирования — полный с прокруткой.
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">
+    <span><b>Статус:</b> предложение; нужно решить, достаточно ли ключевых экранов для EN/тёмной и крупного шрифта.</span>
+    <span>docs/mockups/proposals/07-missing-flows/after-3-en-dark-a11y.png</span>
+  </div>
+</div>
+</body>
+</html>

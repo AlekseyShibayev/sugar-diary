@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — тема 13: 10 вариантов удаления показателя</title>
+<link rel="stylesheet" href="../07-missing-flows/proposal.css">
+<style>
+  .board { max-width: 1620px; margin: 0 auto; }
+  .group { margin-bottom: 38px; }
+  .group-title { margin: 0 0 16px; font-size: 18px; line-height: 1.25; color: #16211F; }
+  .variants { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .mock-card { width: 360px; flex: 0 0 360px; display: flex; flex-direction: column; gap: 10px; }
+  .mock-head { min-height: 92px; display: flex; align-items: flex-start; gap: 10px; }
+  .mock-num { flex: 0 0 auto; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 13px; background: #00695C; color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .mock-head h3 { margin: 0; font-size: 15px; line-height: 1.28; color: #16211F; }
+  .mock-head p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: #4B5755; }
+  .pill { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; background: var(--primary-container); color: var(--on-primary-container); white-space: nowrap; }
+  .mock-card.reco .mock-num { background: #004D40; }
+  .appbar .title.edit-title { font-size: 20px; letter-spacing: -.1px; }
+  .time-field, .time-field .fval { font-variant-numeric: tabular-nums; }
+  .field-row { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .field-row:last-child { margin-bottom: 0; }
+  .field-row .field, .field-row .comment-box { flex: 1; min-width: 0; }
+  .iconbtn.remove { color: var(--on-surface-variant); }
+  .text-action { height: 48px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--on-surface-variant); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .minus-btn { width: 48px; height: 48px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0; flex: 0 0 auto; border-radius: 12px; }
+  .minus-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--on-surface-variant); color: var(--surface); display: flex; align-items: center; justify-content: center; }
+  .minus-dot .ic { width: 14px; height: 14px; stroke-width: 2.6; }
+  .field.with-x { padding-right: 2px; }
+  .field-x { width: 44px; height: 48px; margin-right: -10px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); flex: 0 0 auto; padding: 0; }
+  .field-x .ic { width: 20px; height: 20px; }
+  .switch-wrap { width: 48px; height: 48px; margin-right: -10px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .switch-wrap .switch { width: 38px; height: 22px; }
+  .switch-wrap .switch::after { width: 18px; height: 18px; }
+  .removed-row { min-height: 48px; border-radius: 12px; background: var(--surface-container); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 0 14px; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+  .removed-row .link-restore { height: 48px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+  .field.focus { border-color: transparent; box-shadow: inset 0 0 0 2px var(--primary); }
+  .field.focus .flabel { color: var(--primary); }
+  .comment-box { position: relative; }
+  .comment-box.has-x { padding-right: 44px; }
+  .comment-x { position: absolute; right: 4px; top: 13px; width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); padding: 0; }
+  .comment-x .ic { width: 20px; height: 20px; }
+  .swipe-block { position: relative; margin-bottom: 12px; border-radius: 12px; overflow: hidden; }
+  .swipe-bg { position: absolute; inset: 0; background: var(--error); color: #fff; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px; font-size: 14px; font-weight: 800; }
+  .swipe-fg { position: relative; z-index: 1; background: var(--surface); transform: translateX(-76px); }
+  .swipe-block .sec-cap { padding-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 6px 0 12px; border-radius: 10px; background: var(--surface-container-high); border: 1px solid var(--outline-variant); font-size: 13px; font-weight: 600; color: var(--on-surface); white-space: nowrap; }
+  .chip-x { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-variant); display: inline-flex; align-items: center; justify-content: center; color: var(--on-surface-variant); }
+  .chip-x .ic { width: 14px; height: 14px; stroke-width: 2.2; }
+  .sheet-hint { margin: -4px 4px 12px; font-size: 12px; line-height: 1.4; color: var(--on-surface-variant); }
+  .option.danger { background: var(--error-container); border-color: transparent; }
+  .option.danger .otitle { color: var(--on-error-container); }
+  .option.danger .osub { color: #6B2020; }
+  .option.danger .itile { background: rgba(186,26,26,.14); color: var(--error); }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.5a5.5 5.5 0 01-11 0c0-3.1 2.5-5.9 5.5-9.5z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M6 3v8M9 3v8M7.5 11v10M17 3c-1.7 1.6-2.5 4-2.5 7H17v11"/></symbol>
+  <symbol id="i-insulin" viewBox="0 0 24 24"><path d="M17 3l4 4M14 6l4 4M4 20l9.5-9.5M14 6l4 4-9.5 9.5H5v-3.5z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 6h14v10H9l-4 3.5V6z"/></symbol>
+</svg>
+
+<div class="board">
+  <div class="kicker">Тема 13 · удаление показателя при редактировании</div>
+  <h1>10 способов убрать показатель из записи</h1>
+  <p class="sub">Удаление отдельного показателя (сахар, еда, короткий/длинный инсулин, комментарий) в уже сохранённой записи. Форма — по согласованному экрану 19, в записи есть комментарий. Во всех вариантах удаление применяется только по «Сохранить», до этого его можно вернуть; удаление всей записи — отдельной кнопкой внизу. Очистка поля не используется.</p>
+  <div class="tagline">
+    <span class="tag green">основа — 06, 19</span>
+    <span class="tag">без промежуточных шторок</span>
+    <span class="tag amber">нужно выбрать вариант</span>
+  </div>
+  <div class="rule-line"></div>
+
+  <section class="group">
+    <h2 class="group-title">Варианты 01–10</h2>
+    <div class="variants">
+
+      <!-- 01 -->
+      <article class="mock-card reco" id="v01">
+        <div class="mock-head">
+          <span class="mock-num">01</span>
+          <div>
+            <h3>Корзина справа от строки ввода <span class="pill">рекомендуется</span></h3>
+            <p>Одинаковая нейтральная корзина 48dp справа от каждой строки ввода, включая короткий и длинный инсулин отдельно. 1 тап → «Удалена · Вернуть».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+                <button class="iconbtn remove" type="button" aria-label="Удалить сахар из записи"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="removed-row"><span>Удалена</span><span class="link-restore">Вернуть</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+                <button class="iconbtn remove" type="button" aria-label="Удалить короткий инсулин"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+              <div class="field-row">
+                <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+                <button class="iconbtn remove" type="button" aria-label="Удалить длинный инсулин"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="field-row">
+                <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+                <button class="iconbtn remove" type="button" aria-label="Удалить комментарий"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="mock-card" id="v02">
+        <div class="mock-head">
+          <span class="mock-num">02</span>
+          <div>
+            <h3>Текстовая ссылка «Убрать» справа</h3>
+            <p>Вместо иконки — ссылка «Убрать» 48dp справа от каждой строки, без крестиков и корзин. 1 тап → «Удалена · Вернуть».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+                <button class="text-action" type="button">Убрать</button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+                <button class="text-action" type="button">Убрать</button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+                <button class="text-action" type="button">Убрать</button>
+              </div>
+              <div class="field-row">
+                <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+                <button class="text-action" type="button">Убрать</button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="field-row">
+                <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+                <button class="text-action" type="button">Убрать</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="mock-card" id="v03">
+        <div class="mock-head">
+          <span class="mock-num">03</span>
+          <div>
+            <h3>Круглая «−» слева от строки</h3>
+            <p>Как в контактах: слева от каждой строки нейтральная круглая «−» в зоне 48dp. 1 тап → «Удалена · Вернуть».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <button class="minus-btn" type="button" aria-label="Убрать сахар"><span class="minus-dot"><svg class="ic"><use href="#i-minus"/></svg></span></button>
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field-row">
+                <button class="minus-btn" type="button" aria-label="Убрать еду"><span class="minus-dot"><svg class="ic"><use href="#i-minus"/></svg></span></button>
+                <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field-row">
+                <button class="minus-btn" type="button" aria-label="Убрать короткий инсулин"><span class="minus-dot"><svg class="ic"><use href="#i-minus"/></svg></span></button>
+                <div class="field"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              </div>
+              <div class="field-row">
+                <button class="minus-btn" type="button" aria-label="Убрать длинный инсулин"><span class="minus-dot"><svg class="ic"><use href="#i-minus"/></svg></span></button>
+                <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="field-row">
+                <button class="minus-btn" type="button" aria-label="Убрать комментарий"><span class="minus-dot"><svg class="ic"><use href="#i-minus"/></svg></span></button>
+                <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="mock-card" id="v04">
+        <div class="mock-head">
+          <span class="mock-num">04</span>
+          <div>
+            <h3>Крестик «×» внутри поля справа</h3>
+            <p>Привычный крестик очистки в конце строки ввода (48dp), у комментария — в правом верхнем углу поля. 1 тап → «Удалена · Вернуть».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field with-x"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div><button class="field-x" type="button" aria-label="Убрать сахар"><svg class="ic"><use href="#i-close"/></svg></button></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field with-x"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div><button class="field-x" type="button" aria-label="Убрать еду"><svg class="ic"><use href="#i-close"/></svg></button></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field with-x" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div><button class="field-x" type="button" aria-label="Убрать короткий инсулин"><svg class="ic"><use href="#i-close"/></svg></button></div>
+              <div class="field with-x"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div><button class="field-x" type="button" aria-label="Убрать длинный инсулин"><svg class="ic"><use href="#i-close"/></svg></button></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="comment-box has-x"><div class="comment-text">Перед обедом, всё хорошо</div><button class="comment-x" type="button" aria-label="Убрать комментарий"><svg class="ic"><use href="#i-close"/></svg></button></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="mock-card" id="v05">
+        <div class="mock-head">
+          <span class="mock-num">05</span>
+          <div>
+            <h3>Переключатель «В записи» справа</h3>
+            <p>Справа от каждой строки — переключатель. Выключили — строка стала «Удалена · Вернуть». 1 тап, но смысл ближе к настройке видимости.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+                <span class="switch-wrap"><span class="switch"></span></span>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+                <span class="switch-wrap"><span class="switch"></span></span>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field-row">
+                <div class="field"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+                <span class="switch-wrap"><span class="switch"></span></span>
+              </div>
+              <div class="field-row">
+                <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+                <span class="switch-wrap"><span class="switch"></span></span>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="field-row">
+                <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+                <span class="switch-wrap"><span class="switch"></span></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="mock-card" id="v06">
+        <div class="mock-head">
+          <span class="mock-num">06</span>
+          <div>
+            <h3>Свайп строки влево до конца</h3>
+            <p>Строку сдвигают влево — появляется красная зона «Убрать»; довести до конца — удалить. Жест скрыт, зато форма чистая.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="swipe-block">
+              <div class="swipe-bg">Убрать</div>
+              <div class="swipe-fg">
+                <div class="sec-cap">Сахар</div>
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="mock-card" id="v07">
+        <div class="mock-head">
+          <span class="mock-num">07</span>
+          <div>
+            <h3>Долгое нажатие → шторка «Убрать»</h3>
+            <p>Долгое нажатие на строку открывает шторку с пунктом «Убрать из записи». 2 действия, зато в форме нет лишних элементов.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+          </div>
+          <div class="overlay-dim"></div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <h3 class="sheet-title">Сахар · 6,8 ммоль/л</h3>
+            <p class="sheet-hint">Что сделать с показателем?</p>
+            <div class="option danger">
+              <span class="itile neutral"><svg class="ic"><use href="#i-minus"/></svg></span>
+              <div class="txt">
+                <div class="otitle">Убрать из записи</div>
+                <div class="osub">Сахар удалится после сохранения</div>
+              </div>
+            </div>
+            <button class="btn btn-tertiary sheet-cancel" type="button">Отмена</button>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="mock-card" id="v08">
+        <div class="mock-head">
+          <span class="mock-num">08</span>
+          <div>
+            <h3>Чипы состава с «×» под временем</h3>
+            <p>Сразу под временем — чипы показателей с «×». Тап по «×» убирает показатель (короткий и длинный инсулин — отдельные чипы). 1 тап.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="chips">
+              <span class="chip">Сахар 6,8<span class="chip-x"><svg class="ic"><use href="#i-close"/></svg></span></span>
+              <span class="chip">Еда 45<span class="chip-x"><svg class="ic"><use href="#i-close"/></svg></span></span>
+              <span class="chip">Короткий 4<span class="chip-x"><svg class="ic"><use href="#i-close"/></svg></span></span>
+              <span class="chip">Длинный 12<span class="chip-x"><svg class="ic"><use href="#i-close"/></svg></span></span>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="mock-card" id="v09">
+        <div class="mock-head">
+          <span class="mock-num">09</span>
+          <div>
+            <h3>Корзина слева от строки ввода</h3>
+            <p>Та же корзина 48dp, но слева от поля — под большой палец и отдельно от единиц измерения справа. 1 тап → «Удалена · Вернуть».</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <button class="iconbtn remove" type="button" aria-label="Удалить сахар"><svg class="ic"><use href="#i-trash"/></svg></button>
+                <div class="field"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field-row">
+                <button class="iconbtn remove" type="button" aria-label="Удалить еду"><svg class="ic"><use href="#i-trash"/></svg></button>
+                <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field-row">
+                <button class="iconbtn remove" type="button" aria-label="Удалить короткий инсулин"><svg class="ic"><use href="#i-trash"/></svg></button>
+                <div class="field"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              </div>
+              <div class="field-row">
+                <button class="iconbtn remove" type="button" aria-label="Удалить длинный инсулин"><svg class="ic"><use href="#i-trash"/></svg></button>
+                <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="field-row">
+                <button class="iconbtn remove" type="button" aria-label="Удалить комментарий"><svg class="ic"><use href="#i-trash"/></svg></button>
+                <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="mock-card" id="v10">
+        <div class="mock-head">
+          <span class="mock-num">10</span>
+          <div>
+            <h3>Корзина только у активного поля</h3>
+            <p>Форма чистая: корзина справа появляется только у поля, в которое нажали (фокус). 2 тапа, зато нет постоянных иконок в каждой строке.</p>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="statusbar"><span>9:41</span><span class="sysicons"><svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="4" y="6" width="2.4" height="6" rx=".5"/><rect x="8" y="3.5" width="2.4" height="8.5" rx=".5"/><rect x="12" y="1" width="2.4" height="11" rx=".5"/></svg></span></div>
+          <div class="appbar">
+            <button class="iconbtn edge" type="button"><svg class="ic"><use href="#i-close"/></svg></button>
+            <h2 class="title edit-title">Редактировать запись</h2>
+          </div>
+          <div class="content tight">
+            <div class="form-block">
+              <div class="sec-cap">Время</div>
+              <div class="field time-field"><span class="fval">28.12 · 14:32</span></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Сахар</div>
+              <div class="field-row">
+                <div class="field focus"><span class="fval">6,8</span><div class="frhs"><span class="flabel">ммоль/л</span></div></div>
+                <button class="iconbtn remove" type="button" aria-label="Удалить сахар"><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Еда</div>
+              <div class="field"><span class="fval">45</span><div class="frhs"><span class="flabel">углеводы, г</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Инсулин</div>
+              <div class="field" style="margin-bottom:8px"><span class="fval">4</span><div class="frhs"><span class="flabel">короткий, ед.</span></div></div>
+              <div class="field"><span class="fval">12</span><div class="frhs"><span class="flabel">длинный, ед.</span></div></div>
+            </div>
+            <div class="form-block">
+              <div class="sec-cap">Комментарий</div>
+              <div class="comment-box"><div class="comment-text">Перед обедом, всё хорошо</div></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button">Сохранить</button>
+              <button class="btn btn-destructive" type="button"><svg class="ic"><use href="#i-trash"/></svg>Удалить запись</button>
+            </div>
+          </div>
+          <div class="navbar">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="footer">
+    <span><b>Статус:</b> 10 вариантов на согласование. Рекомендуется 01 — корзина 48dp справа от каждой строки ввода.</span>
+    <span>docs/mockups/proposals/13-remove-indicator/index.html</span>
+  </div>
+</div>
+</body>
+</html>
