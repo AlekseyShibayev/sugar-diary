@@ -278,23 +278,25 @@ public class EntryActivity extends BaseActivity {
             binding.timeBlock.setVisibility(View.VISIBLE);
 
             if (restoredState == null) {
+                Locale locale = appLocale();
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
+                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar, locale));
                 }
                 if (editing.foodCarbs != null) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
+                    binding.carbsInput.setText(
+                            FormatUtils.formatNumber(editing.foodCarbs, locale));
                 }
                 if (editing.insulinShort != null || editing.insulinLong != null) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     if (editing.insulinShort != null) {
                         binding.insulinShortInput.setText(
-                                FormatUtils.formatNumber(editing.insulinShort));
+                                FormatUtils.formatNumber(editing.insulinShort, locale));
                     }
                     if (editing.insulinLong != null) {
                         binding.insulinLongInput.setText(
-                                FormatUtils.formatNumber(editing.insulinLong));
+                                FormatUtils.formatNumber(editing.insulinLong, locale));
                     }
                 }
                 if (editing.hasComment()) {
@@ -456,32 +458,15 @@ public class EntryActivity extends BaseActivity {
                     calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
-                                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                                calendar.set(Calendar.MINUTE, minute);
-                                calendar.set(Calendar.SECOND, 0);
-                                calendar.set(Calendar.MILLISECOND, 0);
-                                long timestamp = calendar.getTimeInMillis();
+                                long timestamp = resolveLocalTimestamp(timeZone,
+                                        year, month, dayOfMonth, hourOfDay, minute);
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
                                             Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                Calendar current = Calendar.getInstance(timeZone);
-                                current.setTimeInMillis(selectedTimestamp);
-                                boolean sameMinute =
-                                        current.get(Calendar.YEAR) == calendar.get(Calendar.YEAR)
-                                        && current.get(Calendar.MONTH)
-                                                == calendar.get(Calendar.MONTH)
-                                        && current.get(Calendar.DAY_OF_MONTH)
-                                                == calendar.get(Calendar.DAY_OF_MONTH)
-                                        && current.get(Calendar.HOUR_OF_DAY)
-                                                == calendar.get(Calendar.HOUR_OF_DAY)
-                                        && current.get(Calendar.MINUTE)
-                                                == calendar.get(Calendar.MINUTE);
-                                if (!sameMinute) {
-                                    selectedTimestamp = timestamp;
-                                    updateTimeText();
-                                }
+                                selectedTimestamp = timestamp;
+                                updateTimeText();
                             },
                             calendar.get(Calendar.HOUR_OF_DAY),
                             calendar.get(Calendar.MINUTE),
@@ -501,10 +486,66 @@ public class EntryActivity extends BaseActivity {
         dateDialog.show();
     }
 
+    /**
+     * Converts local wall-clock fields in the app time zone to UTC millis.
+     * Non-existent times during a DST gap shift forward by the gap length;
+     * ambiguous times during an overlap resolve to the earlier occurrence.
+     */
+    private static long resolveLocalTimestamp(TimeZone zone, int year, int month, int day,
+                                              int hour, int minute) {
+        Calendar wall = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        wall.clear();
+        wall.set(year, month, day, hour, minute, 0);
+        long wallMillis = wall.getTimeInMillis();
+        long dayMillis = 24L * 60L * 60L * 1000L;
+        int[] offsets = {
+                zone.getOffset(wallMillis - 2 * dayMillis),
+                zone.getOffset(wallMillis - dayMillis),
+                zone.getOffset(wallMillis),
+                zone.getOffset(wallMillis + dayMillis),
+                zone.getOffset(wallMillis + 2 * dayMillis)
+        };
+        Long earliestValid = null;
+        int minOffset = Integer.MAX_VALUE;
+        for (int offset : offsets) {
+            if (offset < minOffset) {
+                minOffset = offset;
+            }
+            long candidate = wallMillis - offset;
+            if (localFieldsMatch(zone, candidate, year, month, day, hour, minute)
+                    && (earliestValid == null || candidate < earliestValid)) {
+                earliestValid = candidate;
+            }
+        }
+        if (earliestValid != null) {
+            return earliestValid;
+        }
+        return wallMillis - minOffset;
+    }
+
+    private static boolean localFieldsMatch(TimeZone zone, long candidate, int year, int month,
+                                            int day, int hour, int minute) {
+        Calendar check = Calendar.getInstance(zone);
+        check.setTimeInMillis(candidate);
+        return check.get(Calendar.YEAR) == year
+                && check.get(Calendar.MONTH) == month
+                && check.get(Calendar.DAY_OF_MONTH) == day
+                && check.get(Calendar.HOUR_OF_DAY) == hour
+                && check.get(Calendar.MINUTE) == minute;
+    }
+
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", appLocale());
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
+    }
+
+    private Locale appLocale() {
+        android.os.LocaleList locales = getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty() && locales.get(0) != null) {
+            return locales.get(0);
+        }
+        return Locale.getDefault();
     }
 
     private void showAddIndicatorSheet() {
@@ -531,21 +572,25 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void addBlock(String block) {
+        View target;
         if (BLOCK_SUGAR.equals(block)) {
-            binding.sugarBlock.setVisibility(View.VISIBLE);
+            target = binding.sugarBlock;
+            target.setVisibility(View.VISIBLE);
             binding.sugarInput.requestFocus();
         } else if (BLOCK_FOOD.equals(block)) {
-            binding.foodBlock.setVisibility(View.VISIBLE);
+            target = binding.foodBlock;
+            target.setVisibility(View.VISIBLE);
         } else if (BLOCK_COMMENT.equals(block)) {
-            binding.commentBlock.setVisibility(View.VISIBLE);
+            target = binding.commentBlock;
+            target.setVisibility(View.VISIBLE);
             binding.commentInput.requestFocus();
         } else {
-            binding.insulinBlock.setVisibility(View.VISIBLE);
+            target = binding.insulinBlock;
+            target.setVisibility(View.VISIBLE);
         }
         updateBlockControls();
         updateSaveState();
-        binding.scroll.post(() -> binding.scroll.smoothScrollTo(0,
-                binding.scroll.getChildAt(0).getHeight()));
+        target.post(() -> binding.scroll.smoothScrollTo(0, Math.max(0, target.getTop())));
     }
 
     private void addAllBlocks() {
@@ -700,17 +745,25 @@ public class EntryActivity extends BaseActivity {
                 || isBlockChanged(binding.commentBlock, editing.hasComment())) {
             return true;
         }
+        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
+                || commentRemoved) {
+            return true;
+        }
         if (isVisible(binding.sugarBlock)
-                && numericFieldChanged(binding.sugarInput, editing.sugar)) {
+                && numericFieldChanged(binding.sugarInput, editing.sugar,
+                EntryActivity::isSugarInputValid)) {
             return true;
         }
         if (isVisible(binding.foodBlock)
-                && numericFieldChanged(binding.carbsInput, editing.foodCarbs)) {
+                && numericFieldChanged(binding.carbsInput, editing.foodCarbs,
+                raw -> isWholeNumberValid(raw, 1, 1000))) {
             return true;
         }
         if (isVisible(binding.insulinBlock)) {
-            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort)
-                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong)) {
+            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort,
+                    raw -> isWholeNumberValid(raw, 1, 100))
+                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong,
+                    raw -> isWholeNumberValid(raw, 1, 100))) {
                 return true;
             }
         }
@@ -726,10 +779,14 @@ public class EntryActivity extends BaseActivity {
         return isVisible(block) != originallyVisible;
     }
 
-    private static boolean numericFieldChanged(TextView input, Double original) {
+    private static boolean numericFieldChanged(TextView input, Double original,
+                                               FieldValidator validator) {
         String raw = textOf(input).trim();
         if (raw.isEmpty()) {
             return original != null;
+        }
+        if (!validator.isValid(raw)) {
+            return true;
         }
         Double parsed = FormatUtils.parseNumber(raw);
         if (parsed == null || original == null) {
@@ -771,11 +828,11 @@ public class EntryActivity extends BaseActivity {
         if (editId < 0 || editing == null) {
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_confirm_title)
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                .setPositiveButton(R.string.action_delete, (d, which) -> {
                     if (repository.deleteEntry(editId) > 0) {
                         setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
                         finish();
@@ -784,7 +841,10 @@ public class EntryActivity extends BaseActivity {
                                 .show();
                     }
                 })
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(getColor(R.color.color_error)));
+        dialog.show();
     }
 
     private static final Pattern SUGAR_INPUT_PATTERN =
