@@ -1,5 +1,8 @@
 package ru.sugardiary.app;
 
+import android.content.Context;
+import android.os.LocaleList;
+
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
@@ -8,16 +11,27 @@ public final class FormatUtils {
     private FormatUtils() {
     }
 
-    public static String formatNumber(double value) {
+    public static String formatNumber(double value, Context context) {
         DecimalFormat format = new DecimalFormat("0.#",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(appLocale(context)));
         return format.format(value);
     }
 
-    public static String formatNumber1(double value) {
+    public static String formatNumber1(double value, Context context) {
         DecimalFormat format = new DecimalFormat("0.0",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(appLocale(context)));
         return format.format(value);
+    }
+
+    public static Locale appLocale(Context context) {
+        LocaleList locales = context.getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale locale = locales.get(0);
+            if (locale != null) {
+                return locale;
+            }
+        }
+        return Locale.getDefault();
     }
 
     public static Double parseNumber(String raw) {

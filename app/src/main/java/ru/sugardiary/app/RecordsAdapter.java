@@ -9,6 +9,9 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.SimpleDateFormat;
@@ -139,28 +142,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                String value = FormatUtils.formatNumber(record.sugar);
+                String value = FormatUtils.formatNumber(record.sugar, context);
                 binding.recordSugar.setText(value);
                 binding.recordSugar.setContentDescription(
                         context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
-                String value = FormatUtils.formatNumber(record.foodCarbs);
+                String value = FormatUtils.formatNumber(record.foodCarbs, context);
                 binding.recordFood.setText(value);
                 binding.recordFood.setContentDescription(
                         context.getString(R.string.record_food_desc, value));
             }
 
             if (hasShortInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinShort);
+                String value = FormatUtils.formatNumber(record.insulinShort, context);
                 binding.recordInsulinShort.setText(value);
                 binding.recordInsulinShort.setContentDescription(
                         context.getString(R.string.record_insulin_short_desc, value));
             }
 
             if (hasLongInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinLong);
+                String value = FormatUtils.formatNumber(record.insulinLong, context);
                 binding.recordInsulinLong.setText(value);
                 binding.recordInsulinLong.setContentDescription(
                         context.getString(R.string.record_insulin_long_desc, value));
@@ -213,6 +216,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setFocusable(false);
             binding.commentRow.setContentDescription(null);
             binding.commentRow.setMinimumHeight(0);
+            ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
@@ -230,6 +234,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setFocusable(false);
             binding.commentRow.setContentDescription(null);
             binding.commentRow.setMinimumHeight(0);
+            ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
@@ -240,11 +245,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 binding.commentRow.setFocusable(true);
                 binding.commentRow.setContentDescription(
                         context.getString(R.string.comment_expand, comment));
+                setCommentStateDescription(context, false);
                 binding.commentRow.setOnClickListener(v -> {
                     expandedCommentIds.add(recordId);
                     applyCommentState(recordId, comment, true);
                 });
             } else if (expanded) {
+                binding.commentRow.setClickable(true);
+                binding.commentRow.setFocusable(true);
+                binding.commentRow.setContentDescription(comment);
+                setCommentStateDescription(context, true);
+                binding.commentRow.setOnClickListener(v -> {
+                    // Consume clicks on the expanded comment so they do not open the editor.
+                });
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
                 binding.commentCollapse.setOnClickListener(v -> {
@@ -252,6 +265,22 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     applyCommentState(recordId, comment, true);
                 });
             }
+        }
+
+        private void setCommentStateDescription(Context context, boolean expanded) {
+            final String state = context.getString(expanded
+                    ? R.string.comment_state_expanded
+                    : R.string.comment_state_collapsed);
+            ViewCompat.setAccessibilityDelegate(binding.commentRow,
+                    new AccessibilityDelegateCompat() {
+                        @Override
+                        public void onInitializeAccessibilityNodeInfo(
+                                @NonNull View host,
+                                @NonNull AccessibilityNodeInfoCompat info) {
+                            super.onInitializeAccessibilityNodeInfo(host, info);
+                            info.setStateDescription(state);
+                        }
+                    });
         }
     }
 

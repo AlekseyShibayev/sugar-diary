@@ -32,9 +32,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
@@ -280,21 +283,22 @@ public class EntryActivity extends BaseActivity {
             if (restoredState == null) {
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
+                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar, this));
                 }
                 if (editing.foodCarbs != null) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
+                    binding.carbsInput.setText(
+                            FormatUtils.formatNumber(editing.foodCarbs, this));
                 }
                 if (editing.insulinShort != null || editing.insulinLong != null) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     if (editing.insulinShort != null) {
                         binding.insulinShortInput.setText(
-                                FormatUtils.formatNumber(editing.insulinShort));
+                                FormatUtils.formatNumber(editing.insulinShort, this));
                     }
                     if (editing.insulinLong != null) {
                         binding.insulinLongInput.setText(
-                                FormatUtils.formatNumber(editing.insulinLong));
+                                FormatUtils.formatNumber(editing.insulinLong, this));
                     }
                 }
                 if (editing.hasComment()) {
@@ -447,50 +451,52 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showDateTimePicker() {
-        Calendar calendar = Calendar.getInstance(timeZone);
-        calendar.setTimeInMillis(selectedTimestamp);
+        final ZoneId zoneId = timeZone.toZoneId();
+        final ZonedDateTime initialSelection =
+                Instant.ofEpochMilli(selectedTimestamp).atZone(zoneId);
+        final int[] pickedDate = {
+                initialSelection.getYear(),
+                initialSelection.getMonthValue() - 1,
+                initialSelection.getDayOfMonth()
+        };
         DatePickerDialog dateDialog = new DatePickerDialog(this,
                 (view, year, month, dayOfMonth) -> {
-                    calendar.set(Calendar.YEAR, year);
-                    calendar.set(Calendar.MONTH, month);
-                    calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    pickedDate[0] = year;
+                    pickedDate[1] = month;
+                    pickedDate[2] = dayOfMonth;
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
-                                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                                calendar.set(Calendar.MINUTE, minute);
-                                calendar.set(Calendar.SECOND, 0);
-                                calendar.set(Calendar.MILLISECOND, 0);
-                                long timestamp = calendar.getTimeInMillis();
+                                LocalDateTime local = LocalDateTime.of(
+                                        pickedDate[0], pickedDate[1] + 1, pickedDate[2],
+                                        hourOfDay, minute, 0, 0);
+                                long timestamp = ZonedDateTime.of(local, zoneId)
+                                        .toInstant().toEpochMilli();
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
                                             Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                Calendar current = Calendar.getInstance(timeZone);
-                                current.setTimeInMillis(selectedTimestamp);
+                                ZonedDateTime current =
+                                        Instant.ofEpochMilli(selectedTimestamp).atZone(zoneId);
                                 boolean sameMinute =
-                                        current.get(Calendar.YEAR) == calendar.get(Calendar.YEAR)
-                                        && current.get(Calendar.MONTH)
-                                                == calendar.get(Calendar.MONTH)
-                                        && current.get(Calendar.DAY_OF_MONTH)
-                                                == calendar.get(Calendar.DAY_OF_MONTH)
-                                        && current.get(Calendar.HOUR_OF_DAY)
-                                                == calendar.get(Calendar.HOUR_OF_DAY)
-                                        && current.get(Calendar.MINUTE)
-                                                == calendar.get(Calendar.MINUTE);
+                                        current.getYear() == pickedDate[0]
+                                        && current.getMonthValue() == pickedDate[1] + 1
+                                        && current.getDayOfMonth() == pickedDate[2]
+                                        && current.getHour() == hourOfDay
+                                        && current.getMinute() == minute;
                                 if (!sameMinute) {
                                     selectedTimestamp = timestamp;
                                     updateTimeText();
                                 }
                             },
-                            calendar.get(Calendar.HOUR_OF_DAY),
-                            calendar.get(Calendar.MINUTE),
+                            initialSelection.getHour(),
+                            initialSelection.getMinute(),
                             true);
                     timeDialog.show();
                 },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH));
+                initialSelection.getYear(),
+                initialSelection.getMonthValue() - 1,
+                initialSelection.getDayOfMonth());
         Calendar minCalendar = Calendar.getInstance(timeZone);
         minCalendar.setTimeInMillis(0L);
         minCalendar.set(Calendar.HOUR_OF_DAY, 0);
@@ -502,7 +508,8 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm",
+                FormatUtils.appLocale(this));
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
     }
@@ -693,6 +700,9 @@ public class EntryActivity extends BaseActivity {
         if (selectedTimestamp != editing.timestamp) {
             return true;
         }
+        if (isRemovedIndicatorChanged()) {
+            return true;
+        }
         if (isBlockChanged(binding.sugarBlock, editing.sugar != null)
                 || isBlockChanged(binding.foodBlock, editing.foodCarbs != null)
                 || isBlockChanged(binding.insulinBlock,
@@ -716,6 +726,14 @@ public class EntryActivity extends BaseActivity {
         }
         return isVisible(binding.commentBlock)
                 && commentChanged(binding.commentInput, editing.comment);
+    }
+
+    private boolean isRemovedIndicatorChanged() {
+        return (sugarRemoved && editing.sugar != null)
+                || (foodRemoved && editing.foodCarbs != null)
+                || (insulinShortRemoved && editing.insulinShort != null)
+                || (insulinLongRemoved && editing.insulinLong != null)
+                || (commentRemoved && editing.hasComment());
     }
 
     private static boolean isVisible(View view) {
