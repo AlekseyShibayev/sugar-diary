@@ -351,7 +351,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showAddIndicatorSheet() {
-        AddIndicatorSheet.show(this, new AddIndicatorSheet.Listener() {
+        AddIndicatorSheet.show(this, R.string.add_to_entry, new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
                 addBlock(block);

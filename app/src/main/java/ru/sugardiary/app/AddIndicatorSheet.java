@@ -24,10 +24,11 @@ public final class AddIndicatorSheet {
     private AddIndicatorSheet() {
     }
 
-    public static void show(Activity activity, Listener listener) {
+    public static void show(Activity activity, int titleRes, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
         BottomSheetAddIndicatorBinding binding =
                 BottomSheetAddIndicatorBinding.inflate(activity.getLayoutInflater());
+        binding.sheetTitle.setText(titleRes);
         dialog.setContentView(binding.getRoot());
 
         bindRow(binding.optSugar, binding.optSugarSub, binding.optSugarCheck,
