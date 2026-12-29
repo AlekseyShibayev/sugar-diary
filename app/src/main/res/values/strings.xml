@@ -139,6 +139,7 @@
     <string name="record_insulin_short_desc">Short-acting insulin %1$s units</string>
     <string name="record_insulin_long_desc">Long-acting insulin %1$s units</string>
     <string name="unit_g">g</string>
+    <string name="comment_collapse">Collapse</string>
     <string name="delete_from_list">Delete</string>
 
     <string name="action_cancel">Cancel</string>

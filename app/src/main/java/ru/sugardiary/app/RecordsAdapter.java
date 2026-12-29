@@ -1,9 +1,12 @@
 package ru.sugardiary.app;
 
 import android.content.Context;
+import android.text.Layout;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -12,8 +15,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ItemRecordBinding;
@@ -25,6 +30,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     }
 
     private final List<EntryRecord> records = new ArrayList<>();
+    private final Set<Long> expandedCommentIds = new HashSet<>();
     private final OnRecordClickListener listener;
     private TimeZone timeZone;
     private boolean[] listFields = {
@@ -52,6 +58,11 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     public void submit(List<EntryRecord> newRecords) {
         records.clear();
         records.addAll(newRecords);
+        Set<Long> currentIds = new HashSet<>();
+        for (EntryRecord record : newRecords) {
+            currentIds.add(record.id);
+        }
+        expandedCommentIds.retainAll(currentIds);
         notifyDataSetChanged();
     }
 
@@ -69,16 +80,33 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     }
 
     @Override
+    public void onViewRecycled(@NonNull RecordHolder holder) {
+        holder.clearPendingCommentCheck();
+        super.onViewRecycled(holder);
+    }
+
+    @Override
     public int getItemCount() {
         return records.size();
     }
 
     class RecordHolder extends RecyclerView.ViewHolder {
         final ItemRecordBinding binding;
+        private long boundRecordId;
+        private String boundComment;
+        private ViewTreeObserver.OnPreDrawListener commentPreDrawListener;
 
         RecordHolder(ItemRecordBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+        }
+
+        void clearPendingCommentCheck() {
+            if (commentPreDrawListener != null) {
+                binding.recordComment.getViewTreeObserver()
+                        .removeOnPreDrawListener(commentPreDrawListener);
+                commentPreDrawListener = null;
+            }
         }
 
         void bind(EntryRecord record) {
@@ -133,11 +161,79 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             }
 
             binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
+            binding.commentDivider.setVisibility(
+                    hasComment && hasChips ? View.VISIBLE : View.GONE);
+            binding.commentCollapse.setVisibility(View.GONE);
+            clearPendingCommentCheck();
+            clearCommentListeners();
+            boundRecordId = record.id;
+            boundComment = comment;
             if (hasComment) {
                 binding.recordComment.setText(comment);
+                binding.recordComment.setMaxLines(2);
+                binding.recordComment.setEllipsize(TextUtils.TruncateAt.END);
+                commentPreDrawListener = new ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        Layout layout = binding.recordComment.getLayout();
+                        if (layout == null) {
+                            return true;
+                        }
+                        clearPendingCommentCheck();
+                        if (boundRecordId != record.id
+                                || !comment.equals(boundComment)) {
+                            return true;
+                        }
+                        int lineCount = layout.getLineCount();
+                        boolean longComment = lineCount > 2
+                                || (lineCount > 0
+                                && layout.getEllipsisCount(lineCount - 1) > 0);
+                        applyCommentState(record.id, comment, longComment);
+                        return true;
+                    }
+                };
+                binding.recordComment.getViewTreeObserver()
+                        .addOnPreDrawListener(commentPreDrawListener);
+            } else {
+                binding.recordComment.setText(null);
             }
 
             binding.recordCard.setOnClickListener(v -> listener.onRecordClick(record));
+        }
+
+        private void clearCommentListeners() {
+            binding.commentRow.setOnClickListener(null);
+            binding.commentRow.setClickable(false);
+            binding.commentCollapse.setOnClickListener(null);
+            binding.commentCollapse.setClickable(false);
+            binding.commentCollapse.setFocusable(false);
+        }
+
+        private void applyCommentState(long recordId, String comment, boolean longComment) {
+            boolean expanded = longComment && expandedCommentIds.contains(recordId);
+            binding.recordComment.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
+            binding.recordComment.setEllipsize(
+                    expanded ? null : TextUtils.TruncateAt.END);
+            binding.commentCollapse.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            binding.commentRow.setOnClickListener(null);
+            binding.commentRow.setClickable(false);
+            binding.commentCollapse.setOnClickListener(null);
+            binding.commentCollapse.setClickable(false);
+            binding.commentCollapse.setFocusable(false);
+            if (longComment && !expanded) {
+                binding.commentRow.setClickable(true);
+                binding.commentRow.setOnClickListener(v -> {
+                    expandedCommentIds.add(recordId);
+                    applyCommentState(recordId, comment, true);
+                });
+            } else if (expanded) {
+                binding.commentCollapse.setClickable(true);
+                binding.commentCollapse.setFocusable(true);
+                binding.commentCollapse.setOnClickListener(v -> {
+                    expandedCommentIds.remove(recordId);
+                    applyCommentState(recordId, comment, true);
+                });
+            }
         }
     }
 
@@ -156,7 +252,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             if (sameDay(yesterday, target)) {
                 dayLabel = context.getString(R.string.yesterday);
             } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("d MMMM", locale);
+                SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", locale);
                 dateFormat.setTimeZone(timeZone);
                 dayLabel = dateFormat.format(new Date(timestamp));
             }
