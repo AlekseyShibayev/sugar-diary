@@ -61,11 +61,29 @@ public class EntryActivity extends BaseActivity {
     private static final String STATE_FOOD_ERROR = "food_error";
     private static final String STATE_INSULIN_SHORT_ERROR = "insulin_short_error";
     private static final String STATE_INSULIN_LONG_ERROR = "insulin_long_error";
+    private static final String STATE_SUGAR_REMOVED = "sugar_removed";
+    private static final String STATE_FOOD_REMOVED = "food_removed";
+    private static final String STATE_INSULIN_SHORT_REMOVED = "insulin_short_removed";
+    private static final String STATE_INSULIN_LONG_REMOVED = "insulin_long_removed";
+    private static final String STATE_COMMENT_REMOVED = "comment_removed";
 
     private long selectedTimestamp;
     private Bundle restoredState;
     private ColorStateList defaultInputTextColor;
     private ColorStateList defaultSuffixTextColor;
+    private boolean sugarRemoved;
+    private boolean foodRemoved;
+    private boolean insulinShortRemoved;
+    private boolean insulinLongRemoved;
+    private boolean commentRemoved;
+
+    private enum Indicator {
+        SUGAR,
+        FOOD,
+        INSULIN_SHORT,
+        INSULIN_LONG,
+        COMMENT
+    }
 
     private interface FieldValidator {
         boolean isValid(String raw);
@@ -95,6 +113,11 @@ public class EntryActivity extends BaseActivity {
         restoredState = savedInstanceState;
         if (restoredState != null) {
             selectedTimestamp = restoredState.getLong(STATE_TIMESTAMP, selectedTimestamp);
+            sugarRemoved = restoredState.getBoolean(STATE_SUGAR_REMOVED, false);
+            foodRemoved = restoredState.getBoolean(STATE_FOOD_REMOVED, false);
+            insulinShortRemoved = restoredState.getBoolean(STATE_INSULIN_SHORT_REMOVED, false);
+            insulinLongRemoved = restoredState.getBoolean(STATE_INSULIN_LONG_REMOVED, false);
+            commentRemoved = restoredState.getBoolean(STATE_COMMENT_REMOVED, false);
         }
 
         setupListeners();
@@ -115,6 +138,11 @@ public class EntryActivity extends BaseActivity {
                 binding.insulinShortLayout.getError() != null);
         outState.putBoolean(STATE_INSULIN_LONG_ERROR,
                 binding.insulinLongLayout.getError() != null);
+        outState.putBoolean(STATE_SUGAR_REMOVED, sugarRemoved);
+        outState.putBoolean(STATE_FOOD_REMOVED, foodRemoved);
+        outState.putBoolean(STATE_INSULIN_SHORT_REMOVED, insulinShortRemoved);
+        outState.putBoolean(STATE_INSULIN_LONG_REMOVED, insulinLongRemoved);
+        outState.putBoolean(STATE_COMMENT_REMOVED, commentRemoved);
     }
 
     @Override
@@ -142,11 +170,32 @@ public class EntryActivity extends BaseActivity {
 
     private void setupListeners() {
         binding.closeButton.setOnClickListener(v -> finish());
-        binding.timeChip.setOnClickListener(v -> showDateTimePicker());
+        binding.timeInput.setOnClickListener(v -> showDateTimePicker());
+        binding.timeInputLayout.setOnClickListener(v -> showDateTimePicker());
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
         binding.addAllButton.setOnClickListener(v -> addAllBlocks());
+        binding.sugarRemoveButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.SUGAR, true));
+        binding.sugarRestoreButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.SUGAR, false));
+        binding.foodRemoveButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.FOOD, true));
+        binding.foodRestoreButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.FOOD, false));
+        binding.insulinShortRemoveButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.INSULIN_SHORT, true));
+        binding.insulinShortRestoreButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.INSULIN_SHORT, false));
+        binding.insulinLongRemoveButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.INSULIN_LONG, true));
+        binding.insulinLongRestoreButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.INSULIN_LONG, false));
+        binding.commentRemoveButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.COMMENT, true));
+        binding.commentRestoreButton.setOnClickListener(
+                v -> setIndicatorRemoved(Indicator.COMMENT, false));
 
         defaultInputTextColor = binding.sugarInput.getTextColors();
         defaultSuffixTextColor = binding.sugarInputLayout.getSuffixTextColor();
@@ -216,7 +265,7 @@ public class EntryActivity extends BaseActivity {
             if (restoredState == null) {
                 selectedTimestamp = editing.timestamp;
             }
-            binding.timeChip.setVisibility(View.VISIBLE);
+            binding.timeBlock.setVisibility(View.VISIBLE);
 
             if (restoredState == null) {
                 if (editing.sugar != null) {
@@ -269,6 +318,8 @@ public class EntryActivity extends BaseActivity {
         if (editing != null) {
             updateTimeText();
         }
+        updateRemoveButtonsVisibility();
+        applyRemovalState();
         updateCommentCounter();
         updateBlockControls();
         updateSaveState();
@@ -287,6 +338,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateBlockControls() {
+        if (editing != null) {
+            binding.actionsRow.setVisibility(View.GONE);
+            return;
+        }
         boolean allVisible = binding.sugarBlock.getVisibility() == View.VISIBLE
                 && binding.foodBlock.getVisibility() == View.VISIBLE
                 && binding.insulinBlock.getVisibility() == View.VISIBLE
@@ -294,25 +349,90 @@ public class EntryActivity extends BaseActivity {
         binding.actionsRow.setVisibility(allVisible ? View.GONE : View.VISIBLE);
     }
 
+    private void updateRemoveButtonsVisibility() {
+        int visibility = editing != null ? View.VISIBLE : View.GONE;
+        binding.sugarRemoveButton.setVisibility(visibility);
+        binding.foodRemoveButton.setVisibility(visibility);
+        binding.insulinShortRemoveButton.setVisibility(visibility);
+        binding.insulinLongRemoveButton.setVisibility(visibility);
+        binding.commentRemoveButton.setVisibility(visibility);
+    }
+
+    private void applyRemovalState() {
+        binding.sugarRow.setVisibility(sugarRemoved ? View.GONE : View.VISIBLE);
+        binding.sugarRemovedRow.setVisibility(sugarRemoved ? View.VISIBLE : View.GONE);
+        binding.foodRow.setVisibility(foodRemoved ? View.GONE : View.VISIBLE);
+        binding.foodRemovedRow.setVisibility(foodRemoved ? View.VISIBLE : View.GONE);
+        binding.insulinShortRow.setVisibility(
+                insulinShortRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinShortRemovedRow.setVisibility(
+                insulinShortRemoved ? View.VISIBLE : View.GONE);
+        binding.insulinLongRow.setVisibility(
+                insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinLongRemovedRow.setVisibility(
+                insulinLongRemoved ? View.VISIBLE : View.GONE);
+        binding.commentRow.setVisibility(commentRemoved ? View.GONE : View.VISIBLE);
+        binding.commentRemovedRow.setVisibility(commentRemoved ? View.VISIBLE : View.GONE);
+    }
+
+    private void setIndicatorRemoved(Indicator indicator, boolean removed) {
+        switch (indicator) {
+            case SUGAR:
+                sugarRemoved = removed;
+                if (removed) {
+                    clearFieldError(binding.sugarInputLayout, binding.sugarInput);
+                }
+                break;
+            case FOOD:
+                foodRemoved = removed;
+                if (removed) {
+                    clearFieldError(binding.carbsInputLayout, binding.carbsInput);
+                }
+                break;
+            case INSULIN_SHORT:
+                insulinShortRemoved = removed;
+                if (removed) {
+                    clearFieldError(binding.insulinShortLayout, binding.insulinShortInput);
+                }
+                break;
+            case INSULIN_LONG:
+                insulinLongRemoved = removed;
+                if (removed) {
+                    clearFieldError(binding.insulinLongLayout, binding.insulinLongInput);
+                }
+                break;
+            case COMMENT:
+                commentRemoved = removed;
+                break;
+            default:
+                break;
+        }
+        applyRemovalState();
+        updateSaveState();
+    }
+
     private void updateSaveState() {
         binding.saveButton.setEnabled(hasAnyValue());
     }
 
     private boolean hasAnyValue() {
-        if (binding.sugarBlock.getVisibility() == View.VISIBLE
+        if (!sugarRemoved && binding.sugarBlock.getVisibility() == View.VISIBLE
                 && !textOf(binding.sugarInput).trim().isEmpty()) {
             return true;
         }
-        if (binding.foodBlock.getVisibility() == View.VISIBLE
+        if (!foodRemoved && binding.foodBlock.getVisibility() == View.VISIBLE
                 && !textOf(binding.carbsInput).trim().isEmpty()) {
             return true;
         }
         if (binding.insulinBlock.getVisibility() == View.VISIBLE
-                && (!textOf(binding.insulinShortInput).trim().isEmpty()
-                || !textOf(binding.insulinLongInput).trim().isEmpty())) {
+                && ((!insulinShortRemoved
+                        && !textOf(binding.insulinShortInput).trim().isEmpty())
+                    || (!insulinLongRemoved
+                        && !textOf(binding.insulinLongInput).trim().isEmpty()))) {
             return true;
         }
-        return binding.commentBlock.getVisibility() == View.VISIBLE
+        return !commentRemoved
+                && binding.commentBlock.getVisibility() == View.VISIBLE
                 && DiaryRepository.normalizeComment(textOf(binding.commentInput)) != null;
     }
 
@@ -347,7 +467,7 @@ public class EntryActivity extends BaseActivity {
     private void updateTimeText() {
         SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
         format.setTimeZone(timeZone);
-        binding.timeText.setText(format.format(new Date(selectedTimestamp)));
+        binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
     }
 
     private void showAddIndicatorSheet() {
@@ -418,7 +538,7 @@ public class EntryActivity extends BaseActivity {
         boolean valid = true;
 
         Double sugar = null;
-        if (binding.sugarBlock.getVisibility() == View.VISIBLE) {
+        if (binding.sugarBlock.getVisibility() == View.VISIBLE && !sugarRemoved) {
             String raw = textOf(binding.sugarInput).trim();
             if (!raw.isEmpty()) {
                 if (!isSugarInputValid(raw)) {
@@ -432,7 +552,7 @@ public class EntryActivity extends BaseActivity {
         }
 
         Double foodCarbs = null;
-        if (binding.foodBlock.getVisibility() == View.VISIBLE) {
+        if (binding.foodBlock.getVisibility() == View.VISIBLE && !foodRemoved) {
             String raw = textOf(binding.carbsInput).trim();
             if (!raw.isEmpty()) {
                 if (!isWholeNumberValid(raw, 1, 1000)) {
@@ -448,30 +568,34 @@ public class EntryActivity extends BaseActivity {
         Double insulinShort = null;
         Double insulinLong = null;
         if (binding.insulinBlock.getVisibility() == View.VISIBLE) {
-            String shortRaw = textOf(binding.insulinShortInput).trim();
-            if (!shortRaw.isEmpty()) {
-                if (!isWholeNumberValid(shortRaw, 1, 100)) {
-                    setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
-                            R.string.insulin_error_range);
-                    valid = false;
-                } else {
-                    insulinShort = FormatUtils.parseNumber(shortRaw);
+            if (!insulinShortRemoved) {
+                String shortRaw = textOf(binding.insulinShortInput).trim();
+                if (!shortRaw.isEmpty()) {
+                    if (!isWholeNumberValid(shortRaw, 1, 100)) {
+                        setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
+                                R.string.insulin_error_range);
+                        valid = false;
+                    } else {
+                        insulinShort = FormatUtils.parseNumber(shortRaw);
+                    }
                 }
             }
-            String longRaw = textOf(binding.insulinLongInput).trim();
-            if (!longRaw.isEmpty()) {
-                if (!isWholeNumberValid(longRaw, 1, 100)) {
-                    setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
-                            R.string.insulin_error_range);
-                    valid = false;
-                } else {
-                    insulinLong = FormatUtils.parseNumber(longRaw);
+            if (!insulinLongRemoved) {
+                String longRaw = textOf(binding.insulinLongInput).trim();
+                if (!longRaw.isEmpty()) {
+                    if (!isWholeNumberValid(longRaw, 1, 100)) {
+                        setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
+                                R.string.insulin_error_range);
+                        valid = false;
+                    } else {
+                        insulinLong = FormatUtils.parseNumber(longRaw);
+                    }
                 }
             }
         }
 
         String comment = null;
-        if (binding.commentBlock.getVisibility() == View.VISIBLE) {
+        if (binding.commentBlock.getVisibility() == View.VISIBLE && !commentRemoved) {
             comment = DiaryRepository.normalizeComment(textOf(binding.commentInput));
             if (comment != null
                     && DiaryRepository.commentLength(comment) > DiaryRepository.MAX_COMMENT_LENGTH) {

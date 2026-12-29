@@ -84,7 +84,7 @@
 
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
-    <string name="edit_entry_title">Entry</string>
+    <string name="edit_entry_title">Edit entry</string>
     <string name="add_indicator">Add indicator</string>
     <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>
@@ -97,6 +97,10 @@
     <string name="indicator_comment">Comment</string>
     <string name="comment_hint">Add a comment...</string>
     <string name="comment_counter" translatable="false">%1$d/%2$d</string>
+    <string name="time_label">Time</string>
+    <string name="remove_indicator">Remove indicator</string>
+    <string name="indicator_removed">Deleted</string>
+    <string name="restore_indicator">Restore</string>
     <string name="time_change">Change</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>
