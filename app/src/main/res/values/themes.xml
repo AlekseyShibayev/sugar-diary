@@ -33,10 +33,10 @@
     </style>
 
     <style name="ThemeOverlay.SugarDiary.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="materialAlertDialogStyle">@style/MaterialAlertDialog.SugarDiary</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.SugarDiary</item>
         <item name="materialAlertDialogTitlePanelStyle">@style/MaterialAlertDialog.SugarDiary.Title.Panel</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.SugarDiary.Title.Text</item>
-        <item name="materialAlertDialogMessageStyle">@style/MaterialAlertDialog.SugarDiary.Message</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MaterialAlertDialog.SugarDiary.Message</item>
     </style>
 
     <style name="MaterialAlertDialog.SugarDiary" parent="MaterialAlertDialog.Material3">
@@ -68,7 +68,7 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="MaterialAlertDialog.SugarDiary.Message" parent="MaterialAlertDialog.Material3.Message">
+    <style name="MaterialAlertDialog.SugarDiary.Message" parent="MaterialAlertDialog.Material3.Body.Text">
         <item name="android:paddingStart">@dimen/space_screen</item>
         <item name="android:paddingEnd">@dimen/space_screen</item>
         <item name="android:paddingBottom">@dimen/space_screen</item>
