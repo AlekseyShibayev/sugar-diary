@@ -339,8 +339,23 @@ public class EntryActivity extends BaseActivity {
                                 calendar.set(Calendar.MINUTE, minute);
                                 calendar.set(Calendar.SECOND, 0);
                                 calendar.set(Calendar.MILLISECOND, 0);
-                                selectedTimestamp = calendar.getTimeInMillis();
-                                updateTimeText();
+                                long candidate = calendar.getTimeInMillis();
+                                Calendar current = Calendar.getInstance(timeZone);
+                                current.setTimeInMillis(selectedTimestamp);
+                                boolean sameMinute =
+                                        current.get(Calendar.YEAR) == calendar.get(Calendar.YEAR)
+                                        && current.get(Calendar.MONTH)
+                                                == calendar.get(Calendar.MONTH)
+                                        && current.get(Calendar.DAY_OF_MONTH)
+                                                == calendar.get(Calendar.DAY_OF_MONTH)
+                                        && current.get(Calendar.HOUR_OF_DAY)
+                                                == calendar.get(Calendar.HOUR_OF_DAY)
+                                        && current.get(Calendar.MINUTE)
+                                                == calendar.get(Calendar.MINUTE);
+                                if (!sameMinute) {
+                                    selectedTimestamp = candidate;
+                                    updateTimeText();
+                                }
                             },
                             calendar.get(Calendar.HOUR_OF_DAY),
                             calendar.get(Calendar.MINUTE),
@@ -496,7 +511,7 @@ public class EntryActivity extends BaseActivity {
             return;
         }
 
-        EntryRecord record = editing != null ? editing : new EntryRecord();
+        EntryRecord record = editing != null ? editing.copy() : new EntryRecord();
         record.timestamp = editId < 0 ? System.currentTimeMillis() : selectedTimestamp;
         record.sugar = sugar;
         record.foodCarbs = foodCarbs;
@@ -522,8 +537,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void attemptClose() {
-        if (editId < 0 || editing == null || !hasUnsavedChanges()
-                || repository.isSkipDiscardConfirmation()) {
+        if (!hasUnsavedChanges() || repository.isSkipDiscardConfirmation()) {
             finish();
             return;
         }
@@ -532,7 +546,7 @@ public class EntryActivity extends BaseActivity {
 
     private boolean hasUnsavedChanges() {
         if (editing == null) {
-            return false;
+            return editId < 0 && hasAnyValue();
         }
         if (selectedTimestamp != editing.timestamp) {
             return true;
