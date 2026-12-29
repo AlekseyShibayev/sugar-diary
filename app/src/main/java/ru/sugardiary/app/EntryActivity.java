@@ -430,23 +430,38 @@ public class EntryActivity extends BaseActivity {
         record.comment = comment;
 
         if (editId >= 0) {
-            repository.updateEntry(record);
+            EntryRecord saved = repository.updateEntry(record) > 0
+                    ? repository.getEntry(editId) : null;
+            if (saved != null) {
+                setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED,
+                        UndoState.fingerprint(saved)));
+                finish();
+            } else {
+                Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
+            }
         } else {
             repository.insertEntry(record);
+            Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
+            finish();
         }
-        Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
-        finish();
     }
 
     private void confirmDelete() {
+        if (editId < 0 || editing == null) {
+            return;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_confirm_title)
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    repository.deleteEntry(editId);
-                    Toast.makeText(this, R.string.record_deleted, Toast.LENGTH_SHORT).show();
-                    finish();
+                    if (repository.deleteEntry(editId) > 0) {
+                        setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
+                        finish();
+                    } else {
+                        Toast.makeText(this, R.string.record_delete_failed, Toast.LENGTH_SHORT)
+                                .show();
+                    }
                 })
                 .show();
     }

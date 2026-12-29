@@ -3,9 +3,15 @@ package ru.sugardiary.app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -25,6 +31,10 @@ public class RecordsActivity extends BaseActivity {
     private DiaryRepository repository;
     private RecordsAdapter adapter;
     private TimeZone timeZone;
+    private ActivityResultLauncher<Intent> entryLauncher;
+    private UndoViewModel undoViewModel;
+    private Snackbar undoSnackbar;
+    private Runnable undoTimeout;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -36,15 +46,17 @@ public class RecordsActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
 
+        undoViewModel = new ViewModelProvider(this).get(UndoViewModel.class);
+        entryLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> handleEntryResult(
+                        result.getResultCode() == RESULT_OK ? result.getData() : null));
+
         binding.backButton.setOnClickListener(v -> finish());
         binding.addButton.setOnClickListener(v -> showAddChooser());
         binding.emptyAddButton.setOnClickListener(v -> showAddChooser());
 
-        adapter = new RecordsAdapter(timeZone, record -> {
-            Intent intent = new Intent(this, EntryActivity.class);
-            intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, record.id);
-            startActivity(intent);
-        });
+        adapter = new RecordsAdapter(timeZone, this::openEditor);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
     }
@@ -53,6 +65,17 @@ public class RecordsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         loadEntries();
+        binding.getRoot().post(this::showUndoIfNeeded);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (isChangingConfigurations()) {
+            dismissSnackbarSilently();
+        } else {
+            clearActiveUndo();
+        }
     }
 
     private void loadEntries() {
@@ -123,13 +146,136 @@ public class RecordsActivity extends BaseActivity {
                 && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
     }
 
+    private void openEditor(EntryRecord record) {
+        undoViewModel.rememberOriginal(record);
+        Intent intent = new Intent(this, EntryActivity.class);
+        intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, record.id);
+        openEntry(intent);
+    }
+
+    private void openEntry(Intent intent) {
+        clearActiveUndo();
+        entryLauncher.launch(intent);
+    }
+
+    private void handleEntryResult(Intent data) {
+        String action = UndoState.actionFromIntent(data);
+        long postFingerprint = UndoState.postFingerprintFromIntent(data);
+        clearActiveUndo();
+        undoViewModel.completeAction(action, postFingerprint);
+        loadEntries();
+        binding.getRoot().post(this::showUndoIfNeeded);
+    }
+
+    private void showUndoIfNeeded() {
+        if (isFinishing() || isDestroyed() || undoSnackbar != null) {
+            return;
+        }
+        UndoState state = undoViewModel.getActiveUndo();
+        if (state == null) {
+            return;
+        }
+        long remaining = undoViewModel.getRemainingMillis();
+        if (remaining <= 0) {
+            undoViewModel.clearActive();
+            return;
+        }
+        int messageRes = UndoState.ACTION_DELETED.equals(state.action)
+                ? R.string.record_deleted
+                : R.string.record_updated;
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG)
+                .setDuration((int) Math.max(1, remaining))
+                .setAction(R.string.action_undo, v -> undoPendingChange());
+        snackbar.addCallback(new Snackbar.Callback() {
+            @Override
+            public void onDismissed(Snackbar transientBottomBar, int event) {
+                if (undoSnackbar == transientBottomBar) {
+                    undoSnackbar = null;
+                    cancelUndoTimer();
+                    undoViewModel.clearActive();
+                }
+            }
+        });
+        undoSnackbar = snackbar;
+        snackbar.show();
+        cancelUndoTimer();
+        undoTimeout = () -> {
+            undoTimeout = null;
+            clearActiveUndo();
+        };
+        binding.getRoot().postDelayed(undoTimeout, remaining);
+    }
+
+    private void undoPendingChange() {
+        if (undoViewModel.getActiveUndo() == null) {
+            return;
+        }
+        if (undoViewModel.getRemainingMillis() <= 0) {
+            clearActiveUndo();
+            return;
+        }
+        UndoState state = undoViewModel.takeActive();
+        if (state == null) {
+            return;
+        }
+        dismissSnackbarSilently();
+        boolean restored = false;
+        if (canApplyUndo(state)) {
+            try {
+                repository.restoreEntry(state.entry);
+                restored = true;
+            } catch (RuntimeException ignored) {
+                // Report the failure to the user below.
+            }
+        }
+        if (!restored) {
+            Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
+        }
+        loadEntries();
+    }
+
+    private boolean canApplyUndo(UndoState state) {
+        EntryRecord current = repository.getEntry(state.entry.id);
+        if (UndoState.ACTION_DELETED.equals(state.action)) {
+            return current == null;
+        }
+        if (UndoState.ACTION_EDITED.equals(state.action)) {
+            return current != null
+                    && state.postFingerprint != UndoState.NO_FINGERPRINT
+                    && state.postFingerprint == UndoState.fingerprint(current);
+        }
+        return false;
+    }
+
+    private void clearActiveUndo() {
+        undoViewModel.clearActive();
+        dismissSnackbarSilently();
+    }
+
+    private void dismissSnackbarSilently() {
+        cancelUndoTimer();
+        if (undoSnackbar != null) {
+            Snackbar current = undoSnackbar;
+            undoSnackbar = null;
+            current.dismiss();
+        }
+    }
+
+    private void cancelUndoTimer() {
+        if (undoTimeout != null) {
+            binding.getRoot().removeCallbacks(undoTimeout);
+            undoTimeout = null;
+        }
+    }
+
     private void showAddChooser() {
         AddIndicatorSheet.show(this, new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
+                undoViewModel.rememberOriginal(null);
                 Intent intent = new Intent(RecordsActivity.this, EntryActivity.class);
                 intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
-                startActivity(intent);
+                openEntry(intent);
             }
 
             @Override
@@ -141,6 +287,10 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        dismissSnackbarSilently();
+        if (!isChangingConfigurations()) {
+            undoViewModel.clearAll();
+        }
         repository.close();
         super.onDestroy();
     }
