@@ -127,11 +127,16 @@ public class RecordsActivity extends BaseActivity {
         }
         List<EntryRecord> entries = repository.getAllEntries();
         if (entries.isEmpty()) {
+            hideFieldsPopover();
+            binding.fieldsButton.setVisibility(View.GONE);
+            binding.addButton.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.GONE);
             binding.emptyState.setVisibility(View.VISIBLE);
             adapter.submit(new ArrayList<>());
             return;
         }
+        binding.fieldsButton.setVisibility(View.VISIBLE);
+        binding.addButton.setVisibility(View.VISIBLE);
         binding.recordsList.setVisibility(View.VISIBLE);
         binding.emptyState.setVisibility(View.GONE);
         adapter.submit(entries);
@@ -332,7 +337,8 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showFieldsPopover() {
-        if (isFieldsPopoverVisible()) {
+        if (isFieldsPopoverVisible()
+                || binding.fieldsButton.getVisibility() != View.VISIBLE) {
             return;
         }
         syncSwitchesFromState();
