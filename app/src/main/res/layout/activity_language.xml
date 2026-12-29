@@ -7,21 +7,6 @@
     android:orientation="vertical"
     android:padding="@dimen/space_screen">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/language_title"
-        android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
-        android:textColor="?attr/colorOnSurface" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/language_lead"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp" />
-
     <Space
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -124,17 +109,4 @@
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/language_note"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp" />
 </LinearLayout>

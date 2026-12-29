@@ -146,6 +146,4 @@
     <string name="field_insulin_long_suffix">ед.</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Выберите язык</string>
-    <string name="language_lead">Интерфейс приложения и подсказки будут на выбранном языке.</string>
-    <string name="language_note">Язык можно изменить позже в настройках</string>
 </resources>
