@@ -4,6 +4,9 @@
     <dimen name="space_stack">12dp</dimen>
     <dimen name="space_inner">8dp</dimen>
     <dimen name="corner_card">16dp</dimen>
+    <dimen name="corner_popover">20dp</dimen>
+    <dimen name="popover_arrow_width">18dp</dimen>
+    <dimen name="popover_arrow_height">10dp</dimen>
     <dimen name="corner_interactive">12dp</dimen>
     <dimen name="corner_sheet">24dp</dimen>
     <dimen name="corner_empty_tile">20dp</dimen>

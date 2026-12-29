@@ -27,6 +27,9 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     private final List<EntryRecord> records = new ArrayList<>();
     private final OnRecordClickListener listener;
     private TimeZone timeZone;
+    private boolean[] listFields = {
+            true, true, true, true, true
+    };
 
     public RecordsAdapter(TimeZone timeZone, OnRecordClickListener listener) {
         this.timeZone = timeZone;
@@ -35,6 +38,14 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
     public void setTimeZone(TimeZone timeZone) {
         this.timeZone = timeZone;
+        notifyDataSetChanged();
+    }
+
+    public void setListFields(boolean[] fields) {
+        if (fields == null || fields.length != DiaryRepository.LIST_FIELD_COUNT) {
+            return;
+        }
+        listFields = fields.clone();
         notifyDataSetChanged();
     }
 
@@ -74,12 +85,16 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             Context context = binding.getRoot().getContext();
             binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
-            boolean hasSugar = record.hasSugar();
-            boolean hasFood = record.hasFood();
-            boolean hasShortInsulin = record.insulinShort != null;
-            boolean hasLongInsulin = record.insulinLong != null;
+            boolean hasSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR]
+                    && record.hasSugar();
+            boolean hasFood = listFields[DiaryRepository.LIST_FIELD_FOOD]
+                    && record.hasFood();
+            boolean hasShortInsulin = listFields[DiaryRepository.LIST_FIELD_INSULIN_SHORT]
+                    && record.insulinShort != null;
+            boolean hasLongInsulin = listFields[DiaryRepository.LIST_FIELD_INSULIN_LONG]
+                    && record.insulinLong != null;
             String comment = DiaryRepository.normalizeComment(record.comment);
-            boolean hasComment = comment != null;
+            boolean hasComment = listFields[DiaryRepository.LIST_FIELD_COMMENT] && comment != null;
 
             boolean hasChips = hasSugar || hasFood || hasShortInsulin || hasLongInsulin;
             binding.chipsRow.setVisibility(hasChips ? View.VISIBLE : View.GONE);

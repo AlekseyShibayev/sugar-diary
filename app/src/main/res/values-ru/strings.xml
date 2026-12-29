@@ -44,6 +44,8 @@
     <string name="indicator_sugar">Сахар</string>
     <string name="indicator_food">Еда</string>
     <string name="indicator_insulin">Инсулин</string>
+    <string name="indicator_insulin_short">Короткий инсулин</string>
+    <string name="indicator_insulin_long">Длинный инсулин</string>
     <string name="indicator_comment">Комментарий</string>
     <string name="comment_hint">Добавьте комментарий...</string>
     <string name="time_change">Изменить</string>
@@ -77,6 +79,8 @@
     <string name="records_empty_title">Пока нет записей</string>
     <string name="records_empty_sub">Нажмите «+» на главном экране или выберите тип ниже</string>
     <string name="records_add">Добавить запись</string>
+    <string name="records_fields_title">Поля в списке</string>
+    <string name="records_fields_min_one">Хотя бы одно поле должно оставаться включённым</string>
     <string name="records_choose">Что добавить?</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>

@@ -17,9 +17,17 @@ public class DiaryRepository {
     public static final String DEFAULT_TIME_ZONE_ID = "Europe/Moscow";
     public static final int MAX_COMMENT_LENGTH = 500;
 
+    public static final int LIST_FIELD_SUGAR = 0;
+    public static final int LIST_FIELD_FOOD = 1;
+    public static final int LIST_FIELD_INSULIN_SHORT = 2;
+    public static final int LIST_FIELD_INSULIN_LONG = 3;
+    public static final int LIST_FIELD_COMMENT = 4;
+    public static final int LIST_FIELD_COUNT = 5;
+
     private static final String TABLE_ENTRIES = "entries";
     private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
+    private static final String KEY_RECORDS_LIST_FIELDS = "records_list_fields";
 
     private static final String[] ENTRY_COLUMNS = {
             "id",
@@ -94,23 +102,81 @@ public class DiaryRepository {
     }
 
     public String getTimeZoneId() {
-        try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
-                new String[]{KEY_TIME_ZONE_ID}, null, null, null)) {
-            if (cursor.moveToFirst()) {
-                String value = cursor.getString(0);
-                if (value != null && !value.isEmpty()) {
-                    return value;
-                }
-            }
+        String value = getSetting(KEY_TIME_ZONE_ID);
+        if (value != null && !value.isEmpty()) {
+            return value;
         }
         return DEFAULT_TIME_ZONE_ID;
     }
 
     public void setTimeZoneId(String timeZoneId) {
         TimeZone.getTimeZone(timeZoneId);
+        putSetting(KEY_TIME_ZONE_ID, timeZoneId);
+    }
+
+    public boolean[] getRecordsListFields() {
+        boolean[] fields = new boolean[LIST_FIELD_COUNT];
+        for (int i = 0; i < fields.length; i++) {
+            fields[i] = true;
+        }
+        String value = getSetting(KEY_RECORDS_LIST_FIELDS);
+        if (value != null && value.length() == LIST_FIELD_COUNT) {
+            boolean valid = true;
+            for (int i = 0; i < value.length(); i++) {
+                char c = value.charAt(i);
+                if (c != '0' && c != '1') {
+                    valid = false;
+                    break;
+                }
+            }
+            if (valid) {
+                boolean anyEnabled = false;
+                for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+                    fields[i] = value.charAt(i) == '1';
+                    anyEnabled |= fields[i];
+                }
+                if (!anyEnabled) {
+                    for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+                        fields[i] = true;
+                    }
+                }
+            }
+        }
+        return fields;
+    }
+
+    public void setRecordsListFields(boolean[] fields) {
+        if (fields == null || fields.length != LIST_FIELD_COUNT) {
+            throw new IllegalArgumentException("Invalid records list fields");
+        }
+        boolean anyEnabled = false;
+        for (boolean field : fields) {
+            anyEnabled |= field;
+        }
+        if (!anyEnabled) {
+            throw new IllegalArgumentException("At least one records list field must be enabled");
+        }
+        StringBuilder value = new StringBuilder(LIST_FIELD_COUNT);
+        for (boolean field : fields) {
+            value.append(field ? '1' : '0');
+        }
+        putSetting(KEY_RECORDS_LIST_FIELDS, value.toString());
+    }
+
+    private String getSetting(String key) {
+        try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
+                new String[]{key}, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                return cursor.getString(0);
+            }
+        }
+        return null;
+    }
+
+    private void putSetting(String key, String value) {
         ContentValues values = new ContentValues();
-        values.put("key", KEY_TIME_ZONE_ID);
-        values.put("value", timeZoneId);
+        values.put("key", key);
+        values.put("value", value);
         db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
     }
 

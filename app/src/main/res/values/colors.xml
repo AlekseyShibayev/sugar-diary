@@ -14,6 +14,8 @@
     <color name="color_on_surface">#191C1C</color>
     <color name="color_surface_container">#EDF1F0</color>
     <color name="color_surface_container_high">#E7ECEB</color>
+    <color name="color_surface_container_lowest">#FFFFFF</color>
+    <color name="popover_scrim">#5210221F</color>
     <color name="color_surface_variant">#DCE5E3</color>
     <color name="color_on_surface_variant">#3F4948</color>
     <color name="color_outline">#6F7978</color>

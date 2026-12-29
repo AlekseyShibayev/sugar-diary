@@ -18,6 +18,8 @@
         <item name="colorOnSurface">@color/color_on_surface</item>
         <item name="colorSurfaceContainer">@color/color_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/color_surface_container_high</item>
+        <item name="colorSurfaceContainerLowest">@color/color_surface_container_lowest</item>
+        <item name="colorScrim">@color/popover_scrim</item>
         <item name="colorSurfaceVariant">@color/color_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/color_on_surface_variant</item>
         <item name="colorOutline">@color/color_outline</item>
