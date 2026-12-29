@@ -78,6 +78,9 @@
     <string name="tz_city_chicago">Chicago</string>
     <string name="tz_city_riyadh">Riyadh</string>
     <string name="about_section">About</string>
+    <string name="entry_editing_section">Entry editing</string>
+    <string name="confirm_close_title">Confirm before closing</string>
+    <string name="confirm_close_subtitle">If the entry has unsaved changes</string>
     <string name="version_label">Version 0.1.0</string>
     <string name="data_local_only">Data is stored only on this device</string>
     <string name="language_changed">Language changed: %1$s</string>
@@ -117,6 +120,10 @@
     <string name="delete_confirm_title">Delete record?</string>
     <string name="delete_confirm_message">The record will be deleted. You can restore it with the “Undo” button.</string>
     <string name="action_delete">Delete</string>
+    <string name="discard_confirm_title">Close without saving?</string>
+    <string name="discard_confirm_message">Changes will not be saved.</string>
+    <string name="discard_confirm_dont_ask_again">Don\'t ask again</string>
+    <string name="action_discard">Don\'t save</string>
     <string name="action_undo">Undo</string>
     <string name="record_saved">Record saved</string>
     <string name="record_updated">Record updated</string>

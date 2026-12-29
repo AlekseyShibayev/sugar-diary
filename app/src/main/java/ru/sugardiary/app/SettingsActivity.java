@@ -36,6 +36,7 @@ public class SettingsActivity extends BaseActivity {
     private Dialog languageDialog;
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
+    private boolean updatingDiscardSwitch;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,6 +54,13 @@ public class SettingsActivity extends BaseActivity {
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
         updateLanguageValue();
         updateTimeZoneValue();
+        updateDiscardConfirmValue();
+        binding.discardConfirmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingDiscardSwitch) {
+                return;
+            }
+            repository.setSkipDiscardConfirmation(!isChecked);
+        });
 
         if (savedInstanceState != null) {
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
@@ -82,6 +90,15 @@ public class SettingsActivity extends BaseActivity {
                     getString(R.string.time_zone_value_sub, offset, city));
         } else {
             binding.timeZoneSubtitle.setText(offset);
+        }
+    }
+
+    private void updateDiscardConfirmValue() {
+        boolean shouldConfirm = !repository.isSkipDiscardConfirmation();
+        if (binding.discardConfirmSwitch.isChecked() != shouldConfirm) {
+            updatingDiscardSwitch = true;
+            binding.discardConfirmSwitch.setChecked(shouldConfirm);
+            updatingDiscardSwitch = false;
         }
     }
 
@@ -219,6 +236,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         updateTimeZoneValue();
+        updateDiscardConfirmValue();
     }
 
     @Override

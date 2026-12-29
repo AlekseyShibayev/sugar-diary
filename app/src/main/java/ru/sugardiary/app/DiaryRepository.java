@@ -28,6 +28,7 @@ public class DiaryRepository {
     private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
     private static final String KEY_RECORDS_LIST_FIELDS = "records_list_fields";
+    private static final String KEY_SKIP_DISCARD_CONFIRMATION = "skip_discard_confirmation";
 
     private static final String[] ENTRY_COLUMNS = {
             "id",
@@ -145,6 +146,18 @@ public class DiaryRepository {
         return fields;
     }
 
+    public boolean isSkipDiscardConfirmation() {
+        return "1".equals(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
+    }
+
+    public void setSkipDiscardConfirmation(boolean skip) {
+        if (skip) {
+            putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
+        } else {
+            removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
+        }
+    }
+
     public void setRecordsListFields(boolean[] fields) {
         if (fields == null || fields.length != LIST_FIELD_COUNT) {
             throw new IllegalArgumentException("Invalid records list fields");
@@ -178,6 +191,10 @@ public class DiaryRepository {
         values.put("key", key);
         values.put("value", value);
         db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    private void removeSetting(String key) {
+        db.delete(TABLE_SETTINGS, "key = ?", new String[]{key});
     }
 
     private EntryRecord readEntry(Cursor cursor) {
