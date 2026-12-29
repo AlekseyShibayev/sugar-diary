@@ -153,6 +153,9 @@
     <string name="unit_g">г</string>
     <string name="comment_collapse">Свернуть</string>
     <string name="comment_expand">Развернуть комментарий: %1$s</string>
+    <string name="comment_state_collapsed">Свёрнут</string>
+    <string name="comment_state_expanded">Развёрнут</string>
+    <string name="comment_state_desc">%1$s, %2$s</string>
     <string name="delete_from_list">Удалить</string>
 
     <string name="action_cancel">Отмена</string>
