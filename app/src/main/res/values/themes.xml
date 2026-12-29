@@ -28,6 +28,51 @@
         <item name="colorOnError">@color/color_on_error</item>
         <item name="colorErrorContainer">@color/color_error_container</item>
         <item name="colorOnErrorContainer">@color/color_on_error_container</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SugarDiary.MaterialAlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.SugarDiary.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogStyle">@style/MaterialAlertDialog.SugarDiary</item>
+        <item name="materialAlertDialogTitlePanelStyle">@style/MaterialAlertDialog.SugarDiary.Title.Panel</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.SugarDiary.Title.Text</item>
+        <item name="materialAlertDialogMessageStyle">@style/MaterialAlertDialog.SugarDiary.Message</item>
+    </style>
+
+    <style name="MaterialAlertDialog.SugarDiary" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.SugarDiary.MaterialAlertDialog</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.SugarDiary.MaterialAlertDialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_card</item>
+    </style>
+
+    <style name="MaterialAlertDialog.SugarDiary.Title.Panel" parent="MaterialAlertDialog.Material3.Title.Panel">
+        <item name="android:paddingStart">@dimen/space_screen</item>
+        <item name="android:paddingEnd">@dimen/space_screen</item>
+        <item name="android:paddingTop">@dimen/space_screen</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.SugarDiary.Title.Text" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.SugarDiary.DialogTitle</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.SugarDiary.DialogTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="MaterialAlertDialog.SugarDiary.Message" parent="MaterialAlertDialog.Material3.Message">
+        <item name="android:paddingStart">@dimen/space_screen</item>
+        <item name="android:paddingEnd">@dimen/space_screen</item>
+        <item name="android:paddingBottom">@dimen/space_screen</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
     <style name="TextAppearance.SugarDiary.ScreenTitle" parent="TextAppearance.Material3.TitleLarge">

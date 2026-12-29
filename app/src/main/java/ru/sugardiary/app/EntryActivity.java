@@ -771,11 +771,11 @@ public class EntryActivity extends BaseActivity {
         if (editId < 0 || editing == null) {
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_confirm_title)
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                .setPositiveButton(R.string.action_delete, (d, which) -> {
                     if (repository.deleteEntry(editId) > 0) {
                         setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
                         finish();
@@ -784,7 +784,10 @@ public class EntryActivity extends BaseActivity {
                                 .show();
                     }
                 })
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(getColor(R.color.color_error)));
+        dialog.show();
     }
 
     private static final Pattern SUGAR_INPUT_PATTERN =
