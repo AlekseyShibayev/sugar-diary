@@ -158,6 +158,4 @@
     <string name="field_insulin_long_suffix">units</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Choose language</string>
-    <string name="language_lead">The app interface and hints will be in the selected language.</string>
-    <string name="language_note">You can change the language later in settings</string>
 </resources>
