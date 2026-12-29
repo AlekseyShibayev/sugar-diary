@@ -169,8 +169,8 @@
     <string name="main_title">Diary</string>
     <string name="field_sugar_suffix">mmol/L</string>
     <string name="field_food_suffix">carbs, g</string>
-    <string name="field_insulin_short_suffix">units</string>
-    <string name="field_insulin_long_suffix">units</string>
+    <string name="field_insulin_short_suffix">short, units</string>
+    <string name="field_insulin_long_suffix">long, units</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Choose language</string>
 </resources>

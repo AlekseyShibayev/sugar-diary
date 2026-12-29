@@ -118,6 +118,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
         void bind(EntryRecord record) {
             Context context = binding.getRoot().getContext();
+            Locale locale = appLocale(context);
             binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
             boolean hasSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR]
@@ -140,28 +141,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                String value = FormatUtils.formatNumber(record.sugar);
+                String value = FormatUtils.formatNumber(record.sugar, locale);
                 binding.recordSugar.setText(value);
                 binding.recordSugar.setContentDescription(
                         context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
-                String value = FormatUtils.formatNumber(record.foodCarbs);
+                String value = FormatUtils.formatNumber(record.foodCarbs, locale);
                 binding.recordFood.setText(value);
                 binding.recordFood.setContentDescription(
                         context.getString(R.string.record_food_desc, value));
             }
 
             if (hasShortInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinShort);
+                String value = FormatUtils.formatNumber(record.insulinShort, locale);
                 binding.recordInsulinShort.setText(value);
                 binding.recordInsulinShort.setContentDescription(
                         context.getString(R.string.record_insulin_short_desc, value));
             }
 
             if (hasLongInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinLong);
+                String value = FormatUtils.formatNumber(record.insulinLong, locale);
                 binding.recordInsulinLong.setText(value);
                 binding.recordInsulinLong.setContentDescription(
                         context.getString(R.string.record_insulin_long_desc, value));

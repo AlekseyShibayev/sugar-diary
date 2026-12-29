@@ -8,15 +8,15 @@ public final class FormatUtils {
     private FormatUtils() {
     }
 
-    public static String formatNumber(double value) {
+    public static String formatNumber(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.#",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(locale));
         return format.format(value);
     }
 
-    public static String formatNumber1(double value) {
+    public static String formatNumber1(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.0",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(locale));
         return format.format(value);
     }
 

@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.LocaleList;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.SpannableString;
@@ -32,6 +33,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -269,6 +272,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void populate() {
+        Locale locale = appLocale();
         if (editing != null) {
             binding.titleText.setText(R.string.edit_entry_title);
             binding.deleteButton.setVisibility(View.VISIBLE);
@@ -280,21 +284,22 @@ public class EntryActivity extends BaseActivity {
             if (restoredState == null) {
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
+                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar, locale));
                 }
                 if (editing.foodCarbs != null) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
+                    binding.carbsInput.setText(
+                            FormatUtils.formatNumber(editing.foodCarbs, locale));
                 }
                 if (editing.insulinShort != null || editing.insulinLong != null) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     if (editing.insulinShort != null) {
                         binding.insulinShortInput.setText(
-                                FormatUtils.formatNumber(editing.insulinShort));
+                                FormatUtils.formatNumber(editing.insulinShort, locale));
                     }
                     if (editing.insulinLong != null) {
                         binding.insulinLongInput.setText(
-                                FormatUtils.formatNumber(editing.insulinLong));
+                                FormatUtils.formatNumber(editing.insulinLong, locale));
                     }
                 }
                 if (editing.hasComment()) {
@@ -460,7 +465,14 @@ public class EntryActivity extends BaseActivity {
                                 calendar.set(Calendar.MINUTE, minute);
                                 calendar.set(Calendar.SECOND, 0);
                                 calendar.set(Calendar.MILLISECOND, 0);
-                                long timestamp = calendar.getTimeInMillis();
+                                LocalDateTime localDateTime = LocalDateTime.of(
+                                        calendar.get(Calendar.YEAR),
+                                        calendar.get(Calendar.MONTH) + 1,
+                                        calendar.get(Calendar.DAY_OF_MONTH),
+                                        hourOfDay, minute, 0, 0);
+                                long timestamp = ZonedDateTime.of(
+                                                localDateTime, timeZone.toZoneId())
+                                        .toInstant().toEpochMilli();
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
                                             Toast.LENGTH_SHORT).show();
@@ -502,9 +514,20 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", appLocale());
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
+    }
+
+    private Locale appLocale() {
+        LocaleList locales = getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale locale = locales.get(0);
+            if (locale != null) {
+                return locale;
+            }
+        }
+        return Locale.getDefault();
     }
 
     private void showAddIndicatorSheet() {
@@ -693,6 +716,13 @@ public class EntryActivity extends BaseActivity {
         if (selectedTimestamp != editing.timestamp) {
             return true;
         }
+        if ((sugarRemoved && editing.sugar != null)
+                || (foodRemoved && editing.foodCarbs != null)
+                || (insulinShortRemoved && editing.insulinShort != null)
+                || (insulinLongRemoved && editing.insulinLong != null)
+                || (commentRemoved && editing.hasComment())) {
+            return true;
+        }
         if (isBlockChanged(binding.sugarBlock, editing.sugar != null)
                 || isBlockChanged(binding.foodBlock, editing.foodCarbs != null)
                 || isBlockChanged(binding.insulinBlock,
@@ -771,11 +801,11 @@ public class EntryActivity extends BaseActivity {
         if (editId < 0 || editing == null) {
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_confirm_title)
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                .setPositiveButton(R.string.action_delete, (d, which) -> {
                     if (repository.deleteEntry(editId) > 0) {
                         setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
                         finish();
@@ -784,7 +814,10 @@ public class EntryActivity extends BaseActivity {
                                 .show();
                     }
                 })
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(getColor(R.color.color_error)));
+        dialog.show();
     }
 
     private static final Pattern SUGAR_INPUT_PATTERN =

@@ -179,8 +179,8 @@ public class RecordsActivity extends BaseActivity {
         int messageRes = UndoState.ACTION_DELETED.equals(state.action)
                 ? R.string.record_deleted
                 : R.string.record_updated;
-        Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG)
-                .setDuration((int) Math.max(1, remaining))
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), messageRes,
+                        Snackbar.LENGTH_INDEFINITE)
                 .setAction(R.string.action_undo, v -> undoPendingChange());
         snackbar.addCallback(new Snackbar.Callback() {
             @Override
