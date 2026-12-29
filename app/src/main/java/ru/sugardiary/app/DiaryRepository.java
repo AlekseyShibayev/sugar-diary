@@ -159,18 +159,6 @@ public class DiaryRepository {
         return fields;
     }
 
-    public boolean isSkipDiscardConfirmation() {
-        return "1".equals(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
-    }
-
-    public void setSkipDiscardConfirmation(boolean skip) {
-        if (skip) {
-            putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
-        } else {
-            removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
-        }
-    }
-
     public void setRecordsListFields(boolean[] fields) {
         if (fields == null || fields.length != LIST_FIELD_COUNT) {
             throw new IllegalArgumentException("Invalid records list fields");
