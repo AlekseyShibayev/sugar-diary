@@ -5,7 +5,7 @@
 - Платформа: только Android, один модуль `app`.
 - Язык: Java 17.
 - UI: XML-разметка + ViewBinding + Material Components; Jetpack Compose не используем.
-- Навигация: Activity Main, Language, Sections, Records, Entry, Settings (других Activity нет).
+- Навигация: Activity Main, Language, Records, Entry, Settings (других Activity нет). На главном экране — нижняя навигация «Дневник / Записи / Настройки»; гамбургер и экран «Разделы» не нужны.
 - Сборка: Gradle, Groovy DSL.
 - Android SDK: minSdk 26, compileSdk 36, targetSdk 36.
 
