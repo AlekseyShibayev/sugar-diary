@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.LocaleList;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.SpannableString;
@@ -278,23 +279,25 @@ public class EntryActivity extends BaseActivity {
             binding.timeBlock.setVisibility(View.VISIBLE);
 
             if (restoredState == null) {
+                Locale locale = appLocale();
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
+                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar, locale));
                 }
                 if (editing.foodCarbs != null) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
+                    binding.carbsInput.setText(
+                            FormatUtils.formatNumber(editing.foodCarbs, locale));
                 }
                 if (editing.insulinShort != null || editing.insulinLong != null) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     if (editing.insulinShort != null) {
                         binding.insulinShortInput.setText(
-                                FormatUtils.formatNumber(editing.insulinShort));
+                                FormatUtils.formatNumber(editing.insulinShort, locale));
                     }
                     if (editing.insulinLong != null) {
                         binding.insulinLongInput.setText(
-                                FormatUtils.formatNumber(editing.insulinLong));
+                                FormatUtils.formatNumber(editing.insulinLong, locale));
                     }
                 }
                 if (editing.hasComment()) {
@@ -460,28 +463,18 @@ public class EntryActivity extends BaseActivity {
                                 calendar.set(Calendar.MINUTE, minute);
                                 calendar.set(Calendar.SECOND, 0);
                                 calendar.set(Calendar.MILLISECOND, 0);
-                                long timestamp = calendar.getTimeInMillis();
+                                long timestamp = resolveLocalTimestamp(
+                                        calendar.get(Calendar.YEAR),
+                                        calendar.get(Calendar.MONTH),
+                                        calendar.get(Calendar.DAY_OF_MONTH),
+                                        hourOfDay, minute);
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
                                             Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                Calendar current = Calendar.getInstance(timeZone);
-                                current.setTimeInMillis(selectedTimestamp);
-                                boolean sameMinute =
-                                        current.get(Calendar.YEAR) == calendar.get(Calendar.YEAR)
-                                        && current.get(Calendar.MONTH)
-                                                == calendar.get(Calendar.MONTH)
-                                        && current.get(Calendar.DAY_OF_MONTH)
-                                                == calendar.get(Calendar.DAY_OF_MONTH)
-                                        && current.get(Calendar.HOUR_OF_DAY)
-                                                == calendar.get(Calendar.HOUR_OF_DAY)
-                                        && current.get(Calendar.MINUTE)
-                                                == calendar.get(Calendar.MINUTE);
-                                if (!sameMinute) {
-                                    selectedTimestamp = timestamp;
-                                    updateTimeText();
-                                }
+                                selectedTimestamp = timestamp;
+                                updateTimeText();
                             },
                             calendar.get(Calendar.HOUR_OF_DAY),
                             calendar.get(Calendar.MINUTE),
@@ -502,9 +495,45 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", appLocale());
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
+    }
+
+    private long resolveLocalTimestamp(int year, int month, int day, int hour, int minute) {
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utc.clear();
+        utc.set(year, month, day, hour, minute, 0);
+        long localMillis = utc.getTimeInMillis();
+        long dayMillis = 24L * 60L * 60L * 1000L;
+        int offsetBefore = timeZone.getOffset(localMillis - dayMillis);
+        int offsetAfter = timeZone.getOffset(localMillis + dayMillis);
+        long candidateBefore = localMillis - offsetBefore;
+        long candidateAfter = localMillis - offsetAfter;
+        boolean beforeValid = candidateBefore + timeZone.getOffset(candidateBefore) == localMillis;
+        boolean afterValid = candidateAfter + timeZone.getOffset(candidateAfter) == localMillis;
+        if (beforeValid && afterValid) {
+            return Math.min(candidateBefore, candidateAfter);
+        }
+        if (beforeValid) {
+            return candidateBefore;
+        }
+        if (afterValid) {
+            return candidateAfter;
+        }
+        // Nonexistent local time (DST gap): shift forward by the gap length.
+        return localMillis - offsetBefore;
+    }
+
+    private Locale appLocale() {
+        LocaleList locales = getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale locale = locales.get(0);
+            if (locale != null) {
+                return locale;
+            }
+        }
+        return Locale.getDefault();
     }
 
     private void showAddIndicatorSheet() {
@@ -531,21 +560,25 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void addBlock(String block) {
+        View target;
         if (BLOCK_SUGAR.equals(block)) {
-            binding.sugarBlock.setVisibility(View.VISIBLE);
+            target = binding.sugarBlock;
+            target.setVisibility(View.VISIBLE);
             binding.sugarInput.requestFocus();
         } else if (BLOCK_FOOD.equals(block)) {
-            binding.foodBlock.setVisibility(View.VISIBLE);
+            target = binding.foodBlock;
+            target.setVisibility(View.VISIBLE);
         } else if (BLOCK_COMMENT.equals(block)) {
-            binding.commentBlock.setVisibility(View.VISIBLE);
+            target = binding.commentBlock;
+            target.setVisibility(View.VISIBLE);
             binding.commentInput.requestFocus();
         } else {
-            binding.insulinBlock.setVisibility(View.VISIBLE);
+            target = binding.insulinBlock;
+            target.setVisibility(View.VISIBLE);
         }
         updateBlockControls();
         updateSaveState();
-        binding.scroll.post(() -> binding.scroll.smoothScrollTo(0,
-                binding.scroll.getChildAt(0).getHeight()));
+        binding.scroll.post(() -> binding.scroll.smoothScrollTo(0, Math.max(0, target.getTop())));
     }
 
     private void addAllBlocks() {
@@ -662,8 +695,14 @@ public class EntryActivity extends BaseActivity {
         record.comment = comment;
 
         if (editId >= 0) {
-            EntryRecord saved = repository.updateEntry(record) > 0
-                    ? repository.getEntry(editId) : null;
+            EntryRecord saved = null;
+            try {
+                if (repository.updateEntry(record) > 0) {
+                    saved = repository.getEntry(editId);
+                }
+            } catch (RuntimeException ignored) {
+                // Report the failure to the user below.
+            }
             if (saved != null) {
                 setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED,
                         UndoState.fingerprint(saved)));
@@ -672,14 +711,19 @@ public class EntryActivity extends BaseActivity {
                 Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
             }
         } else {
-            repository.insertEntry(record);
+            try {
+                repository.insertEntry(record);
+            } catch (RuntimeException e) {
+                Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
             finish();
         }
     }
 
     private void attemptClose() {
-        if (!hasUnsavedChanges() || repository.isSkipDiscardConfirmation()) {
+        if (editing == null || !hasUnsavedChanges() || repository.isSkipDiscardConfirmation()) {
             finish();
             return;
         }
@@ -688,9 +732,13 @@ public class EntryActivity extends BaseActivity {
 
     private boolean hasUnsavedChanges() {
         if (editing == null) {
-            return editId < 0 && hasAnyValue();
+            return false;
         }
         if (selectedTimestamp != editing.timestamp) {
+            return true;
+        }
+        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
+                || commentRemoved) {
             return true;
         }
         if (isBlockChanged(binding.sugarBlock, editing.sugar != null)

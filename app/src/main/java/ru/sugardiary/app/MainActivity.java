@@ -37,6 +37,7 @@ public class MainActivity extends BaseActivity {
         setupNavItem(binding.navDiary);
         setupNavItem(binding.navRecords);
         setupNavItem(binding.navSettings);
+        binding.navDiary.setOnClickListener(v -> binding.navDiary.setSelected(true));
         binding.navRecords.setOnClickListener(v ->
                 startActivity(new Intent(this, RecordsActivity.class)));
         binding.navSettings.setOnClickListener(v ->

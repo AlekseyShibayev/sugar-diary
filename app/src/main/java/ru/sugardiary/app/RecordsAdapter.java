@@ -9,6 +9,9 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.SimpleDateFormat;
@@ -117,6 +120,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
         void bind(EntryRecord record) {
             Context context = binding.getRoot().getContext();
+            Locale locale = appLocale(context);
             binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
             boolean hasSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR]
@@ -139,28 +143,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                String value = FormatUtils.formatNumber(record.sugar);
+                String value = FormatUtils.formatNumber(record.sugar, locale);
                 binding.recordSugar.setText(value);
                 binding.recordSugar.setContentDescription(
                         context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
-                String value = FormatUtils.formatNumber(record.foodCarbs);
+                String value = FormatUtils.formatNumber(record.foodCarbs, locale);
                 binding.recordFood.setText(value);
                 binding.recordFood.setContentDescription(
                         context.getString(R.string.record_food_desc, value));
             }
 
             if (hasShortInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinShort);
+                String value = FormatUtils.formatNumber(record.insulinShort, locale);
                 binding.recordInsulinShort.setText(value);
                 binding.recordInsulinShort.setContentDescription(
                         context.getString(R.string.record_insulin_short_desc, value));
             }
 
             if (hasLongInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinLong);
+                String value = FormatUtils.formatNumber(record.insulinLong, locale);
                 binding.recordInsulinLong.setText(value);
                 binding.recordInsulinLong.setContentDescription(
                         context.getString(R.string.record_insulin_long_desc, value));
@@ -213,6 +217,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setFocusable(false);
             binding.commentRow.setContentDescription(null);
             binding.commentRow.setMinimumHeight(0);
+            ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
@@ -220,6 +225,9 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
         private void applyCommentState(long recordId, String comment, boolean longComment) {
             Context context = binding.getRoot().getContext();
+            if (!longComment) {
+                expandedCommentIds.remove(recordId);
+            }
             boolean expanded = longComment && expandedCommentIds.contains(recordId);
             binding.recordComment.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
             binding.recordComment.setEllipsize(
@@ -230,6 +238,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setFocusable(false);
             binding.commentRow.setContentDescription(null);
             binding.commentRow.setMinimumHeight(0);
+            ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
@@ -238,13 +247,25 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                         context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
                 binding.commentRow.setFocusable(true);
-                binding.commentRow.setContentDescription(
-                        context.getString(R.string.comment_expand, comment));
+                String description = context.getString(R.string.comment_expand, comment);
+                binding.commentRow.setContentDescription(description);
+                ViewCompat.setAccessibilityDelegate(binding.commentRow,
+                        commentStateDelegate(description,
+                                context.getString(R.string.comment_state_collapsed)));
                 binding.commentRow.setOnClickListener(v -> {
                     expandedCommentIds.add(recordId);
                     applyCommentState(recordId, comment, true);
                 });
             } else if (expanded) {
+                binding.commentRow.setClickable(true);
+                binding.commentRow.setFocusable(true);
+                binding.commentRow.setContentDescription(comment);
+                ViewCompat.setAccessibilityDelegate(binding.commentRow,
+                        commentStateDelegate(comment,
+                                context.getString(R.string.comment_state_expanded)));
+                binding.commentRow.setOnClickListener(v -> {
+                    // Expanded comment consumes taps so the entry form does not open.
+                });
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
                 binding.commentCollapse.setOnClickListener(v -> {
@@ -252,6 +273,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     applyCommentState(recordId, comment, true);
                 });
             }
+        }
+
+        private AccessibilityDelegateCompat commentStateDelegate(String description,
+                                                                 String stateDescription) {
+            return new AccessibilityDelegateCompat() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(
+                        @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setContentDescription(description);
+                    info.setStateDescription(stateDescription);
+                }
+            };
         }
     }
 

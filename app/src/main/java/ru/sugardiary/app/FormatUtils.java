@@ -9,14 +9,22 @@ public final class FormatUtils {
     }
 
     public static String formatNumber(double value) {
+        return formatNumber(value, Locale.getDefault());
+    }
+
+    public static String formatNumber(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.#",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(locale));
         return format.format(value);
     }
 
     public static String formatNumber1(double value) {
+        return formatNumber1(value, Locale.getDefault());
+    }
+
+    public static String formatNumber1(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.0",
-                DecimalFormatSymbols.getInstance(Locale.getDefault()));
+                DecimalFormatSymbols.getInstance(locale));
         return format.format(value);
     }
 
