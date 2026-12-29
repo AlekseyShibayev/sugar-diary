@@ -94,6 +94,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         final ItemRecordBinding binding;
         private long boundRecordId;
         private String boundComment;
+        private ViewTreeObserver commentObserver;
         private ViewTreeObserver.OnPreDrawListener commentPreDrawListener;
 
         RecordHolder(ItemRecordBinding binding) {
@@ -103,9 +104,14 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
         void clearPendingCommentCheck() {
             if (commentPreDrawListener != null) {
-                binding.recordComment.getViewTreeObserver()
-                        .removeOnPreDrawListener(commentPreDrawListener);
+                ViewTreeObserver observer = commentObserver != null
+                        ? commentObserver
+                        : binding.recordComment.getViewTreeObserver();
+                if (observer.isAlive()) {
+                    observer.removeOnPreDrawListener(commentPreDrawListener);
+                }
                 commentPreDrawListener = null;
+                commentObserver = null;
             }
         }
 
@@ -192,8 +198,8 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                         return true;
                     }
                 };
-                binding.recordComment.getViewTreeObserver()
-                        .addOnPreDrawListener(commentPreDrawListener);
+                commentObserver = binding.recordComment.getViewTreeObserver();
+                commentObserver.addOnPreDrawListener(commentPreDrawListener);
             } else {
                 binding.recordComment.setText(null);
             }
@@ -204,12 +210,16 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         private void clearCommentListeners() {
             binding.commentRow.setOnClickListener(null);
             binding.commentRow.setClickable(false);
+            binding.commentRow.setFocusable(false);
+            binding.commentRow.setContentDescription(null);
+            binding.commentRow.setMinimumHeight(0);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
         }
 
         private void applyCommentState(long recordId, String comment, boolean longComment) {
+            Context context = binding.getRoot().getContext();
             boolean expanded = longComment && expandedCommentIds.contains(recordId);
             binding.recordComment.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
             binding.recordComment.setEllipsize(
@@ -217,11 +227,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setVisibility(expanded ? View.VISIBLE : View.GONE);
             binding.commentRow.setOnClickListener(null);
             binding.commentRow.setClickable(false);
+            binding.commentRow.setFocusable(false);
+            binding.commentRow.setContentDescription(null);
+            binding.commentRow.setMinimumHeight(0);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
             if (longComment && !expanded) {
+                binding.commentRow.setMinimumHeight(
+                        context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
+                binding.commentRow.setFocusable(true);
+                binding.commentRow.setContentDescription(
+                        context.getString(R.string.comment_expand, comment));
                 binding.commentRow.setOnClickListener(v -> {
                     expandedCommentIds.add(recordId);
                     applyCommentState(recordId, comment, true);
