@@ -58,3 +58,4 @@
 | [10-settings.png](screens/settings/10-settings.png) | Экран «Настройки» | Да |
 | [11-settings-language.png](screens/settings/11-settings-language.png) | Выбор языка в настройках | Да |
 | [14-timezone.png](screens/settings/14-timezone.png) | Выбор часового пояса | Да |
+| [21-settings-discard.png](screens/entry-form/21-settings-discard.png) | Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04) | Да |
