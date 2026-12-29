@@ -113,7 +113,7 @@ def render_card(mockup: Mockup, index: int) -> str:
         <button class="preview" type="button" data-preview="{index}"
           data-src="{image_path}" data-title="{desc_text}">
           <img src="{image_path}" alt="{desc_text}" loading="lazy">
-        </button>"""
+        </button>""".strip()
         footer_link = (
             f'<a class="open-link" href="{target}" target="_blank" '
             f'rel="noopener">Открыть файл</a>'
@@ -123,7 +123,7 @@ def render_card(mockup: Mockup, index: int) -> str:
         <a class="doc-preview" href="{target}" target="_blank" rel="noopener">
           <span class="doc-icon" aria-hidden="true">HTML</span>
           <span class="doc-name">{label}</span>
-        </a>"""
+        </a>""".strip()
         footer_link = (
             f'<a class="open-link" href="{target}" target="_blank" '
             f'rel="noopener">Открыть страницу</a>'
