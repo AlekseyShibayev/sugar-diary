@@ -34,7 +34,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
@@ -280,21 +279,22 @@ public class EntryActivity extends BaseActivity {
             if (restoredState == null) {
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar));
+                    binding.sugarInput.setText(FormatUtils.formatNumber(this, editing.sugar));
                 }
                 if (editing.foodCarbs != null) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
-                    binding.carbsInput.setText(FormatUtils.formatNumber(editing.foodCarbs));
+                    binding.carbsInput.setText(
+                            FormatUtils.formatNumber(this, editing.foodCarbs));
                 }
                 if (editing.insulinShort != null || editing.insulinLong != null) {
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     if (editing.insulinShort != null) {
                         binding.insulinShortInput.setText(
-                                FormatUtils.formatNumber(editing.insulinShort));
+                                FormatUtils.formatNumber(this, editing.insulinShort));
                     }
                     if (editing.insulinLong != null) {
                         binding.insulinLongInput.setText(
-                                FormatUtils.formatNumber(editing.insulinLong));
+                                FormatUtils.formatNumber(this, editing.insulinLong));
                     }
                 }
                 if (editing.hasComment()) {
@@ -502,7 +502,8 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", Locale.getDefault());
+        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm",
+                FormatUtils.appLocale(this));
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
     }

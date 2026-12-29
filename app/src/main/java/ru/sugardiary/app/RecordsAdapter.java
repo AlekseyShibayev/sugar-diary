@@ -139,28 +139,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
             if (hasSugar) {
-                String value = FormatUtils.formatNumber(record.sugar);
+                String value = FormatUtils.formatNumber(context, record.sugar);
                 binding.recordSugar.setText(value);
                 binding.recordSugar.setContentDescription(
                         context.getString(R.string.record_sugar_desc, value));
             }
 
             if (hasFood) {
-                String value = FormatUtils.formatNumber(record.foodCarbs);
+                String value = FormatUtils.formatNumber(context, record.foodCarbs);
                 binding.recordFood.setText(value);
                 binding.recordFood.setContentDescription(
                         context.getString(R.string.record_food_desc, value));
             }
 
             if (hasShortInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinShort);
+                String value = FormatUtils.formatNumber(context, record.insulinShort);
                 binding.recordInsulinShort.setText(value);
                 binding.recordInsulinShort.setContentDescription(
                         context.getString(R.string.record_insulin_short_desc, value));
             }
 
             if (hasLongInsulin) {
-                String value = FormatUtils.formatNumber(record.insulinLong);
+                String value = FormatUtils.formatNumber(context, record.insulinLong);
                 binding.recordInsulinLong.setText(value);
                 binding.recordInsulinLong.setContentDescription(
                         context.getString(R.string.record_insulin_long_desc, value));
@@ -256,7 +256,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     }
 
     private String formatDateTime(Context context, long timestamp) {
-        Locale locale = appLocale(context);
+        Locale locale = FormatUtils.appLocale(context);
         Calendar now = Calendar.getInstance(timeZone);
         Calendar target = Calendar.getInstance(timeZone);
         target.setTimeInMillis(timestamp);
@@ -279,18 +279,6 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", locale);
         timeFormat.setTimeZone(timeZone);
         return dayLabel + " · " + timeFormat.format(new Date(timestamp));
-    }
-
-    private static Locale appLocale(Context context) {
-        android.os.LocaleList locales =
-                context.getResources().getConfiguration().getLocales();
-        if (!locales.isEmpty()) {
-            Locale locale = locales.get(0);
-            if (locale != null) {
-                return locale;
-            }
-        }
-        return Locale.getDefault();
     }
 
     private static boolean sameDay(Calendar a, Calendar b) {
