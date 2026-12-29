@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Diary — галерея макетов</title>
+<style>
+  :root {
+    --bg: #edf4f2;
+    --text: #16211f;
+    --muted: #4b5d5a;
+    --line: #d3e0dd;
+    --card: #ffffff;
+    --soft: #f7faf9;
+    --teal: #00695c;
+    --teal-strong: #005248;
+    --pending: #8a6a1f;
+    --pending-bg: #fbf0d9;
+    --done-bg: #cdeae5;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(237, 244, 242, .94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 32px;
+  }
+  .topbar-row { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; max-width: 1440px; margin: 0 auto; }
+  .topbar h1 { font-size: 17px; margin: 0; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .search {
+    width: 240px; max-width: 60vw; padding: 8px 11px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: #fff; color: var(--text); font: inherit; font-size: 13px;
+  }
+  .search:focus { outline: 2px solid rgba(0, 105, 92, .35); outline-offset: 1px; border-color: var(--teal); }
+  .filter {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    padding: 7px 11px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .filter:hover { border-color: var(--teal); color: var(--text); }
+  .filter[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .filter .n { opacity: .75; font-weight: 600; }
+  .section-nav {
+    max-width: 1440px; margin: 0 auto; padding: 8px 32px 10px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+    border-top: 1px solid rgba(211, 224, 221, .7);
+    margin-top: 10px;
+  }
+  .section-nav a {
+    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700;
+    padding: 5px 9px; border-radius: 8px; border: 1px solid transparent;
+  }
+  .section-nav a:hover { border-color: var(--line); background: #fff; color: var(--text); }
+  main { max-width: 1440px; margin: 0 auto; padding: 22px 32px 64px; }
+  .intro { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+  .intro b { color: var(--text); }
+  .section { margin-bottom: 48px; scroll-margin-top: 130px; }
+  .section.hidden { display: none; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .section-head h2 { font-size: 20px; margin: 0; letter-spacing: -.1px; }
+  .section-count { font-size: 12px; color: var(--muted); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 6px 18px rgba(17, 43, 40, .04);
+  }
+  .card.hidden { display: none; }
+  .preview {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 416px; padding: 12px;
+    background: var(--soft); border: 0; border-bottom: 1px solid var(--line);
+    cursor: zoom-in;
+  }
+  .preview img { max-width: 100%; max-height: 100%; display: block; border-radius: 14px; }
+  .doc-preview {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 416px; padding: 20px;
+    background: var(--soft); border-bottom: 1px solid var(--line);
+    color: var(--text); text-decoration: none;
+  }
+  .doc-preview:hover .doc-icon { background: var(--teal-strong); }
+  .doc-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 74px; height: 74px; border-radius: 18px;
+    background: var(--teal); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .5px;
+  }
+  .doc-name { font-size: 12px; color: var(--muted); text-align: center; word-break: break-word; }
+  .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .status {
+    align-self: flex-start; font-size: 11px; font-weight: 800;
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .status.approved { background: var(--done-bg); color: var(--teal); }
+  .status.pending { background: var(--pending-bg); color: var(--pending); }
+  .desc { margin: 0; font-size: 13px; color: var(--text); flex: 1; }
+  .desc code { font-size: 11px; color: var(--teal); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .file { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .open-link { font-size: 12px; font-weight: 700; color: var(--teal); text-decoration: none; }
+  .open-link:hover { text-decoration: underline; }
+  .empty { display: none; text-align: center; color: var(--muted); font-size: 14px; padding: 48px 0; }
+  .empty.visible { display: block; }
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(14, 20, 24, .78);
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-inner { display: flex; flex-direction: column; gap: 12px; max-width: 94vw; max-height: 94vh; }
+  .lightbox img {
+    max-width: 94vw; max-height: calc(94vh - 64px); object-fit: contain;
+    background: var(--soft); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  }
+  .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #fff; font-size: 13px; }
+  .lightbox-actions { display: flex; gap: 8px; flex: none; }
+  .lightbox a, .lightbox button {
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .35);
+    background: rgba(255, 255, 255, .12); color: #fff; text-decoration: none;
+  }
+  .lightbox a:hover, .lightbox button:hover { background: rgba(255, 255, 255, .24); }
+  @media (max-width: 640px) {
+    .topbar { padding: 10px 16px; }
+    .section-nav { padding: 8px 16px 10px; }
+    main { padding: 18px 16px 48px; }
+    .preview, .doc-preview { height: 338px; }
+    .controls { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row">
+    <h1>Sugar Diary — галерея макетов</h1>
+    <span class="hint">из registry.md · 22 макетов</span>
+    <div class="controls">
+      <input class="search" id="search" type="search" placeholder="Поиск по макетам…" aria-label="Поиск по макетам">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">Все <span class="n">22</span></button>
+      <button class="filter" type="button" data-filter="yes" aria-pressed="false">Согласовано <span class="n">22</span></button>
+      <button class="filter" type="button" data-filter="no" aria-pressed="false">На согласовании <span class="n">0</span></button>
+    </div>
+  </div>
+  <nav class="section-nav" aria-label="Разделы"><a href="#section-1">Первый вход</a>
+<a href="#section-2">Главный экран</a>
+<a href="#section-3">Записи</a>
+<a href="#section-4">Отображение записей</a>
+<a href="#section-5">Форма записи</a>
+<a href="#section-6">Настройки</a></nav>
+</header>
+<main>
+  <p class="intro"><b>Источник:</b> <code>docs/mockups/registry.md</code>. Страница собирается командой <code>python3 docs/mockups/build_gallery.py</code> — правьте реестр, а не этот файл. Нажмите на изображение, чтобы открыть его крупнее.</p>
+  <div class="empty" id="empty">Ничего не найдено.</div>
+  
+    <section class="section" id="section-1">
+      <div class="section-head">
+        <h2>Первый вход</h2>
+        <span class="section-count">1 макет(ов) · согласовано 1</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="01-first-launch.png выбор языка при первом запуске первый вход согласовано">
+        <button class="preview" type="button" data-preview="1"
+          data-src="screens/first-launch/01-first-launch.png" data-title="Выбор языка при первом запуске">
+          <img src="screens/first-launch/01-first-launch.png" alt="Выбор языка при первом запуске" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Выбор языка при первом запуске</p>
+          <div class="card-foot">
+            <code class="file">01-first-launch.png</code>
+            <a class="open-link" href="screens/first-launch/01-first-launch.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-2">
+      <div class="section-head">
+        <h2>Главный экран</h2>
+        <span class="section-count">1 макет(ов) · согласовано 1</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="02-main.png главный экран главный экран согласовано">
+        <button class="preview" type="button" data-preview="2"
+          data-src="screens/main/02-main.png" data-title="Главный экран">
+          <img src="screens/main/02-main.png" alt="Главный экран" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Главный экран</p>
+          <div class="card-foot">
+            <code class="file">02-main.png</code>
+            <a class="open-link" href="screens/main/02-main.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-3">
+      <div class="section-head">
+        <h2>Записи</h2>
+        <span class="section-count">4 макет(ов) · согласовано 4</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="04-records-empty.png пустое состояние списка записей записи согласовано">
+        <button class="preview" type="button" data-preview="3"
+          data-src="screens/records/04-records-empty.png" data-title="Пустое состояние списка записей">
+          <img src="screens/records/04-records-empty.png" alt="Пустое состояние списка записей" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Пустое состояние списка записей</p>
+          <div class="card-foot">
+            <code class="file">04-records-empty.png</code>
+            <a class="open-link" href="screens/records/04-records-empty.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="12-records-fields-popover.png поповер «поля в списке» записи согласовано">
+        <button class="preview" type="button" data-preview="4"
+          data-src="screens/records/12-records-fields-popover.png" data-title="Поповер «Поля в списке»">
+          <img src="screens/records/12-records-fields-popover.png" alt="Поповер «Поля в списке»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Поповер «Поля в списке»</p>
+          <div class="card-foot">
+            <code class="file">12-records-fields-popover.png</code>
+            <a class="open-link" href="screens/records/12-records-fields-popover.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="22-records-add-sheet-list.png шторка «новая запись»: «+» в непустом списке записи согласовано">
+        <button class="preview" type="button" data-preview="5"
+          data-src="screens/records/22-records-add-sheet-list.png" data-title="Шторка «Новая запись»: «+» в непустом списке">
+          <img src="screens/records/22-records-add-sheet-list.png" alt="Шторка «Новая запись»: «+» в непустом списке" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Шторка «Новая запись»: «+» в непустом списке</p>
+          <div class="card-foot">
+            <code class="file">22-records-add-sheet-list.png</code>
+            <a class="open-link" href="screens/records/22-records-add-sheet-list.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="23-records-add-sheet-empty.png шторка «новая запись»: «добавить запись» в пустом списке записи согласовано">
+        <button class="preview" type="button" data-preview="6"
+          data-src="screens/records/23-records-add-sheet-empty.png" data-title="Шторка «Новая запись»: «Добавить запись» в пустом списке">
+          <img src="screens/records/23-records-add-sheet-empty.png" alt="Шторка «Новая запись»: «Добавить запись» в пустом списке" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Шторка «Новая запись»: «Добавить запись» в пустом списке</p>
+          <div class="card-foot">
+            <code class="file">23-records-add-sheet-empty.png</code>
+            <a class="open-link" href="screens/records/23-records-add-sheet-empty.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-4">
+      <div class="section-head">
+        <h2>Отображение записей</h2>
+        <span class="section-count">5 макет(ов) · согласовано 5</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="13-records-list.png список записей отображение записей согласовано">
+        <button class="preview" type="button" data-preview="7"
+          data-src="screens/records/13-records-list.png" data-title="Список записей">
+          <img src="screens/records/13-records-list.png" alt="Список записей" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Список записей</p>
+          <div class="card-foot">
+            <code class="file">13-records-list.png</code>
+            <a class="open-link" href="screens/records/13-records-list.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="20-record-undo-delete.png удаление записи: сообщение «запись удалена» с кнопкой «отменить» отображение записей согласовано">
+        <button class="preview" type="button" data-preview="8"
+          data-src="screens/records/20-record-undo-delete.png" data-title="Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить»">
+          <img src="screens/records/20-record-undo-delete.png" alt="Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить»</p>
+          <div class="card-foot">
+            <code class="file">20-record-undo-delete.png</code>
+            <a class="open-link" href="screens/records/20-record-undo-delete.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="21-record-undo-edit.png изменение записи: сообщение «запись изменена» с кнопкой «отменить» отображение записей согласовано">
+        <button class="preview" type="button" data-preview="9"
+          data-src="screens/records/21-record-undo-edit.png" data-title="Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить»">
+          <img src="screens/records/21-record-undo-edit.png" alt="Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить»</p>
+          <div class="card-foot">
+            <code class="file">21-record-undo-edit.png</code>
+            <a class="open-link" href="screens/records/21-record-undo-edit.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="16-records-comment-collapsed.png длинный комментарий в карточке свёрнут (2 строки с «…») отображение записей согласовано">
+        <button class="preview" type="button" data-preview="10"
+          data-src="screens/records/16-records-comment-collapsed.png" data-title="Длинный комментарий в карточке свёрнут (2 строки с «…»)">
+          <img src="screens/records/16-records-comment-collapsed.png" alt="Длинный комментарий в карточке свёрнут (2 строки с «…»)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Длинный комментарий в карточке свёрнут (2 строки с «…»)</p>
+          <div class="card-foot">
+            <code class="file">16-records-comment-collapsed.png</code>
+            <a class="open-link" href="screens/records/16-records-comment-collapsed.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="17-records-comment-expanded.png длинный комментарий раскрыт, кнопка «свернуть» отображение записей согласовано">
+        <button class="preview" type="button" data-preview="11"
+          data-src="screens/records/17-records-comment-expanded.png" data-title="Длинный комментарий раскрыт, кнопка «Свернуть»">
+          <img src="screens/records/17-records-comment-expanded.png" alt="Длинный комментарий раскрыт, кнопка «Свернуть»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Длинный комментарий раскрыт, кнопка «Свернуть»</p>
+          <div class="card-foot">
+            <code class="file">17-records-comment-expanded.png</code>
+            <a class="open-link" href="screens/records/17-records-comment-expanded.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-5">
+      <div class="section-head">
+        <h2>Форма записи</h2>
+        <span class="section-count">7 макет(ов) · согласовано 7</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="05-entry-start.png новая запись, старт с сахара форма записи согласовано">
+        <button class="preview" type="button" data-preview="12"
+          data-src="screens/entry-form/05-entry-start.png" data-title="Новая запись, старт с сахара">
+          <img src="screens/entry-form/05-entry-start.png" alt="Новая запись, старт с сахара" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Новая запись, старт с сахара</p>
+          <div class="card-foot">
+            <code class="file">05-entry-start.png</code>
+            <a class="open-link" href="screens/entry-form/05-entry-start.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="06-entry-all-four.png новая запись, все четыре блока форма записи согласовано">
+        <button class="preview" type="button" data-preview="13"
+          data-src="screens/entry-form/06-entry-all-four.png" data-title="Новая запись, все четыре блока">
+          <img src="screens/entry-form/06-entry-all-four.png" alt="Новая запись, все четыре блока" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Новая запись, все четыре блока</p>
+          <div class="card-foot">
+            <code class="file">06-entry-all-four.png</code>
+            <a class="open-link" href="screens/entry-form/06-entry-all-four.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="07-entry-sheet.png шторка «добавить в запись» форма записи согласовано">
+        <button class="preview" type="button" data-preview="14"
+          data-src="screens/entry-form/07-entry-sheet.png" data-title="Шторка «Добавить в запись»">
+          <img src="screens/entry-form/07-entry-sheet.png" alt="Шторка «Добавить в запись»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Шторка «Добавить в запись»</p>
+          <div class="card-foot">
+            <code class="file">07-entry-sheet.png</code>
+            <a class="open-link" href="screens/entry-form/07-entry-sheet.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="09-entry-from-comment.png новая запись из «комментария» форма записи согласовано">
+        <button class="preview" type="button" data-preview="15"
+          data-src="screens/entry-form/09-entry-from-comment.png" data-title="Новая запись из «Комментария»">
+          <img src="screens/entry-form/09-entry-from-comment.png" alt="Новая запись из «Комментария»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Новая запись из «Комментария»</p>
+          <div class="card-foot">
+            <code class="file">09-entry-from-comment.png</code>
+            <a class="open-link" href="screens/entry-form/09-entry-from-comment.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="15-entry-errors.png ошибки валидации формы (ru) форма записи согласовано">
+        <button class="preview" type="button" data-preview="16"
+          data-src="screens/entry-form/15-entry-errors.png" data-title="Ошибки валидации формы (RU)">
+          <img src="screens/entry-form/15-entry-errors.png" alt="Ошибки валидации формы (RU)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Ошибки валидации формы (RU)</p>
+          <div class="card-foot">
+            <code class="file">15-entry-errors.png</code>
+            <a class="open-link" href="screens/entry-form/15-entry-errors.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="20-discard-confirm.png закрытие формы с несохранёнными изменениями: диалог «закрыть без сохранения?» с чекбоксом «не спрашивать снова» (выбран вариант 04) форма записи согласовано">
+        <button class="preview" type="button" data-preview="17"
+          data-src="screens/entry-form/20-discard-confirm.png" data-title="Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04)">
+          <img src="screens/entry-form/20-discard-confirm.png" alt="Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04)</p>
+          <div class="card-foot">
+            <code class="file">20-discard-confirm.png</code>
+            <a class="open-link" href="screens/entry-form/20-discard-confirm.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="22-remove-indicator.png редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01) форма записи согласовано">
+        <button class="preview" type="button" data-preview="18"
+          data-src="screens/entry-form/22-remove-indicator.png" data-title="Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01)">
+          <img src="screens/entry-form/22-remove-indicator.png" alt="Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01)</p>
+          <div class="card-foot">
+            <code class="file">22-remove-indicator.png</code>
+            <a class="open-link" href="screens/entry-form/22-remove-indicator.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-6">
+      <div class="section-head">
+        <h2>Настройки</h2>
+        <span class="section-count">4 макет(ов) · согласовано 4</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="10-settings.png экран «настройки» настройки согласовано">
+        <button class="preview" type="button" data-preview="19"
+          data-src="screens/settings/10-settings.png" data-title="Экран «Настройки»">
+          <img src="screens/settings/10-settings.png" alt="Экран «Настройки»" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Экран «Настройки»</p>
+          <div class="card-foot">
+            <code class="file">10-settings.png</code>
+            <a class="open-link" href="screens/settings/10-settings.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="11-settings-language.png выбор языка в настройках настройки согласовано">
+        <button class="preview" type="button" data-preview="20"
+          data-src="screens/settings/11-settings-language.png" data-title="Выбор языка в настройках">
+          <img src="screens/settings/11-settings-language.png" alt="Выбор языка в настройках" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Выбор языка в настройках</p>
+          <div class="card-foot">
+            <code class="file">11-settings-language.png</code>
+            <a class="open-link" href="screens/settings/11-settings-language.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="14-timezone.png выбор часового пояса настройки согласовано">
+        <button class="preview" type="button" data-preview="21"
+          data-src="screens/settings/14-timezone.png" data-title="Выбор часового пояса">
+          <img src="screens/settings/14-timezone.png" alt="Выбор часового пояса" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Выбор часового пояса</p>
+          <div class="card-foot">
+            <code class="file">14-timezone.png</code>
+            <a class="open-link" href="screens/settings/14-timezone.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-status="yes"
+        data-search="21-settings-discard.png настройки: раздел «редактирование записи» с выключенным переключателем «подтверждать закрытие» после галочки «не спрашивать снова» (выбран вариант 04) настройки согласовано">
+        <button class="preview" type="button" data-preview="22"
+          data-src="screens/entry-form/21-settings-discard.png" data-title="Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04)">
+          <img src="screens/entry-form/21-settings-discard.png" alt="Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04)</p>
+          <div class="card-foot">
+            <code class="file">21-settings-discard.png</code>
+            <a class="open-link" href="screens/entry-form/21-settings-discard.png" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+</main>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр макета">
+  <div class="lightbox-inner">
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-bar">
+      <span id="lightbox-title"></span>
+      <div class="lightbox-actions">
+        <a id="lightbox-open" href="#" target="_blank" rel="noopener">Открыть файл</a>
+        <button id="lightbox-close" type="button">Закрыть (Esc)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var search = document.getElementById('search');
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+  var empty = document.getElementById('empty');
+  var activeFilter = 'all';
+
+  function applyFilter() {
+    var query = search.value.trim().toLowerCase();
+    var visibleCount = 0;
+    cards.forEach(function (card) {
+      var status = card.getAttribute('data-status');
+      var haystack = card.getAttribute('data-search') || '';
+      var matchesStatus = activeFilter === 'all' || status === activeFilter;
+      var matchesQuery = !query || haystack.indexOf(query) !== -1;
+      var visible = matchesStatus && matchesQuery;
+      card.classList.toggle('hidden', !visible);
+      if (visible) visibleCount += 1;
+    });
+    sections.forEach(function (section) {
+      var hasVisible = !!section.querySelector('.card:not(.hidden)');
+      section.classList.toggle('hidden', !hasVisible);
+    });
+    empty.classList.toggle('visible', visibleCount === 0);
+  }
+
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      activeFilter = button.getAttribute('data-filter');
+      filters.forEach(function (b) {
+        b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+      });
+      applyFilter();
+    });
+  });
+  search.addEventListener('input', applyFilter);
+
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightbox-img');
+  var lightboxTitle = document.getElementById('lightbox-title');
+  var lightboxOpen = document.getElementById('lightbox-open');
+  var lightboxClose = document.getElementById('lightbox-close');
+
+  function openLightbox(button) {
+    lightboxImg.src = button.getAttribute('data-src');
+    lightboxImg.alt = button.getAttribute('data-title');
+    lightboxTitle.textContent = button.getAttribute('data-title');
+    lightboxOpen.href = button.getAttribute('data-src');
+    lightbox.classList.add('open');
+    lightboxClose.focus();
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  document.querySelectorAll('[data-preview]').forEach(function (button) {
+    button.addEventListener('click', function () { openLightbox(button); });
+  });
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (event) {
+    if (event.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+})();
+</script>
+</body>
+</html>
