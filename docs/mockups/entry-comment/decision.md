@@ -16,7 +16,7 @@
 ### 02. Удаление блока — отменено
 
 - В форме создания записи нет крестиков и корзин удаления блоков.
-- В форме редактирования удаление показателя выполняется корзиной справа от строки — см. `ux-mockups/proposals/13-remove-indicator/decision.md`.
+- В форме редактирования удаление показателя выполняется корзиной справа от строки — см. `docs/mockups/proposals/13-remove-indicator/decision.md`.
 
 ## Ожидают решения
 
@@ -24,9 +24,9 @@
 
 ## Согласованные экраны
 
-- Актуальный список — в `ux-mockups/registry.md`; просмотр — `ux-mockups/screens/review.html`.
+- Актуальный список — в `docs/mockups/registry.md`; просмотр — `docs/mockups/screens/review.html`.
 
 ## Связанные заметки
 
-- `features/diary.md`
-- `features/main-screen.md`
+- `docs/features/diary.md`
+- `docs/features/main-screen.md`

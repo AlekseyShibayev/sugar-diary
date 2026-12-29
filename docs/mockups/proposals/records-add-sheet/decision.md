@@ -17,9 +17,9 @@
 
 ## Согласованные экраны
 
-- `ux-mockups/screens/records/22-records-add-sheet-list.png` — шторка «Новая запись» по «+» в непустом списке.
-- `ux-mockups/screens/records/23-records-add-sheet-empty.png` — шторка «Новая запись» по «Добавить запись» в пустом списке.
+- `docs/mockups/screens/records/22-records-add-sheet-list.png` — шторка «Новая запись» по «+» в непустом списке.
+- `docs/mockups/screens/records/23-records-add-sheet-empty.png` — шторка «Новая запись» по «Добавить запись» в пустом списке.
 
 ## Предложение
 
-- `ux-mockups/proposals/records-add-sheet/index.html` — четыре исходных варианта заголовка.
+- `docs/mockups/proposals/records-add-sheet/index.html` — четыре исходных варианта заголовка.

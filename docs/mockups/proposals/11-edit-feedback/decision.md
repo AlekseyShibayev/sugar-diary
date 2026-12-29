@@ -21,10 +21,10 @@
 
 ## Согласованные макеты
 
-- `ux-mockups/screens/records/20-record-undo-delete.png` — удаление записи и сообщение с «Отменить».
-- `ux-mockups/screens/records/21-record-undo-edit.png` — изменение записи и сообщение с «Отменить».
+- `docs/mockups/screens/records/20-record-undo-delete.png` — удаление записи и сообщение с «Отменить».
+- `docs/mockups/screens/records/21-record-undo-edit.png` — изменение записи и сообщение с «Отменить».
 
 ## Связанные заметки
 
-- `features/diary.md`
-- `ux-mockups/proposals/11-edit-feedback/index.html`
+- `docs/features/diary.md`
+- `docs/mockups/proposals/11-edit-feedback/index.html`

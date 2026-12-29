@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Главный экран приложения и нижняя навигация по согласованному макету `ux-mockups/screens/main/02-main.png` и решению 01-navigation (вариант 02). Экран «Разделы» и гамбургер не предусмотрены.
+Главный экран приложения и нижняя навигация по согласованному макету `docs/mockups/screens/main/02-main.png` и решению 01-navigation (вариант 02). Экран «Разделы» и гамбургер не предусмотрены.
 
 ## Requirements
 
@@ -74,4 +74,4 @@
 
 ## Примечания
 
-- Макет `sections/03-sections-ru.png` и экран «Разделы» удалены решением 01-navigation (вариант 02); `ux-mockups/registry.md`, `ux-mockups/screens/review.html` и `features/main-screen.md` обновлены под нижнюю навигацию.
+- Макет `sections/03-sections-ru.png` и экран «Разделы» удалены решением 01-navigation (вариант 02); `docs/mockups/registry.md`, `docs/mockups/screens/review.html` и `docs/features/main-screen.md` обновлены под нижнюю навигацию.

@@ -1,7 +1,7 @@
 # Решения по макетам: слои приложения
 
 Дата: 2026-12-28
-Статус: согласовано. Актуальные макеты и их статусы — в `ux-mockups/registry.md`, просмотр — `ux-mockups/screens/review.html`.
+Статус: согласовано. Актуальные макеты и их статусы — в `docs/mockups/registry.md`, просмотр — `docs/mockups/screens/review.html`.
 
 Охват: все слои приложения — реализованные и запланированные.
 
@@ -20,10 +20,10 @@
 
 ## Связанные решения
 
-- `ux-mockups/entry-comment/decision.md` — комментарий и ряд действий формы.
-- `ux-mockups/proposals/01-navigation/decision.md` — нижняя навигация.
-- `ux-mockups/proposals/09-edit-time/decision.md` — шапка и время редактирования.
-- `ux-mockups/proposals/11-edit-feedback/decision.md` — сообщения с «Отменить».
-- `ux-mockups/proposals/12-edit-discard/decision.md` — закрытие с несохранёнными правками.
-- `ux-mockups/proposals/13-remove-indicator/decision.md` — удаление показателя при редактировании.
-- `ux-mockups/proposals/records-add-sheet/decision.md` — шторка «Новая запись» из списка.
+- `docs/mockups/entry-comment/decision.md` — комментарий и ряд действий формы.
+- `docs/mockups/proposals/01-navigation/decision.md` — нижняя навигация.
+- `docs/mockups/proposals/09-edit-time/decision.md` — шапка и время редактирования.
+- `docs/mockups/proposals/11-edit-feedback/decision.md` — сообщения с «Отменить».
+- `docs/mockups/proposals/12-edit-discard/decision.md` — закрытие с несохранёнными правками.
+- `docs/mockups/proposals/13-remove-indicator/decision.md` — удаление показателя при редактировании.
+- `docs/mockups/proposals/records-add-sheet/decision.md` — шторка «Новая запись» из списка.

@@ -18,14 +18,14 @@
 
 ## Согласованный макет
 
-- `ux-mockups/proposals/12-edit-discard/index.html` — вариант 04 и состояния переключателя в «Настройках».
+- `docs/mockups/proposals/12-edit-discard/index.html` — вариант 04 и состояния переключателя в «Настройках».
 
 ## Связанные заметки
 
-- `features/diary.md`
+- `docs/features/diary.md`
 - `docs/design-system.md`
 
 ## Согласованные экраны
 
-- `ux-mockups/screens/entry-form/20-discard-confirm.png` — диалог варианта 04 с галочкой «Не спрашивать снова».
-- `ux-mockups/screens/entry-form/21-settings-discard.png` — «Настройки → Редактирование записи» с выключенным переключателем после галочки.
+- `docs/mockups/screens/entry-form/20-discard-confirm.png` — диалог варианта 04 с галочкой «Не спрашивать снова».
+- `docs/mockups/screens/entry-form/21-settings-discard.png` — «Настройки → Редактирование записи» с выключенным переключателем после галочки.

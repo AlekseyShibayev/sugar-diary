@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Собирает ux-mockups/gallery.html из ux-mockups/registry.md.
+"""Собирает docs/mockups/gallery.html из docs/mockups/registry.md.
 
 Реестр — единственный источник списка и статусов макетов.
 Запуск из корня репозитория:
-    python3 ux-mockups/build_gallery.py
+    python3 docs/mockups/build_gallery.py
 """
 
 from __future__ import annotations
@@ -337,7 +337,7 @@ def render_html(sections: list[Section]) -> str:
   <nav class="section-nav" aria-label="Разделы">{nav_links}</nav>
 </header>
 <main>
-  <p class="intro"><b>Источник:</b> <code>ux-mockups/registry.md</code>. Страница собирается командой <code>python3 ux-mockups/build_gallery.py</code> — правьте реестр, а не этот файл. Нажмите на изображение, чтобы открыть его крупнее.</p>
+  <p class="intro"><b>Источник:</b> <code>docs/mockups/registry.md</code>. Страница собирается командой <code>python3 docs/mockups/build_gallery.py</code> — правьте реестр, а не этот файл. Нажмите на изображение, чтобы открыть его крупнее.</p>
   <div class="empty" id="empty">Ничего не найдено.</div>
   {''.join(blocks)}
 </main>

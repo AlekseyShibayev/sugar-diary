@@ -2,7 +2,7 @@
 
 Короткая практичная спецификация для Android (XML + Material3 + ViewBinding). Все размеры — в `dp`, шрифты — в `sp`. Светлая схема — основная; тёмная использует те же роли, значения берутся из `res/values-night/colors.xml`.
 
-Макеты всех экранов: `ux-mockups/registry.md` (просмотр — `ux-mockups/screens/review.html`).
+Макеты всех экранов: `docs/mockups/registry.md` (просмотр — `docs/mockups/screens/review.html`).
 
 ---
 
@@ -152,7 +152,7 @@
 
 ### 5.8 Поповер «Поля в списке»
 
-Якорный поповер под шестерёнкой в шапке «Записей» (макет `ux-mockups/screens/records/12-records-fields-popover.png`). Карточка `surfaceContainerLowest`, radius 20dp, рамка 1dp `outlineVariant`, elevation 6dp, padding 24dp по горизонтали и 12dp по вертикали; над карточкой — стрелка 18×10dp, выровненная по центру шестерёнки. Заголовок 22sp bold (`ScreenTitle`). Строки — `minHeight 56dp`, padding vertical 8dp, подпись 16sp medium `onSurface`, справа `MaterialSwitch`; разделители 1dp `outlineVariant` с alpha 0.6. Фон под поповером затемняется `colorScrim`; тап по фону и «Назад» закрывают поповер, высота карточки ограничивается доступной областью экрана со скроллом содержимого.
+Якорный поповер под шестерёнкой в шапке «Записей» (макет `docs/mockups/screens/records/12-records-fields-popover.png`). Карточка `surfaceContainerLowest`, radius 20dp, рамка 1dp `outlineVariant`, elevation 6dp, padding 24dp по горизонтали и 12dp по вертикали; над карточкой — стрелка 18×10dp, выровненная по центру шестерёнки. Заголовок 22sp bold (`ScreenTitle`). Строки — `minHeight 56dp`, padding vertical 8dp, подпись 16sp medium `onSurface`, справа `MaterialSwitch`; разделители 1dp `outlineVariant` с alpha 0.6. Фон под поповером затемняется `colorScrim`; тап по фону и «Назад» закрывают поповер, высота карточки ограничивается доступной областью экрана со скроллом содержимого.
 
 ---
 

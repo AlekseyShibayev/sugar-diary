@@ -11,9 +11,9 @@
 
 ## Согласованный экран
 
-- `ux-mockups/screens/entry-form/22-remove-indicator.png`
+- `docs/mockups/screens/entry-form/22-remove-indicator.png`
 
 ## Связанные заметки
 
-- `features/diary.md`
+- `docs/features/diary.md`
 - `docs/design-system.md`
