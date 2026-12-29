@@ -260,7 +260,8 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showAddChooser() {
-        AddIndicatorSheet.show(this, new AddIndicatorSheet.Listener() {
+        AddIndicatorSheet.show(this, R.string.new_entry_title,
+                new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
                 undoViewModel.rememberOriginal(null);

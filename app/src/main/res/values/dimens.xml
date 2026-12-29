@@ -12,4 +12,9 @@
     <dimen name="corner_empty_tile">20dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="row_list">56dp</dimen>
+    <dimen name="field_stroke_width">1.5dp</dimen>
+    <dimen name="field_stroke_width_focused">2dp</dimen>
+    <dimen name="field_stroke_width_error">2dp</dimen>
+    <dimen name="error_icon_size">16dp</dimen>
+    <dimen name="error_icon_padding">4dp</dimen>
 </resources>

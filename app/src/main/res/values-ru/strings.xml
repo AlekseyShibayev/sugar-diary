@@ -51,9 +51,10 @@
     <string name="time_change">Изменить</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
-    <string name="sugar_error_range">Введите значение от 0,5 до 35 с одним знаком после запятой</string>
+    <string name="close">Закрыть</string>
+    <string name="sugar_error_range">Допустимо 0,5–35</string>
     <string name="food_carbs_label">Углеводы, г</string>
-    <string name="food_error">Введите целое число от 1 до 1000</string>
+    <string name="food_error">Допустимо 1–1000, целое число</string>
     <string name="insulin_label">Инсулин</string>
     <string name="insulin_short">Короткий</string>
     <string name="insulin_long">Длинный</string>
@@ -61,7 +62,7 @@
     <string name="insulin_long_label">Длинный</string>
     <string name="insulin_unit">ед.</string>
     <string name="insulin_placeholder">—</string>
-    <string name="insulin_error_range">Введите целое число от 1 до 100</string>
+    <string name="insulin_error_range">Допустимо 1–100, целое число</string>
     <string name="save">Сохранить</string>
     <string name="delete_record">Удалить запись</string>
     <string name="delete_confirm_title">Удалить запись?</string>
@@ -97,8 +98,8 @@
     <string name="main_title">Дневник</string>
     <string name="field_sugar_suffix">ммоль/л</string>
     <string name="field_food_suffix">углеводы, г</string>
-    <string name="field_insulin_short_suffix">короткий, ед.</string>
-    <string name="field_insulin_long_suffix">длинный, ед.</string>
+    <string name="field_insulin_short_suffix">ед.</string>
+    <string name="field_insulin_long_suffix">ед.</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Выберите язык</string>
     <string name="language_lead">Интерфейс приложения и подсказки будут на выбранном языке.</string>

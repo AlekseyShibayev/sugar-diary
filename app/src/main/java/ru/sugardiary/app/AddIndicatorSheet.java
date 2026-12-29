@@ -24,26 +24,21 @@ public final class AddIndicatorSheet {
     private AddIndicatorSheet() {
     }
 
-    public static void show(Activity activity, Listener listener) {
+    public static void show(Activity activity, int titleRes, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
         BottomSheetAddIndicatorBinding binding =
                 BottomSheetAddIndicatorBinding.inflate(activity.getLayoutInflater());
+        binding.sheetTitle.setText(titleRes);
         dialog.setContentView(binding.getRoot());
 
         bindRow(binding.optSugar, binding.optSugarSub, binding.optSugarCheck,
-                binding.optSugarChevron, R.string.quick_sugar_sub,
-                EntryActivity.BLOCK_SUGAR, listener, dialog);
+                binding.optSugarChevron, EntryActivity.BLOCK_SUGAR, listener, dialog);
         bindRow(binding.optFood, binding.optFoodSub, binding.optFoodCheck,
-                binding.optFoodChevron, R.string.quick_food_sub,
-                EntryActivity.BLOCK_FOOD, listener, dialog);
+                binding.optFoodChevron, EntryActivity.BLOCK_FOOD, listener, dialog);
         bindRow(binding.optInsulin, binding.optInsulinSub, binding.optInsulinCheck,
-                binding.optInsulinChevron, R.string.quick_insulin_sub,
-                EntryActivity.BLOCK_INSULIN, listener, dialog);
+                binding.optInsulinChevron, EntryActivity.BLOCK_INSULIN, listener, dialog);
         bindRow(binding.optComment, binding.optCommentSub, binding.optCommentCheck,
-                binding.optCommentChevron, 0,
-                EntryActivity.BLOCK_COMMENT, listener, dialog);
-
-        binding.cancelButton.setOnClickListener(v -> dialog.dismiss());
+                binding.optCommentChevron, EntryActivity.BLOCK_COMMENT, listener, dialog);
 
         final int initialBottom = binding.getRoot().getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
@@ -63,9 +58,8 @@ public final class AddIndicatorSheet {
         dialog.show();
     }
 
-    private static void bindRow(View row, TextView subtitle, TextView check, TextView chevron,
-                                int defaultSubtitle, String block, Listener listener,
-                                BottomSheetDialog dialog) {
+    private static void bindRow(View row, TextView subtitle, View check, View chevron,
+                                String block, Listener listener, BottomSheetDialog dialog) {
         if (listener.isAdded(block)) {
             subtitle.setText(R.string.already_added);
             subtitle.setVisibility(View.VISIBLE);
@@ -76,12 +70,7 @@ public final class AddIndicatorSheet {
             row.setFocusable(false);
             row.setAlpha(0.55f);
         } else {
-            if (defaultSubtitle == 0) {
-                subtitle.setVisibility(View.GONE);
-            } else {
-                subtitle.setText(defaultSubtitle);
-                subtitle.setVisibility(View.VISIBLE);
-            }
+            subtitle.setVisibility(View.GONE);
             check.setVisibility(View.GONE);
             chevron.setVisibility(View.VISIBLE);
             row.setAlpha(1f);

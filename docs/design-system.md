@@ -2,7 +2,7 @@
 
 Короткая практичная спецификация для Android (XML + Material3 + ViewBinding). Все размеры — в `dp`, шрифты — в `sp`. Светлая схема — основная; тёмная использует те же роли, значения берутся из `res/values-night/colors.xml`.
 
-Макеты всех экранов: `ux-mockups/design-system.html`.
+Макеты всех экранов: `ux-mockups/registry.md` (просмотр — `ux-mockups/screens/review.html`).
 
 ---
 
@@ -108,8 +108,8 @@
 
 - Строка `minHeight 48dp`, радиус 12dp, фон `surface`, рамка `1.5dp outline`.
 - Слева — значение 18sp bold, `onSurface`; ввод с клавиатуры/курсором внутри.
-- Справа — строчными подпись/единица 12sp, вес 600, `onSurfaceVariant`, в одну строку: `ммоль/л`, `углеводы, г`, `короткий, ед.`, `длинный, ед.`.
-- Без дублей: заголовок секции «Сахар» снаружи, справа только единица; «Еда» снаружи, справа `углеводы, г`; «Инсулин» снаружи, справа `короткий, ед.` / `длинный, ед.`.
+- Справа — строчными подпись/единица 12sp, вес 600, `onSurfaceVariant`, в одну строку: `ммоль/л`, `углеводы, г`, `ед.`.
+- Без дублей: заголовок секции «Сахар» снаружи, справа только единица; «Еда» снаружи, справа `углеводы, г`; «Инсулин» снаружи, над полями подписи «Короткий» и «Длинный», справа `ед.`.
 - Десятичные значения при показе — с запятой: `6,8`; сахар при вводе принимает `6`, `6,8` и `6.8`.
 - Фокус: `inset 2dp primary` (border остаётся 1.5dp прозрачным/перекрашенным — контент не сдвигается).
 - Ошибка: `inset 2dp error`, значение и подпись `error`; под полем строка 12sp `error` с иконкой и диапазоном: «Допустимо 0,5–35».
@@ -117,7 +117,7 @@
 - При проверке по «Сохранить» ошибки показываются все сразу; исправление или очистка поля убирает только свою ошибку.
 - Пусто: слева `—` приглушённым `onSurfaceVariant`, справа подпись/единица остаётся.
 
-Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид меняется только ресурсами, Java-логика экранов не меняется.
+Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид и состояния ошибок настраиваются ресурсами и стилями; ввод обоих разделителей (`,` и `.`) и восстановление ошибок при повороте обеспечиваются логикой формы.
 
 ### 5.3 Кнопки
 
@@ -127,7 +127,7 @@
 |---|---|---|---|
 | Primary filled | `primary #00695C` | `onPrimary` | «Сохранить», «Добавить в еду», «Добавить запись» — одна primary на экран |
 | Secondary outlined | прозрачный | `primary`, рамка 1.5dp `primary` | «Изменить» |
-| Tertiary/assist | прозрачный | `primary` | «＋ Добавить ещё показатель» |
+| Tertiary/assist | прозрачный | `primary` | «＋ Ещё показатель» |
 | Destructive tonal | `errorContainer` | `onErrorContainer` | «Удалить запись» в форме редактирования |
 
 ### 5.4 Иконки
