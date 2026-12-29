@@ -67,6 +67,9 @@
     <string name="record_saved">Запись сохранена</string>
     <string name="record_updated">Запись изменена</string>
     <string name="record_deleted">Запись удалена</string>
+    <string name="record_save_failed">Не удалось сохранить запись</string>
+    <string name="record_delete_failed">Не удалось удалить запись</string>
+    <string name="record_undo_failed">Не удалось отменить действие</string>
 
     <!-- Records list -->
     <string name="records_empty_title">Пока нет записей</string>

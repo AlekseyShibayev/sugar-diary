@@ -17,18 +17,19 @@ public class UndoViewModel extends ViewModel {
     private long deadlineElapsedRealtime;
 
     public void rememberOriginal(EntryRecord record) {
+        clearActive();
         pendingOriginal = record == null ? null : record.copy();
     }
 
-    public UndoState completeAction(String action) {
+    public UndoState completeAction(String action, long postFingerprint) {
         EntryRecord snapshot = pendingOriginal;
         pendingOriginal = null;
         activeUndo = null;
         deadlineElapsedRealtime = 0;
-        if (snapshot == null || !UndoState.isValidAction(action)) {
+        if (snapshot == null || snapshot.id <= 0 || !UndoState.isValidAction(action)) {
             return null;
         }
-        activeUndo = new UndoState(action, snapshot);
+        activeUndo = new UndoState(action, snapshot, postFingerprint);
         deadlineElapsedRealtime = SystemClock.elapsedRealtime() + UNDO_DURATION_MS;
         return activeUndo;
     }

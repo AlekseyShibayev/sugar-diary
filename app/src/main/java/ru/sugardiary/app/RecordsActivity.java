@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -47,7 +48,8 @@ public class RecordsActivity extends BaseActivity {
         undoViewModel = new ViewModelProvider(this).get(UndoViewModel.class);
         entryLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
-                result -> handleEntryResult(result.getData()));
+                result -> handleEntryResult(
+                        result.getResultCode() == RESULT_OK ? result.getData() : null));
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.addButton.setOnClickListener(v -> showAddChooser());
@@ -157,8 +159,9 @@ public class RecordsActivity extends BaseActivity {
 
     private void handleEntryResult(Intent data) {
         String action = UndoState.actionFromIntent(data);
+        long postFingerprint = UndoState.postFingerprintFromIntent(data);
         clearActiveUndo();
-        undoViewModel.completeAction(action);
+        undoViewModel.completeAction(action, postFingerprint);
         loadEntries();
         binding.getRoot().post(this::showUndoIfNeeded);
     }
@@ -196,17 +199,30 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void undoPendingChange() {
+        if (undoViewModel.getActiveUndo() == null) {
+            return;
+        }
+        if (undoViewModel.getRemainingMillis() <= 0) {
+            clearActiveUndo();
+            Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
         UndoState state = undoViewModel.takeActive();
         if (state == null) {
             return;
         }
         dismissSnackbarSilently();
+        boolean restored = false;
         if (canApplyUndo(state)) {
             try {
                 repository.restoreEntry(state.entry);
+                restored = true;
             } catch (RuntimeException ignored) {
-                // The snapshot is gone; do not crash the list screen.
+                // Report the failure to the user below.
             }
+        }
+        if (!restored) {
+            Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
         }
         loadEntries();
     }
@@ -216,7 +232,12 @@ public class RecordsActivity extends BaseActivity {
         if (UndoState.ACTION_DELETED.equals(state.action)) {
             return current == null;
         }
-        return UndoState.ACTION_EDITED.equals(state.action) && current != null;
+        if (UndoState.ACTION_EDITED.equals(state.action)) {
+            return current != null
+                    && state.postFingerprint != UndoState.NO_FINGERPRINT
+                    && state.postFingerprint == UndoState.fingerprint(current);
+        }
+        return false;
     }
 
     private void clearActiveUndo() {
@@ -233,8 +254,6 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showAddChooser() {
-        undoViewModel.rememberOriginal(null);
-        clearActiveUndo();
         AddIndicatorSheet.show(this, new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {

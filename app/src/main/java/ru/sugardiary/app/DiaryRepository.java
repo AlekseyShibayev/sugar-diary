@@ -75,8 +75,8 @@ public class DiaryRepository {
                 new String[]{String.valueOf(entry.id)});
     }
 
-    public void deleteEntry(long id) {
-        db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
+    public int deleteEntry(long id) {
+        return db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
     }
 
     public void restoreEntry(EntryRecord entry) {

@@ -431,8 +431,14 @@ public class EntryActivity extends BaseActivity {
         record.comment = comment;
 
         if (editId >= 0) {
-            repository.updateEntry(record);
-            setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED));
+            EntryRecord saved = repository.updateEntry(record) > 0
+                    ? repository.getEntry(editId) : null;
+            if (saved != null) {
+                setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED,
+                        UndoState.fingerprint(saved)));
+            } else {
+                Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
+            }
         } else {
             repository.insertEntry(record);
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
@@ -449,8 +455,12 @@ public class EntryActivity extends BaseActivity {
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    repository.deleteEntry(editId);
-                    setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
+                    if (repository.deleteEntry(editId) > 0) {
+                        setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
+                    } else {
+                        Toast.makeText(this, R.string.record_delete_failed, Toast.LENGTH_SHORT)
+                                .show();
+                    }
                     finish();
                 })
                 .show();
