@@ -13,4 +13,3 @@
 ## Связанные заметки
 
 - `docs/features/diary.md`
-- `docs/mockups/proposals/09-edit-time/index.html`

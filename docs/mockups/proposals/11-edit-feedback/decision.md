@@ -27,4 +27,3 @@
 ## Связанные заметки
 
 - `docs/features/diary.md`
-- `docs/mockups/proposals/11-edit-feedback/index.html`

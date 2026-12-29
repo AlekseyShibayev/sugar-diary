@@ -19,7 +19,3 @@
 
 - `docs/mockups/screens/records/22-records-add-sheet-list.png` — шторка «Новая запись» по «+» в непустом списке.
 - `docs/mockups/screens/records/23-records-add-sheet-empty.png` — шторка «Новая запись» по «Добавить запись» в пустом списке.
-
-## Предложение
-
-- `docs/mockups/proposals/records-add-sheet/index.html` — четыре исходных варианта заголовка.
