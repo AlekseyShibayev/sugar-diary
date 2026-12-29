@@ -120,6 +120,10 @@
     <string name="delete_confirm_title">Delete record?</string>
     <string name="delete_confirm_message">The record will be deleted. You can restore it with the “Undo” button.</string>
     <string name="action_delete">Delete</string>
+    <string name="discard_confirm_title">Close without saving?</string>
+    <string name="discard_confirm_message">Changes will not be saved.</string>
+    <string name="discard_dont_ask_again">Don\'t ask again</string>
+    <string name="discard_dont_save">Don\'t save</string>
     <string name="action_undo">Undo</string>
     <string name="record_saved">Record saved</string>
     <string name="record_updated">Record updated</string>

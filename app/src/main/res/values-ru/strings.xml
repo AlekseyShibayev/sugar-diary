@@ -115,6 +115,10 @@
     <string name="delete_confirm_title">Удалить запись?</string>
     <string name="delete_confirm_message">Запись будет удалена. После удаления её можно будет вернуть кнопкой «Отменить».</string>
     <string name="action_delete">Удалить</string>
+    <string name="discard_confirm_title">Закрыть без сохранения?</string>
+    <string name="discard_confirm_message">Изменения не будут сохранены.</string>
+    <string name="discard_dont_ask_again">Не спрашивать снова</string>
+    <string name="discard_dont_save">Не сохранять</string>
     <string name="action_undo">Отменить</string>
     <string name="record_saved">Запись сохранена</string>
     <string name="record_updated">Запись изменена</string>

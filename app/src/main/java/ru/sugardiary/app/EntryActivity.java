@@ -2,6 +2,7 @@ package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -16,14 +17,18 @@ import android.text.TextWatcher;
 import android.text.style.ImageSpan;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
@@ -32,6 +37,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivityEntryBinding;
@@ -49,6 +55,7 @@ public class EntryActivity extends BaseActivity {
     private ActivityEntryBinding binding;
     private DiaryRepository repository;
     private TimeZone timeZone;
+    private AlertDialog discardDialog;
 
     private long editId = -1;
     private EntryRecord editing;
@@ -141,7 +148,13 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void setupListeners() {
-        binding.closeButton.setOnClickListener(v -> finish());
+        binding.closeButton.setOnClickListener(v -> attemptClose());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptClose();
+            }
+        });
         binding.timeChip.setOnClickListener(v -> showDateTimePicker());
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
@@ -512,6 +525,89 @@ public class EntryActivity extends BaseActivity {
         }
     }
 
+    private void attemptClose() {
+        if (editId >= 0 && editing != null && hasUnsavedChanges()
+                && !repository.isSkipDiscardConfirmation()) {
+            showDiscardConfirmation();
+        } else {
+            finish();
+        }
+    }
+
+    private boolean hasUnsavedChanges() {
+        if (editing == null) {
+            return false;
+        }
+        if (selectedTimestamp != editing.timestamp) {
+            return true;
+        }
+        return !matchesNumber(binding.sugarBlock, binding.sugarInput, editing.sugar)
+                || !matchesNumber(binding.foodBlock, binding.carbsInput, editing.foodCarbs)
+                || !matchesNumber(binding.insulinBlock, binding.insulinShortInput,
+                        editing.insulinShort)
+                || !matchesNumber(binding.insulinBlock, binding.insulinLongInput,
+                        editing.insulinLong)
+                || !matchesComment();
+    }
+
+    private boolean matchesNumber(View block, TextView input, Double original) {
+        if (block.getVisibility() != View.VISIBLE) {
+            return original == null;
+        }
+        String raw = textOf(input).trim();
+        if (raw.isEmpty()) {
+            return original == null;
+        }
+        Double parsed = FormatUtils.parseNumber(raw);
+        if (parsed == null || original == null) {
+            return false;
+        }
+        return Math.abs(parsed - original) < 1e-6;
+    }
+
+    private boolean matchesComment() {
+        String original = DiaryRepository.normalizeComment(editing.comment);
+        if (binding.commentBlock.getVisibility() != View.VISIBLE) {
+            return original == null;
+        }
+        String current = DiaryRepository.normalizeComment(textOf(binding.commentInput));
+        return Objects.equals(current, original);
+    }
+
+    private void showDiscardConfirmation() {
+        if (discardDialog != null && discardDialog.isShowing()) {
+            return;
+        }
+        View content = View.inflate(this, R.layout.dialog_discard_confirm, null);
+        MaterialCheckBox checkBox = content.findViewById(R.id.discardDontAskCheckBox);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.discard_confirm_title)
+                .setMessage(R.string.discard_confirm_message)
+                .setView(content)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.discard_dont_save, (d, which) -> {
+                    if (checkBox.isChecked()) {
+                        repository.setSkipDiscardConfirmation(true);
+                    }
+                    finish();
+                })
+                .create();
+        dialog.setOnShowListener(d -> {
+            Button positive = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            if (positive != null) {
+                positive.setTextColor(MaterialColors.getColor(positive,
+                        com.google.android.material.R.attr.colorError));
+            }
+        });
+        dialog.setOnDismissListener(d -> {
+            if (discardDialog == dialog) {
+                discardDialog = null;
+            }
+        });
+        discardDialog = dialog;
+        dialog.show();
+    }
+
     private void confirmDelete() {
         if (editId < 0 || editing == null) {
             return;
@@ -633,6 +729,10 @@ public class EntryActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (discardDialog != null) {
+            discardDialog.dismiss();
+            discardDialog = null;
+        }
         repository.close();
         super.onDestroy();
     }

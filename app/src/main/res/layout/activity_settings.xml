@@ -239,7 +239,7 @@
                             android:id="@+id/confirmBeforeClosingTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:labelFor="@id/confirmCloseSwitch"
+                            android:labelFor="@+id/confirmCloseSwitch"
                             android:text="@string/confirm_before_closing"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp"
