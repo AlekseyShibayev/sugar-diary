@@ -16,11 +16,14 @@ import android.text.TextWatcher;
 import android.text.style.ImageSpan;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.CheckBox;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
@@ -98,6 +101,12 @@ public class EntryActivity extends BaseActivity {
         }
 
         setupListeners();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptClose();
+            }
+        });
         populate();
     }
 
@@ -141,7 +150,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void setupListeners() {
-        binding.closeButton.setOnClickListener(v -> finish());
+        binding.closeButton.setOnClickListener(v -> attemptClose());
         binding.timeChip.setOnClickListener(v -> showDateTimePicker());
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
@@ -510,6 +519,96 @@ public class EntryActivity extends BaseActivity {
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    private void attemptClose() {
+        if (editId < 0 || editing == null || !hasUnsavedChanges()
+                || repository.isSkipDiscardConfirmation()) {
+            finish();
+            return;
+        }
+        showDiscardConfirmationDialog();
+    }
+
+    private boolean hasUnsavedChanges() {
+        if (editing == null) {
+            return false;
+        }
+        if (selectedTimestamp != editing.timestamp) {
+            return true;
+        }
+        if (isBlockChanged(binding.sugarBlock, editing.sugar != null)
+                || isBlockChanged(binding.foodBlock, editing.foodCarbs != null)
+                || isBlockChanged(binding.insulinBlock,
+                editing.insulinShort != null || editing.insulinLong != null)
+                || isBlockChanged(binding.commentBlock, editing.hasComment())) {
+            return true;
+        }
+        if (isVisible(binding.sugarBlock)
+                && numericFieldChanged(binding.sugarInput, editing.sugar)) {
+            return true;
+        }
+        if (isVisible(binding.foodBlock)
+                && numericFieldChanged(binding.carbsInput, editing.foodCarbs)) {
+            return true;
+        }
+        if (isVisible(binding.insulinBlock)) {
+            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort)
+                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong)) {
+                return true;
+            }
+        }
+        return isVisible(binding.commentBlock)
+                && commentChanged(binding.commentInput, editing.comment);
+    }
+
+    private static boolean isVisible(View view) {
+        return view.getVisibility() == View.VISIBLE;
+    }
+
+    private static boolean isBlockChanged(View block, boolean originallyVisible) {
+        return isVisible(block) != originallyVisible;
+    }
+
+    private static boolean numericFieldChanged(TextView input, Double original) {
+        String raw = textOf(input).trim();
+        if (raw.isEmpty()) {
+            return original != null;
+        }
+        Double parsed = FormatUtils.parseNumber(raw);
+        if (parsed == null || original == null) {
+            return true;
+        }
+        return Math.abs(parsed - original) > 1e-9;
+    }
+
+    private static boolean commentChanged(TextView input, String original) {
+        String current = DiaryRepository.normalizeComment(textOf(input));
+        String baseline = DiaryRepository.normalizeComment(original);
+        if (current == null) {
+            return baseline != null;
+        }
+        return !current.equals(baseline);
+    }
+
+    private void showDiscardConfirmationDialog() {
+        View content = getLayoutInflater().inflate(R.layout.dialog_discard_confirm, null);
+        CheckBox dontAskAgain = content.findViewById(R.id.dontAskAgainCheckBox);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.discard_confirm_title)
+                .setMessage(R.string.discard_confirm_message)
+                .setView(content)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_discard, (d, which) -> {
+                    if (dontAskAgain.isChecked()) {
+                        repository.setSkipDiscardConfirmation(true);
+                    }
+                    finish();
+                })
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(getColor(R.color.color_error)));
+        dialog.show();
     }
 
     private void confirmDelete() {
