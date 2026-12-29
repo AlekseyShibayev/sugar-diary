@@ -19,12 +19,10 @@ import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
-import java.util.Arrays;
 import java.util.Locale;
-import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivitySettingsBinding;
 import ru.sugardiary.app.databinding.DialogLanguageBinding;
@@ -37,6 +35,7 @@ public class SettingsActivity extends BaseActivity {
     private DiaryRepository repository;
     private Dialog languageDialog;
     private String pendingLanguageName;
+    private BottomSheetDialog timeZoneDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -51,7 +50,7 @@ public class SettingsActivity extends BaseActivity {
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
-        binding.timeZoneCard.setOnClickListener(v -> showTimeZoneDialog());
+        binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
         updateLanguageValue();
         updateTimeZoneValue();
 
@@ -74,10 +73,35 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void updateTimeZoneValue() {
-        String timeZoneId = repository.getTimeZoneId();
-        binding.timeZoneValue.setText(timeZoneId);
-        binding.timeZoneSubtitle.setText(
-                TimeZoneFormat.subtitle(timeZoneId, "ru".equals(currentLanguage())));
+        String zoneId = repository.getTimeZoneId();
+        binding.timeZoneValue.setText(zoneId);
+        String offset = TimeZoneCatalog.utcOffset(zoneId);
+        String city = TimeZoneCatalog.displayName(this, zoneId);
+        if (city != null) {
+            binding.timeZoneSubtitle.setText(
+                    getString(R.string.time_zone_value_sub, offset, city));
+        } else {
+            binding.timeZoneSubtitle.setText(offset);
+        }
+    }
+
+    private void showTimeZoneSheet() {
+        if (timeZoneDialog != null && timeZoneDialog.isShowing()) {
+            return;
+        }
+        BottomSheetDialog dialog = TimeZoneSheet.show(this, repository.getTimeZoneId(), zoneId -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            repository.setTimeZoneId(zoneId);
+            updateTimeZoneValue();
+        });
+        timeZoneDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (timeZoneDialog == d) {
+                timeZoneDialog = null;
+            }
+        });
     }
 
     private void showLanguageDialog() {
@@ -163,22 +187,6 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-    private void showTimeZoneDialog() {
-        String[] ids = TimeZone.getAvailableIDs();
-        Arrays.sort(ids);
-        String current = repository.getTimeZoneId();
-        int checked = Arrays.asList(ids).indexOf(current);
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.time_zone_dialog_title)
-                .setSingleChoiceItems(ids, checked, (dialog, which) -> {
-                    repository.setTimeZoneId(ids[which]);
-                    updateTimeZoneValue();
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
 
     private void selectLanguage(String tag) {
         if (tag.equals(currentLanguage())) {
@@ -218,6 +226,10 @@ public class SettingsActivity extends BaseActivity {
         if (languageDialog != null) {
             languageDialog.dismiss();
             languageDialog = null;
+        }
+        if (timeZoneDialog != null) {
+            timeZoneDialog.dismiss();
+            timeZoneDialog = null;
         }
         repository.close();
         super.onDestroy();
