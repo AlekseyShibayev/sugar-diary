@@ -250,7 +250,7 @@ def render_html(sections: list[Section]) -> str:
   .section-count {{ font-size: 12px; color: var(--muted); }}
   .grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 16px;
   }}
   .card {{
@@ -261,14 +261,14 @@ def render_html(sections: list[Section]) -> str:
   .card.hidden {{ display: none; }}
   .preview {{
     display: flex; align-items: center; justify-content: center;
-    width: 100%; height: 320px; padding: 10px;
+    width: 100%; height: 416px; padding: 12px;
     background: var(--soft); border: 0; border-bottom: 1px solid var(--line);
     cursor: zoom-in;
   }}
   .preview img {{ max-width: 100%; max-height: 100%; display: block; border-radius: 14px; }}
   .doc-preview {{
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; height: 320px; padding: 20px;
+    width: 100%; height: 416px; padding: 20px;
     background: var(--soft); border-bottom: 1px solid var(--line);
     color: var(--text); text-decoration: none;
   }}
@@ -317,7 +317,7 @@ def render_html(sections: list[Section]) -> str:
     .topbar {{ padding: 10px 16px; }}
     .section-nav {{ padding: 8px 16px 10px; }}
     main {{ padding: 18px 16px 48px; }}
-    .preview, .doc-preview {{ height: 260px; }}
+    .preview, .doc-preview {{ height: 338px; }}
     .controls {{ margin-left: 0; }}
   }}
 </style>
