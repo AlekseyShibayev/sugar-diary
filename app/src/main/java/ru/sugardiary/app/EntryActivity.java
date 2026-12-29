@@ -2,7 +2,6 @@ package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -436,14 +435,15 @@ public class EntryActivity extends BaseActivity {
             if (saved != null) {
                 setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED,
                         UndoState.fingerprint(saved)));
+                finish();
             } else {
                 Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
             }
         } else {
             repository.insertEntry(record);
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
+            finish();
         }
-        finish();
     }
 
     private void confirmDelete() {
@@ -457,11 +457,11 @@ public class EntryActivity extends BaseActivity {
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     if (repository.deleteEntry(editId) > 0) {
                         setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
+                        finish();
                     } else {
                         Toast.makeText(this, R.string.record_delete_failed, Toast.LENGTH_SHORT)
                                 .show();
                     }
-                    finish();
                 })
                 .show();
     }

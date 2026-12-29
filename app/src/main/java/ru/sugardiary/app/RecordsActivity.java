@@ -34,6 +34,7 @@ public class RecordsActivity extends BaseActivity {
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
     private Snackbar undoSnackbar;
+    private Runnable undoTimeout;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -190,12 +191,19 @@ public class RecordsActivity extends BaseActivity {
             public void onDismissed(Snackbar transientBottomBar, int event) {
                 if (undoSnackbar == transientBottomBar) {
                     undoSnackbar = null;
+                    cancelUndoTimer();
                     undoViewModel.clearActive();
                 }
             }
         });
         undoSnackbar = snackbar;
         snackbar.show();
+        cancelUndoTimer();
+        undoTimeout = () -> {
+            undoTimeout = null;
+            clearActiveUndo();
+        };
+        binding.getRoot().postDelayed(undoTimeout, remaining);
     }
 
     private void undoPendingChange() {
@@ -204,7 +212,6 @@ public class RecordsActivity extends BaseActivity {
         }
         if (undoViewModel.getRemainingMillis() <= 0) {
             clearActiveUndo();
-            Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
             return;
         }
         UndoState state = undoViewModel.takeActive();
@@ -246,10 +253,18 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void dismissSnackbarSilently() {
+        cancelUndoTimer();
         if (undoSnackbar != null) {
             Snackbar current = undoSnackbar;
             undoSnackbar = null;
             current.dismiss();
+        }
+    }
+
+    private void cancelUndoTimer() {
+        if (undoTimeout != null) {
+            binding.getRoot().removeCallbacks(undoTimeout);
+            undoTimeout = null;
         }
     }
 
