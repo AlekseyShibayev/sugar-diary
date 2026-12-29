@@ -115,6 +115,19 @@ public class DiaryRepository {
         putSetting(KEY_TIME_ZONE_ID, timeZoneId);
     }
 
+    public boolean isSkipDiscardConfirmation() {
+        return "1".equals(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
+    }
+
+    public void setSkipDiscardConfirmation(boolean skip) {
+        if (skip) {
+            putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
+        } else {
+            db.delete(TABLE_SETTINGS, "key = ?",
+                    new String[]{KEY_SKIP_DISCARD_CONFIRMATION});
+        }
+    }
+
     public boolean[] getRecordsListFields() {
         boolean[] fields = new boolean[LIST_FIELD_COUNT];
         for (int i = 0; i < fields.length; i++) {
