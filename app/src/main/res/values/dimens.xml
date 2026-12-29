@@ -17,4 +17,5 @@
     <dimen name="field_stroke_width_error">2dp</dimen>
     <dimen name="error_icon_size">16dp</dimen>
     <dimen name="error_icon_padding">4dp</dimen>
+    <dimen name="dialog_max_width">360dp</dimen>
 </resources>
