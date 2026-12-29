@@ -36,6 +36,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import ru.sugardiary.app.databinding.ActivityEntryBinding;
 
@@ -786,22 +787,31 @@ public class EntryActivity extends BaseActivity {
                 .show();
     }
 
+    private static final Pattern SUGAR_INPUT_PATTERN =
+            Pattern.compile("[0-9]+([.,][0-9])?");
+    private static final Pattern WHOLE_INPUT_PATTERN =
+            Pattern.compile("[0-9]+");
+
     private static boolean isSugarInputValid(String raw) {
         if (raw.isEmpty()) {
             return true;
         }
+        if (!SUGAR_INPUT_PATTERN.matcher(raw).matches()) {
+            return false;
+        }
         Double parsed = FormatUtils.parseNumber(raw);
-        return parsed != null && parsed >= 0.5 && parsed <= 35
-                && Math.abs(parsed * 10.0 - Math.rint(parsed * 10.0)) <= 1e-6;
+        return parsed != null && parsed >= 0.5 && parsed <= 35;
     }
 
     private static boolean isWholeNumberValid(String raw, int min, int max) {
         if (raw.isEmpty()) {
             return true;
         }
+        if (!WHOLE_INPUT_PATTERN.matcher(raw).matches()) {
+            return false;
+        }
         Double parsed = FormatUtils.parseNumber(raw);
-        return parsed != null && parsed >= min && parsed <= max
-                && Math.abs(parsed - Math.rint(parsed)) <= 1e-6;
+        return parsed != null && parsed >= min && parsed <= max;
     }
 
     private void setFieldError(TextInputLayout layout, TextView input, int messageRes) {
