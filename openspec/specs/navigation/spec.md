@@ -71,7 +71,3 @@
 
 - **WHEN** включён TalkBack и открыт главный экран
 - **THEN** карточки и пункты нижней навигации озвучиваются с названиями, а выбранный пункт «Дневник» сообщается как выбранный
-
-## Примечания
-
-- Макет `sections/03-sections-ru.png` и экран «Разделы» удалены решением 01-navigation (вариант 02); `docs/mockups/registry.md`, `docs/mockups/screens/review.html` и `docs/features/main-screen.md` обновлены под нижнюю навигацию.

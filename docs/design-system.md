@@ -2,7 +2,7 @@
 
 Короткая практичная спецификация для Android (XML + Material3 + ViewBinding). Все размеры — в `dp`, шрифты — в `sp`. Светлая схема — основная; тёмная использует те же роли, значения берутся из `res/values-night/colors.xml`.
 
-Макеты всех экранов: `docs/mockups/registry.md` (просмотр — `docs/mockups/screens/review.html`).
+Макеты всех экранов: `docs/mockups/registry.md` (просмотр — `docs/mockups/gallery.html`).
 
 ---
 
