@@ -34,7 +34,7 @@
 | [13-records-list.png](screens/records/13-records-list.png) | Список записей | Да |
 | [20-record-undo-delete.png](screens/records/20-record-undo-delete.png) | Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить» | Да |
 | [21-record-undo-edit.png](screens/records/21-record-undo-edit.png) | Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить» | Да |
-| [16-records-comment-collapsed.png](screens/records/16-records-comment-collapsed.png) | Длинный комментарий в карточке свёрнут (2 строки с «…») | Нет |
+| [16-records-comment-collapsed.png](screens/records/16-records-comment-collapsed.png) | Длинный комментарий в карточке свёрнут (2 строки с «…») | Да |
 | [17-records-comment-expanded.png](screens/records/17-records-comment-expanded.png) | Длинный комментарий раскрыт, кнопка «Свернуть» | Нет |
 
 ## Форма записи
