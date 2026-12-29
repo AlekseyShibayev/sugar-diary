@@ -124,7 +124,7 @@
 |---|---|---|---|
 | Primary filled | `primary #00695C` | `onPrimary` | «Сохранить», «Добавить в еду», «Добавить запись» — одна primary на экран |
 | Secondary outlined | прозрачный | `primary`, рамка 1.5dp `primary` | «Изменить» |
-| Tertiary/assist | прозрачный | `primary` | «＋ Добавить ещё показатель», «Отмена» в шторке |
+| Tertiary/assist | прозрачный | `primary` | «＋ Добавить ещё показатель» |
 | Destructive tonal | `errorContainer` | `onErrorContainer` | «Удалить запись» в форме редактирования |
 
 ### 5.4 Иконки
@@ -137,7 +137,11 @@
 
 ### 5.6 Нижняя шторка
 
-`BottomSheetDialog` / `BottomSheetBehavior`: фон `surfaceContainerHigh`, верхние углы 24dp, ручка 36×4dp по центру, padding 16dp (сверху 8dp). Заголовок 16sp bold. Опции — карточки radius 16dp, minHeight 56dp, фон `surface`, рамка 1dp `outlineVariant`, иконка-плитка 40dp, title 16sp bold, subtitle 13sp. Уже добавленные — фон `surfaceContainer`, текст `onSurfaceVariant`, подпись «Уже добавлено», справа галочка. Внизу — текстовая кнопка «Отмена» 48dp.
+`BottomSheetDialog` / `BottomSheetBehavior`: фон `surfaceContainerHigh`, верхние углы 24dp, ручка 36×4dp по центру, padding 16dp (сверху 8dp). Заголовок 16sp bold. Опции — карточки radius 16dp, minHeight 56dp, фон `surface`, рамка 1dp `outlineVariant`, иконка-плитка 40dp, title 16sp bold, subtitle 13sp. Кнопки «Отмена» внизу нет; шторка закрывается свайпом вниз, тапом мимо или системной кнопкой «Назад».
+
+Два варианта шторки:
+- «Добавить в запись» — внутри формы записи: опции без подписей, уже добавленный блок приглушён, отмечен галочкой и подписью «Уже добавлено».
+- «Новая запись» — при создании записи из «Записей» (по «+» в непустом списке или «Добавить запись» в пустом): все четыре опции доступны, без «Уже добавлено» и без «Отмена»; выбор открывает новую запись с этим блоком.
 
 ### 5.7 Диалог
 
