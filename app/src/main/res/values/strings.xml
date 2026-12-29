@@ -99,6 +99,12 @@
     <string name="comment_counter" translatable="false">%1$d/%2$d</string>
     <string name="time_label">Time</string>
     <string name="remove_indicator">Remove indicator</string>
+    <string name="remove_sugar_indicator">Remove sugar</string>
+    <string name="remove_food_indicator">Remove food</string>
+    <string name="remove_insulin_short_indicator">Remove short-acting insulin</string>
+    <string name="remove_insulin_long_indicator">Remove long-acting insulin</string>
+    <string name="remove_comment_indicator">Remove comment</string>
+    <string name="time_error_past">Date before 1970 is unavailable</string>
     <string name="indicator_removed">Deleted</string>
     <string name="restore_indicator">Restore</string>
     <string name="time_change">Change</string>

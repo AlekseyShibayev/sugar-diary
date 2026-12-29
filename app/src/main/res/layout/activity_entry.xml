@@ -63,6 +63,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:labelFor="@+id/timeInput"
                     android:text="@string/time_label"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
@@ -137,10 +138,10 @@
                         android:layout_height="48dp"
                         android:layout_marginStart="4dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_indicator"
+                        android:contentDescription="@string/remove_sugar_indicator"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_indicator"
+                        android:tooltipText="@string/remove_sugar_indicator"
                         android:visibility="gone"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -148,7 +149,8 @@
                 <LinearLayout
                     android:id="@+id/sugarRemovedRow"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:background="@drawable/bg_indicator_removed"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -223,10 +225,10 @@
                         android:layout_height="48dp"
                         android:layout_marginStart="4dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_indicator"
+                        android:contentDescription="@string/remove_food_indicator"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_indicator"
+                        android:tooltipText="@string/remove_food_indicator"
                         android:visibility="gone"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -234,7 +236,8 @@
                 <LinearLayout
                     android:id="@+id/foodRemovedRow"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:background="@drawable/bg_indicator_removed"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -325,10 +328,10 @@
                             android:layout_height="48dp"
                             android:layout_marginStart="4dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/remove_indicator"
+                            android:contentDescription="@string/remove_insulin_short_indicator"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_trash"
-                            android:tooltipText="@string/remove_indicator"
+                            android:tooltipText="@string/remove_insulin_short_indicator"
                             android:visibility="gone"
                             app:tint="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
@@ -336,7 +339,8 @@
                     <LinearLayout
                         android:id="@+id/insulinShortRemovedRow"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:background="@drawable/bg_indicator_removed"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
@@ -411,10 +415,10 @@
                             android:layout_height="48dp"
                             android:layout_marginStart="4dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/remove_indicator"
+                            android:contentDescription="@string/remove_insulin_long_indicator"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_trash"
-                            android:tooltipText="@string/remove_indicator"
+                            android:tooltipText="@string/remove_insulin_long_indicator"
                             android:visibility="gone"
                             app:tint="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
@@ -422,7 +426,8 @@
                     <LinearLayout
                         android:id="@+id/insulinLongRemovedRow"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:background="@drawable/bg_indicator_removed"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
@@ -516,10 +521,10 @@
                         android:layout_height="48dp"
                         android:layout_marginStart="4dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_indicator"
+                        android:contentDescription="@string/remove_comment_indicator"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_indicator"
+                        android:tooltipText="@string/remove_comment_indicator"
                         android:visibility="gone"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -527,7 +532,8 @@
                 <LinearLayout
                     android:id="@+id/commentRemovedRow"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:background="@drawable/bg_indicator_removed"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"

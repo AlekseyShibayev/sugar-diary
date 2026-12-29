@@ -94,6 +94,12 @@
     <string name="comment_hint">Добавьте комментарий...</string>
     <string name="time_label">Время</string>
     <string name="remove_indicator">Удалить показатель</string>
+    <string name="remove_sugar_indicator">Удалить сахар</string>
+    <string name="remove_food_indicator">Удалить еду</string>
+    <string name="remove_insulin_short_indicator">Удалить короткий инсулин</string>
+    <string name="remove_insulin_long_indicator">Удалить длинный инсулин</string>
+    <string name="remove_comment_indicator">Удалить комментарий</string>
+    <string name="time_error_past">Дата раньше 1970 года недоступна</string>
     <string name="indicator_removed">Удалена</string>
     <string name="restore_indicator">Вернуть</string>
     <string name="time_change">Изменить</string>

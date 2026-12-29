@@ -450,7 +450,13 @@ public class EntryActivity extends BaseActivity {
                                 calendar.set(Calendar.MINUTE, minute);
                                 calendar.set(Calendar.SECOND, 0);
                                 calendar.set(Calendar.MILLISECOND, 0);
-                                selectedTimestamp = calendar.getTimeInMillis();
+                                long timestamp = calendar.getTimeInMillis();
+                                if (timestamp < 0L) {
+                                    Toast.makeText(this, R.string.time_error_past,
+                                            Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                selectedTimestamp = timestamp;
                                 updateTimeText();
                             },
                             calendar.get(Calendar.HOUR_OF_DAY),
@@ -461,6 +467,13 @@ public class EntryActivity extends BaseActivity {
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
                 calendar.get(Calendar.DAY_OF_MONTH));
+        Calendar minCalendar = Calendar.getInstance(timeZone);
+        minCalendar.setTimeInMillis(0L);
+        minCalendar.set(Calendar.HOUR_OF_DAY, 0);
+        minCalendar.set(Calendar.MINUTE, 0);
+        minCalendar.set(Calendar.SECOND, 0);
+        minCalendar.set(Calendar.MILLISECOND, 0);
+        dateDialog.getDatePicker().setMinDate(minCalendar.getTimeInMillis());
         dateDialog.show();
     }
 
@@ -534,6 +547,11 @@ public class EntryActivity extends BaseActivity {
         clearFieldError(binding.carbsInputLayout, binding.carbsInput);
         clearFieldError(binding.insulinShortLayout, binding.insulinShortInput);
         clearFieldError(binding.insulinLongLayout, binding.insulinLongInput);
+
+        if (editId >= 0 && selectedTimestamp < 0L) {
+            Toast.makeText(this, R.string.time_error_past, Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         boolean valid = true;
 
