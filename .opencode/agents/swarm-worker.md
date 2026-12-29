@@ -69,6 +69,30 @@ permissions:
     resource: "*credentials*"
     effect: deny
   - action: read
+    resource: "*secrets*"
+    effect: deny
+  - action: read
+    resource: "*keystore*"
+    effect: deny
+  - action: read
+    resource: "*.p8"
+    effect: deny
+  - action: read
+    resource: "*google-services.json"
+    effect: deny
+  - action: read
+    resource: ".opencode/*"
+    effect: deny
+  - action: read
+    resource: "*opencode.json*"
+    effect: deny
+  - action: read
+    resource: "gradle.properties"
+    effect: deny
+  - action: read
+    resource: "local.properties"
+    effect: deny
+  - action: read
     resource: ".git"
     effect: deny
   - action: read
@@ -145,6 +169,30 @@ permissions:
     effect: deny
   - action: edit
     resource: "local.properties"
+    effect: deny
+  - action: edit
+    resource: "AGENTS.md"
+    effect: deny
+  - action: edit
+    resource: ".github/*"
+    effect: deny
+  - action: edit
+    resource: ".agents/*"
+    effect: deny
+  - action: edit
+    resource: "*secrets*"
+    effect: deny
+  - action: edit
+    resource: "*keystore*"
+    effect: deny
+  - action: edit
+    resource: "*.p8"
+    effect: deny
+  - action: edit
+    resource: "*google-services.json"
+    effect: deny
+  - action: edit
+    resource: "gradle.properties"
     effect: deny
 ---
 
