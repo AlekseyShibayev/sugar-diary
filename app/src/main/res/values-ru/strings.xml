@@ -28,6 +28,9 @@
     <string name="language_interface">Язык интерфейса</string>
     <string name="data_section">Данные</string>
     <string name="time_zone_title">Часовой пояс</string>
+    <string name="entry_editing_section">Редактирование записи</string>
+    <string name="confirm_before_closing">Подтверждать закрытие</string>
+    <string name="confirm_before_closing_subtitle">Если запись изменена и не сохранена</string>
     <string name="time_zone_dialog_title">Выберите часовой пояс</string>
     <string name="time_zone_sheet_subtitle">Записи показываются в выбранном поясе</string>
     <string name="time_zone_search_hint">Поиск города или пояса</string>

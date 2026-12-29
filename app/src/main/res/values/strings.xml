@@ -31,6 +31,9 @@
     <string name="language_interface">Interface language</string>
     <string name="data_section">Data</string>
     <string name="time_zone_title">Time zone</string>
+    <string name="entry_editing_section">Entry editing</string>
+    <string name="confirm_before_closing">Confirm before closing</string>
+    <string name="confirm_before_closing_subtitle">If the entry has unsaved changes</string>
     <string name="time_zone_dialog_title">Choose time zone</string>
     <string name="time_zone_sheet_subtitle">Records are shown in the selected time zone</string>
     <string name="time_zone_search_hint">Search city or time zone</string>

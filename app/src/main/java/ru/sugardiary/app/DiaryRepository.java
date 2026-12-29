@@ -28,6 +28,7 @@ public class DiaryRepository {
     private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
     private static final String KEY_RECORDS_LIST_FIELDS = "records_list_fields";
+    private static final String KEY_SKIP_DISCARD_CONFIRMATION = "skip_discard_confirmation";
 
     private static final String[] ENTRY_COLUMNS = {
             "id",
@@ -112,6 +113,19 @@ public class DiaryRepository {
     public void setTimeZoneId(String timeZoneId) {
         TimeZone.getTimeZone(timeZoneId);
         putSetting(KEY_TIME_ZONE_ID, timeZoneId);
+    }
+
+    public boolean isSkipDiscardConfirmation() {
+        return "1".equals(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
+    }
+
+    public void setSkipDiscardConfirmation(boolean skip) {
+        if (skip) {
+            putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
+        } else {
+            db.delete(TABLE_SETTINGS, "key = ?",
+                    new String[]{KEY_SKIP_DISCARD_CONFIRMATION});
+        }
     }
 
     public boolean[] getRecordsListFields() {

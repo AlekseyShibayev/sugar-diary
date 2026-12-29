@@ -36,6 +36,7 @@ public class SettingsActivity extends BaseActivity {
     private Dialog languageDialog;
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
+    private boolean syncingConfirmSwitch;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -51,8 +52,16 @@ public class SettingsActivity extends BaseActivity {
         binding.backButton.setOnClickListener(v -> finish());
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
+        binding.entryEditingCard.setOnClickListener(v -> binding.confirmCloseSwitch.toggle());
+        binding.confirmCloseSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (syncingConfirmSwitch) {
+                return;
+            }
+            repository.setSkipDiscardConfirmation(!isChecked);
+        });
         updateLanguageValue();
         updateTimeZoneValue();
+        updateConfirmCloseSwitch();
 
         if (savedInstanceState != null) {
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
@@ -83,6 +92,12 @@ public class SettingsActivity extends BaseActivity {
         } else {
             binding.timeZoneSubtitle.setText(offset);
         }
+    }
+
+    private void updateConfirmCloseSwitch() {
+        syncingConfirmSwitch = true;
+        binding.confirmCloseSwitch.setChecked(!repository.isSkipDiscardConfirmation());
+        syncingConfirmSwitch = false;
     }
 
     private void showTimeZoneSheet() {
@@ -219,6 +234,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         updateTimeZoneValue();
+        updateConfirmCloseSwitch();
     }
 
     @Override
