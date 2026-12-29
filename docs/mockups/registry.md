@@ -31,6 +31,8 @@
 
 ## Отображение записей
 
+Плитки показателей во всех макетах раздела — компактные, одного размера, как на `20-record-undo-delete.png`.
+
 | Макет | Описание | Согласовано |
 |---|---|---|
 | [13-records-list.png](screens/records/13-records-list.png) | Список записей | Да |
@@ -46,10 +48,8 @@
 | [05-entry-start.png](screens/entry-form/05-entry-start.png) | Новая запись, старт с сахара | Да |
 | [06-entry-all-four.png](screens/entry-form/06-entry-all-four.png) | Новая запись, все четыре блока | Да |
 | [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
-| [08-entry-empty.png](screens/entry-form/08-entry-empty.png) | Пустая форма, «Сохранить» неактивна | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
 | [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU) | Да |
-| [19-edit-time.png](screens/entry-form/19-edit-time.png) | Редактирование записи: шапка «Редактировать запись», время — обычное поле «Время» (выбран вариант 04) | Да |
 | [20-discard-confirm.png](screens/entry-form/20-discard-confirm.png) | Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04) | Да |
 | [22-remove-indicator.png](screens/entry-form/22-remove-indicator.png) | Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01) | Да |
 
