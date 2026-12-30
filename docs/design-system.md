@@ -100,7 +100,7 @@
 
 ### 5.1 Карточка
 
-`MaterialCardView`: `cardBackgroundColor = colorSurfaceContainerHigh`, `cardCornerRadius = 16dp`, `cardElevation = 0dp`, `strokeColor = colorOutlineVariant`, `strokeWidth = 1dp`, padding 16dp. Для нажатия — `selectableItemBackground`. Не использовать тяжёлую рамку `outline` для карточек.
+`MaterialCardView`: `cardBackgroundColor = colorSurfaceContainerHigh`, `cardCornerRadius = 16dp`, `cardElevation = 0dp`, `strokeColor = colorOutlineVariant`, `strokeWidth = 1dp`, padding 16dp. Для нажатия — `selectableItemBackground`. Не использовать тяжёлую рамку `outline` для карточек. Исключение — карточки списка записей и плитки показателей в них (макеты 13, 16, 17, 20, 21): фон `colorSurfaceContainerLowest` (`#FFFFFF` в светлой теме).
 
 ### 5.2 Единое поле ввода
 
