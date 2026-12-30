@@ -433,6 +433,9 @@ public class ResourceContractTest {
     @Test
     public void timeZoneSheetLayoutContract() throws Exception {
         Document sheet = parse(resFile("layout/bottom_sheet_time_zone.xml"));
+        assertThat(sheet.getDocumentElement().getAttributeNS(ANDROID_NS, "nestedScrollingEnabled"))
+                .as("NestedScrollView crashes if nestedScrollingEnabled is set in XML")
+                .isEmpty();
 
         Element search = findById(sheet, "searchInput");
         assertThat(search).isNotNull();
