@@ -38,6 +38,9 @@ public class DiaryRepository {
         return byTime != 0 ? byTime : Long.compare(first.id, second.id);
     };
 
+    static final String ENTRY_ORDER_SQL = "timestamp DESC, id ASC";
+    static final String KEYSET_SELECTION = "timestamp < ? OR (timestamp = ? AND id > ?)";
+
     private static final String TABLE_ENTRIES = "entries";
     private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
@@ -72,7 +75,7 @@ public class DiaryRepository {
     public List<EntryRecord> getAllEntries() {
         List<EntryRecord> result = new ArrayList<>();
         try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, null, null, null, null,
-                "timestamp DESC, id ASC")) {
+                ENTRY_ORDER_SQL)) {
             while (cursor.moveToNext()) {
                 result.add(readEntry(cursor));
             }
@@ -91,16 +94,11 @@ public class DiaryRepository {
 
     public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,
             @Nullable Long afterId, int limit) {
-        if (limit <= 0) {
-            throw new IllegalArgumentException("Invalid limit");
-        }
-        if ((afterTimestamp == null) != (afterId == null)) {
-            throw new IllegalArgumentException("Both afterTimestamp and afterId must be set");
-        }
+        validatePageRequest(afterTimestamp, afterId, limit);
         String selection = null;
         String[] selectionArgs = null;
         if (afterTimestamp != null) {
-            selection = "timestamp < ? OR (timestamp = ? AND id > ?)";
+            selection = KEYSET_SELECTION;
             selectionArgs = new String[]{
                     String.valueOf(afterTimestamp),
                     String.valueOf(afterTimestamp),
@@ -109,12 +107,51 @@ public class DiaryRepository {
         }
         List<EntryRecord> result = new ArrayList<>();
         try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, selection, selectionArgs,
-                null, null, "timestamp DESC, id ASC", String.valueOf(limit))) {
+                null, null, ENTRY_ORDER_SQL, String.valueOf(limit))) {
             while (cursor.moveToNext()) {
                 result.add(readEntry(cursor));
             }
         }
         return result;
+    }
+
+    static void validatePageRequest(@Nullable Long afterTimestamp,
+            @Nullable Long afterId, int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Invalid limit");
+        }
+        if ((afterTimestamp == null) != (afterId == null)) {
+            throw new IllegalArgumentException("Both afterTimestamp and afterId must be set");
+        }
+    }
+
+    static boolean isEntryAfterCursor(EntryRecord entry, long cursorTimestamp, long cursorId) {
+        return entry.timestamp < cursorTimestamp
+                || (entry.timestamp == cursorTimestamp && entry.id > cursorId);
+    }
+
+    /**
+     * Pure reference implementation of the SQL keyset selection used by
+     * {@link #getEntriesPage(Long, Long, int)}; also keeps cursor semantics testable on the JVM.
+     */
+    static List<EntryRecord> selectEntriesPage(List<EntryRecord> entries,
+            @Nullable Long afterTimestamp, @Nullable Long afterId, int limit) {
+        validatePageRequest(afterTimestamp, afterId, limit);
+        List<EntryRecord> sorted = sortEntries(entries == null
+                ? new ArrayList<EntryRecord>()
+                : entries);
+        List<EntryRecord> page = new ArrayList<>();
+        for (EntryRecord entry : sorted) {
+            if (page.size() >= limit) {
+                break;
+            }
+            if (afterTimestamp != null
+                    && !isEntryAfterCursor(entry, afterTimestamp, afterId)) {
+                continue;
+            }
+            page.add(entry);
+        }
+        return page;
     }
 
     public List<EntryRecord> getEntriesPage(int limit) {
@@ -126,8 +163,13 @@ public class DiaryRepository {
     }
 
     public List<EntryRecord> getEntriesPage(int limit, Long beforeTimestamp, long beforeId) {
-        return getEntriesPage(beforeTimestamp,
-                beforeTimestamp == null ? null : Long.valueOf(beforeId), limit);
+        validateBeforePageRequest(beforeTimestamp, beforeId, limit);
+        return getEntriesPage(beforeTimestamp, Long.valueOf(beforeId), limit);
+    }
+
+    static void validateBeforePageRequest(@Nullable Long beforeTimestamp, long beforeId,
+            int limit) {
+        validatePageRequest(beforeTimestamp, Long.valueOf(beforeId), limit);
     }
 
     public List<EntryRecord> getEntriesPage(EntryRecord before, int limit) {
