@@ -266,14 +266,14 @@ public class RecordsActivity extends BaseActivity {
                 binding.addButton.setVisibility(View.GONE);
                 binding.recordsList.setVisibility(View.GONE);
                 binding.emptyState.setVisibility(View.VISIBLE);
-                adapter.submit(new ArrayList<>());
+                adapter.setRecords(new ArrayList<>());
                 return;
             }
             binding.fieldsButton.setVisibility(View.VISIBLE);
             binding.addButton.setVisibility(View.VISIBLE);
             binding.recordsList.setVisibility(View.VISIBLE);
             binding.emptyState.setVisibility(View.GONE);
-            adapter.submit(entries);
+            adapter.setRecords(entries);
             binding.recordsList.post(this::maybeLoadNextPage);
         });
     }
@@ -349,7 +349,7 @@ public class RecordsActivity extends BaseActivity {
             }
             binding.emptyState.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.VISIBLE);
-            adapter.append(entries);
+            adapter.appendRecords(entries);
             binding.recordsList.post(this::maybeLoadNextPage);
         });
     }

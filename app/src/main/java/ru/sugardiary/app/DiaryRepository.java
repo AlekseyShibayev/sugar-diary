@@ -115,6 +115,18 @@ public class DiaryRepository {
         return getEntriesPage(beforeTimestamp, beforeId, limit);
     }
 
+    public List<EntryRecord> getEntriesPage(int limit, Long beforeTimestamp, long beforeId) {
+        return getEntriesPage(beforeTimestamp,
+                beforeTimestamp == null ? null : Long.valueOf(beforeId), limit);
+    }
+
+    public List<EntryRecord> getEntriesPage(EntryRecord before, int limit) {
+        if (before == null) {
+            return getEntriesPage(null, null, limit);
+        }
+        return getEntriesPage(before.timestamp, before.id, limit);
+    }
+
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
         List<EntryRecord> sorted = new ArrayList<>(entries);
         sorted.sort(ENTRY_ORDER);
