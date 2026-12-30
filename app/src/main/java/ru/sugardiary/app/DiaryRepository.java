@@ -70,6 +70,38 @@ public class DiaryRepository {
         return sortEntries(result);
     }
 
+    public List<EntryRecord> getEntriesPage(int limit) {
+        return queryEntriesPage(limit, null, null);
+    }
+
+    public List<EntryRecord> getEntriesPage(int limit, long beforeTimestamp, long beforeId) {
+        return queryEntriesPage(limit, beforeTimestamp, beforeId);
+    }
+
+    private List<EntryRecord> queryEntriesPage(int limit, Long beforeTimestamp, Long beforeId) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Invalid limit");
+        }
+        String selection = null;
+        String[] selectionArgs = null;
+        if (beforeTimestamp != null && beforeId != null) {
+            selection = "(timestamp < ? OR (timestamp = ? AND id > ?))";
+            selectionArgs = new String[]{
+                    String.valueOf(beforeTimestamp),
+                    String.valueOf(beforeTimestamp),
+                    String.valueOf(beforeId)
+            };
+        }
+        List<EntryRecord> result = new ArrayList<>();
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, selection, selectionArgs,
+                null, null, "timestamp DESC, id ASC", String.valueOf(limit))) {
+            while (cursor.moveToNext()) {
+                result.add(readEntry(cursor));
+            }
+        }
+        return result;
+    }
+
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
         List<EntryRecord> sorted = new ArrayList<>(entries);
         sorted.sort(ENTRY_ORDER);

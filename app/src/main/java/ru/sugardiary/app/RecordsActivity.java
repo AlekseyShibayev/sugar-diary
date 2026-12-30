@@ -20,25 +20,43 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import ru.sugardiary.app.databinding.ActivityRecordsBinding;
 
 public class RecordsActivity extends BaseActivity {
 
+    private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
+    private static final int PAGE_SIZE = 50;
+
     private ActivityRecordsBinding binding;
-    private DiaryRepository repository;
+    private volatile DiaryRepository repository;
+    private ExecutorService executor;
     private RecordsAdapter adapter;
     private TimeZone timeZone;
-    private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
+    private int loadGeneration;
+    private boolean loading;
+    private boolean hasMore;
+    private boolean hasCursor;
+    private long cursorTimestamp;
+    private long cursorId;
+    private boolean fieldsTouchedByUser;
+    private boolean skipNextResumeRefresh;
 
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
@@ -58,9 +76,10 @@ public class RecordsActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        repository = new DiaryRepository(this);
-        timeZone = TimeZone.getTimeZone(repository.getTimeZoneId());
-        listFields = repository.getRecordsListFields();
+        executor = Executors.newSingleThreadExecutor();
+        timeZone = TimeZone.getTimeZone(DiaryRepository.DEFAULT_TIME_ZONE_ID);
+        listFields = new boolean[DiaryRepository.LIST_FIELD_COUNT];
+        Arrays.fill(listFields, true);
         binding = ActivityRecordsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.recordsContent);
@@ -94,6 +113,15 @@ public class RecordsActivity extends BaseActivity {
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
+        binding.recordsList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0 && !recyclerView.canScrollVertically(1)) {
+                    requestNextPage();
+                }
+            }
+        });
+        loadListFieldsInBackground();
 
         binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                 oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -128,7 +156,11 @@ public class RecordsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         entryLaunchInProgress = false;
-        loadEntries();
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false;
+        } else {
+            refreshFirstPage();
+        }
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -142,27 +174,214 @@ public class RecordsActivity extends BaseActivity {
         }
     }
 
-    private void loadEntries() {
-        TimeZone currentZone = TimeZone.getTimeZone(repository.getTimeZoneId());
-        if (!currentZone.getID().equals(timeZone.getID())) {
-            timeZone = currentZone;
-            adapter.setTimeZone(timeZone);
-        }
-        List<EntryRecord> entries = repository.getAllEntries();
-        if (entries.isEmpty()) {
-            hideFieldsPopover();
-            binding.fieldsButton.setVisibility(View.GONE);
-            binding.addButton.setVisibility(View.GONE);
-            binding.recordsList.setVisibility(View.GONE);
-            binding.emptyState.setVisibility(View.VISIBLE);
-            adapter.submit(new ArrayList<>());
+    private void loadListFieldsInBackground() {
+        if (executor == null || executor.isShutdown()) {
             return;
         }
-        binding.fieldsButton.setVisibility(View.VISIBLE);
-        binding.addButton.setVisibility(View.VISIBLE);
-        binding.recordsList.setVisibility(View.VISIBLE);
-        binding.emptyState.setVisibility(View.GONE);
-        adapter.submit(entries);
+        try {
+            executor.execute(() -> {
+                try {
+                    boolean[] loadedFields = ensureRepository().getRecordsListFields();
+                    publishListFields(loadedFields);
+                } catch (RuntimeException ignored) {
+                    // Keep default fields when settings cannot be read.
+                }
+            });
+        } catch (RejectedExecutionException ignored) {
+            // Activity is shutting down.
+        }
+    }
+
+    private void publishListFields(boolean[] loadedFields) {
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed() || fieldsTouchedByUser) {
+                return;
+            }
+            listFields = loadedFields.clone();
+            adapter.setListFields(listFields);
+        });
+    }
+
+    private void refreshFirstPage() {
+        if (executor == null || executor.isShutdown()) {
+            return;
+        }
+        final int generation = ++loadGeneration;
+        loading = true;
+        if (binding != null) {
+            binding.emptyState.setVisibility(View.GONE);
+            binding.recordsList.setVisibility(View.VISIBLE);
+        }
+        try {
+            executor.execute(() -> loadFirstPage(generation));
+        } catch (RejectedExecutionException ignored) {
+            loading = false;
+        }
+    }
+
+    private void loadFirstPage(int generation) {
+        try {
+            DiaryRepository repo = ensureRepository();
+            String timeZoneId = repo.getTimeZoneId();
+            List<EntryRecord> fetched = repo.getEntriesPage(PAGE_SIZE + 1);
+            int pageCount = Math.min(PAGE_SIZE, fetched.size());
+            List<EntryRecord> page = new ArrayList<>(fetched.subList(0, pageCount));
+            boolean more = fetched.size() > PAGE_SIZE;
+            boolean cursorPresent = !page.isEmpty();
+            long nextTimestamp = 0;
+            long nextId = 0;
+            if (cursorPresent) {
+                EntryRecord last = page.get(page.size() - 1);
+                nextTimestamp = last.timestamp;
+                nextId = last.id;
+            }
+            publishFirstPage(generation, timeZoneId, page, more,
+                    cursorPresent, nextTimestamp, nextId);
+        } catch (RuntimeException e) {
+            publishLoadError(generation);
+        }
+    }
+
+    private void publishFirstPage(int generation, String timeZoneId,
+                                  List<EntryRecord> entries, boolean more,
+                                  boolean cursorPresent, long nextTimestamp, long nextId) {
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed()
+                    || generation != loadGeneration) {
+                return;
+            }
+            loading = false;
+            hasMore = more;
+            hasCursor = cursorPresent;
+            cursorTimestamp = nextTimestamp;
+            cursorId = nextId;
+            TimeZone currentZone = TimeZone.getTimeZone(timeZoneId);
+            if (!currentZone.getID().equals(timeZone.getID())) {
+                timeZone = currentZone;
+                adapter.setTimeZone(timeZone);
+            }
+            if (entries.isEmpty()) {
+                hideFieldsPopover();
+                binding.fieldsButton.setVisibility(View.GONE);
+                binding.addButton.setVisibility(View.GONE);
+                binding.recordsList.setVisibility(View.GONE);
+                binding.emptyState.setVisibility(View.VISIBLE);
+                adapter.submit(new ArrayList<>());
+                return;
+            }
+            binding.fieldsButton.setVisibility(View.VISIBLE);
+            binding.addButton.setVisibility(View.VISIBLE);
+            binding.recordsList.setVisibility(View.VISIBLE);
+            binding.emptyState.setVisibility(View.GONE);
+            adapter.submit(entries);
+            binding.recordsList.post(this::maybeLoadNextPage);
+        });
+    }
+
+    private void publishLoadError(int generation) {
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed()
+                    || generation != loadGeneration) {
+                return;
+            }
+            loading = false;
+            Toast.makeText(this, R.string.records_load_failed, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void requestNextPage() {
+        if (loading || !hasMore || !hasCursor
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (executor == null || executor.isShutdown()) {
+            return;
+        }
+        final int generation = loadGeneration;
+        loading = true;
+        final long beforeTimestamp = cursorTimestamp;
+        final long beforeId = cursorId;
+        try {
+            executor.execute(() -> loadNextPage(
+                    generation, beforeTimestamp, beforeId));
+        } catch (RejectedExecutionException ignored) {
+            loading = false;
+        }
+    }
+
+    private void loadNextPage(int generation, long beforeTimestamp, long beforeId) {
+        try {
+            DiaryRepository repo = ensureRepository();
+            List<EntryRecord> fetched = repo.getEntriesPage(
+                    PAGE_SIZE + 1, beforeTimestamp, beforeId);
+            int pageCount = Math.min(PAGE_SIZE, fetched.size());
+            List<EntryRecord> page = new ArrayList<>(fetched.subList(0, pageCount));
+            boolean more = fetched.size() > PAGE_SIZE;
+            boolean cursorPresent = !page.isEmpty();
+            long nextTimestamp = 0;
+            long nextId = 0;
+            if (cursorPresent) {
+                EntryRecord last = page.get(page.size() - 1);
+                nextTimestamp = last.timestamp;
+                nextId = last.id;
+            }
+            publishNextPage(generation, page, more,
+                    cursorPresent, nextTimestamp, nextId);
+        } catch (RuntimeException e) {
+            publishLoadMoreError(generation);
+        }
+    }
+
+    private void publishNextPage(int generation, List<EntryRecord> entries, boolean more,
+                                 boolean cursorPresent, long nextTimestamp, long nextId) {
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed()
+                    || generation != loadGeneration) {
+                return;
+            }
+            loading = false;
+            hasMore = more;
+            hasCursor = cursorPresent;
+            cursorTimestamp = nextTimestamp;
+            cursorId = nextId;
+            if (entries.isEmpty()) {
+                return;
+            }
+            binding.emptyState.setVisibility(View.GONE);
+            binding.recordsList.setVisibility(View.VISIBLE);
+            adapter.append(entries);
+            binding.recordsList.post(this::maybeLoadNextPage);
+        });
+    }
+
+    private void publishLoadMoreError(int generation) {
+        binding.getRoot().post(() -> {
+            if (binding == null || isFinishing() || isDestroyed()
+                    || generation != loadGeneration) {
+                return;
+            }
+            loading = false;
+            Toast.makeText(this, R.string.records_load_failed, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void maybeLoadNextPage() {
+        if (binding == null || isFinishing() || isDestroyed()
+                || loading || !hasMore || !hasCursor) {
+            return;
+        }
+        if (adapter.getItemCount() > 0 && !binding.recordsList.canScrollVertically(1)) {
+            requestNextPage();
+        }
+    }
+
+    private DiaryRepository ensureRepository() {
+        DiaryRepository current = repository;
+        if (current == null) {
+            current = new DiaryRepository(getApplicationContext());
+            repository = current;
+        }
+        return current;
     }
 
     private void openEditor(EntryRecord record) {
@@ -197,7 +416,10 @@ public class RecordsActivity extends BaseActivity {
         } else {
             undoViewModel.completeAction(action, postFingerprint);
         }
-        loadEntries();
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            skipNextResumeRefresh = true;
+        }
+        refreshFirstPage();
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -277,23 +499,42 @@ public class RecordsActivity extends BaseActivity {
             return;
         }
         dismissSnackbarSilently();
-        boolean restored = false;
-        if (canApplyUndo(state)) {
-            try {
-                repository.restoreEntry(state.entry);
-                restored = true;
-            } catch (RuntimeException ignored) {
-                // Report the failure to the user below.
-            }
+        final int generation = ++loadGeneration;
+        if (executor == null || executor.isShutdown()) {
+            return;
         }
-        if (!restored) {
-            Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
+        try {
+            executor.execute(() -> {
+                boolean restored = false;
+                try {
+                    DiaryRepository repo = ensureRepository();
+                    if (canApplyUndo(repo, state)) {
+                        repo.restoreEntry(state.entry);
+                        restored = true;
+                    }
+                } catch (RuntimeException ignored) {
+                    // Report the failure to the user below.
+                }
+                boolean finalRestored = restored;
+                binding.getRoot().post(() -> {
+                    if (binding == null || isFinishing() || isDestroyed()
+                            || generation != loadGeneration) {
+                        return;
+                    }
+                    if (!finalRestored) {
+                        Toast.makeText(this, R.string.record_undo_failed,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                    refreshFirstPage();
+                });
+            });
+        } catch (RejectedExecutionException ignored) {
+            // Activity is shutting down.
         }
-        loadEntries();
     }
 
-    private boolean canApplyUndo(UndoState state) {
-        EntryRecord current = repository.getEntry(state.entry.id);
+    private boolean canApplyUndo(DiaryRepository repo, UndoState state) {
+        EntryRecord current = repo.getEntry(state.entry.id);
         if (UndoState.ACTION_DELETED.equals(state.action)) {
             return current == null;
         }
@@ -385,9 +626,27 @@ public class RecordsActivity extends BaseActivity {
                 return;
             }
             listFields[fieldIndex] = isChecked;
-            repository.setRecordsListFields(listFields);
+            fieldsTouchedByUser = true;
             adapter.setListFields(listFields);
+            saveListFieldsInBackground(listFields.clone());
         });
+    }
+
+    private void saveListFieldsInBackground(boolean[] fieldsSnapshot) {
+        if (executor == null || executor.isShutdown()) {
+            return;
+        }
+        try {
+            executor.execute(() -> {
+                try {
+                    ensureRepository().setRecordsListFields(fieldsSnapshot);
+                } catch (RuntimeException ignored) {
+                    // Stored settings will be retried on the next change.
+                }
+            });
+        } catch (RejectedExecutionException ignored) {
+            // Activity is shutting down.
+        }
     }
 
     private int countEnabledFields() {
@@ -565,15 +824,29 @@ public class RecordsActivity extends BaseActivity {
             addIndicatorDialog = null;
         }
         dismissSnackbarSilently();
-        if (addIndicatorDialog != null) {
-            addIndicatorDialog.dismiss();
-            addIndicatorDialog = null;
-        }
         if (!isChangingConfigurations()) {
             undoViewModel.clearAll();
         }
-        if (repository != null) {
-            repository.close();
+        loadGeneration++;
+        if (executor != null) {
+            final ExecutorService executorToClose = executor;
+            executorToClose.shutdownNow();
+            Thread closer = new Thread(() -> {
+                try {
+                    while (!executorToClose.awaitTermination(5, TimeUnit.SECONDS)) {
+                        // Wait until all queued work finishes before closing.
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+                DiaryRepository repo = repository;
+                if (repo != null) {
+                    repo.close();
+                }
+            }, "records-repository-close");
+            closer.setDaemon(true);
+            closer.start();
         }
         super.onDestroy();
     }

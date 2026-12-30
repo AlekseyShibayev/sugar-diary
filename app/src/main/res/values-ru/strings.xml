@@ -153,6 +153,7 @@
     <string name="records_add">Добавить запись</string>
     <string name="records_fields_title">Поля в списке</string>
     <string name="records_fields_min_one">Хотя бы одно поле должно оставаться включённым</string>
+    <string name="records_load_failed">Не удалось загрузить записи</string>
     <string name="records_choose">Что добавить?</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
