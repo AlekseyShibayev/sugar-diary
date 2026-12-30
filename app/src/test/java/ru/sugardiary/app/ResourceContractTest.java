@@ -281,6 +281,217 @@ public class ResourceContractTest {
                 .isEqualTo("no");
     }
 
+    @Test
+    public void recordsEmptyStateAndHeaderContract() throws Exception {
+        Document records = parse(resFile("layout/activity_records.xml"));
+
+        Element emptyState = findById(records, "emptyState");
+        assertThat(emptyState).isNotNull();
+        assertThat(emptyState.getAttributeNS(ANDROID_NS, "visibility")).isEqualTo("gone");
+        List<String> emptyTexts = new ArrayList<>();
+        collectTextAttributes(emptyState, emptyTexts);
+        assertThat(emptyTexts).containsExactly(
+                "@string/records_empty_title",
+                "@string/records_add");
+        assertThat(emptyState.getElementsByTagName("TextView").getLength()).isEqualTo(1);
+        assertThat(emptyState.getElementsByTagName("ImageView").getLength()).isZero();
+        assertThat(findById(emptyState, "emptyAddButton")).isNotNull();
+
+        List<String> allTexts = new ArrayList<>();
+        collectTextAttributes(records.getDocumentElement(), allTexts);
+        assertThat(allTexts).doesNotContain("@string/records_empty_sub");
+
+        Element fieldsButton = findById(records, "fieldsButton");
+        Element addButton = findById(records, "addButton");
+        assertThat(fieldsButton).isNotNull();
+        assertThat(addButton).isNotNull();
+        for (Element button : new Element[]{fieldsButton, addButton}) {
+            assertThat(button.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("48dp");
+            assertThat(button.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("48dp");
+        }
+        assertThat(findById(records, "recordsList")).isNotNull();
+    }
+
+    @Test
+    public void mainScreenAndBottomNavigationContract() throws Exception {
+        Document main = parse(resFile("layout/activity_main.xml"));
+        Document records = parse(resFile("layout/activity_records.xml"));
+        Document settings = parse(resFile("layout/activity_settings.xml"));
+
+        List<String> ids = collectIds(main);
+        assertThat(ids).containsSubsequence(
+                "titleText",
+                "quickScroll",
+                "quickStack",
+                "quickSugar",
+                "quickFood",
+                "quickInsulin",
+                "quickComment",
+                "bottomNav",
+                "navDiary",
+                "navRecords",
+                "navSettings");
+
+        Element title = findById(main, "titleText");
+        assertThat(title).isNotNull();
+        assertThat(title.getAttributeNS(ANDROID_NS, "text")).isEqualTo("@string/main_title");
+        assertThat(findById(main, "backButton")).isNull();
+        assertThat(findById(main, "addButton")).isNull();
+        assertThat(main.getElementsByTagName("ImageButton").getLength()).isZero();
+
+        String[] cardIds = {"quickSugar", "quickFood", "quickInsulin", "quickComment"};
+        String[] cardTexts = {
+                "@string/quick_sugar",
+                "@string/quick_food",
+                "@string/quick_insulin",
+                "@string/quick_comment"
+        };
+        for (int i = 0; i < cardIds.length; i++) {
+            Element card = findById(main, cardIds[i]);
+            assertThat(card).as("card %s", cardIds[i]).isNotNull();
+            assertThat(isTrue(card, "clickable")).as("clickable %s", cardIds[i]).isTrue();
+            assertThat(isTrue(card, "focusable")).as("focusable %s", cardIds[i]).isTrue();
+            List<String> cardText = new ArrayList<>();
+            collectTextAttributes(card, cardText);
+            assertThat(cardText).as("texts %s", cardIds[i]).containsExactly(cardTexts[i]);
+            assertThat(card.getElementsByTagName("ImageView").getLength())
+                    .as("icons %s", cardIds[i]).isEqualTo(2);
+        }
+
+        Element navDiary = findById(main, "navDiary");
+        Element navRecords = findById(main, "navRecords");
+        Element navSettings = findById(main, "navSettings");
+        assertThat(navDiary).isNotNull();
+        assertThat(navRecords).isNotNull();
+        assertThat(navSettings).isNotNull();
+        assertThat(navDiary.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/nav_diary");
+        assertThat(navRecords.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/records");
+        assertThat(navSettings.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/settings");
+        assertThat(findById(records, "bottomNav")).isNull();
+        assertThat(findById(settings, "bottomNav")).isNull();
+    }
+
+    @Test
+    public void languageDialogLayoutContract() throws Exception {
+        Document dialog = parse(resFile("layout/dialog_language.xml"));
+
+        List<String> texts = new ArrayList<>();
+        collectTextAttributes(dialog.getDocumentElement(), texts);
+        assertThat(texts).containsExactly(
+                "@string/language_title",
+                "@string/language_ru",
+                "@string/language_en");
+
+        for (String rowId : new String[]{"rowRussian", "rowEnglish"}) {
+            Element row = findById(dialog, rowId);
+            assertThat(row).as(rowId).isNotNull();
+            assertThat(isTrue(row, "clickable")).as("clickable %s", rowId).isTrue();
+            assertThat(isTrue(row, "focusable")).as("focusable %s", rowId).isTrue();
+            assertThat(row.getAttributeNS(ANDROID_NS, "minHeight"))
+                    .isEqualTo("@dimen/row_list");
+        }
+        for (String radioId : new String[]{"radioRussian", "radioEnglish"}) {
+            Element radio = findById(dialog, radioId);
+            assertThat(radio).as(radioId).isNotNull();
+            assertThat(isTrue(radio, "clickable")).as("not clickable %s", radioId).isFalse();
+            assertThat(radio.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
+                    .isEqualTo("no");
+        }
+        for (String flagId : new String[]{"flagRussian", "flagEnglish"}) {
+            Element flag = findById(dialog, flagId);
+            assertThat(flag).as(flagId).isNotNull();
+            assertThat(flag.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
+                    .isEqualTo("no");
+        }
+    }
+
+    @Test
+    public void timeZoneSheetLayoutContract() throws Exception {
+        Document sheet = parse(resFile("layout/bottom_sheet_time_zone.xml"));
+
+        Element search = findById(sheet, "searchInput");
+        assertThat(search).isNotNull();
+        assertThat(search.getAttributeNS(ANDROID_NS, "hint"))
+                .isEqualTo("@string/time_zone_search_hint");
+        assertThat(findById(sheet, "timeZoneList")).isNotNull();
+        assertThat(findById(sheet, "emptyText")).isNotNull();
+        Element cancel = findById(sheet, "cancelButton");
+        assertThat(cancel).isNotNull();
+        assertThat(cancel.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/action_cancel");
+
+        List<String> texts = new ArrayList<>();
+        collectTextAttributes(sheet.getDocumentElement(), texts);
+        assertThat(texts).containsExactly(
+                "@string/time_zone_dialog_title",
+                "@string/time_zone_sheet_subtitle",
+                "@string/time_zone_no_results",
+                "@string/action_cancel");
+
+        Document item = parse(resFile("layout/item_time_zone.xml"));
+        Element row = findById(item, "row");
+        assertThat(row).isNotNull();
+        assertThat(row.getAttributeNS(ANDROID_NS, "minHeight"))
+                .isEqualTo("@dimen/touch_target");
+        assertThat(findById(item, "cityName")).isNotNull();
+        assertThat(findById(item, "utcBadge")).isNotNull();
+        Element radio = findById(item, "radio");
+        assertThat(radio).isNotNull();
+        assertThat(radio.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
+                .isEqualTo("no");
+    }
+
+    @Test
+    public void settingsRowsExposeLanguageTimeZoneDiscardAndAbout() throws Exception {
+        Document settings = parse(resFile("layout/activity_settings.xml"));
+
+        Element languageCard = findById(settings, "languageCard");
+        assertThat(languageCard).isNotNull();
+        assertThat(isTrue(languageCard, "clickable")).isTrue();
+        assertThat(isTrue(languageCard, "focusable")).isTrue();
+
+        Element timeZoneCard = findById(settings, "timeZoneCard");
+        assertThat(timeZoneCard).isNotNull();
+        assertThat(isTrue(timeZoneCard, "clickable")).isTrue();
+        assertThat(isTrue(timeZoneCard, "focusable")).isTrue();
+
+        assertThat(findById(settings, "discardConfirmSwitch")).isNotNull();
+        assertThat(findById(settings, "discardConfirmTitle").getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/confirm_close_title");
+        assertThat(findById(settings, "discardConfirmSubtitle")
+                .getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/confirm_close_subtitle");
+
+        Element aboutCard = findById(settings, "aboutCard");
+        assertThat(aboutCard).isNotNull();
+        assertNotInteractive(aboutCard);
+        List<String> aboutTexts = new ArrayList<>();
+        collectTextAttributes(aboutCard, aboutTexts);
+        assertThat(aboutTexts).containsExactly(
+                "@string/version_label",
+                "@string/data_local_only");
+    }
+
+    private static List<String> collectIds(Element root) {
+        List<String> ids = new ArrayList<>();
+        String id = root.getAttributeNS(ANDROID_NS, "id");
+        if (!id.isEmpty()) {
+            int slash = id.indexOf('/');
+            ids.add(slash >= 0 ? id.substring(slash + 1) : id);
+        }
+        NodeList children = root.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (child instanceof Element) {
+                ids.addAll(collectIds((Element) child));
+            }
+        }
+        return ids;
+    }
+
     private static Set<String> placeholders(String text) {
         Set<String> result = new LinkedHashSet<>();
         if (text == null) {
