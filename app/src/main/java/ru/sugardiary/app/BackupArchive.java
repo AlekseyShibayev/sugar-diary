@@ -1,7 +1,12 @@
 package ru.sugardiary.app;
 
+import java.io.BufferedWriter;
 import java.io.ByteArrayOutputStream;
+import java.io.FilterOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -45,6 +50,16 @@ final class BackupArchive {
     private static final DateTimeFormatter EXPORTED_AT_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US);
 
+    @FunctionalInterface
+    interface EntryVisitor {
+        void visit(EntryRecord entry) throws IOException;
+    }
+
+    @FunctionalInterface
+    interface EntrySource {
+        void visitEntries(EntryVisitor visitor) throws IOException;
+    }
+
     private BackupArchive() {
     }
 
@@ -69,18 +84,32 @@ final class BackupArchive {
     }
 
     static String buildEntriesCsv(List<EntryRecord> entries, ZoneId zone) {
-        List<EntryRecord> sorted = new ArrayList<>();
-        if (entries != null) {
-            sorted.addAll(entries);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try {
+            writeEntriesCsv(bytes, listSource(entries), zone);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot build entries CSV", e);
         }
-        sorted.sort(Comparator.comparingLong((EntryRecord entry) -> entry.timestamp)
-                .thenComparingLong(entry -> entry.id));
+        return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+    }
 
-        StringBuilder csv = new StringBuilder();
-        csv.append(UTF8_BOM).append(CSV_HEADER).append(LINE_END);
-        for (EntryRecord entry : sorted) {
+    static void writeEntriesCsv(OutputStream out, EntrySource source, ZoneId zone)
+            throws IOException {
+        Writer writer = new BufferedWriter(
+                new OutputStreamWriter(out, StandardCharsets.UTF_8), 8192);
+        writeEntriesCsv(writer, source, zone);
+        writer.flush();
+    }
+
+    private static void writeEntriesCsv(Writer writer, EntrySource source, ZoneId zone)
+            throws IOException {
+        writer.write(UTF8_BOM);
+        writer.write(CSV_HEADER);
+        writer.write(LINE_END);
+        source.visitEntries(entry -> {
             ZonedDateTime time = Instant.ofEpochMilli(entry.timestamp).atZone(zone);
-            csv.append(escapeCsv(String.valueOf(entry.id))).append(';')
+            StringBuilder row = new StringBuilder(96);
+            row.append(escapeCsv(String.valueOf(entry.id))).append(';')
                     .append(escapeCsv(CSV_DATE_FORMAT.format(time))).append(';')
                     .append(escapeCsv(CSV_TIME_FORMAT.format(time))).append(';')
                     .append(escapeCsv(formatSugar(entry.sugar))).append(';')
@@ -89,8 +118,22 @@ final class BackupArchive {
                     .append(escapeCsv(formatWhole(entry.insulinLong))).append(';')
                     .append(escapeCsv(entry.comment == null ? "" : entry.comment))
                     .append(LINE_END);
+            writer.write(row.toString());
+        });
+    }
+
+    private static EntrySource listSource(List<EntryRecord> entries) {
+        List<EntryRecord> sorted = new ArrayList<>();
+        if (entries != null) {
+            sorted.addAll(entries);
         }
-        return csv.toString();
+        sorted.sort(Comparator.comparingLong((EntryRecord entry) -> entry.timestamp)
+                .thenComparingLong(entry -> entry.id));
+        return visitor -> {
+            for (EntryRecord entry : sorted) {
+                visitor.visit(entry);
+            }
+        };
     }
 
     static String escapeCsv(String value) {
@@ -155,18 +198,40 @@ final class BackupArchive {
                             String recordsListFieldsJson, boolean skipDiscardConfirmation,
                             String language, String appVersion,
                             long exportedAtMillis, ZoneId zone) throws IOException {
-        String csv = buildEntriesCsv(entries, zone);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        writeZip(bytes, listSource(entries), timeZoneId, recordsListFieldsJson,
+                skipDiscardConfirmation, language, appVersion, exportedAtMillis, zone);
+        return bytes.toByteArray();
+    }
+
+    static void writeZip(OutputStream out, EntrySource source, String timeZoneId,
+                         String recordsListFieldsJson, boolean skipDiscardConfirmation,
+                         String language, String appVersion,
+                         long exportedAtMillis, ZoneId zone) throws IOException {
         String settings = buildSettingsJson(timeZoneId, recordsListFieldsJson,
                 skipDiscardConfirmation, language);
         String manifest = buildManifestJson(appVersion, exportedAtMillis, zone, timeZoneId);
 
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
-            putEntry(zip, ENTRIES_FILE, csv, exportedAtMillis);
+        OutputStream nonClosing = new FilterOutputStream(out) {
+            @Override
+            public void write(byte[] b, int off, int len) throws IOException {
+                out.write(b, off, len);
+            }
+
+            @Override
+            public void close() throws IOException {
+                flush();
+            }
+        };
+        try (ZipOutputStream zip = new ZipOutputStream(nonClosing, StandardCharsets.UTF_8)) {
+            ZipEntry entriesEntry = new ZipEntry(ENTRIES_FILE);
+            entriesEntry.setTime(exportedAtMillis);
+            zip.putNextEntry(entriesEntry);
+            writeEntriesCsv(zip, source, zone);
+            zip.closeEntry();
             putEntry(zip, SETTINGS_FILE, settings, exportedAtMillis);
             putEntry(zip, MANIFEST_FILE, manifest, exportedAtMillis);
         }
-        return bytes.toByteArray();
     }
 
     private static void putEntry(ZipOutputStream zip, String name, String content,

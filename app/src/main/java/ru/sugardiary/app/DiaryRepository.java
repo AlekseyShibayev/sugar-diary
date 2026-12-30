@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONStringer;
 
+import java.io.IOException;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -77,6 +78,15 @@ public class DiaryRepository {
             }
         }
         return sortEntries(result);
+    }
+
+    void visitEntriesForExport(BackupArchive.EntryVisitor visitor) throws IOException {
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, null, null, null, null,
+                "timestamp ASC, id ASC")) {
+            while (cursor.moveToNext()) {
+                visitor.visit(readEntry(cursor));
+            }
+        }
     }
 
     public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,

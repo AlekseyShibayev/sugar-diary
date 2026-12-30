@@ -32,14 +32,19 @@ final class BackupStorage {
 
     static String save(Context context, byte[] zip, long timestampMillis, ZoneId zone)
             throws IOException {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            return saveWithMediaStore(context, zip, timestampMillis, zone);
-        }
-        return saveLegacy(context, zip, timestampMillis, zone);
+        return save(context, timestampMillis, zone, out -> out.write(zip));
     }
 
-    private static String saveWithMediaStore(Context context, byte[] zip,
-                                             long timestampMillis, ZoneId zone)
+    static String save(Context context, long timestampMillis, ZoneId zone,
+                       BackupFiles.StreamWriter writer) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return saveWithMediaStore(context, timestampMillis, zone, writer);
+        }
+        return saveLegacy(context, timestampMillis, zone, writer);
+    }
+
+    private static String saveWithMediaStore(Context context, long timestampMillis,
+                                             ZoneId zone, BackupFiles.StreamWriter writer)
             throws IOException {
         ContentResolver resolver = context.getContentResolver();
         Set<String> existingNames = queryExistingDownloadNames(resolver);
@@ -64,7 +69,7 @@ final class BackupStorage {
                 if (out == null) {
                     throw new IOException("Cannot open backup file for writing");
                 }
-                out.write(zip);
+                writer.writeTo(out);
                 out.flush();
             }
             ContentValues done = new ContentValues();
@@ -147,13 +152,13 @@ final class BackupStorage {
     }
 
     @SuppressWarnings("deprecation")
-    private static String saveLegacy(Context context, byte[] zip,
-                                     long timestampMillis, ZoneId zone)
+    private static String saveLegacy(Context context, long timestampMillis,
+                                     ZoneId zone, BackupFiles.StreamWriter writer)
             throws IOException {
         File downloads = Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_DOWNLOADS);
         String savedName = BackupFiles.writeUnique(downloads,
-                BackupArchive.baseFileName(timestampMillis, zone), zip);
+                BackupArchive.baseFileName(timestampMillis, zone), writer);
         MediaScannerConnection.scanFile(context,
                 new String[]{new File(downloads, savedName).getAbsolutePath()},
                 new String[]{MIME_ZIP}, null);

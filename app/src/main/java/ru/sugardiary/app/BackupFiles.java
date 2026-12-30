@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -15,10 +16,20 @@ final class BackupFiles {
 
     private static final int MAX_NAME_ATTEMPTS = 100_000;
 
+    @FunctionalInterface
+    interface StreamWriter {
+        void writeTo(OutputStream out) throws IOException;
+    }
+
     private BackupFiles() {
     }
 
     static String writeUnique(File directory, String baseName, byte[] zip) throws IOException {
+        return writeUnique(directory, baseName, out -> out.write(zip));
+    }
+
+    static String writeUnique(File directory, String baseName, StreamWriter writer)
+            throws IOException {
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
             throw new IOException("Cannot create Downloads folder");
         }
@@ -48,7 +59,7 @@ final class BackupFiles {
         }
 
         try (FileOutputStream out = new FileOutputStream(target)) {
-            out.write(zip);
+            writer.writeTo(out);
             out.flush();
         } catch (IOException | RuntimeException e) {
             //noinspection ResultOfMethodCallIgnored
