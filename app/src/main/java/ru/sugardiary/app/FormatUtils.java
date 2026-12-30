@@ -11,6 +11,17 @@ public final class FormatUtils {
     private FormatUtils() {
     }
 
+    public static Locale appLocale(Context context) {
+        LocaleList locales = context.getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale locale = locales.get(0);
+            if (locale != null) {
+                return locale;
+            }
+        }
+        return Locale.getDefault();
+    }
+
     public static String formatNumber(double value) {
         return formatNumber(value, Locale.getDefault());
     }
@@ -19,6 +30,10 @@ public final class FormatUtils {
         DecimalFormat format = new DecimalFormat("0.#",
                 DecimalFormatSymbols.getInstance(locale == null ? Locale.getDefault() : locale));
         return format.format(value);
+    }
+
+    public static String formatNumber(Context context, double value) {
+        return formatNumber(value, appLocale(context));
     }
 
     public static String formatNumber1(double value) {
@@ -31,15 +46,8 @@ public final class FormatUtils {
         return format.format(value);
     }
 
-    public static Locale appLocale(Context context) {
-        LocaleList locales = context.getResources().getConfiguration().getLocales();
-        if (!locales.isEmpty()) {
-            Locale locale = locales.get(0);
-            if (locale != null) {
-                return locale;
-            }
-        }
-        return Locale.getDefault();
+    public static String formatNumber1(Context context, double value) {
+        return formatNumber1(value, appLocale(context));
     }
 
     public static Double parseNumber(String raw) {

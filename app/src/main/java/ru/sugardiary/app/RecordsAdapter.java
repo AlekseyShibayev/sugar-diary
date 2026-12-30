@@ -121,7 +121,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
         void bind(EntryRecord record) {
             Context context = binding.getRoot().getContext();
-            Locale locale = appLocale(context);
+            Locale locale = FormatUtils.appLocale(context);
             binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
             boolean hasSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR]
@@ -313,7 +313,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
     }
 
     private String formatDateTime(Context context, long timestamp) {
-        Locale locale = appLocale(context);
+        Locale locale = FormatUtils.appLocale(context);
         Calendar now = Calendar.getInstance(timeZone);
         Calendar target = Calendar.getInstance(timeZone);
         target.setTimeInMillis(timestamp);
@@ -336,18 +336,6 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", locale);
         timeFormat.setTimeZone(timeZone);
         return dayLabel + " · " + timeFormat.format(new Date(timestamp));
-    }
-
-    private static Locale appLocale(Context context) {
-        android.os.LocaleList locales =
-                context.getResources().getConfiguration().getLocales();
-        if (!locales.isEmpty()) {
-            Locale locale = locales.get(0);
-            if (locale != null) {
-                return locale;
-            }
-        }
-        return Locale.getDefault();
     }
 
     private static boolean sameDay(Calendar a, Calendar b) {
