@@ -17,7 +17,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory;
 @Database(
         entities = {EntryEntity.class, AppSettingEntity.class},
         version = DiaryDatabase.VERSION,
-        exportSchema = true
+        exportSchema = false
 )
 public abstract class DiaryDatabase extends RoomDatabase {
 
