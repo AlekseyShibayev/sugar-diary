@@ -287,12 +287,16 @@ public final class TimeZoneSheet {
         ViewGroup group = (ViewGroup) root;
         int contentWidth = Math.max(0,
                 width - group.getPaddingLeft() - group.getPaddingRight());
-        int height = 0;
+        return measureChromeChildren(group, list, contentWidth, false);
+    }
+
+    private static int measureChromeChildren(ViewGroup group, View list, int availableWidth,
+                                             boolean includeGroupPadding) {
+        int height = includeGroupPadding
+                ? group.getPaddingTop() + group.getPaddingBottom()
+                : 0;
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (child.getVisibility() == View.GONE || child.getId() == R.id.emptyText) {
-                continue;
-            }
             ViewGroup.LayoutParams lp = child.getLayoutParams();
             int leftMargin = 0;
             int rightMargin = 0;
@@ -309,17 +313,26 @@ public final class TimeZoneSheet {
                 height += topMargin + bottomMargin;
                 continue;
             }
-            int availableWidth = Math.max(0, contentWidth - leftMargin - rightMargin);
+            if (child.getVisibility() == View.GONE || child.getId() == R.id.emptyText) {
+                continue;
+            }
+            int childAvailableWidth = Math.max(0, availableWidth - leftMargin - rightMargin);
+            if (child instanceof ViewGroup && containsDescendant((ViewGroup) child, list)) {
+                int childWidth = lp.width > 0 ? lp.width : childAvailableWidth;
+                height += topMargin + bottomMargin
+                        + measureChromeChildren((ViewGroup) child, list, childWidth, true);
+                continue;
+            }
             int childWidthSpec;
             if (lp.width == ViewGroup.LayoutParams.MATCH_PARENT) {
                 childWidthSpec = View.MeasureSpec.makeMeasureSpec(
-                        availableWidth, View.MeasureSpec.EXACTLY);
+                        childAvailableWidth, View.MeasureSpec.EXACTLY);
             } else if (lp.width > 0) {
                 childWidthSpec = View.MeasureSpec.makeMeasureSpec(
                         lp.width, View.MeasureSpec.EXACTLY);
             } else {
                 childWidthSpec = View.MeasureSpec.makeMeasureSpec(
-                        availableWidth, View.MeasureSpec.AT_MOST);
+                        childAvailableWidth, View.MeasureSpec.AT_MOST);
             }
             int childHeightSpec = lp.height > 0
                     ? View.MeasureSpec.makeMeasureSpec(lp.height, View.MeasureSpec.EXACTLY)
@@ -328,6 +341,17 @@ public final class TimeZoneSheet {
             height += child.getMeasuredHeight() + topMargin + bottomMargin;
         }
         return height;
+    }
+
+    private static boolean containsDescendant(ViewGroup group, View target) {
+        android.view.ViewParent parent = target.getParent();
+        while (parent instanceof View) {
+            if (parent == group) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
     }
 
     private static final class TimeZoneAdapter
