@@ -5,6 +5,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.annotation.Nullable;
+
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -68,6 +70,34 @@ public class DiaryRepository {
             }
         }
         return sortEntries(result);
+    }
+
+    public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,
+            @Nullable Long afterId, int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Invalid limit");
+        }
+        if ((afterTimestamp == null) != (afterId == null)) {
+            throw new IllegalArgumentException("Both afterTimestamp and afterId must be set");
+        }
+        String selection = null;
+        String[] selectionArgs = null;
+        if (afterTimestamp != null) {
+            selection = "timestamp < ? OR (timestamp = ? AND id > ?)";
+            selectionArgs = new String[]{
+                    String.valueOf(afterTimestamp),
+                    String.valueOf(afterTimestamp),
+                    String.valueOf(afterId)
+            };
+        }
+        List<EntryRecord> result = new ArrayList<>();
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, selection, selectionArgs,
+                null, null, "timestamp DESC, id ASC", String.valueOf(limit))) {
+            while (cursor.moveToNext()) {
+                result.add(readEntry(cursor));
+            }
+        }
+        return result;
     }
 
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
