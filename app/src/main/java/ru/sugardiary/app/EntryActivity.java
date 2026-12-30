@@ -629,15 +629,17 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateBlockControls() {
-        if (editing != null) {
-            binding.actionsRow.setVisibility(View.GONE);
-            return;
-        }
-        boolean allVisible = binding.sugarBlock.getVisibility() == View.VISIBLE
-                && binding.foodBlock.getVisibility() == View.VISIBLE
-                && binding.insulinBlock.getVisibility() == View.VISIBLE
-                && binding.commentBlock.getVisibility() == View.VISIBLE;
-        binding.actionsRow.setVisibility(allVisible ? View.GONE : View.VISIBLE);
+        boolean showActions = shouldShowActionsRow(
+                binding.sugarBlock.getVisibility() == View.VISIBLE,
+                binding.foodBlock.getVisibility() == View.VISIBLE,
+                binding.insulinBlock.getVisibility() == View.VISIBLE,
+                binding.commentBlock.getVisibility() == View.VISIBLE);
+        binding.actionsRow.setVisibility(showActions ? View.VISIBLE : View.GONE);
+    }
+
+    static boolean shouldShowActionsRow(boolean sugarVisible, boolean foodVisible,
+                                        boolean insulinVisible, boolean commentVisible) {
+        return !(sugarVisible && foodVisible && insulinVisible && commentVisible);
     }
 
     private void updateRemoveButtonsVisibility() {

@@ -229,6 +229,15 @@ public class EntryFormValidationTest {
     }
 
     @Test
+    public void actionsRowIsShownUntilAllFourBlocksAreVisible() {
+        assertThat(EntryActivity.shouldShowActionsRow(true, false, false, false)).isTrue();
+        assertThat(EntryActivity.shouldShowActionsRow(true, true, false, false)).isTrue();
+        assertThat(EntryActivity.shouldShowActionsRow(true, true, true, false)).isTrue();
+        assertThat(EntryActivity.shouldShowActionsRow(false, false, false, true)).isTrue();
+        assertThat(EntryActivity.shouldShowActionsRow(true, true, true, true)).isFalse();
+    }
+
+    @Test
     public void saveIsEnabledOnlyForNonBlankVisibleAndNotRemovedValues() {
         assertThat(hasAnyValue(true, false, "", true, false, "", true, false, "",
                 false, "", true, false, "")).isFalse();
