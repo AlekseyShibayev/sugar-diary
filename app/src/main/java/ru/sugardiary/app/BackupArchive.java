@@ -15,6 +15,10 @@ import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.json.JSONStringer;
+
 /**
  * Builds Sugar Diary backup file names and ZIP archive contents without
  * depending on Android APIs, so the format can be verified with unit tests.
@@ -120,25 +124,30 @@ final class BackupArchive {
     static String buildSettingsJson(String timeZoneId, String recordsListFieldsJson,
                                     boolean skipDiscardConfirmation, String language) {
         return "{\n"
-                + "  \"time_zone_id\": " + jsonString(timeZoneId) + ",\n"
+                + "  \"time_zone_id\": " + JSONObject.quote(timeZoneId) + ",\n"
                 + "  \"records_list_fields\": " + recordsListFieldsJson + ",\n"
                 + "  \"skip_discard_confirmation\": "
                 + skipDiscardConfirmation + ",\n"
-                + "  \"language\": " + jsonString(language) + "\n"
+                + "  \"language\": " + JSONObject.quote(language) + "\n"
                 + "}\n";
     }
 
     static String buildManifestJson(String appVersion, long exportedAtMillis,
                                     ZoneId zone, String timeZoneId) {
         ZonedDateTime exportedAt = Instant.ofEpochMilli(exportedAtMillis).atZone(zone);
-        return "{\n"
-                + "  \"format\": " + jsonString(BACKUP_FORMAT) + ",\n"
-                + "  \"format_version\": " + FORMAT_VERSION + ",\n"
-                + "  \"app_version\": " + jsonString(appVersion) + ",\n"
-                + "  \"exported_at\": "
-                + jsonString(EXPORTED_AT_FORMAT.format(exportedAt)) + ",\n"
-                + "  \"time_zone_id\": " + jsonString(timeZoneId) + "\n"
-                + "}\n";
+        try {
+            JSONStringer json = new JSONStringer();
+            json.object()
+                    .key("format").value(BACKUP_FORMAT)
+                    .key("format_version").value(FORMAT_VERSION)
+                    .key("app_version").value(appVersion)
+                    .key("exported_at").value(EXPORTED_AT_FORMAT.format(exportedAt))
+                    .key("time_zone_id").value(timeZoneId)
+                    .endObject();
+            return json.toString() + "\n";
+        } catch (JSONException e) {
+            throw new IllegalStateException("Cannot build backup manifest", e);
+        }
     }
 
     static byte[] createZip(List<EntryRecord> entries, String timeZoneId,
@@ -166,48 +175,5 @@ final class BackupArchive {
         zip.putNextEntry(entry);
         zip.write(content.getBytes(StandardCharsets.UTF_8));
         zip.closeEntry();
-    }
-
-    static String jsonString(String value) {
-        if (value == null) {
-            return "\"\"";
-        }
-        StringBuilder out = new StringBuilder(value.length() + 2);
-        out.append('"');
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            switch (c) {
-                case '"':
-                    out.append("\\\"");
-                    break;
-                case '\\':
-                    out.append("\\\\");
-                    break;
-                case '\b':
-                    out.append("\\b");
-                    break;
-                case '\f':
-                    out.append("\\f");
-                    break;
-                case '\n':
-                    out.append("\\n");
-                    break;
-                case '\r':
-                    out.append("\\r");
-                    break;
-                case '\t':
-                    out.append("\\t");
-                    break;
-                default:
-                    if (c < 0x20) {
-                        out.append(String.format(Locale.US, "\\u%04x", (int) c));
-                    } else {
-                        out.append(c);
-                    }
-                    break;
-            }
-        }
-        out.append('"');
-        return out.toString();
     }
 }

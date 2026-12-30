@@ -5,6 +5,10 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.json.JSONStringer;
+
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -244,172 +248,29 @@ public class DiaryRepository {
     }
 
     private static boolean[] parseRecordsListFieldsJson(String value) {
-        if (value.length() < 2 || value.charAt(0) != '{'
-                || value.charAt(value.length() - 1) != '}') {
+        try {
+            JSONObject json = new JSONObject(value);
+            if (json.length() != LIST_FIELD_COUNT) {
+                return null;
+            }
+            boolean[] fields = new boolean[LIST_FIELD_COUNT];
+            boolean anyEnabled = false;
+            for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+                String key = LIST_FIELD_KEYS[i];
+                if (!json.has(key)) {
+                    return null;
+                }
+                Object raw = json.get(key);
+                if (!(raw instanceof Boolean)) {
+                    return null;
+                }
+                fields[i] = (Boolean) raw;
+                anyEnabled |= fields[i];
+            }
+            return anyEnabled ? fields : null;
+        } catch (JSONException e) {
             return null;
         }
-        boolean[] fields = new boolean[LIST_FIELD_COUNT];
-        boolean[] seen = new boolean[LIST_FIELD_COUNT];
-        int end = value.length() - 1;
-        int[] pos = {1};
-        boolean first = true;
-        while (true) {
-            pos[0] = skipJsonWhitespace(value, pos[0], end);
-            if (pos[0] >= end) {
-                return null;
-            }
-            if (value.charAt(pos[0]) == '}' && first) {
-                return null;
-            }
-            if (!first) {
-                if (value.charAt(pos[0]) != ',') {
-                    return null;
-                }
-                pos[0]++;
-                pos[0] = skipJsonWhitespace(value, pos[0], end);
-                if (pos[0] >= end) {
-                    return null;
-                }
-            }
-            first = false;
-            String key = readJsonString(value, pos, end);
-            if (key == null) {
-                return null;
-            }
-            pos[0] = skipJsonWhitespace(value, pos[0], end);
-            if (pos[0] >= end || value.charAt(pos[0]) != ':') {
-                return null;
-            }
-            pos[0]++;
-            pos[0] = skipJsonWhitespace(value, pos[0], end);
-            Boolean fieldValue = readJsonBoolean(value, pos, end);
-            if (fieldValue == null) {
-                return null;
-            }
-            int index = listFieldIndex(key);
-            if (index < 0) {
-                return null;
-            }
-            if (seen[index]) {
-                return null;
-            }
-            seen[index] = true;
-            fields[index] = fieldValue;
-            pos[0] = skipJsonWhitespace(value, pos[0], end);
-            if (pos[0] == end) {
-                break;
-            }
-            if (pos[0] > end || value.charAt(pos[0]) != ',') {
-                return null;
-            }
-        }
-        for (int i = 0; i < LIST_FIELD_COUNT; i++) {
-            if (!seen[i]) {
-                return null;
-            }
-        }
-        boolean anyEnabled = false;
-        for (boolean field : fields) {
-            anyEnabled |= field;
-        }
-        return anyEnabled ? fields : null;
-    }
-
-    private static int listFieldIndex(String key) {
-        for (int i = 0; i < LIST_FIELD_KEYS.length; i++) {
-            if (LIST_FIELD_KEYS[i].equals(key)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static int skipJsonWhitespace(String value, int pos, int end) {
-        while (pos < end) {
-            char c = value.charAt(pos);
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-                pos++;
-            } else {
-                break;
-            }
-        }
-        return pos;
-    }
-
-    private static String readJsonString(String value, int[] posRef, int end) {
-        int pos = posRef[0];
-        if (pos >= end || value.charAt(pos) != '"') {
-            return null;
-        }
-        pos++;
-        StringBuilder out = new StringBuilder();
-        while (pos < end) {
-            char c = value.charAt(pos++);
-            if (c == '"') {
-                posRef[0] = pos;
-                return out.toString();
-            }
-            if (c == '\\') {
-                if (pos >= end) {
-                    return null;
-                }
-                char escaped = value.charAt(pos++);
-                switch (escaped) {
-                    case '"':
-                    case '\\':
-                    case '/':
-                        out.append(escaped);
-                        break;
-                    case 'b':
-                        out.append('\b');
-                        break;
-                    case 'f':
-                        out.append('\f');
-                        break;
-                    case 'n':
-                        out.append('\n');
-                        break;
-                    case 'r':
-                        out.append('\r');
-                        break;
-                    case 't':
-                        out.append('\t');
-                        break;
-                    case 'u':
-                        if (pos + 4 > end) {
-                            return null;
-                        }
-                        try {
-                            out.append((char) Integer.parseInt(
-                                    value.substring(pos, pos + 4), 16));
-                        } catch (NumberFormatException e) {
-                            return null;
-                        }
-                        pos += 4;
-                        break;
-                    default:
-                        return null;
-                }
-            } else if (c < 0x20) {
-                return null;
-            } else {
-                out.append(c);
-            }
-        }
-        return null;
-    }
-
-    private static Boolean readJsonBoolean(String value, int[] posRef, int end) {
-        int pos = posRef[0];
-        if (pos + 4 <= end && value.startsWith("true", pos)) {
-            posRef[0] = pos + 4;
-            return Boolean.TRUE;
-        }
-        if (pos + 5 <= end && value.startsWith("false", pos)) {
-            posRef[0] = pos + 5;
-            return Boolean.FALSE;
-        }
-        return null;
     }
 
     static String serializeRecordsListFields(boolean[] fields) {
@@ -423,16 +284,17 @@ public class DiaryRepository {
         if (!anyEnabled) {
             throw new IllegalArgumentException("At least one records list field must be enabled");
         }
-        StringBuilder value = new StringBuilder("{");
-        for (int i = 0; i < LIST_FIELD_COUNT; i++) {
-            if (i > 0) {
-                value.append(',');
+        try {
+            JSONStringer json = new JSONStringer();
+            json.object();
+            for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+                json.key(LIST_FIELD_KEYS[i]).value(fields[i]);
             }
-            value.append('"').append(LIST_FIELD_KEYS[i]).append("\":");
-            value.append(fields[i] ? "true" : "false");
+            json.endObject();
+            return json.toString();
+        } catch (JSONException e) {
+            throw new IllegalArgumentException("Invalid records list fields", e);
         }
-        value.append('}');
-        return value.toString();
     }
 
     private String getSetting(String key) {

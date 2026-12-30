@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.json.JSONObject;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -157,7 +159,7 @@ public class BackupExportTest {
     }
 
     @Test
-    public void zipContainsExpectedFilesAndValidJsonContent() throws IOException {
+    public void zipContainsExpectedFilesAndValidJsonContent() throws Exception {
         EntryRecord entry = entry(7, TIMESTAMP);
         entry.sugar = 6.8;
         entry.foodCarbs = 30.0;
@@ -183,77 +185,62 @@ public class BackupExportTest {
         assertThat(csv).contains("7;30.12.2026;22:00;6,8;30;4;10;note\r\n");
 
         String settings = new String(files.get("settings.json"), StandardCharsets.UTF_8);
-        Map<String, Object> settingsJson = jsonObject(settings);
-        assertThat(settingsJson).containsOnlyKeys(
+        JSONObject settingsJson = new JSONObject(settings);
+        assertThat(keys(settingsJson)).containsExactlyInAnyOrder(
                 "time_zone_id", "records_list_fields",
                 "skip_discard_confirmation", "language");
-        assertThat(settingsJson.get("time_zone_id")).isEqualTo("Europe/Moscow");
-        assertThat(settingsJson.get("skip_discard_confirmation")).isEqualTo(true);
-        assertThat(settingsJson.get("language")).isEqualTo("ru");
-        Map<String, Object> fields = jsonObjectFromValue(
-                settingsJson.get("records_list_fields"));
-        assertThat(fields).containsOnlyKeys(
+        assertThat(settingsJson.getString("time_zone_id")).isEqualTo("Europe/Moscow");
+        assertThat(settingsJson.getBoolean("skip_discard_confirmation")).isTrue();
+        assertThat(settingsJson.getString("language")).isEqualTo("ru");
+        JSONObject fields = settingsJson.getJSONObject("records_list_fields");
+        assertThat(keys(fields)).containsExactlyInAnyOrder(
                 "sugar", "food_carbs", "insulin_short", "insulin_long", "comment");
-        assertThat(fields).containsEntry("sugar", true)
-                .containsEntry("food_carbs", false)
-                .containsEntry("insulin_short", true)
-                .containsEntry("insulin_long", true)
-                .containsEntry("comment", false);
+        assertThat(fields.getBoolean("sugar")).isTrue();
+        assertThat(fields.getBoolean("food_carbs")).isFalse();
+        assertThat(fields.getBoolean("insulin_short")).isTrue();
+        assertThat(fields.getBoolean("insulin_long")).isTrue();
+        assertThat(fields.getBoolean("comment")).isFalse();
 
         String manifest = new String(files.get("manifest.json"), StandardCharsets.UTF_8);
-        Map<String, Object> manifestJson = jsonObject(manifest);
-        assertThat(manifestJson).containsOnlyKeys(
+        JSONObject manifestJson = new JSONObject(manifest);
+        assertThat(keys(manifestJson)).containsExactlyInAnyOrder(
                 "format", "format_version", "app_version",
                 "exported_at", "time_zone_id");
-        assertThat(manifestJson.get("format")).isEqualTo("sugar-diary-backup");
-        assertThat(manifestJson.get("format_version")).isEqualTo(1L);
-        assertThat(manifestJson.get("app_version")).isEqualTo("0.1.0");
-        assertThat(manifestJson.get("exported_at"))
+        assertThat(manifestJson.getString("format")).isEqualTo("sugar-diary-backup");
+        assertThat(manifestJson.getLong("format_version")).isEqualTo(1L);
+        assertThat(manifestJson.getString("app_version")).isEqualTo("0.1.0");
+        assertThat(manifestJson.getString("exported_at"))
                 .isEqualTo("2026-12-30T22:00:00+03:00");
-        assertThat(manifestJson.get("time_zone_id")).isEqualTo("Europe/Moscow");
+        assertThat(manifestJson.getString("time_zone_id")).isEqualTo("Europe/Moscow");
     }
 
     @Test
-    public void manifestExportedAtUsesZoneOffset() {
+    public void manifestExportedAtUsesZoneOffset() throws Exception {
         String manifest = BackupArchive.buildManifestJson(
                 "1.2.3", Instant.parse("2026-07-01T12:00:00Z").toEpochMilli(),
                 ZoneId.of("Asia/Kolkata"), "Asia/Kolkata");
-        Map<String, Object> manifestJson = jsonObject(manifest);
-        assertThat(manifestJson.get("exported_at"))
+        JSONObject manifestJson = new JSONObject(manifest);
+        assertThat(manifestJson.getString("exported_at"))
                 .isEqualTo("2026-07-01T17:30:00+05:30");
-        assertThat(manifestJson.get("app_version")).isEqualTo("1.2.3");
-        assertThat(manifestJson.get("time_zone_id")).isEqualTo("Asia/Kolkata");
+        assertThat(manifestJson.getString("app_version")).isEqualTo("1.2.3");
+        assertThat(manifestJson.getString("time_zone_id")).isEqualTo("Asia/Kolkata");
     }
 
     @Test
-    public void jsonStringsEscapeSpecialCharacters() {
-        assertThat(BackupArchive.jsonString("a\"b\\c\n\u0001"))
-                .isEqualTo("\"a\\\"b\\\\c\\n\\u0001\"");
-        assertThat(jsonArray("[" + BackupArchive.jsonString("a\"b\\c\n\u0001") + "]"))
-                .containsExactly("a\"b\\c\n\u0001");
+    public void manifestJsonEscapesSpecialCharacters() throws Exception {
+        String version = "a\"b\\c\n\u0001";
+        JSONObject manifestJson = new JSONObject(BackupArchive.buildManifestJson(
+                version, TIMESTAMP, MOSCOW, "Europe/Moscow"));
+        assertThat(manifestJson.getString("app_version")).isEqualTo(version);
     }
 
-    private static Map<String, Object> jsonObject(String text) {
-        Object parsed = new JsonParser(text).parseDocument();
-        assertThat(parsed).as("JSON object").isInstanceOf(Map.class);
-        @SuppressWarnings("unchecked")
-        Map<String, Object> map = (Map<String, Object>) parsed;
-        return map;
-    }
-
-    private static Map<String, Object> jsonObjectFromValue(Object value) {
-        assertThat(value).as("JSON object value").isInstanceOf(Map.class);
-        @SuppressWarnings("unchecked")
-        Map<String, Object> map = (Map<String, Object>) value;
-        return map;
-    }
-
-    private static List<Object> jsonArray(String text) {
-        Object parsed = new JsonParser(text).parseDocument();
-        assertThat(parsed).as("JSON array").isInstanceOf(List.class);
-        @SuppressWarnings("unchecked")
-        List<Object> list = (List<Object>) parsed;
-        return list;
+    private static List<String> keys(JSONObject object) {
+        List<String> keys = new ArrayList<>();
+        Iterator<String> iterator = object.keys();
+        while (iterator.hasNext()) {
+            keys.add(iterator.next());
+        }
+        return keys;
     }
 
     private static Map<String, byte[]> unzip(byte[] zip) throws IOException {
@@ -273,246 +260,5 @@ public class BackupExportTest {
             }
         }
         return files;
-    }
-
-    /**
-     * Minimal strict JSON parser for unit tests (android.jar org.json is not available
-     * in plain JVM tests). Throws AssertionError on any malformed JSON.
-     */
-    private static final class JsonParser {
-        private final String text;
-        private int pos;
-
-        JsonParser(String text) {
-            this.text = text;
-        }
-
-        Object parseDocument() {
-            Object value = parseValue();
-            skipWhitespace();
-            if (pos != text.length()) {
-                throw error("Trailing characters");
-            }
-            return value;
-        }
-
-        private Object parseValue() {
-            skipWhitespace();
-            if (pos >= text.length()) {
-                throw error("Unexpected end of JSON");
-            }
-            char c = text.charAt(pos);
-            switch (c) {
-                case '{':
-                    return parseObject();
-                case '[':
-                    return parseArray();
-                case '"':
-                    return parseString();
-                case 't':
-                    expectLiteral("true");
-                    return Boolean.TRUE;
-                case 'f':
-                    expectLiteral("false");
-                    return Boolean.FALSE;
-                case 'n':
-                    expectLiteral("null");
-                    return null;
-                default:
-                    if (c == '-' || (c >= '0' && c <= '9')) {
-                        return parseNumber();
-                    }
-                    throw error("Unexpected character '" + c + "'");
-            }
-        }
-
-        private Map<String, Object> parseObject() {
-            Map<String, Object> result = new LinkedHashMap<>();
-            pos++;
-            skipWhitespace();
-            if (consumeIf('}')) {
-                return result;
-            }
-            while (true) {
-                skipWhitespace();
-                if (pos >= text.length() || text.charAt(pos) != '"') {
-                    throw error("Object key expected");
-                }
-                String key = parseString();
-                skipWhitespace();
-                if (!consumeIf(':')) {
-                    throw error("':' expected");
-                }
-                Object value = parseValue();
-                if (result.containsKey(key)) {
-                    throw error("Duplicate key " + key);
-                }
-                result.put(key, value);
-                skipWhitespace();
-                if (consumeIf(',')) {
-                    continue;
-                }
-                if (consumeIf('}')) {
-                    return result;
-                }
-                throw error("',' or '}' expected");
-            }
-        }
-
-        private List<Object> parseArray() {
-            List<Object> result = new ArrayList<>();
-            pos++;
-            skipWhitespace();
-            if (consumeIf(']')) {
-                return result;
-            }
-            while (true) {
-                result.add(parseValue());
-                skipWhitespace();
-                if (consumeIf(',')) {
-                    continue;
-                }
-                if (consumeIf(']')) {
-                    return result;
-                }
-                throw error("',' or ']' expected");
-            }
-        }
-
-        private String parseString() {
-            if (!consumeIf('"')) {
-                throw error("String expected");
-            }
-            StringBuilder out = new StringBuilder();
-            while (pos < text.length()) {
-                char c = text.charAt(pos++);
-                if (c == '"') {
-                    return out.toString();
-                }
-                if (c == '\\') {
-                    if (pos >= text.length()) {
-                        throw error("Unterminated escape");
-                    }
-                    char escaped = text.charAt(pos++);
-                    switch (escaped) {
-                        case '"':
-                        case '\\':
-                        case '/':
-                            out.append(escaped);
-                            break;
-                        case 'b':
-                            out.append('\b');
-                            break;
-                        case 'f':
-                            out.append('\f');
-                            break;
-                        case 'n':
-                            out.append('\n');
-                            break;
-                        case 'r':
-                            out.append('\r');
-                            break;
-                        case 't':
-                            out.append('\t');
-                            break;
-                        case 'u':
-                            if (pos + 4 > text.length()) {
-                                throw error("Invalid unicode escape");
-                            }
-                            String hex = text.substring(pos, pos + 4);
-                            if (!hex.matches("[0-9a-fA-F]{4}")) {
-                                throw error("Invalid unicode escape");
-                            }
-                            out.append((char) Integer.parseInt(hex, 16));
-                            pos += 4;
-                            break;
-                        default:
-                            throw error("Invalid escape");
-                    }
-                } else if (c < 0x20) {
-                    throw error("Unescaped control character");
-                } else {
-                    out.append(c);
-                }
-            }
-            throw error("Unterminated string");
-        }
-
-        private Object parseNumber() {
-            int start = pos;
-            if (consumeIf('-')) {
-                if (pos >= text.length()) {
-                    throw error("Invalid number");
-                }
-            }
-            if (!consumeDigits()) {
-                throw error("Invalid number");
-            }
-            boolean floating = false;
-            if (consumeIf('.')) {
-                floating = true;
-                if (!consumeDigits()) {
-                    throw error("Invalid number");
-                }
-            }
-            if (pos < text.length()
-                    && (text.charAt(pos) == 'e' || text.charAt(pos) == 'E')) {
-                floating = true;
-                pos++;
-                if (pos < text.length()
-                        && (text.charAt(pos) == '+' || text.charAt(pos) == '-')) {
-                    pos++;
-                }
-                if (!consumeDigits()) {
-                    throw error("Invalid number");
-                }
-            }
-            String number = text.substring(start, pos);
-            try {
-                return floating ? (Object) Double.parseDouble(number)
-                        : (Object) Long.parseLong(number);
-            } catch (NumberFormatException e) {
-                throw error("Invalid number");
-            }
-        }
-
-        private boolean consumeDigits() {
-            int start = pos;
-            while (pos < text.length() && Character.isDigit(text.charAt(pos))) {
-                pos++;
-            }
-            return pos > start;
-        }
-
-        private void expectLiteral(String literal) {
-            if (!text.startsWith(literal, pos)) {
-                throw error("Expected " + literal);
-            }
-            pos += literal.length();
-        }
-
-        private boolean consumeIf(char expected) {
-            if (pos < text.length() && text.charAt(pos) == expected) {
-                pos++;
-                return true;
-            }
-            return false;
-        }
-
-        private void skipWhitespace() {
-            while (pos < text.length()) {
-                char c = text.charAt(pos);
-                if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-                    pos++;
-                } else {
-                    break;
-                }
-            }
-        }
-
-        private AssertionError error(String message) {
-            return new AssertionError(message + " at position " + pos
-                    + " in: " + text);
-        }
     }
 }
