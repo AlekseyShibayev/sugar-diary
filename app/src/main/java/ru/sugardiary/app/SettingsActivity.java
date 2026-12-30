@@ -2,21 +2,29 @@ package ru.sugardiary.app;
 
 import android.app.Dialog;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.graphics.Insets;
 import androidx.core.os.LocaleListCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -68,12 +76,39 @@ public class SettingsActivity extends BaseActivity {
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
             if (pending != null) {
                 pendingLanguageName = null;
-                binding.getRoot().post(() ->
-                        Snackbar.make(binding.getRoot(),
-                                getString(R.string.language_changed, pending),
-                                Snackbar.LENGTH_SHORT).show());
+                binding.getRoot().post(() -> {
+                    Snackbar snackbar = Snackbar.make(binding.getRoot(),
+                            getString(R.string.language_changed, pending),
+                            Snackbar.LENGTH_SHORT);
+                    applySnackbarBottomInset(snackbar);
+                    snackbar.show();
+                    ViewCompat.requestApplyInsets(snackbar.getView());
+                });
             }
         }
+    }
+
+    private void applySnackbarBottomInset(Snackbar snackbar) {
+        View snackbarView = snackbar.getView();
+        ViewGroup.MarginLayoutParams baseParams =
+                (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
+        int baseBottomMargin = baseParams != null ? baseParams.bottomMargin : 0;
+        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout()
+                            | WindowInsetsCompat.Type.ime());
+            if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params =
+                        (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+                int bottomMargin = baseBottomMargin + bars.bottom;
+                if (params.bottomMargin != bottomMargin) {
+                    params.bottomMargin = bottomMargin;
+                    view.setLayoutParams(params);
+                }
+            }
+            return insets;
+        });
     }
 
     private void updateLanguageValue() {
@@ -130,18 +165,60 @@ public class SettingsActivity extends BaseActivity {
         Dialog dialog = new Dialog(this);
         languageDialog = dialog;
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        DialogLanguageBinding dialogBinding = DialogLanguageBinding.inflate(getLayoutInflater());
-        dialog.setContentView(dialogBinding.getRoot());
+        final DialogLanguageBinding dialogBinding =
+                DialogLanguageBinding.inflate(getLayoutInflater());
+        final View dialogRoot = dialogBinding.getRoot();
+        dialog.setContentView(dialogRoot, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        Window window = dialog.getWindow();
+        final Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            WindowCompat.setDecorFitsSystemWindows(window, false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                WindowManager.LayoutParams attrs = window.getAttributes();
+                attrs.layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                window.setAttributes(attrs);
+            }
         }
+        final ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> {
+            if (languageDialog == dialog && dialog.isShowing() && window != null) {
+                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+            }
+        };
         dialog.setOnDismissListener(d -> {
+            ViewTreeObserver activityObserver = binding.getRoot().getViewTreeObserver();
+            if (activityObserver.isAlive()) {
+                activityObserver.removeOnGlobalLayoutListener(layoutListener);
+            }
+            ViewTreeObserver dialogObserver = dialogRoot.getViewTreeObserver();
+            if (dialogObserver.isAlive()) {
+                dialogObserver.removeOnGlobalLayoutListener(layoutListener);
+            }
             if (languageDialog == dialog) {
                 languageDialog = null;
             }
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(dialogRoot, (v, insets) -> {
+            if (languageDialog == dialog && dialog.isShowing() && window != null) {
+                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+            }
+            return insets;
+        });
+        dialog.setOnShowListener(d -> {
+            if (window != null) {
+                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+            }
+            ViewTreeObserver activityObserver = binding.getRoot().getViewTreeObserver();
+            if (activityObserver.isAlive()) {
+                activityObserver.addOnGlobalLayoutListener(layoutListener);
+            }
+            ViewTreeObserver dialogObserver = dialogRoot.getViewTreeObserver();
+            if (dialogObserver.isAlive()) {
+                dialogObserver.addOnGlobalLayoutListener(layoutListener);
+            }
+            ViewCompat.requestApplyInsets(dialogRoot);
         });
 
         updateLanguageDialogSelection(dialogBinding, currentLanguage());
@@ -155,20 +232,91 @@ public class SettingsActivity extends BaseActivity {
             selectLanguage("en");
         });
 
-        dialog.show();
-
         if (window != null) {
-            int screenWidth = getResources().getDisplayMetrics().widthPixels;
-            int maxWidth = getResources().getDimensionPixelSize(R.dimen.dialog_max_width);
-            int horizontalMargin = getResources().getDimensionPixelSize(R.dimen.space_screen);
-            int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
-            int[] cardLocation = new int[2];
-            binding.languageCard.getLocationOnScreen(cardLocation);
-            WindowManager.LayoutParams params = window.getAttributes();
-            params.width = Math.min(screenWidth - 2 * horizontalMargin, maxWidth);
+            positionLanguageDialog(window, dialogRoot, binding.languageCard);
+        }
+        dialog.show();
+    }
+
+    private void positionLanguageDialog(Window window, View dialogRoot, View anchor) {
+        View activityRoot = binding.getRoot();
+        int windowWidth = activityRoot.getWidth();
+        int windowHeight = activityRoot.getHeight();
+        if (windowWidth <= 0 || windowHeight <= 0) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowMetrics windowMetrics = getWindowManager().getCurrentWindowMetrics();
+                Rect bounds = windowMetrics.getBounds();
+                windowWidth = bounds.width();
+                windowHeight = bounds.height();
+            } else {
+                android.util.DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+                windowWidth = displayMetrics.widthPixels;
+                windowHeight = displayMetrics.heightPixels;
+            }
+        }
+        int maxWidth = getResources().getDimensionPixelSize(R.dimen.dialog_max_width);
+        int horizontalMargin = getResources().getDimensionPixelSize(R.dimen.space_screen);
+        int edgeMargin = getResources().getDimensionPixelSize(R.dimen.space_inner);
+        int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
+
+        int safeLeft = 0;
+        int safeTop = 0;
+        int safeRight = 0;
+        int safeBottom = 0;
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(binding.getRoot());
+        if (insets != null) {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout()
+                            | WindowInsetsCompat.Type.ime());
+            safeLeft = bars.left;
+            safeTop = bars.top;
+            safeRight = bars.right;
+            safeBottom = bars.bottom;
+        }
+
+        int availableWidth = Math.max(0, windowWidth - safeLeft - safeRight);
+        int dialogWidth = Math.min(
+                Math.max(0, availableWidth - 2 * horizontalMargin), maxWidth);
+        dialogRoot.measure(
+                View.MeasureSpec.makeMeasureSpec(dialogWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int desiredHeight = dialogRoot.getMeasuredHeight();
+        int maxHeight = Math.max(0, windowHeight - safeTop - safeBottom - 2 * edgeMargin);
+        int dialogHeight = Math.min(desiredHeight, maxHeight);
+        ViewGroup.LayoutParams rootParams = dialogRoot.getLayoutParams();
+        int targetRootHeight = dialogHeight < desiredHeight
+                ? dialogHeight
+                : ViewGroup.LayoutParams.WRAP_CONTENT;
+        if (rootParams != null && rootParams.height != targetRootHeight) {
+            rootParams.height = targetRootHeight;
+            dialogRoot.setLayoutParams(rootParams);
+        }
+
+        int[] rootLocation = new int[2];
+        int[] cardLocation = new int[2];
+        activityRoot.getLocationOnScreen(rootLocation);
+        anchor.getLocationOnScreen(cardLocation);
+        int desiredY = cardLocation[1] - rootLocation[1] + anchor.getHeight() + gap;
+        int minY = safeTop + edgeMargin;
+        int maxY = windowHeight - safeBottom - dialogHeight - edgeMargin;
+        int y = Math.max(minY, Math.min(desiredY, maxY));
+        if (maxY < minY) {
+            y = minY;
+        }
+
+        int targetX = safeLeft + Math.max(0, (availableWidth - dialogWidth) / 2);
+        WindowManager.LayoutParams params = window.getAttributes();
+        if (params.width != dialogWidth
+                || params.height != WindowManager.LayoutParams.WRAP_CONTENT
+                || params.gravity != (Gravity.TOP | Gravity.LEFT)
+                || params.x != targetX
+                || params.y != y) {
+            params.width = dialogWidth;
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-            params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            params.y = cardLocation[1] + binding.languageCard.getHeight() + gap;
+            params.gravity = Gravity.TOP | Gravity.LEFT;
+            params.x = targetX;
+            params.y = y;
             window.setAttributes(params);
         }
     }

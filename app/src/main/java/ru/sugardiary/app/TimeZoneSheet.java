@@ -2,12 +2,11 @@ package ru.sugardiary.app;
 
 import android.app.Activity;
 import android.content.res.Configuration;
-import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.LocaleList;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,8 +19,8 @@ import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -46,9 +45,6 @@ public final class TimeZoneSheet {
 
     public static BottomSheetDialog show(Activity activity, String currentZoneId, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
         BottomSheetTimeZoneBinding binding =
                 BottomSheetTimeZoneBinding.inflate(activity.getLayoutInflater());
         dialog.setContentView(binding.getRoot());
@@ -60,6 +56,7 @@ public final class TimeZoneSheet {
         final int listPaddingBottom = binding.timeZoneList.getPaddingBottom();
         final int[] baseListHeight = {0};
         final String[] currentQuery = {""};
+        final int[] topInset = {0};
 
         List<TimeZoneCatalog.Option> options = TimeZoneCatalog.sortedOptions(activity);
         TimeZoneAdapter adapter = new TimeZoneAdapter(activity, options, currentZoneId, zoneId -> {
@@ -73,13 +70,15 @@ public final class TimeZoneSheet {
         binding.timeZoneList.setAdapter(adapter);
 
         final View root = binding.getRoot();
+        final NestedScrollView sheetScroll = (NestedScrollView) root;
         final Runnable[] recompute = new Runnable[1];
         recompute[0] = () -> {
-            int available = availableListHeight(root, chrome);
+            int available = SheetInsets.contentHeight(root, topInset[0]) - chrome;
             baseListHeight[0] = Math.max(minList, Math.min(maxList, available));
             updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
                     baseListHeight[0], rowEstimate, listPaddingBottom,
                     !currentQuery[0].trim().isEmpty());
+            SheetInsets.fitHeight(root, binding.sheetContent, topInset[0]);
         };
         recompute[0].run();
 
@@ -102,6 +101,7 @@ public final class TimeZoneSheet {
                 updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
                         baseListHeight[0], rowEstimate, listPaddingBottom,
                         !query.trim().isEmpty());
+                SheetInsets.fitHeight(root, binding.sheetContent, topInset[0]);
                 if (empty && !wasEmpty) {
                     binding.emptyText.announceForAccessibility(
                             activity.getString(R.string.time_zone_no_results));
@@ -117,21 +117,45 @@ public final class TimeZoneSheet {
         final int initialRight = root.getPaddingRight();
         final int initialBottom = root.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout()
-                    | WindowInsetsCompat.Type.ime());
+            Insets safe = SheetInsets.safeInsets(insets);
+            Insets extra = SheetInsets.extraSheetInsets(v, insets);
+            topInset[0] = safe.top;
             v.setPadding(
-                    initialLeft + bars.left,
-                    initialTop,
-                    initialRight + bars.right,
-                    initialBottom + bars.bottom);
+                    initialLeft + extra.left,
+                    initialTop + extra.top,
+                    initialRight + extra.right,
+                    initialBottom + extra.bottom);
             recompute[0].run();
+            root.post(() -> SheetInsets.scrollFocusedIntoView(sheetScroll));
             return insets;
         });
         ViewCompat.requestApplyInsets(root);
 
-        final ViewTreeObserver.OnGlobalLayoutListener layoutListener = recompute[0]::run;
+        binding.searchInput.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                sheetScroll.post(() -> SheetInsets.scrollFocusedIntoView(sheetScroll));
+            }
+        });
+        sheetScroll.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if ((right - left) != (oldRight - oldLeft)
+                            || (bottom - top) != (oldBottom - oldTop)) {
+                        sheetScroll.post(() -> SheetInsets.scrollFocusedIntoView(sheetScroll));
+                    }
+                });
+
+        final ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> {
+            recompute[0].run();
+            root.post(() -> SheetInsets.scrollFocusedIntoView(sheetScroll));
+        };
+        final ViewTreeObserver.OnGlobalFocusChangeListener focusChangeListener =
+                (oldFocus, newFocus) -> {
+                    if (newFocus != null) {
+                        root.post(() -> SheetInsets.scrollFocusedIntoView(sheetScroll));
+                    }
+                };
         root.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener(focusChangeListener);
         root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
@@ -142,12 +166,21 @@ public final class TimeZoneSheet {
                 ViewTreeObserver observer = root.getViewTreeObserver();
                 if (observer.isAlive()) {
                     observer.removeOnGlobalLayoutListener(layoutListener);
+                    observer.removeOnGlobalFocusChangeListener(focusChangeListener);
                 }
                 root.removeOnAttachStateChangeListener(this);
             }
         });
 
         dialog.setOnShowListener(d -> {
+            // Material BottomSheetDialog.onCreate() forces SOFT_INPUT_ADJUST_RESIZE, so the
+            // override has to be applied after the dialog window is created. On API < 30
+            // ADJUST_NOTHING would hide IME insets from WindowInsetsCompat, so keep resize there.
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+                        : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            }
             FrameLayout sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (sheet != null) {
                 sheet.setBackgroundResource(android.R.color.transparent);
@@ -155,6 +188,10 @@ public final class TimeZoneSheet {
                 behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
                 behavior.setSkipCollapsed(true);
             }
+            root.post(() -> {
+                recompute[0].run();
+                SheetInsets.scrollFocusedIntoView(sheetScroll);
+            });
         });
         dialog.show();
         return dialog;
@@ -180,32 +217,6 @@ public final class TimeZoneSheet {
             params.height = height;
             list.setLayoutParams(params);
         }
-    }
-
-    private static int availableListHeight(View root, int chrome) {
-        int visibleHeight = visibleDisplayHeight(root);
-        int paddedWindowHeight = Math.max(0,
-                rootWindowHeight(root) - root.getPaddingTop() - root.getPaddingBottom());
-        return Math.max(0, Math.min(visibleHeight, paddedWindowHeight) - chrome);
-    }
-
-    private static int visibleDisplayHeight(View root) {
-        if (root.isAttachedToWindow()) {
-            Rect visibleFrame = new Rect();
-            root.getWindowVisibleDisplayFrame(visibleFrame);
-            if (visibleFrame.height() > 0) {
-                return visibleFrame.height();
-            }
-        }
-        return root.getResources().getDisplayMetrics().heightPixels;
-    }
-
-    private static int rootWindowHeight(View root) {
-        View rootView = root.getRootView();
-        if (rootView != null && rootView.getHeight() > 0) {
-            return rootView.getHeight();
-        }
-        return root.getResources().getDisplayMetrics().heightPixels;
     }
 
     private static final class TimeZoneAdapter
