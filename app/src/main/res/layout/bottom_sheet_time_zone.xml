@@ -4,8 +4,7 @@
     android:id="@+id/sheetScroll"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet_surface"
-    android:nestedScrollingEnabled="false">
+    android:background="@drawable/bg_bottom_sheet_surface">
 
     <LinearLayout
         android:id="@+id/sheetContent"
