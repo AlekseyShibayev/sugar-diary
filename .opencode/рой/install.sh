@@ -9,5 +9,6 @@ target_agents="$project_root/.opencode/agents"
 mkdir -p "$target_commands" "$target_agents"
 cp "$bundle_dir/рой.md" "$target_commands/рой.md"
 cp "$bundle_dir/swarm-worker.md" "$target_agents/swarm-worker.md"
+cp "$bundle_dir/swarm-subagent.md" "$target_agents/swarm-subagent.md"
 
-echo "Установлено: $target_commands/рой.md, $target_agents/swarm-worker.md"
+echo "Установлено: $target_commands/рой.md, $target_agents/swarm-worker.md, $target_agents/swarm-subagent.md"
