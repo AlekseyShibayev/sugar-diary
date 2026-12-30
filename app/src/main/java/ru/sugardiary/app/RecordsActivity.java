@@ -110,6 +110,7 @@ public class RecordsActivity extends BaseActivity {
         });
 
         adapter = new RecordsAdapter(timeZone, this::openEditor);
+        adapter.setLocale(FormatUtils.appLocale(this));
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
@@ -250,7 +251,6 @@ public class RecordsActivity extends BaseActivity {
                     || generation != loadGeneration) {
                 return;
             }
-            loading = false;
             hasMore = more;
             hasCursor = cursorPresent;
             cursorTimestamp = nextTimestamp;
@@ -261,6 +261,7 @@ public class RecordsActivity extends BaseActivity {
                 adapter.setTimeZone(timeZone);
             }
             if (entries.isEmpty()) {
+                loading = false;
                 hideFieldsPopover();
                 binding.fieldsButton.setVisibility(View.GONE);
                 binding.addButton.setVisibility(View.GONE);
@@ -273,9 +274,15 @@ public class RecordsActivity extends BaseActivity {
             binding.addButton.setVisibility(View.VISIBLE);
             binding.recordsList.setVisibility(View.VISIBLE);
             binding.emptyState.setVisibility(View.GONE);
-            adapter.setRecords(entries);
-            binding.recordsList.scrollToPosition(0);
-            binding.recordsList.post(this::maybeLoadNextPage);
+            adapter.setRecords(entries, () -> {
+                if (binding == null || isFinishing() || isDestroyed()
+                        || generation != loadGeneration) {
+                    return;
+                }
+                loading = false;
+                binding.recordsList.scrollToPosition(0);
+                binding.recordsList.post(this::maybeLoadNextPage);
+            });
         });
     }
 
@@ -340,18 +347,24 @@ public class RecordsActivity extends BaseActivity {
                     || generation != loadGeneration) {
                 return;
             }
-            loading = false;
             hasMore = more;
             hasCursor = cursorPresent;
             cursorTimestamp = nextTimestamp;
             cursorId = nextId;
             if (entries.isEmpty()) {
+                loading = false;
                 return;
             }
             binding.emptyState.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.VISIBLE);
-            adapter.appendRecords(entries);
-            binding.recordsList.post(this::maybeLoadNextPage);
+            adapter.appendRecords(entries, () -> {
+                if (binding == null || isFinishing() || isDestroyed()
+                        || generation != loadGeneration) {
+                    return;
+                }
+                loading = false;
+                binding.recordsList.post(this::maybeLoadNextPage);
+            });
         });
     }
 

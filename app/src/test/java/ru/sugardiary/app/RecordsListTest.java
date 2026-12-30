@@ -5,6 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.Test;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.Locale;
+import java.util.TimeZone;
+
 public class RecordsListTest {
 
     @Test
@@ -131,6 +138,134 @@ public class RecordsListTest {
         assertThat(RecordsAdapter.shouldShowCollapse(true, true)).isTrue();
         assertThat(RecordsAdapter.shouldShowCollapse(true, false)).isFalse();
         assertThat(RecordsAdapter.shouldShowCollapse(false, true)).isFalse();
+    }
+
+    @Test
+    public void dayLabelKindHandlesTodayYesterdayEarlierAndFuture() {
+        TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+        LocalDate today = LocalDate.of(2026, 12, 31);
+
+        long todayTimestamp = zonedMillis("Europe/Moscow", 2026, 12, 31, 12, 0);
+        long yesterdayTimestamp = zonedMillis("Europe/Moscow", 2026, 12, 30, 23, 59);
+        long earlierTimestamp = zonedMillis("Europe/Moscow", 2026, 12, 29, 0, 0);
+        long futureTimestamp = zonedMillis("Europe/Moscow", 2027, 1, 1, 0, 0);
+
+        assertThat(RecordsAdapter.dayLabelKind(todayTimestamp, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.TODAY);
+        assertThat(RecordsAdapter.dayLabelKind(yesterdayTimestamp, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.YESTERDAY);
+        assertThat(RecordsAdapter.dayLabelKind(earlierTimestamp, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.DATE);
+        assertThat(RecordsAdapter.dayLabelKind(futureTimestamp, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.DATE);
+    }
+
+    @Test
+    public void dayLabelKindHandlesMidnightBoundaries() {
+        TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+        LocalDate today = LocalDate.of(2026, 12, 31);
+        long startOfToday = zonedMillis("Europe/Moscow", 2026, 12, 31, 0, 0);
+        long startOfTomorrow = zonedMillis("Europe/Moscow", 2027, 1, 1, 0, 0);
+
+        assertThat(RecordsAdapter.dayLabelKind(startOfToday - 1, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.YESTERDAY);
+        assertThat(RecordsAdapter.dayLabelKind(startOfToday, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.TODAY);
+        assertThat(RecordsAdapter.dayLabelKind(startOfTomorrow - 1, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.TODAY);
+        assertThat(RecordsAdapter.dayLabelKind(startOfTomorrow, moscow, today))
+                .isEqualTo(RecordsAdapter.DayLabelKind.DATE);
+    }
+
+    @Test
+    public void dayLabelKindUsesProvidedZoneAndIgnoresDeviceDefault() {
+        TimeZone originalZone = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"));
+            TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+            TimeZone newYork = TimeZone.getTimeZone("America/New_York");
+            LocalDate today = LocalDate.of(2026, 12, 31);
+            long instant = utcMillis(2026, 12, 30, 21, 0);
+
+            assertThat(RecordsAdapter.dayLabelKind(instant, moscow, today))
+                    .isEqualTo(RecordsAdapter.DayLabelKind.TODAY);
+            assertThat(RecordsAdapter.dayLabelKind(instant, newYork, today))
+                    .isEqualTo(RecordsAdapter.DayLabelKind.YESTERDAY);
+        } finally {
+            TimeZone.setDefault(originalZone);
+        }
+    }
+
+    @Test
+    public void diffCallbackTracksRecordIdAndContentVersion() {
+        TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+        boolean[] allFields = {true, true, true, true, true};
+        Locale ru = Locale.forLanguageTag("ru-RU");
+
+        EntryRecord base = entry(7L, 1000L, 5.5, "note");
+        base.foodCarbs = 30.0;
+        base.insulinShort = 4.0;
+        base.insulinLong = 12.0;
+        RecordRowModel row = new RecordRowModel(base, moscow, allFields, ru);
+
+        RecordRowModel identical = new RecordRowModel(
+                base.copy(), TimeZone.getTimeZone("Europe/Moscow"), allFields.clone(),
+                Locale.forLanguageTag("ru-RU"));
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areItemsTheSame(row, identical))
+                .isTrue();
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areContentsTheSame(row, identical))
+                .isTrue();
+
+        EntryRecord otherId = base.copy();
+        otherId.id = 8L;
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areItemsTheSame(
+                row, new RecordRowModel(otherId, moscow, allFields, ru))).isFalse();
+
+        EntryRecord timestampChanged = base.copy();
+        timestampChanged.timestamp = 1001L;
+        assertContentChanged(row, timestampChanged, moscow, allFields, ru);
+        EntryRecord sugarChanged = base.copy();
+        sugarChanged.sugar = 6.0;
+        assertContentChanged(row, sugarChanged, moscow, allFields, ru);
+        EntryRecord foodChanged = base.copy();
+        foodChanged.foodCarbs = 31.0;
+        assertContentChanged(row, foodChanged, moscow, allFields, ru);
+        EntryRecord shortInsulinChanged = base.copy();
+        shortInsulinChanged.insulinShort = 5.0;
+        assertContentChanged(row, shortInsulinChanged, moscow, allFields, ru);
+        EntryRecord longInsulinChanged = base.copy();
+        longInsulinChanged.insulinLong = 13.0;
+        assertContentChanged(row, longInsulinChanged, moscow, allFields, ru);
+        EntryRecord commentChanged = base.copy();
+        commentChanged.comment = "changed";
+        assertContentChanged(row, commentChanged, moscow, allFields, ru);
+
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areContentsTheSame(
+                row, new RecordRowModel(base.copy(),
+                        TimeZone.getTimeZone("Asia/Tokyo"), allFields, ru))).isFalse();
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areContentsTheSame(
+                row, new RecordRowModel(base.copy(), moscow,
+                        new boolean[]{true, false, true, true, true}, ru))).isFalse();
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areContentsTheSame(
+                row, new RecordRowModel(base.copy(), moscow, allFields, Locale.US)))
+                .isFalse();
+    }
+
+    @Test
+    public void recordRowModelCopiesMutableInputs() {
+        TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+        boolean[] fields = {true, true, true, true, true};
+        EntryRecord record = entry(1L, 500L, 5.5, "note");
+        RecordRowModel row = new RecordRowModel(record, moscow, fields, Locale.US);
+
+        record.sugar = 9.9;
+        record.comment = "changed";
+        fields[0] = false;
+
+        RecordRowModel expected = new RecordRowModel(
+                entry(1L, 500L, 5.5, "note"), moscow,
+                new boolean[]{true, true, true, true, true}, Locale.US);
+        assertThat(row.sameContent(expected)).isTrue();
     }
 
     @Test
@@ -300,6 +435,30 @@ public class RecordsListTest {
         assertThat(viewModel.getRemainingMillis(4500L)).isEqualTo(500L);
         assertThat(viewModel.getRemainingMillis(5000L)).isZero();
         assertThat(viewModel.getRemainingMillis(6000L)).isZero();
+    }
+
+    private static void assertContentChanged(RecordRowModel original, EntryRecord changed,
+                                             TimeZone timeZone, boolean[] fields,
+                                             Locale locale) {
+        RecordRowModel changedRow = new RecordRowModel(changed, timeZone, fields, locale);
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areItemsTheSame(original, changedRow))
+                .isTrue();
+        assertThat(RecordsAdapter.RECORD_DIFF_CALLBACK.areContentsTheSame(
+                original, changedRow)).isFalse();
+    }
+
+    private static long utcMillis(int year, int month, int day, int hour, int minute) {
+        return LocalDateTime.of(year, month, day, hour, minute)
+                .toInstant(ZoneOffset.UTC)
+                .toEpochMilli();
+    }
+
+    private static long zonedMillis(String zoneId, int year, int month, int day,
+                                    int hour, int minute) {
+        return LocalDateTime.of(year, month, day, hour, minute)
+                .atZone(ZoneId.of(zoneId))
+                .toInstant()
+                .toEpochMilli();
     }
 
     private static EntryRecord entry(long id, long timestamp, Double sugar, String comment) {
