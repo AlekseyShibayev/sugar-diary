@@ -104,11 +104,13 @@ public class ExportViewModel extends ViewModel {
             }
             String recordsListFieldsJson = activeRepository.getRecordsListFieldsJson();
             boolean skipDiscardConfirmation = activeRepository.isSkipDiscardConfirmation();
+            final String exportTimeZoneId = timeZoneId;
+            final ZoneId exportZone = zone;
             String savedName = BackupStorage.save(context, now, zone,
                     out -> BackupArchive.writeZip(out,
-                            activeRepository::visitEntriesForExport, timeZoneId,
+                            activeRepository::visitEntriesForExport, exportTimeZoneId,
                             recordsListFieldsJson, skipDiscardConfirmation, language,
-                            appVersion, now, zone));
+                            appVersion, now, exportZone));
             return ExportResult.saved(savedName);
         } catch (Exception e) {
             return ExportResult.failed();
