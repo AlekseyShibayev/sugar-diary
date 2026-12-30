@@ -461,15 +461,8 @@ public class EntryActivity extends BaseActivity {
                     calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
-                                calendar.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                                calendar.set(Calendar.MINUTE, minute);
-                                calendar.set(Calendar.SECOND, 0);
-                                calendar.set(Calendar.MILLISECOND, 0);
-                                long timestamp = resolveLocalTimestamp(
-                                        calendar.get(Calendar.YEAR),
-                                        calendar.get(Calendar.MONTH),
-                                        calendar.get(Calendar.DAY_OF_MONTH),
-                                        hourOfDay, minute);
+                                long timestamp = resolveLocalTimestamp(timeZone,
+                                        year, month, dayOfMonth, hourOfDay, minute);
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
                                             Toast.LENGTH_SHORT).show();
@@ -496,44 +489,64 @@ public class EntryActivity extends BaseActivity {
         dateDialog.show();
     }
 
+    /**
+     * Converts local wall-clock fields in the app time zone to UTC millis.
+     * Non-existent times during a DST gap shift forward by the gap length;
+     * ambiguous times during an overlap resolve to the earlier occurrence.
+     */
+    private static long resolveLocalTimestamp(TimeZone zone, int year, int month, int day,
+                                              int hour, int minute) {
+        Calendar wall = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        wall.clear();
+        wall.set(year, month, day, hour, minute, 0);
+        long wallMillis = wall.getTimeInMillis();
+        long dayMillis = 24L * 60L * 60L * 1000L;
+        int[] offsets = {
+                zone.getOffset(wallMillis - 2 * dayMillis),
+                zone.getOffset(wallMillis - dayMillis),
+                zone.getOffset(wallMillis),
+                zone.getOffset(wallMillis + dayMillis),
+                zone.getOffset(wallMillis + 2 * dayMillis)
+        };
+        Long earliestValid = null;
+        int minOffset = Integer.MAX_VALUE;
+        for (int offset : offsets) {
+            if (offset < minOffset) {
+                minOffset = offset;
+            }
+            long candidate = wallMillis - offset;
+            if (localFieldsMatch(zone, candidate, year, month, day, hour, minute)
+                    && (earliestValid == null || candidate < earliestValid)) {
+                earliestValid = candidate;
+            }
+        }
+        if (earliestValid != null) {
+            return earliestValid;
+        }
+        return wallMillis - minOffset;
+    }
+
+    private static boolean localFieldsMatch(TimeZone zone, long candidate, int year, int month,
+                                            int day, int hour, int minute) {
+        Calendar check = Calendar.getInstance(zone);
+        check.setTimeInMillis(candidate);
+        return check.get(Calendar.YEAR) == year
+                && check.get(Calendar.MONTH) == month
+                && check.get(Calendar.DAY_OF_MONTH) == day
+                && check.get(Calendar.HOUR_OF_DAY) == hour
+                && check.get(Calendar.MINUTE) == minute;
+    }
+
     private void updateTimeText() {
         SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", appLocale());
         format.setTimeZone(timeZone);
         binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
     }
 
-    private long resolveLocalTimestamp(int year, int month, int day, int hour, int minute) {
-        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        utc.clear();
-        utc.set(year, month, day, hour, minute, 0);
-        long localMillis = utc.getTimeInMillis();
-        long dayMillis = 24L * 60L * 60L * 1000L;
-        int offsetBefore = timeZone.getOffset(localMillis - dayMillis);
-        int offsetAfter = timeZone.getOffset(localMillis + dayMillis);
-        long candidateBefore = localMillis - offsetBefore;
-        long candidateAfter = localMillis - offsetAfter;
-        boolean beforeValid = candidateBefore + timeZone.getOffset(candidateBefore) == localMillis;
-        boolean afterValid = candidateAfter + timeZone.getOffset(candidateAfter) == localMillis;
-        if (beforeValid && afterValid) {
-            return Math.min(candidateBefore, candidateAfter);
-        }
-        if (beforeValid) {
-            return candidateBefore;
-        }
-        if (afterValid) {
-            return candidateAfter;
-        }
-        // Nonexistent local time (DST gap): shift forward by the gap length.
-        return localMillis - offsetBefore;
-    }
-
     private Locale appLocale() {
-        LocaleList locales = getResources().getConfiguration().getLocales();
-        if (!locales.isEmpty()) {
-            Locale locale = locales.get(0);
-            if (locale != null) {
-                return locale;
-            }
+        android.os.LocaleList locales = getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty() && locales.get(0) != null) {
+            return locales.get(0);
         }
         return Locale.getDefault();
     }
@@ -580,7 +593,7 @@ public class EntryActivity extends BaseActivity {
         }
         updateBlockControls();
         updateSaveState();
-        binding.scroll.post(() -> binding.scroll.smoothScrollTo(0, Math.max(0, target.getTop())));
+        target.post(() -> binding.scroll.smoothScrollTo(0, Math.max(0, target.getTop())));
     }
 
     private void addAllBlocks() {
@@ -753,17 +766,25 @@ public class EntryActivity extends BaseActivity {
                 || isBlockChanged(binding.commentBlock, editing.hasComment())) {
             return true;
         }
+        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
+                || commentRemoved) {
+            return true;
+        }
         if (isVisible(binding.sugarBlock)
-                && numericFieldChanged(binding.sugarInput, editing.sugar)) {
+                && numericFieldChanged(binding.sugarInput, editing.sugar,
+                EntryActivity::isSugarInputValid)) {
             return true;
         }
         if (isVisible(binding.foodBlock)
-                && numericFieldChanged(binding.carbsInput, editing.foodCarbs)) {
+                && numericFieldChanged(binding.carbsInput, editing.foodCarbs,
+                raw -> isWholeNumberValid(raw, 1, 1000))) {
             return true;
         }
         if (isVisible(binding.insulinBlock)) {
-            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort)
-                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong)) {
+            if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort,
+                    raw -> isWholeNumberValid(raw, 1, 100))
+                    || numericFieldChanged(binding.insulinLongInput, editing.insulinLong,
+                    raw -> isWholeNumberValid(raw, 1, 100))) {
                 return true;
             }
         }
@@ -779,10 +800,14 @@ public class EntryActivity extends BaseActivity {
         return isVisible(block) != originallyVisible;
     }
 
-    private static boolean numericFieldChanged(TextView input, Double original) {
+    private static boolean numericFieldChanged(TextView input, Double original,
+                                               FieldValidator validator) {
         String raw = textOf(input).trim();
         if (raw.isEmpty()) {
             return original != null;
+        }
+        if (!validator.isValid(raw)) {
+            return true;
         }
         Double parsed = FormatUtils.parseNumber(raw);
         if (parsed == null || original == null) {

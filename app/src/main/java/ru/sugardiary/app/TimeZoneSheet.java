@@ -56,7 +56,7 @@ public final class TimeZoneSheet {
         final int maxList = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_list_max);
         final int chrome = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_sheet_chrome);
         final int rowEstimate = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_row_estimate);
-        final int listPaddingBottom = activity.getResources().getDimensionPixelSize(R.dimen.space_inner);
+        final int listPaddingBottom = binding.timeZoneList.getPaddingBottom();
         final int[] baseListHeight = {0};
         final String[] currentQuery = {""};
 
@@ -75,13 +75,6 @@ public final class TimeZoneSheet {
                 Math.min(maxList, windowHeight(activity) - chrome));
         updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
                 baseListHeight[0], rowEstimate, listPaddingBottom, false);
-        for (int i = 0; i < options.size(); i++) {
-            if (options.get(i).zoneId.equals(currentZoneId)) {
-                ((LinearLayoutManager) binding.timeZoneList.getLayoutManager())
-                        .scrollToPositionWithOffset(i, 0);
-                break;
-            }
-        }
 
         binding.searchInput.addTextChangedListener(new TextWatcher() {
             @Override

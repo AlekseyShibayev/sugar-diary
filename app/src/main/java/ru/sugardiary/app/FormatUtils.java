@@ -14,7 +14,7 @@ public final class FormatUtils {
 
     public static String formatNumber(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.#",
-                DecimalFormatSymbols.getInstance(locale));
+                DecimalFormatSymbols.getInstance(locale == null ? Locale.getDefault() : locale));
         return format.format(value);
     }
 
@@ -24,7 +24,7 @@ public final class FormatUtils {
 
     public static String formatNumber1(double value, Locale locale) {
         DecimalFormat format = new DecimalFormat("0.0",
-                DecimalFormatSymbols.getInstance(locale));
+                DecimalFormatSymbols.getInstance(locale == null ? Locale.getDefault() : locale));
         return format.format(value);
     }
 

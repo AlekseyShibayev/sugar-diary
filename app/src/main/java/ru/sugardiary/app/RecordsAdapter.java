@@ -222,6 +222,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
+            binding.commentCollapse.setContentDescription(null);
         }
 
         private void clearCommentState() {
@@ -260,6 +261,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
+            binding.commentCollapse.setContentDescription(null);
             if (longComment && !expanded) {
                 binding.commentRow.setMinimumHeight(
                         context.getResources().getDimensionPixelSize(R.dimen.touch_target));
@@ -285,6 +287,8 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 binding.commentRow.setOnClickListener(v -> {
                     // Expanded comment area consumes taps without changing state.
                 });
+                binding.commentCollapse.setContentDescription(
+                        context.getString(R.string.comment_collapse));
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
                 binding.commentCollapse.setOnClickListener(v -> {
