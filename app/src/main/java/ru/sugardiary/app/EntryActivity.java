@@ -64,6 +64,19 @@ public class EntryActivity extends BaseActivity {
     public static final String BLOCK_INSULIN = "insulin";
     public static final String BLOCK_COMMENT = "comment";
 
+    static String resolveInitialBlock(@Nullable String initial) {
+        if (BLOCK_FOOD.equals(initial)) {
+            return BLOCK_FOOD;
+        }
+        if (BLOCK_INSULIN.equals(initial)) {
+            return BLOCK_INSULIN;
+        }
+        if (BLOCK_COMMENT.equals(initial)) {
+            return BLOCK_COMMENT;
+        }
+        return BLOCK_SUGAR;
+    }
+
     private ActivityEntryBinding binding;
     private DiaryRepository repository;
     private TimeZone timeZone;
@@ -567,7 +580,8 @@ public class EntryActivity extends BaseActivity {
         } else {
             binding.titleText.setText(R.string.new_entry_title);
             if (restoredState == null) {
-                String initial = getIntent().getStringExtra(EXTRA_INITIAL_BLOCK);
+                String initial = resolveInitialBlock(
+                        getIntent().getStringExtra(EXTRA_INITIAL_BLOCK));
                 if (BLOCK_FOOD.equals(initial)) {
                     binding.foodBlock.setVisibility(View.VISIBLE);
                 } else if (BLOCK_INSULIN.equals(initial)) {
@@ -780,24 +794,41 @@ public class EntryActivity extends BaseActivity {
     }
 
     private boolean hasAnyValue() {
-        if (!sugarRemoved && binding.sugarBlock.getVisibility() == View.VISIBLE
-                && !textOf(binding.sugarInput).trim().isEmpty()) {
+        return hasAnyValue(
+                binding.sugarBlock.getVisibility() == View.VISIBLE, sugarRemoved,
+                textOf(binding.sugarInput),
+                binding.foodBlock.getVisibility() == View.VISIBLE, foodRemoved,
+                textOf(binding.carbsInput),
+                binding.insulinBlock.getVisibility() == View.VISIBLE,
+                insulinShortRemoved, textOf(binding.insulinShortInput),
+                insulinLongRemoved, textOf(binding.insulinLongInput),
+                binding.commentBlock.getVisibility() == View.VISIBLE, commentRemoved,
+                textOf(binding.commentInput));
+    }
+
+    static boolean hasAnyValue(boolean sugarVisible, boolean sugarRemoved, String sugar,
+                               boolean foodVisible, boolean foodRemoved, String food,
+                               boolean insulinVisible, boolean insulinShortRemoved,
+                               String insulinShort, boolean insulinLongRemoved,
+                               String insulinLong, boolean commentVisible,
+                               boolean commentRemoved, String comment) {
+        if (sugarVisible && !sugarRemoved && !isBlankNumericInput(sugar)) {
             return true;
         }
-        if (!foodRemoved && binding.foodBlock.getVisibility() == View.VISIBLE
-                && !textOf(binding.carbsInput).trim().isEmpty()) {
+        if (foodVisible && !foodRemoved && !isBlankNumericInput(food)) {
             return true;
         }
-        if (binding.insulinBlock.getVisibility() == View.VISIBLE
-                && ((!insulinShortRemoved
-                        && !textOf(binding.insulinShortInput).trim().isEmpty())
-                    || (!insulinLongRemoved
-                        && !textOf(binding.insulinLongInput).trim().isEmpty()))) {
+        if (insulinVisible
+                && ((!insulinShortRemoved && !isBlankNumericInput(insulinShort))
+                    || (!insulinLongRemoved && !isBlankNumericInput(insulinLong)))) {
             return true;
         }
-        return !commentRemoved
-                && binding.commentBlock.getVisibility() == View.VISIBLE
-                && DiaryRepository.normalizeComment(textOf(binding.commentInput)) != null;
+        return commentVisible && !commentRemoved
+                && DiaryRepository.normalizeComment(comment) != null;
+    }
+
+    private static boolean isBlankNumericInput(@Nullable String value) {
+        return value == null || value.trim().isEmpty();
     }
 
     private void showDateTimePicker() {
@@ -809,7 +840,7 @@ public class EntryActivity extends BaseActivity {
                 initialSelection.getMonthValue() - 1,
                 initialSelection.getDayOfMonth()
         };
-        DatePickerDialog dateDialog = new DatePickerDialog(this,
+        DatePickerDialog dateDialog = createDatePickerDialog(
                 (view, year, month, dayOfMonth) -> {
                     pickedDate[0] = year;
                     pickedDate[1] = month;
@@ -834,14 +865,29 @@ public class EntryActivity extends BaseActivity {
                 initialSelection.getYear(),
                 initialSelection.getMonthValue() - 1,
                 initialSelection.getDayOfMonth());
-        Calendar minCalendar = Calendar.getInstance(timeZone);
-        minCalendar.setTimeInMillis(0L);
-        minCalendar.set(Calendar.HOUR_OF_DAY, 0);
-        minCalendar.set(Calendar.MINUTE, 0);
-        minCalendar.set(Calendar.SECOND, 0);
-        minCalendar.set(Calendar.MILLISECOND, 0);
-        dateDialog.getDatePicker().setMinDate(minCalendar.getTimeInMillis());
+        dateDialog.getDatePicker().setMinDate(
+                LocalTimeUtils.minSelectableDateMillis(timeZone, TimeZone.getDefault()));
         dateDialog.show();
+    }
+
+    private DatePickerDialog createDatePickerDialog(
+            DatePickerDialog.OnDateSetListener listener, int year, int month, int day) {
+        Locale locale = appLocale();
+        Locale previous = Locale.getDefault();
+        boolean changed = !locale.equals(previous);
+        if (changed) {
+            // The platform picker creates its calendar from the default locale.
+            // Use the app locale so Thai Buddhist and Japanese Imperial device
+            // calendars cannot shift the selected year.
+            Locale.setDefault(locale);
+        }
+        try {
+            return new DatePickerDialog(this, listener, year, month, day);
+        } finally {
+            if (changed) {
+                Locale.setDefault(previous);
+            }
+        }
     }
 
     private void updateTimeText() {
@@ -1309,24 +1355,26 @@ public class EntryActivity extends BaseActivity {
             Pattern.compile("[0-9]+");
 
     private static boolean isSugarInputValid(String raw) {
-        if (raw.isEmpty()) {
+        String trimmed = raw == null ? "" : raw.trim();
+        if (trimmed.isEmpty()) {
             return true;
         }
-        if (!SUGAR_INPUT_PATTERN.matcher(raw).matches()) {
+        if (!SUGAR_INPUT_PATTERN.matcher(trimmed).matches()) {
             return false;
         }
-        Double parsed = FormatUtils.parseNumber(raw);
+        Double parsed = FormatUtils.parseNumber(trimmed);
         return parsed != null && parsed >= 0.5 && parsed <= 35;
     }
 
     private static boolean isWholeNumberValid(String raw, int min, int max) {
-        if (raw.isEmpty()) {
+        String trimmed = raw == null ? "" : raw.trim();
+        if (trimmed.isEmpty()) {
             return true;
         }
-        if (!WHOLE_INPUT_PATTERN.matcher(raw).matches()) {
+        if (!WHOLE_INPUT_PATTERN.matcher(trimmed).matches()) {
             return false;
         }
-        Double parsed = FormatUtils.parseNumber(raw);
+        Double parsed = FormatUtils.parseNumber(trimmed);
         return parsed != null && parsed >= min && parsed <= max;
     }
 

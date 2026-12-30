@@ -23,6 +23,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 public class ResourceContractTest {
 
     private static final String ANDROID_NS = "http://schemas.android.com/apk/res/android";
+    private static final String APP_NS = "http://schemas.android.com/apk/res-auto";
 
     @Test
     public void russianAndEnglishStringsCoverSameTranslatableKeys() throws Exception {
@@ -64,6 +65,98 @@ public class ResourceContractTest {
         assertThat(ru.get("export_import")).isEqualTo("Экспорт / Импорт");
         assertThat(en.get("coming_later")).isEqualTo("Coming later");
         assertThat(ru.get("coming_later")).isEqualTo("Появится позже");
+        assertThat(ru.get("sugar_error_range")).isEqualTo("Допустимо 0,5–35");
+        assertThat(ru.get("food_error")).isEqualTo("Допустимо 1–1000, целое число");
+        assertThat(ru.get("insulin_error_range"))
+                .isEqualTo("Допустимо 1–100, целое число");
+        assertThat(en.get("sugar_error_range")).isEqualTo("Valid range 0.5–35");
+        assertThat(en.get("food_error")).isEqualTo("Valid range 1–1000, whole number");
+        assertThat(en.get("insulin_error_range"))
+                .isEqualTo("Valid range 1–100, whole number");
+    }
+
+    @Test
+    public void entryFormLayoutFollowsAgreedBlockOrderAndControls() throws Exception {
+        Document entry = parse(resFile("layout/activity_entry.xml"));
+        Element scroll = findById(entry, "scroll");
+        assertThat(scroll).isNotNull();
+        Element content = findById(scroll, "scrollContent");
+        assertThat(content).isNotNull();
+        assertThat(content.getTagName()).isEqualTo("LinearLayout");
+        assertThat(directChildIds(content)).containsSubsequence(
+                "timeBlock", "sugarBlock", "foodBlock", "insulinBlock",
+                "commentBlock", "actionsRow");
+
+        for (String block : new String[]{"timeBlock", "sugarBlock", "foodBlock",
+                "insulinBlock", "commentBlock"}) {
+            Element element = findById(entry, block);
+            assertThat(element).as("block %s", block).isNotNull();
+            assertThat(element.getAttributeNS(ANDROID_NS, "visibility"))
+                    .as("initial visibility of %s", block).isEqualTo("gone");
+        }
+        Element timeLabel = findByLabelFor(findById(entry, "timeBlock"), "timeInput");
+        assertThat(timeLabel).isNotNull();
+        assertThat(timeLabel.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/time_label");
+
+        assertThat(findById(entry, "sugarInputLayout").getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_sugar_suffix");
+        assertThat(findById(entry, "carbsInputLayout").getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_food_suffix");
+        assertThat(findById(entry, "insulinShortLayout")
+                .getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_insulin_short_suffix");
+        assertThat(findById(entry, "insulinLongLayout")
+                .getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_insulin_long_suffix");
+        Element commentInput = findById(entry, "commentInput");
+        assertThat(commentInput).isNotNull();
+        assertThat(commentInput.getAttributeNS(ANDROID_NS, "inputType"))
+                .contains("textMultiLine");
+        assertThat(commentInput.getAttributeNS(ANDROID_NS, "hint"))
+                .isEqualTo("@string/comment_hint");
+        assertThat(findById(entry, "commentCounter")).isNotNull();
+
+        for (String remove : new String[]{"sugarRemoveButton", "foodRemoveButton",
+                "insulinShortRemoveButton", "insulinLongRemoveButton",
+                "commentRemoveButton"}) {
+            Element button = findById(entry, remove);
+            assertThat(button).as("remove button %s", remove).isNotNull();
+            assertThat(button.getAttributeNS(ANDROID_NS, "visibility"))
+                    .as("remove button initial visibility %s", remove).isEqualTo("gone");
+            assertThat(button.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("48dp");
+            assertThat(button.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("48dp");
+        }
+        for (String row : new String[]{"sugarRemovedRow", "foodRemovedRow",
+                "insulinShortRemovedRow", "insulinLongRemovedRow",
+                "commentRemovedRow"}) {
+            Element removed = findById(entry, row);
+            assertThat(removed).as("removed row %s", row).isNotNull();
+            assertThat(removed.getAttributeNS(ANDROID_NS, "visibility"))
+                    .as("removed row initial visibility %s", row).isEqualTo("gone");
+        }
+        assertThat(findById(entry, "sugarRestoreButton")
+                .getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/restore_indicator");
+
+        Element actions = findById(entry, "actionsRow");
+        Element addIndicator = findById(entry, "addIndicatorButton");
+        Element addAll = findById(entry, "addAllButton");
+        assertThat(addIndicator.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/add_indicator");
+        assertThat(addAll.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/add_all");
+        assertThat(addIndicator.getAttributeNS(APP_NS, "icon")).isNotEmpty();
+        assertThat(addAll.getAttributeNS(APP_NS, "icon")).isEmpty();
+        assertThat(actions.getAttributeNS(ANDROID_NS, "visibility")).isEmpty();
+
+        assertThat(findById(scroll, "saveButton")).isNull();
+        Element bottomActions = findById(entry, "bottomActions");
+        assertThat(bottomActions).isNotNull();
+        assertThat(directChildIds(bottomActions)).containsExactly(
+                "saveButton", "deleteButton");
+        assertThat(findById(entry, "deleteButton")
+                .getAttributeNS(ANDROID_NS, "visibility")).isEqualTo("gone");
     }
 
     @Test
@@ -84,8 +177,9 @@ public class ResourceContractTest {
         assertThat(dataCard).isNotNull();
         assertNotInteractive(dataCard);
 
-        Element stubRow = firstDescendant(dataCard, "LinearLayout");
+        Element stubRow = findById(dataCard, "dataRow");
         assertThat(stubRow).isNotNull();
+        assertThat(stubRow.getTagName()).isEqualTo("LinearLayout");
         assertThat(stubRow.getAttributeNS(ANDROID_NS, "alpha")).isEqualTo("0.55");
         assertThat(isTrue(stubRow, "clickable")).isFalse();
         assertThat(isTrue(stubRow, "focusable")).isFalse();
@@ -180,8 +274,9 @@ public class ResourceContractTest {
         List<String> collapseTexts = new ArrayList<>();
         collectTextAttributes(collapse, collapseTexts);
         assertThat(collapseTexts).contains("@string/comment_collapse");
-        Element chevron = firstDescendant(collapse, "ImageView");
+        Element chevron = findById(collapse, "commentCollapseIcon");
         assertThat(chevron).isNotNull();
+        assertThat(chevron.getTagName()).isEqualTo("ImageView");
         assertThat(chevron.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
                 .isEqualTo("no");
     }
@@ -256,13 +351,46 @@ public class ResourceContractTest {
         return null;
     }
 
-    private static Element firstDescendant(Element root, String tagName) {
-        NodeList nodes = root.getElementsByTagName(tagName);
-        return nodes.getLength() == 0 ? null : (Element) nodes.item(0);
+    private static Element findByLabelFor(Element root, String targetId) {
+        if (isLabelFor(root, targetId)) {
+            return root;
+        }
+        NodeList children = root.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (child instanceof Element) {
+                Element found = findByLabelFor((Element) child, targetId);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isLabelFor(Element element, String targetId) {
+        String labelFor = element.getAttributeNS(ANDROID_NS, "labelFor");
+        return ("@+id/" + targetId).equals(labelFor) || ("@id/" + targetId).equals(labelFor);
     }
 
     private static boolean isTrue(Element element, String attr) {
         return "true".equals(element.getAttributeNS(ANDROID_NS, attr));
+    }
+
+    private static List<String> directChildIds(Element parent) {
+        List<String> ids = new ArrayList<>();
+        NodeList children = parent.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (!(child instanceof Element)) {
+                continue;
+            }
+            String id = ((Element) child).getAttributeNS(ANDROID_NS, "id");
+            if (id.startsWith("@+id/")) {
+                ids.add(id.substring("@+id/".length()));
+            }
+        }
+        return ids;
     }
 
     private static void assertNotInteractive(Element root) {

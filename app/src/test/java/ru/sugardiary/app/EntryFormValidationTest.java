@@ -42,6 +42,8 @@ public class EntryFormValidationTest {
         assertThat(isSugarInputValid("0,5")).isTrue();
         assertThat(isSugarInputValid("35")).isTrue();
         assertThat(isSugarInputValid("")).isTrue();
+        assertThat(isSugarInputValid(" 6,8 ")).isTrue();
+        assertThat(isSugarInputValid(null)).isTrue();
     }
 
     @Test
@@ -72,6 +74,8 @@ public class EntryFormValidationTest {
         assertThat(isWholeNumberValid("1", 1, 100)).isTrue();
         assertThat(isWholeNumberValid("100", 1, 100)).isTrue();
         assertThat(isWholeNumberValid("", 1, 100)).isTrue();
+        assertThat(isWholeNumberValid(" 45 ", 1, 1000)).isTrue();
+        assertThat(isWholeNumberValid(null, 1, 100)).isTrue();
     }
 
     @Test
@@ -182,6 +186,84 @@ public class EntryFormValidationTest {
         record.timestamp = -1L;
         record.sugar = 5.0;
         assertThat(validateError(record)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    public void commentLimitCountsUnicodeCodePointsNotUtf16Units() {
+        String emoji = "\uD83D\uDE00";
+        String maxComment = repeat(emoji, DiaryRepository.MAX_COMMENT_LENGTH);
+        assertThat(DiaryRepository.commentLength(maxComment)).isEqualTo(500);
+        EntryRecord record = new EntryRecord();
+        record.timestamp = 1L;
+        record.comment = maxComment;
+        assertThat(validateError(record)).isNull();
+
+        record.comment = repeat(emoji, DiaryRepository.MAX_COMMENT_LENGTH + 1);
+        assertThat(DiaryRepository.commentLength(record.comment)).isEqualTo(501);
+        assertThat(validateError(record)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    public void commentNormalizationTrimsWhitespaceAndFormatCharacters() {
+        assertThat(DiaryRepository.normalizeComment(" \t\u00A0\u200B\u2060 "))
+                .isNull();
+        assertThat(DiaryRepository.normalizeComment("\u200B\uD83D\uDE00\u2060"))
+                .isEqualTo("\uD83D\uDE00");
+        assertThat(DiaryRepository.normalizeComment(null)).isNull();
+    }
+
+    @Test
+    public void initialBlockCoversAllEntryPoints() {
+        assertThat(EntryActivity.resolveInitialBlock(null))
+                .isEqualTo(EntryActivity.BLOCK_SUGAR);
+        assertThat(EntryActivity.resolveInitialBlock(EntryActivity.BLOCK_SUGAR))
+                .isEqualTo(EntryActivity.BLOCK_SUGAR);
+        assertThat(EntryActivity.resolveInitialBlock(EntryActivity.BLOCK_FOOD))
+                .isEqualTo(EntryActivity.BLOCK_FOOD);
+        assertThat(EntryActivity.resolveInitialBlock(EntryActivity.BLOCK_INSULIN))
+                .isEqualTo(EntryActivity.BLOCK_INSULIN);
+        assertThat(EntryActivity.resolveInitialBlock(EntryActivity.BLOCK_COMMENT))
+                .isEqualTo(EntryActivity.BLOCK_COMMENT);
+        assertThat(EntryActivity.resolveInitialBlock("unknown"))
+                .isEqualTo(EntryActivity.BLOCK_SUGAR);
+    }
+
+    @Test
+    public void saveIsEnabledOnlyForNonBlankVisibleAndNotRemovedValues() {
+        assertThat(hasAnyValue(true, false, "", true, false, "", true, false, "",
+                false, "", true, false, "")).isFalse();
+        assertThat(hasAnyValue(true, false, " \t", true, false, " ", true, false, "  ",
+                false, " ", true, false, " \u00A0\u200B")).isFalse();
+
+        assertThat(hasAnyValue(true, false, "40", true, false, "", true, false, "",
+                false, "", true, false, "")).isTrue();
+        assertThat(hasAnyValue(true, false, "", true, false, "45", true, false, "",
+                false, "", true, false, "")).isTrue();
+        assertThat(hasAnyValue(false, false, "", false, false, "", true, false, "",
+                false, "10", false, false, "")).isTrue();
+        assertThat(hasAnyValue(false, false, "", false, false, "", true, false, "",
+                false, "", true, false, "\uD83D\uDE00")).isTrue();
+
+        assertThat(hasAnyValue(true, true, "6,8", true, false, "", true, false, "",
+                false, "", true, false, "")).isFalse();
+        assertThat(hasAnyValue(false, false, "", false, false, "", true, true, "4",
+                true, "10", false, false, "")).isFalse();
+        assertThat(hasAnyValue(true, false, "6,8", true, false, "", true, false, "",
+                false, "", true, true, "text")).isTrue();
+        assertThat(hasAnyValue(false, false, "6,8", false, false, "", false, false, "",
+                false, "", false, false, "")).isFalse();
+    }
+
+    private static boolean hasAnyValue(boolean sugarVisible, boolean sugarRemoved, String sugar,
+                                       boolean foodVisible, boolean foodRemoved, String food,
+                                       boolean insulinVisible, boolean insulinShortRemoved,
+                                       String insulinShort, boolean insulinLongRemoved,
+                                       String insulinLong, boolean commentVisible,
+                                       boolean commentRemoved, String comment) {
+        return EntryActivity.hasAnyValue(sugarVisible, sugarRemoved, sugar,
+                foodVisible, foodRemoved, food, insulinVisible, insulinShortRemoved,
+                insulinShort, insulinLongRemoved, insulinLong, commentVisible,
+                commentRemoved, comment);
     }
 
     private static Throwable validateError(EntryRecord record) {

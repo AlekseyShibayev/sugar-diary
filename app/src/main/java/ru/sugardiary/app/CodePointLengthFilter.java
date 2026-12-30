@@ -18,6 +18,12 @@ public class CodePointLengthFilter implements InputFilter {
     @Override
     public CharSequence filter(CharSequence source, int start, int end,
                                Spanned dest, int dstart, int dend) {
+        return limit(source, start, end, dest, dstart, dend, maxCodePoints);
+    }
+
+    static CharSequence limit(CharSequence source, int start, int end,
+                              CharSequence dest, int dstart, int dend,
+                              int maxCodePoints) {
         int remaining = maxCodePoints
                 - countCodePoints(dest, 0, dstart)
                 - countCodePoints(dest, dend, dest.length());
