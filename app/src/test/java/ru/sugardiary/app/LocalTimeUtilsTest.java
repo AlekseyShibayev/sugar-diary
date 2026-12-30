@@ -71,4 +71,21 @@ public class LocalTimeUtilsTest {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> DiaryRepository.validateEntry(entry));
     }
+
+    @Test
+    public void resetsSecondsAndMilliseconds() {
+        long resolved = LocalTimeUtils.resolveLocalTimestamp(MOSCOW, 2024, Calendar.MAY, 15, 12, 30);
+        Calendar local = Calendar.getInstance(MOSCOW);
+        local.setTimeInMillis(resolved);
+        assertThat(local.get(Calendar.SECOND)).isZero();
+        assertThat(local.get(Calendar.MILLISECOND)).isZero();
+    }
+
+    @Test
+    public void returnsNegativeTimestampBeforeEpoch() {
+        assertThat(LocalTimeUtils.resolveLocalTimestamp(
+                MOSCOW, 1969, Calendar.DECEMBER, 31, 12, 0)).isLessThan(0L);
+        assertThat(LocalTimeUtils.resolveLocalTimestamp(
+                MOSCOW, 1970, Calendar.JANUARY, 1, 3, 0)).isEqualTo(0L);
+    }
 }
