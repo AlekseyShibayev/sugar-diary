@@ -112,6 +112,20 @@ public class ResourceContractTest {
     }
 
     @Test
+    public void allActivitiesLockPortraitOrientation() throws Exception {
+        Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
+        NodeList activities = manifest.getElementsByTagName("activity");
+        assertThat(activities.getLength()).isEqualTo(5);
+        for (int i = 0; i < activities.getLength(); i++) {
+            Element activity = (Element) activities.item(i);
+            String name = activity.getAttributeNS(ANDROID_NS, "name");
+            assertThat(activity.getAttributeNS(ANDROID_NS, "screenOrientation"))
+                    .as("Portrait orientation for %s", name)
+                    .isEqualTo("portrait");
+        }
+    }
+
+    @Test
     public void recordsLayoutsExposeFieldSwitchesAndCommentContract() throws Exception {
         Document records = parse(resFile("layout/activity_records.xml"));
         Element popover = findById(records, "fieldsPopoverCard");
