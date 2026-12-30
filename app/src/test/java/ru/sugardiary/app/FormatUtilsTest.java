@@ -1,7 +1,6 @@
 package ru.sugardiary.app;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.Test;
 
@@ -11,27 +10,27 @@ public class FormatUtilsTest {
 
     @Test
     public void parseNumberAcceptsDotAndComma() {
-        assertEquals(12.5, FormatUtils.parseNumber("12.5"), 0.0);
-        assertEquals(12.5, FormatUtils.parseNumber("12,5"), 0.0);
-        assertEquals(7.0, FormatUtils.parseNumber("  7  "), 0.0);
-        assertEquals(0.0, FormatUtils.parseNumber("0"), 0.0);
+        assertThat(FormatUtils.parseNumber("12.5")).isEqualTo(12.5);
+        assertThat(FormatUtils.parseNumber("12,5")).isEqualTo(12.5);
+        assertThat(FormatUtils.parseNumber("  7  ")).isEqualTo(7.0);
+        assertThat(FormatUtils.parseNumber("0")).isEqualTo(0.0);
     }
 
     @Test
     public void parseNumberRejectsBlankAndInvalidValues() {
-        assertNull(FormatUtils.parseNumber(null));
-        assertNull(FormatUtils.parseNumber(""));
-        assertNull(FormatUtils.parseNumber("   "));
-        assertNull(FormatUtils.parseNumber("abc"));
-        assertNull(FormatUtils.parseNumber("NaN"));
-        assertNull(FormatUtils.parseNumber("Infinity"));
-        assertNull(FormatUtils.parseNumber("-Infinity"));
+        assertThat(FormatUtils.parseNumber(null)).isNull();
+        assertThat(FormatUtils.parseNumber("")).isNull();
+        assertThat(FormatUtils.parseNumber("   ")).isNull();
+        assertThat(FormatUtils.parseNumber("abc")).isNull();
+        assertThat(FormatUtils.parseNumber("NaN")).isNull();
+        assertThat(FormatUtils.parseNumber("Infinity")).isNull();
+        assertThat(FormatUtils.parseNumber("-Infinity")).isNull();
     }
 
     @Test
     public void formatNumberUsesLocaleDecimalSeparator() {
-        assertEquals("5", FormatUtils.formatNumber(5.0, Locale.US));
-        assertEquals("5.5", FormatUtils.formatNumber(5.5, Locale.US));
-        assertEquals("5,5", FormatUtils.formatNumber(5.5, Locale.GERMANY));
+        assertThat(FormatUtils.formatNumber(5.0, Locale.US)).isEqualTo("5");
+        assertThat(FormatUtils.formatNumber(5.5, Locale.US)).isEqualTo("5.5");
+        assertThat(FormatUtils.formatNumber(5.5, Locale.GERMANY)).isEqualTo("5,5");
     }
 }
