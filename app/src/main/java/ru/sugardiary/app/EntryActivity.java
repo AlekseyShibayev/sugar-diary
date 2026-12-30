@@ -84,6 +84,7 @@ public class EntryActivity extends BaseActivity {
     private boolean insulinShortRemoved;
     private boolean insulinLongRemoved;
     private boolean commentRemoved;
+    private boolean saving;
 
     private enum Indicator {
         SUGAR,
@@ -428,7 +429,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateSaveState() {
-        binding.saveButton.setEnabled(hasAnyValue());
+        binding.saveButton.setEnabled(!saving && hasAnyValue());
     }
 
     private boolean hasAnyValue() {
@@ -468,7 +469,7 @@ public class EntryActivity extends BaseActivity {
                     pickedDate[2] = dayOfMonth;
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
-                                long timestamp = resolveLocalTimestamp(timeZone,
+                                long timestamp = LocalTimeUtils.resolveLocalTimestamp(timeZone,
                                         year, month, dayOfMonth, hourOfDay, minute);
                                 if (timestamp < 0L) {
                                     Toast.makeText(this, R.string.time_error_past,
@@ -494,54 +495,6 @@ public class EntryActivity extends BaseActivity {
         minCalendar.set(Calendar.MILLISECOND, 0);
         dateDialog.getDatePicker().setMinDate(minCalendar.getTimeInMillis());
         dateDialog.show();
-    }
-
-    /**
-     * Converts local wall-clock fields in the app time zone to UTC millis.
-     * Non-existent times during a DST gap shift forward by the gap length;
-     * ambiguous times during an overlap resolve to the earlier occurrence.
-     */
-    private static long resolveLocalTimestamp(TimeZone zone, int year, int month, int day,
-                                              int hour, int minute) {
-        Calendar wall = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        wall.clear();
-        wall.set(year, month, day, hour, minute, 0);
-        long wallMillis = wall.getTimeInMillis();
-        long dayMillis = 24L * 60L * 60L * 1000L;
-        int[] offsets = {
-                zone.getOffset(wallMillis - 2 * dayMillis),
-                zone.getOffset(wallMillis - dayMillis),
-                zone.getOffset(wallMillis),
-                zone.getOffset(wallMillis + dayMillis),
-                zone.getOffset(wallMillis + 2 * dayMillis)
-        };
-        Long earliestValid = null;
-        int minOffset = Integer.MAX_VALUE;
-        for (int offset : offsets) {
-            if (offset < minOffset) {
-                minOffset = offset;
-            }
-            long candidate = wallMillis - offset;
-            if (localFieldsMatch(zone, candidate, year, month, day, hour, minute)
-                    && (earliestValid == null || candidate < earliestValid)) {
-                earliestValid = candidate;
-            }
-        }
-        if (earliestValid != null) {
-            return earliestValid;
-        }
-        return wallMillis - minOffset;
-    }
-
-    private static boolean localFieldsMatch(TimeZone zone, long candidate, int year, int month,
-                                            int day, int hour, int minute) {
-        Calendar check = Calendar.getInstance(zone);
-        check.setTimeInMillis(candidate);
-        return check.get(Calendar.YEAR) == year
-                && check.get(Calendar.MONTH) == month
-                && check.get(Calendar.DAY_OF_MONTH) == day
-                && check.get(Calendar.HOUR_OF_DAY) == hour
-                && check.get(Calendar.MINUTE) == minute;
     }
 
     private void updateTimeText() {
@@ -622,6 +575,9 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void save() {
+        if (saving) {
+            return;
+        }
         clearFieldError(binding.sugarInputLayout, binding.sugarInput);
         clearFieldError(binding.carbsInputLayout, binding.carbsInput);
         clearFieldError(binding.insulinShortLayout, binding.insulinShortInput);
@@ -708,6 +664,9 @@ public class EntryActivity extends BaseActivity {
             return;
         }
 
+        saving = true;
+        binding.saveButton.setEnabled(false);
+
         EntryRecord record = editing != null ? editing.copy() : new EntryRecord();
         record.timestamp = editId < 0 ? System.currentTimeMillis() : selectedTimestamp;
         record.sugar = sugar;
@@ -729,19 +688,25 @@ public class EntryActivity extends BaseActivity {
                 setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_EDITED,
                         UndoState.fingerprint(saved)));
                 finish();
-            } else {
-                Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
+                return;
             }
+            savedFailed();
         } else {
             try {
                 repository.insertEntry(record);
             } catch (RuntimeException e) {
-                Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
+                savedFailed();
                 return;
             }
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    private void savedFailed() {
+        saving = false;
+        updateSaveState();
+        Toast.makeText(this, R.string.record_save_failed, Toast.LENGTH_SHORT).show();
     }
 
     private void attemptClose() {
