@@ -3,6 +3,9 @@ package ru.sugardiary.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Test;
 
 import java.io.File;
@@ -191,14 +194,25 @@ public class KeysetPaginationTest {
     }
 
     @Test
-    public void schemaV2DefinesDescendingTimestampAscendingIdIndex() throws IOException {
-        File schema = projectFile("app/src/main/assets/db/schema_v2.sql");
-        String sql = new String(Files.readAllBytes(schema.toPath()),
-                StandardCharsets.UTF_8);
-
-        assertThat(sql)
-                .contains("CREATE INDEX IF NOT EXISTS idx_entries_timestamp_desc_id")
-                .contains("ON entries(timestamp DESC, id ASC)");
+    public void roomSchemaDefinesDescendingTimestampAscendingIdIndex()
+            throws IOException, JSONException {
+        File schema = projectFile("app/schemas/ru.sugardiary.app.DiaryDatabase/3.json");
+        JSONObject root = new JSONObject(new String(Files.readAllBytes(schema.toPath()),
+                StandardCharsets.UTF_8));
+        JSONArray entities = root.getJSONObject("database").getJSONArray("entities");
+        JSONObject entries = null;
+        for (int i = 0; i < entities.length(); i++) {
+            if ("entries".equals(entities.getJSONObject(i).getString("tableName"))) {
+                entries = entities.getJSONObject(i);
+            }
+        }
+        assertThat(entries).isNotNull();
+        JSONObject index = entries.getJSONArray("indices").getJSONObject(0);
+        assertThat(index.getString("name")).isEqualTo("idx_entries_timestamp_desc_id");
+        assertThat(index.getJSONArray("columnNames").getString(0)).isEqualTo("timestamp");
+        assertThat(index.getJSONArray("columnNames").getString(1)).isEqualTo("id");
+        assertThat(index.getJSONArray("orders").getString(0)).isEqualTo("DESC");
+        assertThat(index.getJSONArray("orders").getString(1)).isEqualTo("ASC");
     }
 
     private static File projectFile(String relative) {

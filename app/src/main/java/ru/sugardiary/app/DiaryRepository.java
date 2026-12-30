@@ -1,9 +1,6 @@
 package ru.sugardiary.app;
 
-import android.content.ContentValues;
 import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import androidx.annotation.Nullable;
 
@@ -19,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * SQLite storage for diary entries and app settings.
+ * Room-backed storage for diary entries and app settings.
  */
 public class DiaryRepository {
 
@@ -41,8 +38,6 @@ public class DiaryRepository {
     static final String ENTRY_ORDER_SQL = "timestamp DESC, id ASC";
     static final String KEYSET_SELECTION = "timestamp < ? OR (timestamp = ? AND id > ?)";
 
-    private static final String TABLE_ENTRIES = "entries";
-    private static final String TABLE_SETTINGS = "app_settings";
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
     private static final String KEY_RECORDS_LIST_FIELDS = "records_list_fields";
     private static final String KEY_SKIP_DISCARD_CONFIRMATION = "skip_discard_confirmation";
@@ -50,69 +45,37 @@ public class DiaryRepository {
             "sugar", "food_carbs", "insulin_short", "insulin_long", "comment"
     };
 
-    private static final String[] ENTRY_COLUMNS = {
-            "id",
-            "timestamp",
-            "sugar_tenths",
-            "food_carbs_g",
-            "insulin_short",
-            "insulin_long",
-            "comment"
-    };
-
-    private final DiaryDatabaseHelper helper;
-    private final SQLiteDatabase db;
+    private final DiaryDatabase database;
+    private final EntryDao entryDao;
+    private final AppSettingDao settingDao;
 
     public DiaryRepository(Context context) {
-        helper = new DiaryDatabaseHelper(context);
-        db = helper.getWritableDatabase();
+        database = DiaryDatabase.create(context);
+        entryDao = database.entryDao();
+        settingDao = database.appSettingDao();
     }
 
     public void close() {
-        helper.close();
+        database.close();
     }
 
     public List<EntryRecord> getAllEntries() {
-        List<EntryRecord> result = new ArrayList<>();
-        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, null, null, null, null,
-                ENTRY_ORDER_SQL)) {
-            while (cursor.moveToNext()) {
-                result.add(readEntry(cursor));
-            }
-        }
-        return sortEntries(result);
+        return toRecords(entryDao.getAll());
     }
 
     void visitEntriesForExport(BackupArchive.EntryVisitor visitor) throws IOException {
-        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, null, null, null, null,
-                "timestamp ASC, id ASC")) {
-            while (cursor.moveToNext()) {
-                visitor.visit(readEntry(cursor));
-            }
+        for (EntryEntity entity : entryDao.getAllForExport()) {
+            visitor.visit(entity.toRecord());
         }
     }
 
     public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,
             @Nullable Long afterId, int limit) {
         validatePageRequest(afterTimestamp, afterId, limit);
-        String selection = null;
-        String[] selectionArgs = null;
-        if (afterTimestamp != null) {
-            selection = KEYSET_SELECTION;
-            selectionArgs = new String[]{
-                    String.valueOf(afterTimestamp),
-                    String.valueOf(afterTimestamp),
-                    String.valueOf(afterId)
-            };
-        }
-        List<EntryRecord> result = new ArrayList<>();
-        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, selection, selectionArgs,
-                null, null, ENTRY_ORDER_SQL, String.valueOf(limit))) {
-            while (cursor.moveToNext()) {
-                result.add(readEntry(cursor));
-            }
-        }
-        return result;
+        List<EntryEntity> entities = afterTimestamp == null
+                ? entryDao.getFirstPage(limit)
+                : entryDao.getPage(afterTimestamp, afterId, limit);
+        return toRecords(entities);
     }
 
     static void validatePageRequest(@Nullable Long afterTimestamp,
@@ -186,36 +149,29 @@ public class DiaryRepository {
     }
 
     public EntryRecord getEntry(long id) {
-        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, "id = ?",
-                new String[]{String.valueOf(id)}, null, null, null)) {
-            if (cursor.moveToFirst()) {
-                return readEntry(cursor);
-            }
-        }
-        return null;
+        EntryEntity entity = entryDao.getById(id);
+        return entity == null ? null : entity.toRecord();
     }
 
     public long insertEntry(EntryRecord entry) {
         validateEntry(entry);
-        return db.insertOrThrow(TABLE_ENTRIES, null, toValues(entry));
+        EntryEntity entity = EntryEntity.fromRecord(entry);
+        entity.id = 0;
+        return entryDao.insert(entity);
     }
 
     public int updateEntry(EntryRecord entry) {
         validateEntry(entry);
-        return db.update(TABLE_ENTRIES, toValues(entry), "id = ?",
-                new String[]{String.valueOf(entry.id)});
+        return entryDao.update(EntryEntity.fromRecord(entry));
     }
 
     public int deleteEntry(long id) {
-        return db.delete(TABLE_ENTRIES, "id = ?", new String[]{String.valueOf(id)});
+        return entryDao.deleteById(id);
     }
 
     public void restoreEntry(EntryRecord entry) {
         validateRestorableEntry(entry);
-        ContentValues values = toValues(entry);
-        values.put("id", entry.id);
-        long result = db.insertWithOnConflict(TABLE_ENTRIES, null, values,
-                SQLiteDatabase.CONFLICT_REPLACE);
+        long result = entryDao.restore(EntryEntity.fromRecord(entry));
         if (result == -1) {
             throw new IllegalStateException("Cannot restore entry");
         }
@@ -268,8 +224,7 @@ public class DiaryRepository {
         if (skip) {
             putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
         } else {
-            db.delete(TABLE_SETTINGS, "key = ?",
-                    new String[]{KEY_SKIP_DISCARD_CONFIRMATION});
+            removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
         }
     }
 
@@ -400,80 +355,23 @@ public class DiaryRepository {
     }
 
     private String getSetting(String key) {
-        try (Cursor cursor = db.query(TABLE_SETTINGS, new String[]{"value"}, "key = ?",
-                new String[]{key}, null, null, null)) {
-            if (cursor.moveToFirst()) {
-                return cursor.getString(0);
-            }
-        }
-        return null;
+        return settingDao.getValue(key);
     }
 
     private void putSetting(String key, String value) {
-        ContentValues values = new ContentValues();
-        values.put("key", key);
-        values.put("value", value);
-        db.insertWithOnConflict(TABLE_SETTINGS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        settingDao.upsert(new AppSettingEntity(key, value));
     }
 
     private void removeSetting(String key) {
-        db.delete(TABLE_SETTINGS, "key = ?", new String[]{key});
+        settingDao.deleteByKey(key);
     }
 
-    private EntryRecord readEntry(Cursor cursor) {
-        EntryRecord entry = new EntryRecord();
-        entry.id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
-        entry.timestamp = cursor.getLong(cursor.getColumnIndexOrThrow("timestamp"));
-        entry.sugar = readNullableDouble(cursor, "sugar_tenths", 10.0);
-        entry.foodCarbs = readNullableDouble(cursor, "food_carbs_g", 1.0);
-        entry.insulinShort = readNullableDouble(cursor, "insulin_short", 1.0);
-        entry.insulinLong = readNullableDouble(cursor, "insulin_long", 1.0);
-        entry.comment = readNullableString(cursor, "comment");
-        return entry;
-    }
-
-    private static String readNullableString(Cursor cursor, String column) {
-        int index = cursor.getColumnIndexOrThrow(column);
-        if (cursor.isNull(index)) {
-            return null;
+    private static List<EntryRecord> toRecords(List<EntryEntity> entities) {
+        List<EntryRecord> records = new ArrayList<>(entities.size());
+        for (EntryEntity entity : entities) {
+            records.add(entity.toRecord());
         }
-        return cursor.getString(index);
-    }
-
-    private static Double readNullableDouble(Cursor cursor, String column, double divisor) {
-        int index = cursor.getColumnIndexOrThrow(column);
-        if (cursor.isNull(index)) {
-            return null;
-        }
-        return cursor.getInt(index) / divisor;
-    }
-
-    private static ContentValues toValues(EntryRecord entry) {
-        ContentValues values = new ContentValues();
-        values.put("timestamp", entry.timestamp);
-        putNullableInt(values, "sugar_tenths",
-                entry.sugar == null ? null : (int) Math.round(entry.sugar * 10.0));
-        putNullableInt(values, "food_carbs_g",
-                entry.foodCarbs == null ? null : (int) Math.round(entry.foodCarbs));
-        putNullableInt(values, "insulin_short",
-                entry.insulinShort == null ? null : (int) Math.round(entry.insulinShort));
-        putNullableInt(values, "insulin_long",
-                entry.insulinLong == null ? null : (int) Math.round(entry.insulinLong));
-        String comment = normalizeComment(entry.comment);
-        if (comment == null) {
-            values.putNull("comment");
-        } else {
-            values.put("comment", comment);
-        }
-        return values;
-    }
-
-    private static void putNullableInt(ContentValues values, String key, Integer value) {
-        if (value == null) {
-            values.putNull(key);
-        } else {
-            values.put(key, value);
-        }
+        return records;
     }
 
     static void validateEntry(EntryRecord entry) {
