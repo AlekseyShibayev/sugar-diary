@@ -107,6 +107,14 @@ public class DiaryRepository {
         return result;
     }
 
+    public List<EntryRecord> getEntriesPage(int limit) {
+        return getEntriesPage(null, null, limit);
+    }
+
+    public List<EntryRecord> getEntriesPage(int limit, long beforeTimestamp, long beforeId) {
+        return getEntriesPage(beforeTimestamp, beforeId, limit);
+    }
+
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
         List<EntryRecord> sorted = new ArrayList<>(entries);
         sorted.sort(ENTRY_ORDER);

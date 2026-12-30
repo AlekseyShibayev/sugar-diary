@@ -162,6 +162,7 @@
     <string name="records_add">Add record</string>
     <string name="records_fields_title">List fields</string>
     <string name="records_fields_min_one">At least one field must stay enabled</string>
+    <string name="records_load_failed">Could not load records</string>
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
