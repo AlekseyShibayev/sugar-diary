@@ -17,6 +17,7 @@
 ## Decisions
 
 - `android:screenOrientation="portrait"` в манифесте для каждой из пяти Activity. Манифест — декларативный способ, применяемый до создания Activity, в отличие от `setRequestedOrientation` в `BaseActivity`, который может дать кратковременный поворот при старте.
+- Выбран `portrait`, а не `sensorPortrait`: при перевороте телефона на 180° интерфейс не должен разворачиваться.
 - Альтернатива: `android:screenOrientation="portrait"` только в `BaseActivity` через `setRequestedOrientation`. Отклонено: требует правки кода и может сработать после первого кадра.
 - На Android 16+ в больших окнах система может игнорировать фиксацию ориентации; для телефонов ограничение действует.
 

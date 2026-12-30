@@ -117,7 +117,7 @@
 - При проверке по «Сохранить» ошибки показываются все сразу; исправление или очистка поля убирает только свою ошибку.
 - Пусто: слева `—` приглушённым `onSurfaceVariant`, справа подпись/единица остаётся.
 
-Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид и состояния ошибок настраиваются ресурсами и стилями; ввод обоих разделителей (`,` и `.`) и восстановление ошибок при повороте обеспечиваются логикой формы.
+Реализация в XML: стиль `Widget.SugarDiary.TextField` на базе `Widget.Material3.TextInputLayout.OutlinedBox` (`boxCornerRadius 12dp`, `boxStrokeWidth 1.5dp/2dp`, `boxStrokeColor @color/unified_field_stroke`, `hintEnabled=false`, `suffixText` справа) и стиль ввода `Widget.SugarDiary.TextField.Input`. Внешний вид и состояния ошибок настраиваются ресурсами и стилями; ввод обоих разделителей (`,` и `.`) и восстановление ошибок при пересоздании экрана из-за изменения конфигурации обеспечиваются логикой формы.
 
 ### 5.3 Кнопки
 
