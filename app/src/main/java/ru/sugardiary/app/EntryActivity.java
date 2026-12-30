@@ -33,6 +33,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -270,6 +272,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void populate() {
+        Locale locale = appLocale();
         if (editing != null) {
             binding.titleText.setText(R.string.edit_entry_title);
             binding.deleteButton.setVisibility(View.VISIBLE);
@@ -279,7 +282,6 @@ public class EntryActivity extends BaseActivity {
             binding.timeBlock.setVisibility(View.VISIBLE);
 
             if (restoredState == null) {
-                Locale locale = appLocale();
                 if (editing.sugar != null) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
                     binding.sugarInput.setText(FormatUtils.formatNumber(editing.sugar, locale));
@@ -737,8 +739,11 @@ public class EntryActivity extends BaseActivity {
         if (selectedTimestamp != editing.timestamp) {
             return true;
         }
-        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
-                || commentRemoved) {
+        if ((sugarRemoved && editing.sugar != null)
+                || (foodRemoved && editing.foodCarbs != null)
+                || (insulinShortRemoved && editing.insulinShort != null)
+                || (insulinLongRemoved && editing.insulinLong != null)
+                || (commentRemoved && editing.hasComment())) {
             return true;
         }
         if (isBlockChanged(binding.sugarBlock, editing.sugar != null)

@@ -160,6 +160,7 @@
     <string name="comment_expand">Expand comment: %1$s</string>
     <string name="comment_state_collapsed">collapsed</string>
     <string name="comment_state_expanded">expanded</string>
+    <string name="comment_state_desc">%1$s, %2$s</string>
     <string name="delete_from_list">Delete</string>
 
     <string name="action_cancel">Cancel</string>
@@ -168,8 +169,8 @@
     <string name="main_title">Diary</string>
     <string name="field_sugar_suffix">mmol/L</string>
     <string name="field_food_suffix">carbs, g</string>
-    <string name="field_insulin_short_suffix">units</string>
-    <string name="field_insulin_long_suffix">units</string>
+    <string name="field_insulin_short_suffix">short, units</string>
+    <string name="field_insulin_long_suffix">long, units</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Choose language</string>
 </resources>

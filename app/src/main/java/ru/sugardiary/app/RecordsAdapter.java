@@ -1,6 +1,7 @@
 package ru.sugardiary.app;
 
 import android.content.Context;
+import android.os.Build;
 import android.text.Layout;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -215,12 +216,29 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setOnClickListener(null);
             binding.commentRow.setClickable(false);
             binding.commentRow.setFocusable(false);
-            binding.commentRow.setContentDescription(null);
+            clearCommentState();
             binding.commentRow.setMinimumHeight(0);
             ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
+        }
+
+        private void clearCommentState() {
+            binding.commentRow.setContentDescription(null);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                binding.commentRow.setStateDescription(null);
+            }
+        }
+
+        private void setCommentState(Context context, CharSequence description, String state) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                binding.commentRow.setContentDescription(description);
+                binding.commentRow.setStateDescription(state);
+            } else {
+                binding.commentRow.setContentDescription(
+                        context.getString(R.string.comment_state_desc, description, state));
+            }
         }
 
         private void applyCommentState(long recordId, String comment, boolean longComment) {
@@ -236,7 +254,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentRow.setOnClickListener(null);
             binding.commentRow.setClickable(false);
             binding.commentRow.setFocusable(false);
-            binding.commentRow.setContentDescription(null);
+            clearCommentState();
             binding.commentRow.setMinimumHeight(0);
             ViewCompat.setAccessibilityDelegate(binding.commentRow, null);
             binding.commentCollapse.setOnClickListener(null);
@@ -247,24 +265,25 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                         context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
                 binding.commentRow.setFocusable(true);
-                String description = context.getString(R.string.comment_expand, comment);
-                binding.commentRow.setContentDescription(description);
-                ViewCompat.setAccessibilityDelegate(binding.commentRow,
-                        commentStateDelegate(description,
-                                context.getString(R.string.comment_state_collapsed)));
+                setCommentState(
+                        context,
+                        context.getString(R.string.comment_expand, comment),
+                        context.getString(R.string.comment_state_collapsed));
                 binding.commentRow.setOnClickListener(v -> {
                     expandedCommentIds.add(recordId);
                     applyCommentState(recordId, comment, true);
                 });
             } else if (expanded) {
+                binding.commentRow.setMinimumHeight(
+                        context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
                 binding.commentRow.setFocusable(true);
-                binding.commentRow.setContentDescription(comment);
-                ViewCompat.setAccessibilityDelegate(binding.commentRow,
-                        commentStateDelegate(comment,
-                                context.getString(R.string.comment_state_expanded)));
+                setCommentState(
+                        context,
+                        comment,
+                        context.getString(R.string.comment_state_expanded));
                 binding.commentRow.setOnClickListener(v -> {
-                    // Expanded comment consumes taps so the entry form does not open.
+                    // Expanded comment area consumes taps without changing state.
                 });
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
