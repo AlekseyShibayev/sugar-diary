@@ -393,7 +393,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     info.setClassName(TextView.class.getName());
                     info.setClickable(false);
                     info.setFocusable(false);
-                    info.removeAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
+                    info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK);
                 }
             };
         }
