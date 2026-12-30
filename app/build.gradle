@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def keyPropertiesPath = System.getenv('SUGAR_DIARY_KEY_PROPERTIES')
+def keyProperties = new Properties()
+if (keyPropertiesPath) {
+    file(keyPropertiesPath).withInputStream { keyProperties.load(it) }
+}
+
 android {
     namespace 'ru.sugardiary.app'
     compileSdk 36
@@ -14,8 +20,18 @@ android {
         versionName "0.0.1"
     }
 
+    signingConfigs {
+        release {
+            storeFile keyProperties['storeFile'] ? rootProject.file(keyProperties['storeFile']) : null
+            storePassword keyProperties['storePassword']
+            keyAlias keyProperties['keyAlias']
+            keyPassword keyProperties['keyPassword']
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -28,6 +44,13 @@ android {
 
     buildFeatures {
         viewBinding true
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def releaseTasks = ['assembleRelease', 'bundleRelease', 'installRelease', 'packageRelease', 'packageReleaseBundle', 'signReleaseBundle', 'validateSigningRelease']
+    if (taskGraph.allTasks.any { it.name in releaseTasks } && !keyPropertiesPath) {
+        throw new GradleException('Задайте SUGAR_DIARY_KEY_PROPERTIES — путь к key.properties для release-подписи')
     }
 }
 
