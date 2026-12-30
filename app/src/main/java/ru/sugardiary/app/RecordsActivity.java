@@ -274,6 +274,7 @@ public class RecordsActivity extends BaseActivity {
             binding.recordsList.setVisibility(View.VISIBLE);
             binding.emptyState.setVisibility(View.GONE);
             adapter.setRecords(entries);
+            binding.recordsList.scrollToPosition(0);
             binding.recordsList.post(this::maybeLoadNextPage);
         });
     }
