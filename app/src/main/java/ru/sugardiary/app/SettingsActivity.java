@@ -99,29 +99,6 @@ public class SettingsActivity extends BaseActivity {
         }
     }
 
-    private void applySnackbarBottomInset(Snackbar snackbar) {
-        View snackbarView = snackbar.getView();
-        ViewGroup.MarginLayoutParams baseParams =
-                (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
-        int baseBottomMargin = baseParams != null ? baseParams.bottomMargin : 0;
-        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout()
-                            | WindowInsetsCompat.Type.ime());
-            if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams params =
-                        (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-                int bottomMargin = baseBottomMargin + bars.bottom;
-                if (params.bottomMargin != bottomMargin) {
-                    params.bottomMargin = bottomMargin;
-                    view.setLayoutParams(params);
-                }
-            }
-            return insets;
-        });
-    }
-
     private void updateLanguageValue() {
         boolean russian = "ru".equals(currentLanguage());
         binding.languageValue.setText(russian ? R.string.language_ru : R.string.language_en);

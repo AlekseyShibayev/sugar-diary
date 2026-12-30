@@ -13,8 +13,11 @@
     <!-- Main screen quick actions -->
     <string name="quick_caption">Quick entry</string>
     <string name="quick_sugar">Sugar</string>
+    <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
     <string name="quick_food">Food</string>
+    <string name="quick_food_sub">Carbohydrates, g</string>
     <string name="quick_insulin">Insulin</string>
+    <string name="quick_insulin_sub">Short and long-acting, units</string>
     <string name="quick_comment">Comment</string>
     <string name="quick_action_desc">%1$s. %2$s</string>
 

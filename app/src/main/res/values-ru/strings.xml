@@ -10,8 +10,11 @@
     <!-- Main screen quick actions -->
     <string name="quick_caption">Быстрая запись</string>
     <string name="quick_sugar">Сахар</string>
+    <string name="quick_sugar_sub">Замер глюкозы, ммоль/л</string>
     <string name="quick_food">Еда</string>
+    <string name="quick_food_sub">Углеводы, г</string>
     <string name="quick_insulin">Инсулин</string>
+    <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
     <string name="quick_comment">Комментарий</string>
     <string name="quick_action_desc">%1$s. %2$s</string>
 

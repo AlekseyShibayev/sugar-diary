@@ -318,7 +318,7 @@ public class ResourceContractTest {
         Document records = parse(resFile("layout/activity_records.xml"));
         Document settings = parse(resFile("layout/activity_settings.xml"));
 
-        List<String> ids = collectIds(main);
+        List<String> ids = collectIds(main.getDocumentElement());
         assertThat(ids).containsSubsequence(
                 "titleText",
                 "quickScroll",
