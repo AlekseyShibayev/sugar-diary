@@ -87,7 +87,7 @@
     <string name="entry_editing_section">Entry editing</string>
     <string name="confirm_close_title">Confirm before closing</string>
     <string name="confirm_close_subtitle">If the entry has unsaved changes</string>
-    <string name="version_label">Version 0.1.0</string>
+    <string name="version_label">Version %1$s</string>
     <string name="data_local_only">Data is stored only on this device</string>
     <string name="language_changed">Language changed: %1$s</string>
     <string name="language_value_desc">Interface language: %1$s</string>

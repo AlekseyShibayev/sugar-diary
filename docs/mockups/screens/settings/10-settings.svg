@@ -66,7 +66,7 @@
   <!-- About -->
   <text x="24" y="530" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">О ПРИЛОЖЕНИИ</text>
   <rect x="24" y="544" width="312" height="75" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
-  <text x="40" y="576" font-size="16" font-weight="700" fill="#191C1C">Версия 0.1.0</text>
+  <text x="40" y="576" font-size="16" font-weight="700" fill="#191C1C">Версия 0.0.1</text>
   <text x="40" y="596" font-size="13" fill="#3F4948">Данные хранятся только на устройстве</text>
 
   <!-- System navigation -->

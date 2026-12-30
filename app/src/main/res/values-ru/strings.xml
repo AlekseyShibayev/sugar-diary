@@ -83,7 +83,7 @@
     <string name="entry_editing_section">Редактирование записи</string>
     <string name="confirm_close_title">Подтверждать закрытие</string>
     <string name="confirm_close_subtitle">Если запись изменена и не сохранена</string>
-    <string name="version_label">Версия 0.1.0</string>
+    <string name="version_label">Версия %1$s</string>
     <string name="data_local_only">Данные хранятся только на устройстве</string>
     <string name="language_changed">Язык изменён: %1$s</string>
     <string name="language_value_desc">Язык интерфейса: %1$s</string>

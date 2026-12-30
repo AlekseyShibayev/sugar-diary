@@ -84,6 +84,7 @@ public class SettingsActivity extends BaseActivity {
         ViewCompat.setAccessibilityDelegate(binding.languageCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.timeZoneCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.dataCard, buttonDelegate());
+        updateVersionValue();
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
@@ -115,6 +116,10 @@ public class SettingsActivity extends BaseActivity {
                 });
             }
         }
+    }
+
+    private void updateVersionValue() {
+        binding.versionValue.setText(getString(R.string.version_label, appVersionName()));
     }
 
     private void updateLanguageValue() {
@@ -500,6 +505,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateVersionValue();
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
