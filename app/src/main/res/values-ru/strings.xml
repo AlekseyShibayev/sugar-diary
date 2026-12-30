@@ -1,6 +1,10 @@
 <resources>
     <string name="records">Записи</string>
     <string name="settings">Настройки</string>
+    <string name="export_backup">Экспорт</string>
+    <string name="export_saved">Резервная копия сохранена: %1$s</string>
+    <string name="export_failed">Не удалось сохранить резервную копию</string>
+    <string name="export_permission_denied">Нет доступа к папке «Загрузки»</string>
     <string name="export_import">Экспорт / Импорт</string>
     <string name="language">Язык</string>
     <string name="coming_soon">Скоро</string>

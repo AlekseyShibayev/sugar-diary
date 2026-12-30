@@ -282,6 +282,10 @@
                 android:id="@+id/dataCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clickable="true"
+                android:contentDescription="@string/export_backup"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardCornerRadius="@dimen/corner_card"
                 app:cardElevation="0dp"
@@ -289,12 +293,11 @@
                 app:strokeWidth="1dp">
 
                 <LinearLayout
-                    android:id="@+id/dataRow"
+                    android:id="@+id/exportRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:alpha="0.55"
                     android:gravity="center_vertical"
-                    android:importantForAccessibility="yes"
+                    android:importantForAccessibility="noHideDescendants"
                     android:minHeight="@dimen/row_list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -303,38 +306,31 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/bg_icon_tile_surface_variant"
+                        android:background="@drawable/bg_icon_tile_surface"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:padding="8dp"
-                        android:src="@drawable/ic_swap"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+                        android:src="@drawable/ic_export"
+                        app:tint="?attr/colorOnSecondaryContainer" />
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/exportTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:text="@string/export_backup"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:importantForAccessibility="no"
-                            android:text="@string/export_import"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:importantForAccessibility="no"
-                            android:text="@string/coming_later"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
-                    </LinearLayout>
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right_large"
+                        app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

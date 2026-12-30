@@ -58,10 +58,10 @@
   <!-- Data -->
   <text x="24" y="430" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">ДАННЫЕ</text>
   <rect x="24" y="442" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
-  <rect x="40" y="451" width="40" height="40" rx="12" fill="#E1E8E7"/>
-  <path d="M51 471h18M51 471l4-4M51 471l4 4M69 471l-4-4M69 471l-4 4" fill="none" stroke="#8A9291" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="88" y="468" font-size="16" font-weight="700" fill="#757979">Экспорт / Импорт</text>
-  <text x="88" y="486" font-size="13" fill="#8A9291">Появится позже</text>
+  <rect x="40" y="451" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <path d="M52 474v6h16v-6M60 478v-15M55 468l5-5 5 5" fill="none" stroke="#00201D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="88" y="477" font-size="16" font-weight="700" fill="#191C1C">Экспорт</text>
+  <path d="M309 466l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- About -->
   <text x="24" y="530" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">О ПРИЛОЖЕНИИ</text>

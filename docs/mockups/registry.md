@@ -57,7 +57,7 @@
 
 | Макет | Описание | Согласовано |
 |---|---|---|
-| [10-settings.svg](screens/settings/10-settings.svg) | Экран «Настройки» (с разделом «Редактирование записи») | Да |
-| [11-settings-language.svg](screens/settings/11-settings-language.svg) | Выбор языка в настройках (с разделом «Редактирование записи» на фоне) | Да |
+| [10-settings.svg](screens/settings/10-settings.svg) | Экран «Настройки» (с разделом «Редактирование записи» и строкой «Экспорт») | Да |
+| [11-settings-language.svg](screens/settings/11-settings-language.svg) | Выбор языка в настройках (в фоне разделы «Редактирование записи» и «Данные» со строкой «Экспорт») | Да |
 | [14-timezone.png](screens/settings/14-timezone.png) | Выбор часового пояса | Да |
 | [21-settings-discard.png](screens/entry-form/21-settings-discard.png) | Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04) | Да |

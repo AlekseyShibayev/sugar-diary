@@ -13,8 +13,23 @@ public class RecordsListTest {
                 .containsExactly(true, true, true, true, true);
         assertThat(DiaryRepository.parseRecordsListFields(""))
                 .containsExactly(true, true, true, true, true);
+        assertThat(DiaryRepository.parseRecordsListFields(
+                "{\"sugar\":true,\"food_carbs\":false,\"insulin_short\":true,"
+                        + "\"insulin_long\":true,\"comment\":false}"))
+                .containsExactly(true, false, true, true, false);
+    }
+
+    @Test
+    public void listFieldsReadLegacyBitStringAsFallback() {
         assertThat(DiaryRepository.parseRecordsListFields("10101"))
                 .containsExactly(true, false, true, false, true);
+        assertThat(DiaryRepository.parseRecordsListFields("10110"))
+                .containsExactly(true, false, true, true, false);
+        assertThat(DiaryRepository.serializeRecordsListFields(
+                DiaryRepository.parseRecordsListFields("10110")))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":false,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":false}");
     }
 
     @Test
@@ -25,12 +40,55 @@ public class RecordsListTest {
                 .containsExactly(true, true, true, true, true);
         assertThat(DiaryRepository.parseRecordsListFields("00000"))
                 .containsExactly(true, true, true, true, true);
+        assertThat(DiaryRepository.parseRecordsListFields(
+                "{\"sugar\":false,\"food_carbs\":false,\"insulin_short\":false,"
+                        + "\"insulin_long\":false,\"comment\":false}"))
+                .containsExactly(true, true, true, true, true);
+        assertThat(DiaryRepository.parseRecordsListFields(
+                "{\"sugar\":true,\"food_carbs\":false}"))
+                .containsExactly(true, true, true, true, true);
     }
 
     @Test
-    public void listFieldsSerializeAndValidate() {
+    public void listFieldsRejectUnknownJsonKeys() {
+        assertThat(DiaryRepository.parseRecordsListFields(
+                "{\"sugar\":false,\"food_carbs\":false,\"insulin_short\":false,"
+                        + "\"insulin_long\":false,\"comment\":true,\"extra\":true}"))
+                .containsExactly(true, true, true, true, true);
+        assertThat(DiaryRepository.recordsListFieldsJson(
+                "{\"sugar\":false,\"food_carbs\":false,\"insulin_short\":false,"
+                        + "\"insulin_long\":false,\"comment\":true,\"extra\":true}"))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":true,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":true}");
+    }
+
+    @Test
+    public void listFieldsJsonConvertsLegacyAndPreservesValidJson() {
+        assertThat(DiaryRepository.recordsListFieldsJson("10110"))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":false,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":false}");
+        assertThat(DiaryRepository.recordsListFieldsJson(null))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":true,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":true}");
+        String valid = "{\"comment\":false,\"sugar\":true,\"food_carbs\":false,"
+                + "\"insulin_short\":true,\"insulin_long\":true}";
+        assertThat(DiaryRepository.recordsListFieldsJson(valid)).isEqualTo(valid);
+        assertThat(DiaryRepository.recordsListFieldsJson("broken"))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":true,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":true}");
+    }
+
+    @Test
+    public void listFieldsSerializeAsJsonAndValidate() {
         assertThat(DiaryRepository.serializeRecordsListFields(
-                new boolean[]{true, false, true, true, false})).isEqualTo("10110");
+                new boolean[]{true, false, true, true, false}))
+                .isEqualTo("{\"sugar\":true,\"food_carbs\":false,"
+                        + "\"insulin_short\":true,\"insulin_long\":true,"
+                        + "\"comment\":false}");
         assertThatThrownBy(() -> DiaryRepository.serializeRecordsListFields(
                 new boolean[]{false, false, false, false, false}))
                 .isInstanceOf(IllegalArgumentException.class);

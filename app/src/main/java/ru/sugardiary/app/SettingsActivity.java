@@ -1,6 +1,8 @@
 package ru.sugardiary.app;
 
+import android.Manifest;
 import android.app.Dialog;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
@@ -19,6 +21,8 @@ import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
@@ -28,6 +32,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
@@ -48,6 +53,8 @@ public class SettingsActivity extends BaseActivity {
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
     private boolean updatingDiscardSwitch;
+    private ActivityResultLauncher<String> storagePermissionLauncher;
+    private ExportViewModel exportViewModel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -59,16 +66,27 @@ public class SettingsActivity extends BaseActivity {
         applySystemBarInsets(binding.getRoot());
 
         repository = new DiaryRepository(this);
+        exportViewModel = new ViewModelProvider(this).get(ExportViewModel.class);
+        storagePermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) {
+                        startExport();
+                    } else if (!isFinishing() && !isDestroyed()) {
+                        exportViewModel.postPermissionDenied();
+                    }
+                });
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
+        binding.dataCard.setOnClickListener(v -> onExportClicked());
         ViewCompat.setAccessibilityDelegate(binding.languageCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.timeZoneCard, buttonDelegate());
+        ViewCompat.setAccessibilityDelegate(binding.dataCard, buttonDelegate());
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
-        bindUnavailableDataRow();
         binding.discardConfirmRow.setOnClickListener(
                 v -> binding.discardConfirmSwitch.toggle());
         binding.discardConfirmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -135,33 +153,78 @@ public class SettingsActivity extends BaseActivity {
         };
     }
 
-    private void bindUnavailableDataRow() {
-        View row = binding.dataRow;
-        ViewCompat.setImportantForAccessibility(
-                row, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        String label = getString(R.string.export_import);
-        String comingLater = getString(R.string.coming_later);
-        String unavailable = getString(R.string.unavailable_state);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            row.setContentDescription(getString(
-                    R.string.option_already_added_desc, label, comingLater));
-            row.setStateDescription(unavailable);
-        } else {
-            row.setContentDescription(getString(
-                    R.string.comment_state_desc,
-                    getString(R.string.option_already_added_desc, label, comingLater),
-                    unavailable));
+    private void onExportClicked() {
+        if (exportViewModel.isInProgress() || isFinishing() || isDestroyed()) {
+            return;
         }
-        ViewCompat.setAccessibilityDelegate(row, new AccessibilityDelegateCompat() {
-            @Override
-            public void onInitializeAccessibilityNodeInfo(
-                    View host, AccessibilityNodeInfoCompat info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName(TextView.class.getName());
-                info.setEnabled(false);
-                info.setClickable(false);
-            }
-        });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startExport();
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
+            startExport();
+            return;
+        }
+        storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+    }
+
+    private void startExport() {
+        if (exportViewModel.isInProgress() || isFinishing() || isDestroyed()) {
+            return;
+        }
+        exportViewModel.startExport(getApplicationContext(), currentLanguage(),
+                appVersionName());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        exportViewModel.setListener(this::onExportStateChanged);
+        onExportStateChanged();
+    }
+
+    @Override
+    protected void onStop() {
+        exportViewModel.setListener(null);
+        super.onStop();
+    }
+
+    private void onExportStateChanged() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        ExportViewModel.ExportResult result = exportViewModel.takePendingResult();
+        if (result == null) {
+            return;
+        }
+        if (result.savedName != null) {
+            showExportMessage(result.messageRes, result.savedName);
+        } else {
+            showExportMessage(result.messageRes);
+        }
+    }
+
+    private void showExportMessage(int messageRes, Object... args) {
+        String message = args.length == 0
+                ? getString(messageRes)
+                : getString(messageRes, args);
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG);
+        ViewCompat.setAccessibilityLiveRegion(snackbar.getView(),
+                ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE);
+        applySnackbarBottomInset(snackbar);
+        snackbar.show();
+        ViewCompat.requestApplyInsets(snackbar.getView());
+    }
+
+    private String appVersionName() {
+        try {
+            String version = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+            return version == null ? "" : version;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     private void updateDiscardConfirmValue() {

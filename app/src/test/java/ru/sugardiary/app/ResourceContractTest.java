@@ -63,6 +63,8 @@ public class ResourceContractTest {
         assertThat(ru.get("action_undo")).isEqualTo("Отменить");
         assertThat(en.get("export_import")).isEqualTo("Export / Import");
         assertThat(ru.get("export_import")).isEqualTo("Экспорт / Импорт");
+        assertThat(en.get("export_backup")).isEqualTo("Export");
+        assertThat(ru.get("export_backup")).isEqualTo("Экспорт");
         assertThat(en.get("coming_later")).isEqualTo("Coming later");
         assertThat(ru.get("coming_later")).isEqualTo("Появится позже");
         assertThat(ru.get("sugar_error_range")).isEqualTo("Допустимо 0,5–35");
@@ -160,7 +162,7 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void settingsLayoutHasSectionsAndDisabledExportStub() throws Exception {
+    public void settingsLayoutHasSectionsAndActiveExportRow() throws Exception {
         Document settings = parse(resFile("layout/activity_settings.xml"));
 
         List<String> sectionTexts = new ArrayList<>();
@@ -175,18 +177,30 @@ public class ResourceContractTest {
 
         Element dataCard = findById(settings, "dataCard");
         assertThat(dataCard).isNotNull();
-        assertNotInteractive(dataCard);
+        assertThat(dataCard.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/export_backup");
+        assertThat(isTrue(dataCard, "clickable")).isTrue();
+        assertThat(isTrue(dataCard, "focusable")).isTrue();
 
-        Element stubRow = findById(dataCard, "dataRow");
-        assertThat(stubRow).isNotNull();
-        assertThat(stubRow.getTagName()).isEqualTo("LinearLayout");
-        assertThat(stubRow.getAttributeNS(ANDROID_NS, "alpha")).isEqualTo("0.55");
-        assertThat(isTrue(stubRow, "clickable")).isFalse();
-        assertThat(isTrue(stubRow, "focusable")).isFalse();
+        Element exportRow = findById(dataCard, "exportRow");
+        assertThat(exportRow).isNotNull();
+        assertThat(exportRow.getTagName()).isEqualTo("LinearLayout");
+        assertThat(isTrue(exportRow, "clickable")).isFalse();
+        assertThat(isTrue(exportRow, "focusable")).isFalse();
+        assertThat(exportRow.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
+                .isEqualTo("noHideDescendants");
 
         List<String> dataTexts = new ArrayList<>();
         collectTextAttributes(dataCard, dataTexts);
-        assertThat(dataTexts).contains("@string/export_import", "@string/coming_later");
+        assertThat(dataTexts).containsExactly("@string/export_backup");
+        List<String> allTexts = new ArrayList<>();
+        collectTextAttributes(settings.getDocumentElement(), allTexts);
+        assertThat(allTexts).doesNotContain(
+                "@string/export_import", "@string/coming_later");
+        assertThat(dataCard.getElementsByTagName("ImageView").getLength()).isEqualTo(2);
+        Element exportTile = (Element) dataCard.getElementsByTagName("ImageView").item(0);
+        assertThat(exportTile.getAttributeNS(ANDROID_NS, "background"))
+                .isEqualTo("@drawable/bg_icon_tile_surface");
 
         Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
         NodeList activities = manifest.getElementsByTagName("activity");
