@@ -2,16 +2,56 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseSigningTaskNames = [
+    'assembleRelease',
+    'bundleRelease',
+    'installRelease',
+    'packageRelease',
+    'packageReleaseBundle',
+    'packageReleaseUniversalApk',
+    'signReleaseBundle',
+    'validateSigningRelease',
+] as Set
+
+def keyProperties = new Properties()
+def releaseSigningError = null
+def releaseStoreFile = null
 def keyPropertiesPath = System.getenv('SUGAR_DIARY_KEY_PROPERTIES')
 if (!keyPropertiesPath) {
-    throw new GradleException('Не задана переменная окружения SUGAR_DIARY_KEY_PROPERTIES (путь к key.properties)')
+    releaseSigningError = 'Не задана переменная окружения SUGAR_DIARY_KEY_PROPERTIES (путь к key.properties)'
+} else {
+    try {
+        def keyPropertiesFile = new File(keyPropertiesPath)
+        if (!keyPropertiesFile.absolute) {
+            keyPropertiesFile = rootProject.file(keyPropertiesPath)
+        }
+        if (!keyPropertiesFile.exists()) {
+            releaseSigningError = "Файл ключей не найден: ${keyPropertiesFile}"
+        } else {
+            keyPropertiesFile.withInputStream { keyProperties.load(it) }
+
+            def requiredFields = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+            def missingFields = requiredFields.findAll { !keyProperties[it] }
+            if (missingFields) {
+                releaseSigningError = "В key.properties отсутствуют поля: ${missingFields.join(', ')}"
+            } else {
+                def rawStoreFile = keyProperties['storeFile']
+                def storeFile = new File(rawStoreFile)
+                if (!storeFile.absolute) {
+                    def relativeToKeyProperties = new File(keyPropertiesFile.parentFile, rawStoreFile)
+                    storeFile = relativeToKeyProperties.exists() ? relativeToKeyProperties : rootProject.file(rawStoreFile)
+                }
+                if (!storeFile.exists()) {
+                    releaseSigningError = "Файл хранилища ключей не найден: ${storeFile}"
+                } else {
+                    releaseStoreFile = storeFile
+                }
+            }
+        }
+    } catch (Exception e) {
+        releaseSigningError = "Не удалось прочитать key.properties: ${e.message}"
+    }
 }
-def keyPropertiesFile = rootProject.file(keyPropertiesPath)
-if (!keyPropertiesFile.exists()) {
-    throw new GradleException("Файл ключей не найден: ${keyPropertiesFile}")
-}
-def keyProperties = new Properties()
-keyPropertiesFile.withInputStream { keyProperties.load(it) }
 
 android {
     namespace 'ru.sugardiary.app'
@@ -27,8 +67,8 @@ android {
 
     signingConfigs {
         release {
-            if (keyProperties['storeFile']) {
-                storeFile new File(keyProperties['storeFile'])
+            if (releaseStoreFile != null) {
+                storeFile releaseStoreFile
                 storePassword keyProperties['storePassword']
                 keyAlias keyProperties['keyAlias']
                 keyPassword keyProperties['keyPassword']
@@ -38,9 +78,7 @@ android {
 
     buildTypes {
         release {
-            if (keyProperties['storeFile']) {
-                signingConfig signingConfigs.release
-            }
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -53,6 +91,15 @@ android {
 
     buildFeatures {
         viewBinding true
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def needsReleaseSigning = taskGraph.allTasks.any { task ->
+        releaseSigningTaskNames.contains(task.name)
+    }
+    if (needsReleaseSigning && releaseSigningError) {
+        throw new GradleException(releaseSigningError)
     }
 }
 
