@@ -5,10 +5,11 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.TimeZone;
 
 /**
  * SQLite storage for diary entries and app settings.
@@ -120,14 +121,29 @@ public class DiaryRepository {
 
     public String getTimeZoneId() {
         String value = getSetting(KEY_TIME_ZONE_ID);
-        if (value != null && !value.isEmpty()) {
+        if (isValidTimeZoneId(value)) {
             return value;
         }
         return DEFAULT_TIME_ZONE_ID;
     }
 
+    static boolean isValidTimeZoneId(String timeZoneId) {
+        if (timeZoneId == null || timeZoneId.isEmpty()
+                || !timeZoneId.equals(timeZoneId.trim())) {
+            return false;
+        }
+        try {
+            ZoneId.of(timeZoneId);
+            return true;
+        } catch (DateTimeException e) {
+            return false;
+        }
+    }
+
     public void setTimeZoneId(String timeZoneId) {
-        TimeZone.getTimeZone(timeZoneId);
+        if (!isValidTimeZoneId(timeZoneId)) {
+            throw new IllegalArgumentException("Invalid time zone id");
+        }
         putSetting(KEY_TIME_ZONE_ID, timeZoneId);
     }
 
@@ -279,6 +295,9 @@ public class DiaryRepository {
     }
 
     static void validateEntry(EntryRecord entry) {
+        if (entry == null) {
+            throw new IllegalArgumentException("Invalid entry");
+        }
         if (entry.timestamp < 0) {
             throw new IllegalArgumentException("Invalid timestamp");
         }

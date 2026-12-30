@@ -1,10 +1,8 @@
 package ru.sugardiary.app;
 
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.os.LocaleList;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -62,10 +60,12 @@ public final class TimeZoneSheet {
         final String[] currentQuery = {""};
 
         List<TimeZoneCatalog.Option> options = TimeZoneCatalog.sortedOptions(activity);
+        final boolean[] selectionHandled = {false};
         TimeZoneAdapter adapter = new TimeZoneAdapter(activity, options, currentZoneId, zoneId -> {
-            if (activity.isFinishing() || activity.isDestroyed()) {
+            if (selectionHandled[0] || activity.isFinishing() || activity.isDestroyed()) {
                 return;
             }
+            selectionHandled[0] = true;
             dialog.dismiss();
             listener.onSelected(zoneId);
         });
@@ -224,9 +224,7 @@ public final class TimeZoneSheet {
             this.allOptions = options;
             this.selectedZoneId = selectedZoneId;
             this.listener = listener;
-            Configuration configuration = activity.getResources().getConfiguration();
-            LocaleList locales = configuration.getLocales();
-            this.locale = locales.isEmpty() ? Locale.getDefault() : locales.get(0);
+            this.locale = FormatUtils.appLocale(activity);
             visibleOptions.addAll(options);
         }
 

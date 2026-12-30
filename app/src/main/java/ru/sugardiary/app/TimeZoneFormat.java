@@ -117,6 +117,9 @@ final class TimeZoneFormat {
     }
 
     static String subtitle(String timeZoneId, boolean russian) {
+        if (timeZoneId == null || timeZoneId.trim().isEmpty()) {
+            return formatUtcOffset(0);
+        }
         TimeZone zone = TimeZone.getTimeZone(timeZoneId);
         long now = System.currentTimeMillis();
         int offsetMinutes = (int) TimeUnit.MILLISECONDS.toMinutes(zone.getOffset(now));
@@ -136,6 +139,9 @@ final class TimeZoneFormat {
     }
 
     private static String cityName(String timeZoneId, boolean russian) {
+        if (timeZoneId == null || timeZoneId.isEmpty()) {
+            return null;
+        }
         String canonicalId = android.icu.util.TimeZone.getCanonicalID(timeZoneId);
         if (canonicalId == null || canonicalId.isEmpty()) {
             canonicalId = timeZoneId;

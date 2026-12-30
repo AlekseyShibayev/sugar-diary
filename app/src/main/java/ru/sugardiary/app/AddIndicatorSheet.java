@@ -24,7 +24,7 @@ public final class AddIndicatorSheet {
     private AddIndicatorSheet() {
     }
 
-    public static void show(Activity activity, int titleRes, Listener listener) {
+    public static BottomSheetDialog show(Activity activity, int titleRes, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
         BottomSheetAddIndicatorBinding binding =
                 BottomSheetAddIndicatorBinding.inflate(activity.getLayoutInflater());
@@ -56,6 +56,7 @@ public final class AddIndicatorSheet {
             }
         });
         dialog.show();
+        return dialog;
     }
 
     private static void bindRow(View row, TextView subtitle, View check, View chevron,

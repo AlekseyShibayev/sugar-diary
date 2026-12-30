@@ -14,6 +14,8 @@ import ru.sugardiary.app.databinding.ActivityMainBinding;
 
 public class MainActivity extends BaseActivity {
 
+    private boolean navigationInProgress;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,9 +41,23 @@ public class MainActivity extends BaseActivity {
         setupNavItem(binding.navSettings);
         binding.navDiary.setOnClickListener(v -> binding.navDiary.setSelected(true));
         binding.navRecords.setOnClickListener(v ->
-                startActivity(new Intent(this, RecordsActivity.class)));
+                launch(new Intent(this, RecordsActivity.class)));
         binding.navSettings.setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+                launch(new Intent(this, SettingsActivity.class)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        navigationInProgress = false;
+    }
+
+    private void launch(Intent intent) {
+        if (navigationInProgress || isFinishing() || isDestroyed()) {
+            return;
+        }
+        navigationInProgress = true;
+        startActivity(intent);
     }
 
     private void setupNavItem(View item) {
@@ -59,6 +75,6 @@ public class MainActivity extends BaseActivity {
     private void openEntry(String block) {
         Intent intent = new Intent(this, EntryActivity.class);
         intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
-        startActivity(intent);
+        launch(intent);
     }
 }

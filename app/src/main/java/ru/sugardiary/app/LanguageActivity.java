@@ -10,6 +10,8 @@ import ru.sugardiary.app.databinding.ActivityLanguageBinding;
 
 public class LanguageActivity extends BaseActivity {
 
+    private boolean choosingLanguage;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -23,6 +25,10 @@ public class LanguageActivity extends BaseActivity {
     }
 
     private void chooseLanguage(String languageTag) {
+        if (choosingLanguage || isFinishing() || isDestroyed()) {
+            return;
+        }
+        choosingLanguage = true;
         AppCompatDelegate.setApplicationLocales(
                 LocaleListCompat.forLanguageTags(languageTag));
 
