@@ -4,6 +4,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -59,10 +60,6 @@ final class BackupStorage {
 
         boolean saved = false;
         try {
-            // MediaStore may rename the file on insert (race with another writer),
-            // so report the name stored in the provider rather than the requested one.
-            String actualName = BackupFiles.verifiedSavedName(
-                    queryDisplayName(resolver, uri));
             try (OutputStream out = resolver.openOutputStream(uri, "w")) {
                 if (out == null) {
                     throw new IOException("Cannot open backup file for writing");
@@ -77,7 +74,10 @@ final class BackupStorage {
                 throw new IOException("Cannot publish backup file");
             }
             saved = true;
-            return actualName;
+            // Read the actual name only after publication: pending rows may not be
+            // visible to query, and MediaStore may rename on collision. A failed
+            // name lookup must not delete an already published backup.
+            return readPublishedName(resolver, uri, requestedName);
         } finally {
             if (!saved) {
                 try {
@@ -87,6 +87,18 @@ final class BackupStorage {
                 }
             }
         }
+    }
+
+    private static String readPublishedName(ContentResolver resolver, Uri uri,
+                                            String requestedName) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                return BackupFiles.verifiedSavedName(queryDisplayName(resolver, uri));
+            } catch (IOException ignored) {
+                // Retry once, then fall back to the requested name.
+            }
+        }
+        return requestedName;
     }
 
     private static String queryDisplayName(ContentResolver resolver, Uri uri)
@@ -106,8 +118,7 @@ final class BackupStorage {
         }
     }
 
-    private static Set<String> queryExistingDownloadNames(ContentResolver resolver)
-            throws IOException {
+    private static Set<String> queryExistingDownloadNames(ContentResolver resolver) {
         Set<String> names = new HashSet<>();
         try (Cursor cursor = resolver.query(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -116,11 +127,11 @@ final class BackupStorage {
                 new String[]{Environment.DIRECTORY_DOWNLOADS + "/"},
                 null)) {
             if (cursor == null) {
-                throw new IOException("Cannot query existing backup files");
+                return names;
             }
             int index = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME);
             if (index < 0) {
-                throw new IOException("Downloads DISPLAY_NAME column is unavailable");
+                return names;
             }
             while (cursor.moveToNext()) {
                 if (!cursor.isNull(index)) {
@@ -128,7 +139,9 @@ final class BackupStorage {
                 }
             }
         } catch (RuntimeException e) {
-            throw new IOException("Cannot query existing backup files", e);
+            // Best-effort: rely on MediaStore auto-renaming and the name read back
+            // after publication when the existing names cannot be queried.
+            return new HashSet<>();
         }
         return names;
     }
@@ -139,7 +152,11 @@ final class BackupStorage {
             throws IOException {
         File downloads = Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_DOWNLOADS);
-        return BackupFiles.writeUnique(downloads,
+        String savedName = BackupFiles.writeUnique(downloads,
                 BackupArchive.baseFileName(timestampMillis, zone), zip);
+        MediaScannerConnection.scanFile(context,
+                new String[]{new File(downloads, savedName).getAbsolutePath()},
+                new String[]{MIME_ZIP}, null);
+        return savedName;
     }
 }

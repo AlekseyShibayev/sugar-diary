@@ -65,6 +65,14 @@ public class ResourceContractTest {
         assertThat(ru.get("export_import")).isEqualTo("Экспорт / Импорт");
         assertThat(en.get("export_backup")).isEqualTo("Export");
         assertThat(ru.get("export_backup")).isEqualTo("Экспорт");
+        assertThat(en.get("export_saved")).isEqualTo("Backup saved: %1$s");
+        assertThat(ru.get("export_saved")).isEqualTo("Резервная копия сохранена: %1$s");
+        assertThat(en.get("export_failed")).isEqualTo("Could not save backup");
+        assertThat(ru.get("export_failed"))
+                .isEqualTo("Не удалось сохранить резервную копию");
+        assertThat(en.get("export_permission_denied")).isEqualTo("No access to Downloads");
+        assertThat(ru.get("export_permission_denied"))
+                .isEqualTo("Нет доступа к папке «Загрузки»");
         assertThat(en.get("coming_later")).isEqualTo("Coming later");
         assertThat(ru.get("coming_later")).isEqualTo("Появится позже");
         assertThat(ru.get("sugar_error_range")).isEqualTo("Допустимо 0,5–35");

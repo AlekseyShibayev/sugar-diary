@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -232,6 +233,84 @@ public class BackupExportTest {
         JSONObject manifestJson = new JSONObject(BackupArchive.buildManifestJson(
                 version, TIMESTAMP, MOSCOW, "Europe/Moscow"));
         assertThat(manifestJson.getString("app_version")).isEqualTo(version);
+    }
+
+    @Test
+    public void settingsJsonEscapesTimeZoneAndLanguage() throws Exception {
+        String timeZoneId = "Europe/\"Moscow\"\\\n\u0001";
+        String language = "ru\"\\\n\u0002";
+        String settings = BackupArchive.buildSettingsJson(
+                timeZoneId, DiaryRepository.recordsListFieldsJson("10110"),
+                false, language);
+        JSONObject settingsJson = new JSONObject(settings);
+        assertThat(settingsJson.getString("time_zone_id")).isEqualTo(timeZoneId);
+        assertThat(settingsJson.getString("language")).isEqualTo(language);
+        assertThat(settingsJson.getBoolean("skip_discard_confirmation")).isFalse();
+    }
+
+    @Test
+    public void csvForEmptyEntriesContainsOnlyHeader() {
+        String csv = BackupArchive.buildEntriesCsv(Collections.emptyList(), MOSCOW);
+        assertThat(csv).isEqualTo(
+                "\uFEFFID;Дата;Время;Сахар, ммоль/л;Углеводы, г;"
+                        + "Короткий инсулин, ед.;Длинный инсулин, ед.;Комментарий\r\n");
+        assertThat(csv.split("\r\n", -1)).hasSize(2);
+    }
+
+    @Test
+    public void settingsJsonSurvivesInvalidOrMissingRecordsListFields() throws Exception {
+        String[] invalidValues = {null, "", "not json", "[]", "null", "{\"sugar\":"};
+        for (String value : invalidValues) {
+            String settings = BackupArchive.buildSettingsJson(
+                    "Europe/Moscow", value, true, "en");
+            JSONObject settingsJson = new JSONObject(settings);
+            assertThat(settingsJson.getString("time_zone_id")).isEqualTo("Europe/Moscow");
+            assertThat(settingsJson.getString("language")).isEqualTo("en");
+            JSONObject fields = settingsJson.getJSONObject("records_list_fields");
+            assertThat(keys(fields)).containsExactlyInAnyOrder(
+                    "sugar", "food_carbs", "insulin_short", "insulin_long", "comment");
+            for (String key : keys(fields)) {
+                assertThat(fields.get(key)).as("field %s for %s", key, value)
+                        .isInstanceOf(Boolean.class);
+            }
+        }
+    }
+
+    @Test
+    public void settingsJsonNormalizesSyntacticallyValidButSchemaInvalidFields() throws Exception {
+        String[] invalidValues = {
+                "{}",
+                "{\"sugar\":true}",
+                "{\"sugar\":false,\"food_carbs\":false,\"insulin_short\":false,"
+                        + "\"insulin_long\":false,\"comment\":false}",
+                "{\"sugar\":true,\"food_carbs\":true,\"insulin_short\":true,"
+                        + "\"insulin_long\":true,\"comment\":true,\"extra\":true}",
+                "{\"sugar\":\"true\",\"food_carbs\":true,\"insulin_short\":true,"
+                        + "\"insulin_long\":true,\"comment\":true}"
+        };
+        String normalized = "{\"sugar\":true,\"food_carbs\":true,"
+                + "\"insulin_short\":true,\"insulin_long\":true,"
+                + "\"comment\":true}";
+        for (String value : invalidValues) {
+            String settings = BackupArchive.buildSettingsJson(
+                    "Europe/Moscow", value, true, "en");
+            assertThat(settings).contains("\"records_list_fields\": " + normalized + ",\n");
+            JSONObject fields = new JSONObject(settings).getJSONObject("records_list_fields");
+            assertThat(keys(fields)).containsExactlyInAnyOrder(
+                    "sugar", "food_carbs", "insulin_short", "insulin_long", "comment");
+        }
+    }
+
+    @Test
+    public void settingsJsonPreservesValidRecordsListFieldsVerbatim() throws Exception {
+        String fieldsJson = "{ \"sugar\": true, \"food_carbs\": false, "
+                + "\"insulin_short\": true, \"insulin_long\": true, \"comment\": false }";
+        String settings = BackupArchive.buildSettingsJson(
+                "Europe/Moscow", fieldsJson, true, "ru");
+        assertThat(settings).contains("\"records_list_fields\": " + fieldsJson + ",\n");
+        JSONObject fields = new JSONObject(settings).getJSONObject("records_list_fields");
+        assertThat(fields.getBoolean("sugar")).isTrue();
+        assertThat(fields.getBoolean("food_carbs")).isFalse();
     }
 
     private static List<String> keys(JSONObject object) {

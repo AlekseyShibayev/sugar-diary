@@ -123,9 +123,10 @@ final class BackupArchive {
 
     static String buildSettingsJson(String timeZoneId, String recordsListFieldsJson,
                                     boolean skipDiscardConfirmation, String language) {
+        String fieldsJson = DiaryRepository.recordsListFieldsJson(recordsListFieldsJson);
         return "{\n"
                 + "  \"time_zone_id\": " + JSONObject.quote(timeZoneId) + ",\n"
-                + "  \"records_list_fields\": " + recordsListFieldsJson + ",\n"
+                + "  \"records_list_fields\": " + fieldsJson + ",\n"
                 + "  \"skip_discard_confirmation\": "
                 + skipDiscardConfirmation + ",\n"
                 + "  \"language\": " + JSONObject.quote(language) + "\n"
