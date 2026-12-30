@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.view.AccessibilityDelegateCompat;
@@ -100,6 +101,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         private String boundComment;
         private ViewTreeObserver commentObserver;
         private ViewTreeObserver.OnPreDrawListener commentPreDrawListener;
+        private View.OnAttachStateChangeListener commentAttachListener;
 
         RecordHolder(ItemRecordBinding binding) {
             super(binding.getRoot());
@@ -107,15 +109,99 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         }
 
         void clearPendingCommentCheck() {
+            View commentView = binding.recordComment;
+            if (commentAttachListener != null) {
+                commentView.removeOnAttachStateChangeListener(commentAttachListener);
+                commentAttachListener = null;
+            }
             if (commentPreDrawListener != null) {
-                ViewTreeObserver observer = commentObserver != null
-                        ? commentObserver
-                        : binding.recordComment.getViewTreeObserver();
-                if (observer.isAlive()) {
-                    observer.removeOnPreDrawListener(commentPreDrawListener);
-                }
+                removeCommentPreDrawListener(commentView);
                 commentPreDrawListener = null;
+            } else {
                 commentObserver = null;
+            }
+        }
+
+        private void removeCommentPreDrawListener(View commentView) {
+            ViewTreeObserver.OnPreDrawListener listener = commentPreDrawListener;
+            if (listener == null) {
+                return;
+            }
+            ViewTreeObserver registeredObserver = commentObserver;
+            commentObserver = null;
+            if (registeredObserver != null && registeredObserver.isAlive()) {
+                registeredObserver.removeOnPreDrawListener(listener);
+            }
+            if (commentView.isAttachedToWindow()) {
+                ViewTreeObserver currentObserver = commentView.getViewTreeObserver();
+                if (currentObserver != registeredObserver && currentObserver.isAlive()) {
+                    currentObserver.removeOnPreDrawListener(listener);
+                }
+            }
+        }
+
+        private void registerCommentPreDraw(View commentView,
+                                            ViewTreeObserver.OnPreDrawListener listener) {
+            if (commentPreDrawListener != listener) {
+                return;
+            }
+            if (commentObserver != null) {
+                removeCommentPreDrawListener(commentView);
+            }
+            ViewTreeObserver observer = commentView.getViewTreeObserver();
+            if (observer.isAlive()) {
+                commentObserver = observer;
+                observer.addOnPreDrawListener(listener);
+            }
+        }
+
+        private void scheduleCommentCheck(final long recordId, final String comment) {
+            clearPendingCommentCheck();
+            final TextView commentView = binding.recordComment;
+            final ViewTreeObserver.OnPreDrawListener listener =
+                    new ViewTreeObserver.OnPreDrawListener() {
+                        @Override
+                        public boolean onPreDraw() {
+                            if (commentPreDrawListener != this) {
+                                return true;
+                            }
+                            Layout layout = commentView.getLayout();
+                            if (layout == null) {
+                                return true;
+                            }
+                            clearPendingCommentCheck();
+                            if (boundRecordId != recordId
+                                    || !comment.equals(boundComment)) {
+                                return true;
+                            }
+                            int lineCount = layout.getLineCount();
+                            boolean longComment = isLongComment(lineCount,
+                                    lineCount > 0
+                                            ? layout.getEllipsisCount(lineCount - 1)
+                                            : 0);
+                            applyCommentState(recordId, comment, longComment);
+                            return true;
+                        }
+                    };
+            commentPreDrawListener = listener;
+            commentAttachListener = new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    if (commentPreDrawListener == listener) {
+                        registerCommentPreDraw(commentView, listener);
+                    }
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    if (commentAttachListener == this) {
+                        removeCommentPreDrawListener(commentView);
+                    }
+                }
+            };
+            commentView.addOnAttachStateChangeListener(commentAttachListener);
+            if (commentView.isAttachedToWindow()) {
+                registerCommentPreDraw(commentView, listener);
             }
         }
 
@@ -124,16 +210,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             Locale locale = FormatUtils.appLocale(context);
             binding.recordTime.setText(formatDateTime(context, record.timestamp));
 
-            boolean hasSugar = listFields[DiaryRepository.LIST_FIELD_SUGAR]
-                    && record.hasSugar();
-            boolean hasFood = listFields[DiaryRepository.LIST_FIELD_FOOD]
-                    && record.hasFood();
-            boolean hasShortInsulin = listFields[DiaryRepository.LIST_FIELD_INSULIN_SHORT]
-                    && record.insulinShort != null;
-            boolean hasLongInsulin = listFields[DiaryRepository.LIST_FIELD_INSULIN_LONG]
-                    && record.insulinLong != null;
+            boolean hasSugar = isFieldVisible(
+                    listFields, DiaryRepository.LIST_FIELD_SUGAR, record.hasSugar());
+            boolean hasFood = isFieldVisible(
+                    listFields, DiaryRepository.LIST_FIELD_FOOD, record.hasFood());
+            boolean hasShortInsulin = isFieldVisible(
+                    listFields, DiaryRepository.LIST_FIELD_INSULIN_SHORT,
+                    record.insulinShort != null);
+            boolean hasLongInsulin = isFieldVisible(
+                    listFields, DiaryRepository.LIST_FIELD_INSULIN_LONG,
+                    record.insulinLong != null);
             String comment = DiaryRepository.normalizeComment(record.comment);
-            boolean hasComment = listFields[DiaryRepository.LIST_FIELD_COMMENT] && comment != null;
+            boolean hasComment = isFieldVisible(
+                    listFields, DiaryRepository.LIST_FIELD_COMMENT, comment != null);
 
             boolean hasChips = hasSugar || hasFood || hasShortInsulin || hasLongInsulin;
             binding.chipsRow.setVisibility(hasChips ? View.VISIBLE : View.GONE);
@@ -183,28 +272,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 binding.recordComment.setText(comment);
                 binding.recordComment.setMaxLines(2);
                 binding.recordComment.setEllipsize(TextUtils.TruncateAt.END);
-                commentPreDrawListener = new ViewTreeObserver.OnPreDrawListener() {
-                    @Override
-                    public boolean onPreDraw() {
-                        Layout layout = binding.recordComment.getLayout();
-                        if (layout == null) {
-                            return true;
-                        }
-                        clearPendingCommentCheck();
-                        if (boundRecordId != record.id
-                                || !comment.equals(boundComment)) {
-                            return true;
-                        }
-                        int lineCount = layout.getLineCount();
-                        boolean longComment = lineCount > 2
-                                || (lineCount > 0
-                                && layout.getEllipsisCount(lineCount - 1) > 0);
-                        applyCommentState(record.id, comment, longComment);
-                        return true;
-                    }
-                };
-                commentObserver = binding.recordComment.getViewTreeObserver();
-                commentObserver.addOnPreDrawListener(commentPreDrawListener);
+                scheduleCommentCheck(record.id, comment);
             } else {
                 binding.recordComment.setText(null);
             }
@@ -223,6 +291,10 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
             binding.commentCollapse.setContentDescription(null);
+            binding.recordComment.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            binding.commentCollapseText.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
 
         private void clearCommentState() {
@@ -251,7 +323,8 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.recordComment.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
             binding.recordComment.setEllipsize(
                     expanded ? null : TextUtils.TruncateAt.END);
-            binding.commentCollapse.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            binding.commentCollapse.setVisibility(
+                    shouldShowCollapse(longComment, expanded) ? View.VISIBLE : View.GONE);
             binding.commentRow.setOnClickListener(null);
             binding.commentRow.setClickable(false);
             binding.commentRow.setFocusable(false);
@@ -262,7 +335,13 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
             binding.commentCollapse.setContentDescription(null);
+            binding.recordComment.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            binding.commentCollapseText.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
             if (longComment && !expanded) {
+                binding.recordComment.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 binding.commentRow.setMinimumHeight(
                         context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
@@ -276,14 +355,18 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     applyCommentState(recordId, comment, true);
                 });
             } else if (expanded) {
+                binding.recordComment.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                binding.commentCollapseText.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 binding.commentRow.setMinimumHeight(
                         context.getResources().getDimensionPixelSize(R.dimen.touch_target));
                 binding.commentRow.setClickable(true);
-                binding.commentRow.setFocusable(true);
-                setCommentState(
-                        context,
-                        comment,
-                        context.getString(R.string.comment_state_expanded));
+                binding.commentRow.setFocusable(false);
+                String expandedState = context.getString(R.string.comment_state_expanded);
+                setCommentState(context, comment, expandedState);
+                ViewCompat.setAccessibilityDelegate(binding.commentRow,
+                        commentStateDelegate(comment, expandedState));
                 binding.commentRow.setOnClickListener(v -> {
                     // Expanded comment area consumes taps without changing state.
                 });
@@ -307,9 +390,26 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                     super.onInitializeAccessibilityNodeInfo(host, info);
                     info.setContentDescription(description);
                     info.setStateDescription(stateDescription);
+                    info.setClassName(TextView.class.getName());
+                    info.setClickable(false);
+                    info.setFocusable(false);
+                    info.removeAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
                 }
             };
         }
+    }
+
+    static boolean isFieldVisible(boolean[] fields, int index, boolean present) {
+        return fields != null && index >= 0 && index < fields.length
+                && fields[index] && present;
+    }
+
+    static boolean isLongComment(int lineCount, int lastLineEllipsisCount) {
+        return lineCount > 2 || (lineCount > 0 && lastLineEllipsisCount > 0);
+    }
+
+    static boolean shouldShowCollapse(boolean longComment, boolean expanded) {
+        return longComment && expanded;
     }
 
     private String formatDateTime(Context context, long timestamp) {

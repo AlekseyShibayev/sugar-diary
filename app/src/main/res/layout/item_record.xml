@@ -50,19 +50,28 @@
                 app:tint="?attr/colorOnSurface" />
         </LinearLayout>
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/chipsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:layout_marginTop="8dp">
+
+            <androidx.constraintlayout.helper.widget.Flow
+                android:id="@+id/chipsFlow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="sugarChip,foodChip,insulinShortChip,insulinLongChip"
+                app:flow_horizontalGap="8dp"
+                app:flow_verticalGap="8dp"
+                app:flow_wrapMode="aligned"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <LinearLayout
                 android:id="@+id/sugarChip"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -93,7 +102,6 @@
                 android:id="@+id/foodChip"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -124,7 +132,6 @@
                 android:id="@+id/insulinShortChip"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -180,7 +187,7 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <View
             android:id="@+id/commentDivider"

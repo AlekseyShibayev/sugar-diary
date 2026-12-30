@@ -120,15 +120,19 @@ final class TimeZoneFormat {
         TimeZone zone = TimeZone.getTimeZone(timeZoneId);
         long now = System.currentTimeMillis();
         int offsetMinutes = (int) TimeUnit.MILLISECONDS.toMinutes(zone.getOffset(now));
+        String offset = formatUtcOffset(offsetMinutes);
+        String city = cityName(timeZoneId, russian);
+        return city == null ? offset : offset + " · " + city;
+    }
+
+    static String formatUtcOffset(int offsetMinutes) {
         String sign = offsetMinutes >= 0 ? "+" : "-";
         int absoluteMinutes = Math.abs(offsetMinutes);
         int hours = absoluteMinutes / 60;
         int minutes = absoluteMinutes % 60;
-        String offset = minutes == 0
+        return minutes == 0
                 ? String.format(Locale.US, "UTC%s%d", sign, hours)
                 : String.format(Locale.US, "UTC%s%d:%02d", sign, hours, minutes);
-        String city = cityName(timeZoneId, russian);
-        return city == null ? offset : offset + " · " + city;
     }
 
     private static String cityName(String timeZoneId, boolean russian) {
