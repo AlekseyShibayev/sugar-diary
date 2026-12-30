@@ -73,6 +73,28 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         notifyDataSetChanged();
     }
 
+    public void append(List<EntryRecord> newRecords) {
+        if (newRecords == null || newRecords.isEmpty()) {
+            return;
+        }
+        Set<Long> existingIds = new HashSet<>();
+        for (EntryRecord record : records) {
+            existingIds.add(record.id);
+        }
+        List<EntryRecord> added = new ArrayList<>();
+        for (EntryRecord record : newRecords) {
+            if (record != null && existingIds.add(record.id)) {
+                added.add(record);
+            }
+        }
+        if (added.isEmpty()) {
+            return;
+        }
+        int start = records.size();
+        records.addAll(added);
+        notifyItemRangeInserted(start, added.size());
+    }
+
     @NonNull
     @Override
     public RecordHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

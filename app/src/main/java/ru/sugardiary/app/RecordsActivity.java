@@ -2,9 +2,12 @@ package ru.sugardiary.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.CompoundButton;
@@ -22,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
@@ -29,15 +33,29 @@ import com.google.android.material.snackbar.Snackbar;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import ru.sugardiary.app.databinding.ActivityRecordsBinding;
 
 public class RecordsActivity extends BaseActivity {
 
+    private static final int PAGE_SIZE = 50;
+    private static final int PREFETCH_DISTANCE = 10;
+
     private ActivityRecordsBinding binding;
     private DiaryRepository repository;
     private RecordsAdapter adapter;
     private TimeZone timeZone;
+    private ExecutorService pageExecutor;
+    private Handler mainHandler;
+    private boolean loadingMore;
+    private boolean hasMore = true;
+    private int generation;
+    private Long cursorTimestamp;
+    private long cursorId;
+    private boolean pagesInitialized;
+    private ViewTreeObserver.OnGlobalLayoutListener fillCheckListener;
     private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
 
     private ActivityResultLauncher<Intent> entryLauncher;
@@ -90,10 +108,18 @@ public class RecordsActivity extends BaseActivity {
             }
         });
 
+        pageExecutor = Executors.newSingleThreadExecutor();
+        mainHandler = new Handler(Looper.getMainLooper());
         adapter = new RecordsAdapter(timeZone, this::openEditor);
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
+        binding.recordsList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                maybeLoadMore();
+            }
+        });
 
         binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                 oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -128,7 +154,10 @@ public class RecordsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         entryLaunchInProgress = false;
-        loadEntries();
+        syncTimeZone();
+        if (!pagesInitialized) {
+            reloadEntries();
+        }
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -142,27 +171,175 @@ public class RecordsActivity extends BaseActivity {
         }
     }
 
-    private void loadEntries() {
+    private void syncTimeZone() {
         TimeZone currentZone = TimeZone.getTimeZone(repository.getTimeZoneId());
         if (!currentZone.getID().equals(timeZone.getID())) {
             timeZone = currentZone;
             adapter.setTimeZone(timeZone);
         }
-        List<EntryRecord> entries = repository.getAllEntries();
-        if (entries.isEmpty()) {
-            hideFieldsPopover();
-            binding.fieldsButton.setVisibility(View.GONE);
-            binding.addButton.setVisibility(View.GONE);
-            binding.recordsList.setVisibility(View.GONE);
-            binding.emptyState.setVisibility(View.VISIBLE);
-            adapter.submit(new ArrayList<>());
+    }
+
+    private void reloadEntries() {
+        if (pageExecutor == null || pageExecutor.isShutdown()) {
             return;
         }
+        pagesInitialized = true;
+        generation++;
+        hasMore = true;
+        loadingMore = false;
+        cursorTimestamp = null;
+        cursorId = 0L;
+        requestPage();
+    }
+
+    private void requestPage() {
+        if (loadingMore || !hasMore || pageExecutor == null || pageExecutor.isShutdown()) {
+            return;
+        }
+        loadingMore = true;
+        final int requestGeneration = generation;
+        final Long beforeTimestamp = cursorTimestamp;
+        final long beforeId = cursorId;
+        final boolean firstPage = beforeTimestamp == null;
+        pageExecutor.execute(() -> {
+            List<EntryRecord> page;
+            try {
+                page = repository.getEntriesPage(PAGE_SIZE, beforeTimestamp, beforeId);
+            } catch (RuntimeException e) {
+                mainHandler.post(() -> handlePageError(requestGeneration));
+                return;
+            }
+            mainHandler.post(() -> handlePageLoaded(requestGeneration, firstPage, page));
+        });
+    }
+
+    private void handlePageError(int requestGeneration) {
+        if (requestGeneration != generation) {
+            return;
+        }
+        loadingMore = false;
+        hasMore = false;
+    }
+
+    private void handlePageLoaded(int requestGeneration, boolean firstPage,
+                                  List<EntryRecord> page) {
+        if (requestGeneration != generation || isFinishing() || isDestroyed()) {
+            return;
+        }
+        loadingMore = false;
+        if (page == null || page.isEmpty()) {
+            hasMore = false;
+            if (firstPage) {
+                showEmptyState();
+                adapter.submit(new ArrayList<>());
+            }
+            return;
+        }
+        if (page.size() < PAGE_SIZE) {
+            hasMore = false;
+        }
+        EntryRecord last = page.get(page.size() - 1);
+        cursorTimestamp = last.timestamp;
+        cursorId = last.id;
+        if (firstPage) {
+            showListState();
+            adapter.submit(page);
+        } else {
+            adapter.append(page);
+        }
+        scheduleFillCheck();
+    }
+
+    private void showEmptyState() {
+        hideFieldsPopover();
+        binding.fieldsButton.setVisibility(View.GONE);
+        binding.addButton.setVisibility(View.GONE);
+        binding.recordsList.setVisibility(View.GONE);
+        binding.emptyState.setVisibility(View.VISIBLE);
+    }
+
+    private void showListState() {
         binding.fieldsButton.setVisibility(View.VISIBLE);
         binding.addButton.setVisibility(View.VISIBLE);
         binding.recordsList.setVisibility(View.VISIBLE);
         binding.emptyState.setVisibility(View.GONE);
-        adapter.submit(entries);
+    }
+
+    private void maybeLoadMore() {
+        if (loadingMore || !hasMore || binding == null) {
+            return;
+        }
+        if (!(binding.recordsList.getLayoutManager() instanceof LinearLayoutManager)) {
+            return;
+        }
+        LinearLayoutManager layoutManager =
+                (LinearLayoutManager) binding.recordsList.getLayoutManager();
+        int itemCount = adapter.getItemCount();
+        if (itemCount == 0) {
+            return;
+        }
+        int lastVisible = layoutManager.findLastVisibleItemPosition();
+        if (lastVisible == RecyclerView.NO_POSITION) {
+            return;
+        }
+        if (lastVisible >= itemCount - PREFETCH_DISTANCE) {
+            requestPage();
+        }
+    }
+
+    private void scheduleFillCheck() {
+        if (binding == null) {
+            return;
+        }
+        final RecyclerView list = binding.recordsList;
+        final ViewTreeObserver observer = list.getViewTreeObserver();
+        if (fillCheckListener != null) {
+            if (observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(fillCheckListener);
+            }
+            fillCheckListener = null;
+        }
+        if (!observer.isAlive()) {
+            list.post(this::checkFillAfterLayout);
+            return;
+        }
+        final ViewTreeObserver.OnGlobalLayoutListener listener =
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        ViewTreeObserver current = list.getViewTreeObserver();
+                        if (current.isAlive()) {
+                            current.removeOnGlobalLayoutListener(this);
+                        }
+                        if (fillCheckListener == this) {
+                            fillCheckListener = null;
+                        }
+                        checkFillAfterLayout();
+                    }
+                };
+        fillCheckListener = listener;
+        observer.addOnGlobalLayoutListener(listener);
+        list.requestLayout();
+    }
+
+    private void checkFillAfterLayout() {
+        if (binding == null || loadingMore || !hasMore) {
+            return;
+        }
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        RecyclerView list = binding.recordsList;
+        if (list.getVisibility() != View.VISIBLE || adapter.getItemCount() == 0) {
+            return;
+        }
+        maybeLoadMore();
+        if (loadingMore || !hasMore) {
+            return;
+        }
+        if (!list.canScrollVertically(1) && !list.canScrollVertically(-1)) {
+            requestPage();
+        }
     }
 
     private void openEditor(EntryRecord record) {
@@ -197,7 +374,7 @@ public class RecordsActivity extends BaseActivity {
         } else {
             undoViewModel.completeAction(action, postFingerprint);
         }
-        loadEntries();
+        reloadEntries();
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -289,7 +466,7 @@ public class RecordsActivity extends BaseActivity {
         if (!restored) {
             Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
         }
-        loadEntries();
+        reloadEntries();
     }
 
     private boolean canApplyUndo(UndoState state) {
@@ -557,8 +734,19 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        generation++;
+        if (mainHandler != null) {
+            mainHandler.removeCallbacksAndMessages(null);
+        }
         if (binding != null) {
             binding.root.removeCallbacks(positionFieldsPopoverRunnable);
+            if (fillCheckListener != null) {
+                ViewTreeObserver observer = binding.recordsList.getViewTreeObserver();
+                if (observer.isAlive()) {
+                    observer.removeOnGlobalLayoutListener(fillCheckListener);
+                }
+                fillCheckListener = null;
+            }
         }
         if (addIndicatorDialog != null) {
             addIndicatorDialog.dismiss();
@@ -572,7 +760,18 @@ public class RecordsActivity extends BaseActivity {
         if (!isChangingConfigurations()) {
             undoViewModel.clearAll();
         }
-        if (repository != null) {
+        if (pageExecutor != null) {
+            if (!pageExecutor.isShutdown()) {
+                pageExecutor.execute(() -> {
+                    if (repository != null) {
+                        repository.close();
+                    }
+                });
+                pageExecutor.shutdown();
+            } else if (repository != null) {
+                repository.close();
+            }
+        } else if (repository != null) {
             repository.close();
         }
         super.onDestroy();
