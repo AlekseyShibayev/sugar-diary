@@ -135,9 +135,10 @@ public class ResourceContractTest {
         for (int i = 0; i < aliases.getLength(); i++) {
             Element alias = (Element) aliases.item(i);
             String name = alias.getAttributeNS(ANDROID_NS, "name");
-            assertThat(alias.getAttributeNS(ANDROID_NS, "screenOrientation"))
-                    .as("Portrait orientation for %s", name)
-                    .isEqualTo("portrait");
+            String target = alias.getAttributeNS(ANDROID_NS, "targetActivity");
+            assertThat(activityNames)
+                    .as("Portrait target activity for alias %s", name)
+                    .contains(target);
         }
     }
 
