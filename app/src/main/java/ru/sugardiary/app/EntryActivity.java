@@ -1209,6 +1209,7 @@ public class EntryActivity extends BaseActivity {
                 savedFailed();
                 return;
             }
+            setResult(RESULT_OK);
             Toast.makeText(this, R.string.record_saved, Toast.LENGTH_SHORT).show();
             finish();
         }

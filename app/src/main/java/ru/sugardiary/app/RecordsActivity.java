@@ -22,12 +22,15 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ActivityRecordsBinding;
@@ -39,6 +42,16 @@ public class RecordsActivity extends BaseActivity {
     private RecordsAdapter adapter;
     private TimeZone timeZone;
     private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
+    private static final int PAGE_SIZE = 50;
+
+    private final List<EntryRecord> allEntries = new ArrayList<>();
+    private final List<EntryRecord> displayedEntries = new ArrayList<>();
+    private int nextPageIndex;
+    private boolean hasMore;
+    private boolean loadingMore;
+    private boolean listLoaded;
+    private int listGeneration;
+    private Runnable pageLoadRunnable;
 
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
@@ -68,8 +81,7 @@ public class RecordsActivity extends BaseActivity {
         undoViewModel = new ViewModelProvider(this).get(UndoViewModel.class);
         entryLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
-                result -> handleEntryResult(
-                        result.getResultCode() == RESULT_OK ? result.getData() : null));
+                result -> handleEntryResult(result.getResultCode(), result.getData()));
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.fieldsButton.setOnClickListener(v -> toggleFieldsPopover());
@@ -94,6 +106,24 @@ public class RecordsActivity extends BaseActivity {
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
+        binding.recordsList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy <= 0) {
+                    return;
+                }
+                LinearLayoutManager layoutManager =
+                        (LinearLayoutManager) recyclerView.getLayoutManager();
+                if (layoutManager == null) {
+                    return;
+                }
+                int total = layoutManager.getItemCount();
+                int lastVisible = layoutManager.findLastVisibleItemPosition();
+                if (total > 0 && lastVisible >= total - 3) {
+                    loadNextPage();
+                }
+            }
+        });
 
         binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                 oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -127,8 +157,10 @@ public class RecordsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        entryLaunchInProgress = false;
-        loadEntries();
+        syncTimeZone();
+        if (!listLoaded) {
+            refreshFirstPage();
+        }
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -142,27 +174,112 @@ public class RecordsActivity extends BaseActivity {
         }
     }
 
-    private void loadEntries() {
+    private void syncTimeZone() {
         TimeZone currentZone = TimeZone.getTimeZone(repository.getTimeZoneId());
         if (!currentZone.getID().equals(timeZone.getID())) {
             timeZone = currentZone;
             adapter.setTimeZone(timeZone);
         }
-        List<EntryRecord> entries = repository.getAllEntries();
-        if (entries.isEmpty()) {
-            hideFieldsPopover();
+    }
+
+    private void refreshFirstPage() {
+        syncTimeZone();
+        cancelPendingPageLoad();
+        listGeneration++;
+        loadingMore = false;
+        allEntries.clear();
+        allEntries.addAll(repository.getAllEntries());
+        displayedEntries.clear();
+        nextPageIndex = 0;
+        hasMore = false;
+        listLoaded = true;
+        if (allEntries.isEmpty()) {
+            applyEmptyState(true);
+            adapter.submit(new ArrayList<>());
+            return;
+        }
+        applyEmptyState(false);
+        int pageEnd = Math.min(PAGE_SIZE, allEntries.size());
+        displayedEntries.addAll(allEntries.subList(0, pageEnd));
+        nextPageIndex = pageEnd;
+        hasMore = nextPageIndex < allEntries.size();
+        adapter.submit(new ArrayList<>(displayedEntries));
+        binding.recordsList.scrollToPosition(0);
+    }
+
+    private void loadNextPage() {
+        if (loadingMore || !hasMore) {
+            return;
+        }
+        if (binding == null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        loadingMore = true;
+        final int generation = listGeneration;
+        final int pageStart = nextPageIndex;
+        pageLoadRunnable = () -> {
+            pageLoadRunnable = null;
+            if (generation != listGeneration) {
+                return;
+            }
+            if (binding == null || isFinishing() || isDestroyed()) {
+                loadingMore = false;
+                return;
+            }
+            try {
+                int pageEnd = Math.min(pageStart + PAGE_SIZE, allEntries.size());
+                if (pageStart >= pageEnd) {
+                    hasMore = false;
+                    return;
+                }
+                List<EntryRecord> nextPage = allEntries.subList(pageStart, pageEnd);
+                Set<Long> shownIds = new HashSet<>();
+                for (EntryRecord record : displayedEntries) {
+                    shownIds.add(record.id);
+                }
+                List<EntryRecord> merged = new ArrayList<>(displayedEntries);
+                for (EntryRecord record : nextPage) {
+                    if (shownIds.add(record.id)) {
+                        merged.add(record);
+                    }
+                }
+                nextPageIndex = pageEnd;
+                hasMore = nextPageIndex < allEntries.size();
+                displayedEntries.clear();
+                displayedEntries.addAll(merged);
+                adapter.submit(new ArrayList<>(displayedEntries));
+            } finally {
+                loadingMore = false;
+            }
+        };
+        if (!binding.root.post(pageLoadRunnable)) {
+            pageLoadRunnable = null;
+            loadingMore = false;
+        }
+    }
+
+    private void cancelPendingPageLoad() {
+        if (pageLoadRunnable != null) {
+            if (binding != null) {
+                binding.root.removeCallbacks(pageLoadRunnable);
+            }
+            pageLoadRunnable = null;
+        }
+    }
+
+    private void applyEmptyState(boolean empty) {
+        if (empty) {
             binding.fieldsButton.setVisibility(View.GONE);
             binding.addButton.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.GONE);
+            hideFieldsPopover();
             binding.emptyState.setVisibility(View.VISIBLE);
-            adapter.submit(new ArrayList<>());
             return;
         }
         binding.fieldsButton.setVisibility(View.VISIBLE);
         binding.addButton.setVisibility(View.VISIBLE);
         binding.recordsList.setVisibility(View.VISIBLE);
         binding.emptyState.setVisibility(View.GONE);
-        adapter.submit(entries);
     }
 
     private void openEditor(EntryRecord record) {
@@ -186,8 +303,12 @@ public class RecordsActivity extends BaseActivity {
         }
     }
 
-    private void handleEntryResult(Intent data) {
+    private void handleEntryResult(int resultCode, @Nullable Intent data) {
         entryLaunchInProgress = false;
+        if (resultCode != RESULT_OK) {
+            undoViewModel.rememberOriginal(null);
+            return;
+        }
         String action = UndoState.actionFromIntent(data);
         long postFingerprint = UndoState.postFingerprintFromIntent(data);
         clearActiveUndo();
@@ -197,7 +318,7 @@ public class RecordsActivity extends BaseActivity {
         } else {
             undoViewModel.completeAction(action, postFingerprint);
         }
-        loadEntries();
+        refreshFirstPage();
         binding.getRoot().post(this::showUndoIfNeeded);
     }
 
@@ -289,7 +410,7 @@ public class RecordsActivity extends BaseActivity {
         if (!restored) {
             Toast.makeText(this, R.string.record_undo_failed, Toast.LENGTH_SHORT).show();
         }
-        loadEntries();
+        refreshFirstPage();
     }
 
     private boolean canApplyUndo(UndoState state) {
@@ -557,6 +678,8 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        listGeneration++;
+        cancelPendingPageLoad();
         if (binding != null) {
             binding.root.removeCallbacks(positionFieldsPopoverRunnable);
         }
@@ -565,10 +688,6 @@ public class RecordsActivity extends BaseActivity {
             addIndicatorDialog = null;
         }
         dismissSnackbarSilently();
-        if (addIndicatorDialog != null) {
-            addIndicatorDialog.dismiss();
-            addIndicatorDialog = null;
-        }
         if (!isChangingConfigurations()) {
             undoViewModel.clearAll();
         }
