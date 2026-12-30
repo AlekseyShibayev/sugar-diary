@@ -25,8 +25,6 @@
     <color name="color_on_error">#690005</color>
     <color name="color_error_container">#93000A</color>
     <color name="color_on_error_container">#FFDAD6</color>
-    <color name="button_disabled_bg">#2A3332</color>
-    <color name="button_disabled_text">#8B9896</color>
 
     <!-- Indicator semantic accents, dark theme -->
     <color name="sugar_fg">#7FD8CC</color>

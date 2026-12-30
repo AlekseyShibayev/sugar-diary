@@ -56,6 +56,7 @@
             android:paddingVertical="8dp">
 
             <ImageView
+                android:id="@+id/optSugarIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_sugar"
@@ -134,6 +135,7 @@
             android:paddingVertical="8dp">
 
             <ImageView
+                android:id="@+id/optFoodIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_food"
@@ -212,6 +214,7 @@
             android:paddingVertical="8dp">
 
             <ImageView
+                android:id="@+id/optInsulinIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_insulin"
@@ -290,6 +293,7 @@
             android:paddingVertical="8dp">
 
             <ImageView
+                android:id="@+id/optCommentIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_comment"

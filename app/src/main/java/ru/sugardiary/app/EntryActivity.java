@@ -820,9 +820,7 @@ public class EntryActivity extends BaseActivity {
                     finish();
                 })
                 .create();
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setTextColor(getColor(R.color.color_error)));
-        dialog.show();
+        showWithDestructivePositiveButton(dialog);
     }
 
     private void confirmDelete() {
@@ -843,8 +841,17 @@ public class EntryActivity extends BaseActivity {
                     }
                 })
                 .create();
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setTextColor(getColor(R.color.color_error)));
+        showWithDestructivePositiveButton(dialog);
+    }
+
+    private void showWithDestructivePositiveButton(AlertDialog dialog) {
+        dialog.setOnShowListener(d -> {
+            TextView positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (positive != null) {
+                positive.setTextColor(MaterialColors.getColor(positive,
+                        com.google.android.material.R.attr.colorError));
+            }
+        });
         dialog.show();
     }
 
