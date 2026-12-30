@@ -62,9 +62,11 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
     public void submit(List<EntryRecord> newRecords) {
         records.clear();
-        records.addAll(newRecords);
+        if (newRecords != null) {
+            records.addAll(newRecords);
+        }
         Set<Long> currentIds = new HashSet<>();
-        for (EntryRecord record : newRecords) {
+        for (EntryRecord record : records) {
             currentIds.add(record.id);
         }
         expandedCommentIds.retainAll(currentIds);

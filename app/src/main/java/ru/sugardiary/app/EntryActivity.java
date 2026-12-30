@@ -1,6 +1,7 @@
 package ru.sugardiary.app;
 
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.app.TimePickerDialog;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -112,6 +113,9 @@ public class EntryActivity extends BaseActivity {
     private boolean bottomActionsInline;
     private int scrollContentBasePaddingBottom;
     private ViewTreeObserver.OnGlobalFocusChangeListener focusChangeListener;
+    private AlertDialog discardDialog;
+    private AlertDialog deleteDialog;
+    private Dialog dateTimeDialog;
     private BottomSheetDialog addIndicatorDialog;
     private View pendingScrollTarget;
     private final Runnable scrollFocusRunnable = this::scrollFocusedIntoView;
@@ -832,6 +836,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showDateTimePicker() {
+        if (isFinishing() || isDestroyed()
+                || (dateTimeDialog != null && dateTimeDialog.isShowing())) {
+            return;
+        }
         final ZoneId zoneId = timeZone.toZoneId();
         final ZonedDateTime initialSelection =
                 Instant.ofEpochMilli(selectedTimestamp).atZone(zoneId);
@@ -847,6 +855,9 @@ public class EntryActivity extends BaseActivity {
                     pickedDate[2] = dayOfMonth;
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
+                                if (isFinishing() || isDestroyed()) {
+                                    return;
+                                }
                                 long timestamp = LocalTimeUtils.resolveLocalTimestamp(timeZone,
                                         year, month, dayOfMonth, hourOfDay, minute);
                                 if (timestamp < 0L) {
@@ -860,11 +871,23 @@ public class EntryActivity extends BaseActivity {
                             initialSelection.getHour(),
                             initialSelection.getMinute(),
                             true);
+                    dateTimeDialog = timeDialog;
+                    timeDialog.setOnDismissListener(d -> {
+                        if (dateTimeDialog == d) {
+                            dateTimeDialog = null;
+                        }
+                    });
                     timeDialog.show();
                 },
-                initialSelection.getYear(),
-                initialSelection.getMonthValue() - 1,
-                initialSelection.getDayOfMonth());
+                pickedDate[0],
+                pickedDate[1],
+                pickedDate[2]);
+        dateTimeDialog = dateDialog;
+        dateDialog.setOnDismissListener(d -> {
+            if (dateTimeDialog == d) {
+                dateTimeDialog = null;
+            }
+        });
         dateDialog.getDatePicker().setMinDate(
                 LocalTimeUtils.minSelectableDateMillis(timeZone, TimeZone.getDefault()));
         dateDialog.show();
@@ -906,36 +929,45 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showAddIndicatorSheet() {
-        if (addIndicatorDialog != null && addIndicatorDialog.isShowing()) {
+        if (isFinishing() || isDestroyed()
+                || (addIndicatorDialog != null && addIndicatorDialog.isShowing())) {
             return;
         }
         BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.add_to_entry,
                 new AddIndicatorSheet.Listener() {
-            @Override
-            public void onAdd(String block) {
-                addBlock(block);
-            }
+                    @Override
+                    public void onAdd(String block) {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+                        addBlock(block);
+                    }
 
-            @Override
-            public boolean isAdded(String block) {
-                if (BLOCK_SUGAR.equals(block)) {
-                    return binding.sugarBlock.getVisibility() == View.VISIBLE;
-                }
-                if (BLOCK_FOOD.equals(block)) {
-                    return binding.foodBlock.getVisibility() == View.VISIBLE;
-                }
-                if (BLOCK_INSULIN.equals(block)) {
-                    return binding.insulinBlock.getVisibility() == View.VISIBLE;
-                }
-                return binding.commentBlock.getVisibility() == View.VISIBLE;
-            }
-        });
+                    @Override
+                    public boolean isAdded(String block) {
+                        if (binding == null) {
+                            return false;
+                        }
+                        if (BLOCK_SUGAR.equals(block)) {
+                            return binding.sugarBlock.getVisibility() == View.VISIBLE;
+                        }
+                        if (BLOCK_FOOD.equals(block)) {
+                            return binding.foodBlock.getVisibility() == View.VISIBLE;
+                        }
+                        if (BLOCK_INSULIN.equals(block)) {
+                            return binding.insulinBlock.getVisibility() == View.VISIBLE;
+                        }
+                        return binding.commentBlock.getVisibility() == View.VISIBLE;
+                    }
+                });
         addIndicatorDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (addIndicatorDialog == d) {
-                addIndicatorDialog = null;
-            }
-        });
+        if (dialog != null) {
+            dialog.setOnDismissListener(d -> {
+                if (addIndicatorDialog == d) {
+                    addIndicatorDialog = null;
+                }
+            });
+        }
     }
 
     private void addBlock(String block) {
@@ -1217,10 +1249,6 @@ public class EntryActivity extends BaseActivity {
                 || isBlockChanged(binding.commentBlock, editing.hasComment())) {
             return true;
         }
-        if (sugarRemoved || foodRemoved || insulinShortRemoved || insulinLongRemoved
-                || commentRemoved) {
-            return true;
-        }
         if (isVisible(binding.sugarBlock)
                 && numericFieldChanged(binding.sugarInput, editing.sugar,
                 EntryActivity::isSugarInputValid)) {
@@ -1241,14 +1269,6 @@ public class EntryActivity extends BaseActivity {
         }
         return isVisible(binding.commentBlock)
                 && commentChanged(binding.commentInput, editing.comment);
-    }
-
-    private boolean isRemovedIndicatorChanged() {
-        return (sugarRemoved && editing.sugar != null)
-                || (foodRemoved && editing.foodCarbs != null)
-                || (insulinShortRemoved && editing.insulinShort != null)
-                || (insulinLongRemoved && editing.insulinLong != null)
-                || (commentRemoved && editing.hasComment());
     }
 
     private static boolean isVisible(View view) {
@@ -1285,6 +1305,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showDiscardConfirmationDialog() {
+        if (isFinishing() || isDestroyed()
+                || (discardDialog != null && discardDialog.isShowing())) {
+            return;
+        }
         View content = getLayoutInflater().inflate(R.layout.dialog_discard_confirm, null);
         CheckBox dontAskAgain = content.findViewById(R.id.dontAskAgainCheckBox);
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
@@ -1299,12 +1323,19 @@ public class EntryActivity extends BaseActivity {
                     finish();
                 })
                 .create();
+        discardDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (discardDialog == d) {
+                discardDialog = null;
+            }
+        });
         configureDialogButtonsOnShow(dialog);
         dialog.show();
     }
 
     private void confirmDelete() {
-        if (editId < 0 || editing == null) {
+        if (editId < 0 || editing == null || isFinishing() || isDestroyed()
+                || (deleteDialog != null && deleteDialog.isShowing())) {
             return;
         }
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
@@ -1312,7 +1343,13 @@ public class EntryActivity extends BaseActivity {
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (d, which) -> {
-                    if (repository.deleteEntry(editId) > 0) {
+                    boolean deleted = false;
+                    try {
+                        deleted = repository.deleteEntry(editId) > 0;
+                    } catch (RuntimeException ignored) {
+                        // Report the failure to the user below.
+                    }
+                    if (deleted) {
                         setResult(RESULT_OK, UndoState.resultIntent(UndoState.ACTION_DELETED));
                         finish();
                     } else {
@@ -1321,6 +1358,12 @@ public class EntryActivity extends BaseActivity {
                     }
                 })
                 .create();
+        deleteDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (deleteDialog == d) {
+                deleteDialog = null;
+            }
+        });
         configureDialogButtonsOnShow(dialog);
         dialog.show();
     }
@@ -1493,20 +1536,34 @@ public class EntryActivity extends BaseActivity {
             binding.scroll.removeCallbacks(refreshAdaptiveActionsRunnable);
             binding.getRoot().removeCallbacks(refreshAdaptiveActionsRunnable);
             binding.getRoot().removeCallbacks(scrollFocusRunnable);
-            pendingScrollTarget = null;
-        }
-        if (focusChangeListener != null) {
-            ViewTreeObserver observer = binding.scroll.getViewTreeObserver();
-            if (observer.isAlive()) {
-                observer.removeOnGlobalFocusChangeListener(focusChangeListener);
+            if (focusChangeListener != null) {
+                ViewTreeObserver observer = binding.scroll.getViewTreeObserver();
+                if (observer.isAlive()) {
+                    observer.removeOnGlobalFocusChangeListener(focusChangeListener);
+                }
+                focusChangeListener = null;
             }
-            focusChangeListener = null;
+            pendingScrollTarget = null;
         }
         if (addIndicatorDialog != null) {
             addIndicatorDialog.dismiss();
             addIndicatorDialog = null;
         }
-        repository.close();
+        if (dateTimeDialog != null) {
+            dateTimeDialog.dismiss();
+            dateTimeDialog = null;
+        }
+        if (discardDialog != null) {
+            discardDialog.dismiss();
+            discardDialog = null;
+        }
+        if (deleteDialog != null) {
+            deleteDialog.dismiss();
+            deleteDialog = null;
+        }
+        if (repository != null) {
+            repository.close();
+        }
         super.onDestroy();
     }
 }

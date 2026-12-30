@@ -83,6 +83,9 @@ public class SettingsActivity extends BaseActivity {
             if (pending != null) {
                 pendingLanguageName = null;
                 binding.getRoot().post(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Snackbar snackbar = Snackbar.make(binding.getRoot(),
                             getString(R.string.language_changed, pending),
                             Snackbar.LENGTH_SHORT);
@@ -194,14 +197,19 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showTimeZoneSheet() {
-        if (timeZoneDialog != null && timeZoneDialog.isShowing()) {
+        if (isFinishing() || isDestroyed()
+                || (timeZoneDialog != null && timeZoneDialog.isShowing())) {
             return;
         }
         BottomSheetDialog dialog = TimeZoneSheet.show(this, repository.getTimeZoneId(), zoneId -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            repository.setTimeZoneId(zoneId);
+            try {
+                repository.setTimeZoneId(zoneId);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
             updateTimeZoneValue();
         });
         timeZoneDialog = dialog;
@@ -213,6 +221,9 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showLanguageDialog() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         if (languageDialog != null) {
             languageDialog.dismiss();
         }
@@ -424,7 +435,8 @@ public class SettingsActivity extends BaseActivity {
 
 
     private void selectLanguage(String tag) {
-        if (tag.equals(currentLanguage())) {
+        if (tag == null || isFinishing() || isDestroyed()
+                || tag.equals(currentLanguage())) {
             return;
         }
         pendingLanguageName = getString("ru".equals(tag) ? R.string.language_ru : R.string.language_en);
@@ -463,7 +475,9 @@ public class SettingsActivity extends BaseActivity {
             timeZoneDialog.dismiss();
             timeZoneDialog = null;
         }
-        repository.close();
+        if (repository != null) {
+            repository.close();
+        }
         super.onDestroy();
     }
 }

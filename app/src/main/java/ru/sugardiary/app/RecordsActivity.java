@@ -46,6 +46,7 @@ public class RecordsActivity extends BaseActivity {
     private Runnable undoTimeout;
     private boolean[] listFields;
     private boolean syncingSwitches;
+    private boolean entryLaunchInProgress;
     private BottomSheetDialog addIndicatorDialog;
     private final Runnable positionFieldsPopoverRunnable = () -> {
         if (binding != null && isFieldsPopoverVisible()) {
@@ -126,6 +127,7 @@ public class RecordsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        entryLaunchInProgress = false;
         loadEntries();
         binding.getRoot().post(this::showUndoIfNeeded);
     }
@@ -164,18 +166,28 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void openEditor(EntryRecord record) {
-        undoViewModel.rememberOriginal(record);
         Intent intent = new Intent(this, EntryActivity.class);
         intent.putExtra(EntryActivity.EXTRA_ENTRY_ID, record.id);
-        openEntry(intent);
+        openEntry(intent, record);
     }
 
-    private void openEntry(Intent intent) {
+    private void openEntry(Intent intent, @Nullable EntryRecord original) {
+        if (entryLaunchInProgress || isFinishing() || isDestroyed()) {
+            return;
+        }
+        entryLaunchInProgress = true;
+        undoViewModel.rememberOriginal(original);
         clearActiveUndo();
-        entryLauncher.launch(intent);
+        try {
+            entryLauncher.launch(intent);
+        } catch (RuntimeException e) {
+            entryLaunchInProgress = false;
+            throw e;
+        }
     }
 
     private void handleEntryResult(Intent data) {
+        entryLaunchInProgress = false;
         String action = UndoState.actionFromIntent(data);
         long postFingerprint = UndoState.postFingerprintFromIntent(data);
         clearActiveUndo();
@@ -315,17 +327,20 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showAddChooser() {
-        if (addIndicatorDialog != null && addIndicatorDialog.isShowing()) {
+        if (isFinishing() || isDestroyed()
+                || (addIndicatorDialog != null && addIndicatorDialog.isShowing())) {
             return;
         }
         BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.new_entry_title,
                 new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
-                undoViewModel.rememberOriginal(null);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 Intent intent = new Intent(RecordsActivity.this, EntryActivity.class);
                 intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
-                openEntry(intent);
+                openEntry(intent, null);
             }
 
             @Override
@@ -334,11 +349,13 @@ public class RecordsActivity extends BaseActivity {
             }
         });
         addIndicatorDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (addIndicatorDialog == d) {
-                addIndicatorDialog = null;
-            }
-        });
+        if (dialog != null) {
+            dialog.setOnDismissListener(d -> {
+                if (addIndicatorDialog == d) {
+                    addIndicatorDialog = null;
+                }
+            });
+        }
     }
 
     private void setupFieldsPopover() {
@@ -456,6 +473,9 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void positionFieldsPopover() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         int layerWidth = binding.root.getWidth();
         int layerHeight = binding.root.getHeight();
         if (layerWidth <= 0 || layerHeight <= 0) {
@@ -545,10 +565,16 @@ public class RecordsActivity extends BaseActivity {
             addIndicatorDialog = null;
         }
         dismissSnackbarSilently();
+        if (addIndicatorDialog != null) {
+            addIndicatorDialog.dismiss();
+            addIndicatorDialog = null;
+        }
         if (!isChangingConfigurations()) {
             undoViewModel.clearAll();
         }
-        repository.close();
+        if (repository != null) {
+            repository.close();
+        }
         super.onDestroy();
     }
 }
