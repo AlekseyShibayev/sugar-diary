@@ -60,7 +60,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         notifyDataSetChanged();
     }
 
-    public void submit(List<EntryRecord> newRecords) {
+    public void setRecords(List<EntryRecord> newRecords) {
         records.clear();
         if (newRecords != null) {
             records.addAll(newRecords);
@@ -71,6 +71,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         }
         expandedCommentIds.retainAll(currentIds);
         notifyDataSetChanged();
+    }
+
+    public void appendRecords(List<EntryRecord> newRecords) {
+        if (newRecords == null || newRecords.isEmpty()) {
+            return;
+        }
+        int oldSize = records.size();
+        records.addAll(newRecords);
+        notifyItemRangeInserted(oldSize, newRecords.size());
+    }
+
+    public EntryRecord getLastRecord() {
+        return records.isEmpty() ? null : records.get(records.size() - 1);
     }
 
     @NonNull

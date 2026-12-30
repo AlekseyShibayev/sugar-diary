@@ -22,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
@@ -39,6 +40,8 @@ public class RecordsActivity extends BaseActivity {
     private RecordsAdapter adapter;
     private TimeZone timeZone;
     private static final String STATE_FIELDS_POPOVER_VISIBLE = "fields_popover_visible";
+    private static final int PAGE_SIZE = 50;
+    private static final int LOAD_MORE_THRESHOLD = 5;
 
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
@@ -47,6 +50,8 @@ public class RecordsActivity extends BaseActivity {
     private boolean[] listFields;
     private boolean syncingSwitches;
     private boolean entryLaunchInProgress;
+    private boolean loadingMoreEntries;
+    private boolean hasMoreEntries;
     private BottomSheetDialog addIndicatorDialog;
     private final Runnable positionFieldsPopoverRunnable = () -> {
         if (binding != null && isFieldsPopoverVisible()) {
@@ -94,6 +99,15 @@ public class RecordsActivity extends BaseActivity {
         adapter.setListFields(listFields);
         binding.recordsList.setLayoutManager(new LinearLayoutManager(this));
         binding.recordsList.setAdapter(adapter);
+        binding.recordsList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+                if (dy > 0) {
+                    maybeLoadMoreEntries();
+                }
+            }
+        });
 
         binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                 oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -148,21 +162,63 @@ public class RecordsActivity extends BaseActivity {
             timeZone = currentZone;
             adapter.setTimeZone(timeZone);
         }
-        List<EntryRecord> entries = repository.getAllEntries();
+        int limit = Math.max(PAGE_SIZE, adapter.getItemCount());
+        List<EntryRecord> entries = repository.getEntriesPage(null, limit);
         if (entries.isEmpty()) {
+            hasMoreEntries = false;
             hideFieldsPopover();
             binding.fieldsButton.setVisibility(View.GONE);
             binding.addButton.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.GONE);
             binding.emptyState.setVisibility(View.VISIBLE);
-            adapter.submit(new ArrayList<>());
+            adapter.setRecords(new ArrayList<>());
             return;
         }
         binding.fieldsButton.setVisibility(View.VISIBLE);
         binding.addButton.setVisibility(View.VISIBLE);
         binding.recordsList.setVisibility(View.VISIBLE);
         binding.emptyState.setVisibility(View.GONE);
-        adapter.submit(entries);
+        adapter.setRecords(entries);
+        hasMoreEntries = entries.size() == limit;
+    }
+
+    private void maybeLoadMoreEntries() {
+        if (loadingMoreEntries || !hasMoreEntries) {
+            return;
+        }
+        if (!(binding.recordsList.getLayoutManager() instanceof LinearLayoutManager)) {
+            return;
+        }
+        LinearLayoutManager layoutManager =
+                (LinearLayoutManager) binding.recordsList.getLayoutManager();
+        int total = adapter.getItemCount();
+        int lastVisible = layoutManager.findLastVisibleItemPosition();
+        if (total > 0 && lastVisible >= total - LOAD_MORE_THRESHOLD) {
+            loadMoreEntries();
+        }
+    }
+
+    private void loadMoreEntries() {
+        if (loadingMoreEntries) {
+            return;
+        }
+        EntryRecord cursor = adapter.getLastRecord();
+        if (cursor == null) {
+            hasMoreEntries = false;
+            return;
+        }
+        loadingMoreEntries = true;
+        try {
+            List<EntryRecord> entries = repository.getEntriesPage(cursor, PAGE_SIZE);
+            if (entries.isEmpty()) {
+                hasMoreEntries = false;
+            } else {
+                adapter.appendRecords(entries);
+                hasMoreEntries = entries.size() == PAGE_SIZE;
+            }
+        } finally {
+            loadingMoreEntries = false;
+        }
     }
 
     private void openEditor(EntryRecord record) {

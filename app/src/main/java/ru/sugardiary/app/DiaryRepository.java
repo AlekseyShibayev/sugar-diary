@@ -70,6 +70,34 @@ public class DiaryRepository {
         return sortEntries(result);
     }
 
+    /**
+     * Loads at most {@code limit} entries in list order (newest first, ties by id).
+     * When {@code before} is not null, only entries older than that cursor are returned.
+     */
+    public List<EntryRecord> getEntriesPage(EntryRecord before, int limit) {
+        List<EntryRecord> result = new ArrayList<>();
+        if (limit <= 0) {
+            return result;
+        }
+        String selection = null;
+        String[] selectionArgs = null;
+        if (before != null) {
+            selection = "timestamp < ? OR (timestamp = ? AND id > ?)";
+            selectionArgs = new String[]{
+                    String.valueOf(before.timestamp),
+                    String.valueOf(before.timestamp),
+                    String.valueOf(before.id)
+            };
+        }
+        try (Cursor cursor = db.query(TABLE_ENTRIES, ENTRY_COLUMNS, selection, selectionArgs,
+                null, null, "timestamp DESC, id ASC", String.valueOf(limit))) {
+            while (cursor.moveToNext()) {
+                result.add(readEntry(cursor));
+            }
+        }
+        return result;
+    }
+
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
         List<EntryRecord> sorted = new ArrayList<>(entries);
         sorted.sort(ENTRY_ORDER);
