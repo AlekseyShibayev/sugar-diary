@@ -12,6 +12,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Instant;
@@ -24,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -124,6 +126,250 @@ public class BackupExportTest {
         assertThatThrownBy(() -> BackupFiles.writeUnique(notDirectory, BASE_NAME,
                 new byte[]{1}))
                 .isInstanceOf(IOException.class);
+    }
+
+    @Test
+    public void legacyWriteStreamsContentAndRemovesPartialFileOnFailure() throws IOException {
+        File downloads = temporaryFolder.newFolder("StreamingDownloads");
+        byte[] payload = "streamed-zip".getBytes(StandardCharsets.UTF_8);
+
+        String savedName = BackupFiles.writeUnique(downloads, BASE_NAME,
+                out -> out.write(payload));
+        assertThat(savedName).isEqualTo(BASE_NAME);
+        assertThat(Files.readAllBytes(new File(downloads, savedName).toPath()))
+                .isEqualTo(payload);
+
+        assertThatThrownBy(() -> BackupFiles.writeUnique(downloads, BASE_NAME, out -> {
+            out.write("partial".getBytes(StandardCharsets.UTF_8));
+            throw new IOException("write failed");
+        })).isInstanceOf(IOException.class);
+        assertThat(new File(downloads,
+                "30.12.2026_22.00_sugar-diary-backup (1).zip")).doesNotExist();
+
+        String retriedName = BackupFiles.writeUnique(downloads, BASE_NAME,
+                out -> out.write(payload));
+        assertThat(retriedName)
+                .isEqualTo("30.12.2026_22.00_sugar-diary-backup (1).zip");
+    }
+
+    @Test
+    public void streamingZipWritesEntriesInOrderAndLeavesOutputStreamOpen()
+            throws Exception {
+        EntryRecord first = entry(2, TIMESTAMP);
+        first.comment = "first";
+        EntryRecord second = entry(1, TIMESTAMP);
+        second.sugar = 6.8;
+        second.foodCarbs = 30.0;
+        second.insulinShort = 4.0;
+        second.insulinLong = 10.0;
+        second.comment = "second";
+        EntryRecord third = entry(7, TIMESTAMP);
+        third.comment = "third";
+
+        final boolean[] closed = {false};
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        OutputStream tracked = new OutputStream() {
+            @Override
+            public void write(int b) {
+                bytes.write(b);
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) {
+                bytes.write(b, off, len);
+            }
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        List<Long> visitedIds = new ArrayList<>();
+        BackupArchive.EntrySource source = visitor -> {
+            for (EntryRecord entry : Arrays.asList(first, second, third)) {
+                visitedIds.add(entry.id);
+                visitor.visit(entry);
+            }
+        };
+
+        BackupArchive.writeZip(tracked, source, "Europe/Moscow",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                TIMESTAMP, MOSCOW);
+
+        assertThat(closed[0]).isFalse();
+        assertThat(visitedIds).containsExactly(2L, 1L, 7L);
+        Map<String, byte[]> files = unzip(bytes.toByteArray());
+        assertThat(files.keySet()).containsExactlyInAnyOrder(
+                "entries.csv", "settings.json", "manifest.json");
+        String csv = new String(files.get("entries.csv"), StandardCharsets.UTF_8);
+        assertThat(csv.split("\r\n", -1)).containsExactly(
+                "\uFEFFID;Дата;Время;Сахар, ммоль/л;Углеводы, г;"
+                        + "Короткий инсулин, ед.;Длинный инсулин, ед.;Комментарий",
+                "2;30.12.2026;22:00;;;;;first",
+                "1;30.12.2026;22:00;6,8;30;4;10;second",
+                "7;30.12.2026;22:00;;;;;third",
+                "");
+    }
+
+    @Test
+    public void streamingZipWritesLazilyBeforeReadingAllEntries() {
+        final int totalEntries = 5000;
+        final boolean[] closed = {false};
+        OutputStream failing = new OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                throw new IOException("stream failed");
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) throws IOException {
+                throw new IOException("stream failed");
+            }
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        StringBuilder longComment = new StringBuilder(32 * 1024);
+        Random random = new Random(42);
+        for (int i = 0; i < 32 * 1024; i++) {
+            longComment.append((char) ('a' + random.nextInt(26)));
+        }
+        String firstComment = longComment.toString();
+        int[] visited = {0};
+        BackupArchive.EntrySource source = visitor -> {
+            for (int i = 0; i < totalEntries; i++) {
+                EntryRecord entry = entry(i, TIMESTAMP + i);
+                if (i == 0) {
+                    entry.comment = firstComment;
+                }
+                visited[0]++;
+                visitor.visit(entry);
+            }
+        };
+
+        assertThatThrownBy(() -> BackupArchive.writeZip(failing, source, "Europe/Moscow",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                TIMESTAMP, MOSCOW))
+                .isInstanceOf(IOException.class)
+                .hasMessage("stream failed");
+        assertThat(closed[0]).isFalse();
+        assertThat(visited[0]).isLessThan(totalEntries);
+    }
+
+    @Test
+    public void streamingZipPropagatesOutputStreamFailureAndLeavesOutputStreamOpen() {
+        final boolean[] closed = {false};
+        OutputStream failing = new OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                throw new IOException("stream failed");
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) throws IOException {
+                throw new IOException("stream failed");
+            }
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        BackupArchive.EntrySource source = visitor -> visitor.visit(entry(1, TIMESTAMP));
+
+        assertThatThrownBy(() -> BackupArchive.writeZip(failing, source, "Europe/Moscow",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                TIMESTAMP, MOSCOW))
+                .isInstanceOf(IOException.class)
+                .hasMessage("stream failed");
+        assertThat(closed[0]).isFalse();
+    }
+
+    @Test
+    public void streamingZipOutputStreamFailureRemovesPartialFile() throws IOException {
+        File downloads = temporaryFolder.newFolder("FailedStreamingZipDownloads");
+        BackupArchive.EntrySource source = visitor -> {
+            EntryRecord entry = entry(1, TIMESTAMP);
+            entry.comment = "first";
+            visitor.visit(entry);
+        };
+
+        assertThatThrownBy(() -> BackupFiles.writeUnique(downloads, BASE_NAME, out -> {
+            OutputStream failing = new OutputStream() {
+                @Override
+                public void write(int b) throws IOException {
+                    out.write(b);
+                    throw new IOException("stream failed");
+                }
+
+                @Override
+                public void write(byte[] b, int off, int len) throws IOException {
+                    out.write(b, off, Math.min(len, 1));
+                    throw new IOException("stream failed");
+                }
+            };
+            BackupArchive.writeZip(failing, source, "Europe/Moscow",
+                    DiaryRepository.recordsListFieldsJson("10110"), true, "ru",
+                    "0.1.0", TIMESTAMP, MOSCOW);
+        }))
+                .isInstanceOf(IOException.class)
+                .hasMessage("stream failed");
+        assertThat(new File(downloads, BASE_NAME)).doesNotExist();
+        assertThat(downloads.list()).isEmpty();
+    }
+
+    @Test
+    public void streamingZipPropagatesSourceFailureAndLeavesOutputStreamOpen()
+            throws Exception {
+        final boolean[] closed = {false};
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        OutputStream tracked = new OutputStream() {
+            @Override
+            public void write(int b) {
+                bytes.write(b);
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) {
+                bytes.write(b, off, len);
+            }
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        BackupArchive.EntrySource source = visitor -> {
+            visitor.visit(entry(1, TIMESTAMP));
+            throw new IOException("source failed");
+        };
+
+        assertThatThrownBy(() -> BackupArchive.writeZip(tracked, source, "Europe/Moscow",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                TIMESTAMP, MOSCOW))
+                .isInstanceOf(IOException.class)
+                .hasMessage("source failed");
+        assertThat(closed[0]).isFalse();
+    }
+
+    @Test
+    public void streamingZipFailureRemovesPartialFile() throws IOException {
+        File downloads = temporaryFolder.newFolder("FailedStreamingDownloads");
+        BackupArchive.EntrySource source = visitor -> {
+            visitor.visit(entry(1, TIMESTAMP));
+            throw new IOException("source failed");
+        };
+
+        assertThatThrownBy(() -> BackupFiles.writeUnique(downloads, BASE_NAME,
+                out -> BackupArchive.writeZip(out, source, "Europe/Moscow",
+                        DiaryRepository.recordsListFieldsJson("10110"), true, "ru",
+                        "0.1.0", TIMESTAMP, MOSCOW)))
+                .isInstanceOf(IOException.class)
+                .hasMessage("source failed");
+        assertThat(new File(downloads, BASE_NAME)).doesNotExist();
+        assertThat(downloads.list()).isEmpty();
     }
 
     @Test

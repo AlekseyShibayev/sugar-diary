@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
-import java.util.List;
 
 /**
  * Keeps backup export progress and the unconsumed result across Activity recreation.
@@ -94,7 +93,8 @@ public class ExportViewModel extends ViewModel {
         DiaryRepository repository = null;
         try {
             repository = new DiaryRepository(context);
-            String timeZoneId = repository.getTimeZoneId();
+            final DiaryRepository activeRepository = repository;
+            String timeZoneId = activeRepository.getTimeZoneId();
             ZoneId zone;
             try {
                 zone = ZoneId.of(timeZoneId);
@@ -102,13 +102,13 @@ public class ExportViewModel extends ViewModel {
                 timeZoneId = DiaryRepository.DEFAULT_TIME_ZONE_ID;
                 zone = ZoneId.of(timeZoneId);
             }
-            List<EntryRecord> entries = repository.getAllEntries();
-            String recordsListFieldsJson = repository.getRecordsListFieldsJson();
-            boolean skipDiscardConfirmation = repository.isSkipDiscardConfirmation();
-            byte[] zip = BackupArchive.createZip(entries, timeZoneId,
-                    recordsListFieldsJson, skipDiscardConfirmation, language,
-                    appVersion, now, zone);
-            String savedName = BackupStorage.save(context, zip, now, zone);
+            String recordsListFieldsJson = activeRepository.getRecordsListFieldsJson();
+            boolean skipDiscardConfirmation = activeRepository.isSkipDiscardConfirmation();
+            String savedName = BackupStorage.save(context, now, zone,
+                    out -> BackupArchive.writeZip(out,
+                            activeRepository::visitEntriesForExport, timeZoneId,
+                            recordsListFieldsJson, skipDiscardConfirmation, language,
+                            appVersion, now, zone));
             return ExportResult.saved(savedName);
         } catch (Exception e) {
             return ExportResult.failed();
