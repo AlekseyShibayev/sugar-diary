@@ -1,6 +1,7 @@
 package ru.sugardiary.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import org.junit.Test;
 
@@ -9,6 +10,7 @@ import java.util.TimeZone;
 
 public class LocalTimeUtilsTest {
 
+    private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
     private static final TimeZone BERLIN = TimeZone.getTimeZone("Europe/Berlin");
     private static final TimeZone MOSCOW = TimeZone.getTimeZone("Europe/Moscow");
 
@@ -47,5 +49,26 @@ public class LocalTimeUtilsTest {
     public void picksEarlierOccurrenceForAmbiguousFallTime() {
         long resolved = LocalTimeUtils.resolveLocalTimestamp(BERLIN, 2024, Calendar.OCTOBER, 27, 2, 30);
         assertThat(resolved).isEqualTo(utcMillis(2024, Calendar.OCTOBER, 27, 0, 30));
+    }
+
+    @Test
+    public void storesMomentAsUtcEpochWithoutSecondsOrMillis() {
+        long resolved = LocalTimeUtils.resolveLocalTimestamp(MOSCOW, 2024, Calendar.JANUARY, 1, 2, 0);
+        assertThat(resolved).isEqualTo(utcMillis(2023, Calendar.DECEMBER, 31, 23, 0));
+        assertThat(resolved % 1000L).isZero();
+    }
+
+    @Test
+    public void resolvesTimeBeforeEpochToNegativeMoment() {
+        long resolved = LocalTimeUtils.resolveLocalTimestamp(
+                UTC, 1969, Calendar.DECEMBER, 31, 23, 30);
+        assertThat(resolved).isNegative();
+        assertThat(resolved).isEqualTo(utcMillis(1969, Calendar.DECEMBER, 31, 23, 30));
+
+        EntryRecord entry = new EntryRecord();
+        entry.timestamp = resolved;
+        entry.sugar = 6.8;
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> DiaryRepository.validateEntry(entry));
     }
 }
