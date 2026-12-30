@@ -149,20 +149,21 @@
 <header class="topbar">
   <div class="topbar-row">
     <h1>Sugar Diary — галерея макетов</h1>
-    <span class="hint">из registry.md · 22 макетов</span>
+    <span class="hint">из registry.md · 23 макетов</span>
     <div class="controls">
       <input class="search" id="search" type="search" placeholder="Поиск по макетам…" aria-label="Поиск по макетам">
-      <button class="filter" type="button" data-filter="all" aria-pressed="true">Все <span class="n">22</span></button>
-      <button class="filter" type="button" data-filter="yes" aria-pressed="false">Согласовано <span class="n">22</span></button>
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">Все <span class="n">23</span></button>
+      <button class="filter" type="button" data-filter="yes" aria-pressed="false">Согласовано <span class="n">23</span></button>
       <button class="filter" type="button" data-filter="no" aria-pressed="false">На согласовании <span class="n">0</span></button>
     </div>
   </div>
-  <nav class="section-nav" aria-label="Разделы"><a href="#section-1">Первый вход</a>
-<a href="#section-2">Главный экран</a>
-<a href="#section-3">Записи</a>
-<a href="#section-4">Отображение записей</a>
-<a href="#section-5">Форма записи</a>
-<a href="#section-6">Настройки</a></nav>
+  <nav class="section-nav" aria-label="Разделы"><a href="#section-1">Иконка приложения</a>
+<a href="#section-2">Первый вход</a>
+<a href="#section-3">Главный экран</a>
+<a href="#section-4">Записи</a>
+<a href="#section-5">Отображение записей</a>
+<a href="#section-6">Форма записи</a>
+<a href="#section-7">Настройки</a></nav>
 </header>
 <main>
   <p class="intro"><b>Источник:</b> <code>docs/mockups/registry.md</code>. Страница собирается командой <code>python3 docs/mockups/build_gallery.py</code> — правьте реестр, а не этот файл. Нажмите на изображение, чтобы открыть его крупнее.</p>
@@ -170,13 +171,36 @@
   
     <section class="section" id="section-1">
       <div class="section-head">
+        <h2>Иконка приложения</h2>
+        <span class="section-count">1 макет(ов) · согласовано 1</span>
+      </div>
+      <div class="grid">
+      <article class="card" data-status="yes"
+        data-search="01-app-icon.svg иконка приложения: открытый дневник с каплей на бирюзовом фоне (вариант d1-01, победитель голосования) иконка приложения согласовано">
+        <button class="preview" type="button" data-preview="1"
+          data-src="icon/01-app-icon.svg" data-title="Иконка приложения: открытый дневник с каплей на бирюзовом фоне (вариант d1-01, победитель голосования)">
+          <img src="icon/01-app-icon.svg" alt="Иконка приложения: открытый дневник с каплей на бирюзовом фоне (вариант d1-01, победитель голосования)" loading="lazy">
+        </button>
+        <div class="card-body">
+          <span class="status approved">Согласовано</span>
+          <p class="desc">Иконка приложения: открытый дневник с каплей на бирюзовом фоне (вариант d1-01, победитель голосования)</p>
+          <div class="card-foot">
+            <code class="file">01-app-icon.svg</code>
+            <a class="open-link" href="icon/01-app-icon.svg" target="_blank" rel="noopener">Открыть файл</a>
+          </div>
+        </div>
+      </article>
+      </div>
+    </section>
+    <section class="section" id="section-2">
+      <div class="section-head">
         <h2>Первый вход</h2>
         <span class="section-count">1 макет(ов) · согласовано 1</span>
       </div>
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="01-first-launch.png выбор языка при первом запуске первый вход согласовано">
-        <button class="preview" type="button" data-preview="1"
+        <button class="preview" type="button" data-preview="2"
           data-src="screens/first-launch/01-first-launch.png" data-title="Выбор языка при первом запуске">
           <img src="screens/first-launch/01-first-launch.png" alt="Выбор языка при первом запуске" loading="lazy">
         </button>
@@ -191,7 +215,7 @@
       </article>
       </div>
     </section>
-    <section class="section" id="section-2">
+    <section class="section" id="section-3">
       <div class="section-head">
         <h2>Главный экран</h2>
         <span class="section-count">1 макет(ов) · согласовано 1</span>
@@ -199,7 +223,7 @@
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="02-main.png главный экран главный экран согласовано">
-        <button class="preview" type="button" data-preview="2"
+        <button class="preview" type="button" data-preview="3"
           data-src="screens/main/02-main.png" data-title="Главный экран">
           <img src="screens/main/02-main.png" alt="Главный экран" loading="lazy">
         </button>
@@ -214,7 +238,7 @@
       </article>
       </div>
     </section>
-    <section class="section" id="section-3">
+    <section class="section" id="section-4">
       <div class="section-head">
         <h2>Записи</h2>
         <span class="section-count">4 макет(ов) · согласовано 4</span>
@@ -222,7 +246,7 @@
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="04-records-empty.png пустое состояние списка записей записи согласовано">
-        <button class="preview" type="button" data-preview="3"
+        <button class="preview" type="button" data-preview="4"
           data-src="screens/records/04-records-empty.png" data-title="Пустое состояние списка записей">
           <img src="screens/records/04-records-empty.png" alt="Пустое состояние списка записей" loading="lazy">
         </button>
@@ -237,7 +261,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="12-records-fields-popover.png поповер «поля в списке» записи согласовано">
-        <button class="preview" type="button" data-preview="4"
+        <button class="preview" type="button" data-preview="5"
           data-src="screens/records/12-records-fields-popover.png" data-title="Поповер «Поля в списке»">
           <img src="screens/records/12-records-fields-popover.png" alt="Поповер «Поля в списке»" loading="lazy">
         </button>
@@ -252,7 +276,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="22-records-add-sheet-list.png шторка «новая запись»: «+» в непустом списке записи согласовано">
-        <button class="preview" type="button" data-preview="5"
+        <button class="preview" type="button" data-preview="6"
           data-src="screens/records/22-records-add-sheet-list.png" data-title="Шторка «Новая запись»: «+» в непустом списке">
           <img src="screens/records/22-records-add-sheet-list.png" alt="Шторка «Новая запись»: «+» в непустом списке" loading="lazy">
         </button>
@@ -267,7 +291,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="23-records-add-sheet-empty.png шторка «новая запись»: «добавить запись» в пустом списке записи согласовано">
-        <button class="preview" type="button" data-preview="6"
+        <button class="preview" type="button" data-preview="7"
           data-src="screens/records/23-records-add-sheet-empty.png" data-title="Шторка «Новая запись»: «Добавить запись» в пустом списке">
           <img src="screens/records/23-records-add-sheet-empty.png" alt="Шторка «Новая запись»: «Добавить запись» в пустом списке" loading="lazy">
         </button>
@@ -282,7 +306,7 @@
       </article>
       </div>
     </section>
-    <section class="section" id="section-4">
+    <section class="section" id="section-5">
       <div class="section-head">
         <h2>Отображение записей</h2>
         <span class="section-count">5 макет(ов) · согласовано 5</span>
@@ -290,7 +314,7 @@
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="13-records-list.png список записей отображение записей согласовано">
-        <button class="preview" type="button" data-preview="7"
+        <button class="preview" type="button" data-preview="8"
           data-src="screens/records/13-records-list.png" data-title="Список записей">
           <img src="screens/records/13-records-list.png" alt="Список записей" loading="lazy">
         </button>
@@ -305,7 +329,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="20-record-undo-delete.png удаление записи: сообщение «запись удалена» с кнопкой «отменить» отображение записей согласовано">
-        <button class="preview" type="button" data-preview="8"
+        <button class="preview" type="button" data-preview="9"
           data-src="screens/records/20-record-undo-delete.png" data-title="Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить»">
           <img src="screens/records/20-record-undo-delete.png" alt="Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить»" loading="lazy">
         </button>
@@ -320,7 +344,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="21-record-undo-edit.png изменение записи: сообщение «запись изменена» с кнопкой «отменить» отображение записей согласовано">
-        <button class="preview" type="button" data-preview="9"
+        <button class="preview" type="button" data-preview="10"
           data-src="screens/records/21-record-undo-edit.png" data-title="Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить»">
           <img src="screens/records/21-record-undo-edit.png" alt="Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить»" loading="lazy">
         </button>
@@ -335,7 +359,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="16-records-comment-collapsed.png длинный комментарий в карточке свёрнут (2 строки с «…») отображение записей согласовано">
-        <button class="preview" type="button" data-preview="10"
+        <button class="preview" type="button" data-preview="11"
           data-src="screens/records/16-records-comment-collapsed.png" data-title="Длинный комментарий в карточке свёрнут (2 строки с «…»)">
           <img src="screens/records/16-records-comment-collapsed.png" alt="Длинный комментарий в карточке свёрнут (2 строки с «…»)" loading="lazy">
         </button>
@@ -350,7 +374,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="17-records-comment-expanded.png длинный комментарий раскрыт, кнопка «свернуть» отображение записей согласовано">
-        <button class="preview" type="button" data-preview="11"
+        <button class="preview" type="button" data-preview="12"
           data-src="screens/records/17-records-comment-expanded.png" data-title="Длинный комментарий раскрыт, кнопка «Свернуть»">
           <img src="screens/records/17-records-comment-expanded.png" alt="Длинный комментарий раскрыт, кнопка «Свернуть»" loading="lazy">
         </button>
@@ -365,7 +389,7 @@
       </article>
       </div>
     </section>
-    <section class="section" id="section-5">
+    <section class="section" id="section-6">
       <div class="section-head">
         <h2>Форма записи</h2>
         <span class="section-count">7 макет(ов) · согласовано 7</span>
@@ -373,7 +397,7 @@
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="05-entry-start.png новая запись, старт с сахара форма записи согласовано">
-        <button class="preview" type="button" data-preview="12"
+        <button class="preview" type="button" data-preview="13"
           data-src="screens/entry-form/05-entry-start.png" data-title="Новая запись, старт с сахара">
           <img src="screens/entry-form/05-entry-start.png" alt="Новая запись, старт с сахара" loading="lazy">
         </button>
@@ -388,7 +412,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="06-entry-all-four.png новая запись, все четыре блока форма записи согласовано">
-        <button class="preview" type="button" data-preview="13"
+        <button class="preview" type="button" data-preview="14"
           data-src="screens/entry-form/06-entry-all-four.png" data-title="Новая запись, все четыре блока">
           <img src="screens/entry-form/06-entry-all-four.png" alt="Новая запись, все четыре блока" loading="lazy">
         </button>
@@ -403,7 +427,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="07-entry-sheet.png шторка «добавить в запись» форма записи согласовано">
-        <button class="preview" type="button" data-preview="14"
+        <button class="preview" type="button" data-preview="15"
           data-src="screens/entry-form/07-entry-sheet.png" data-title="Шторка «Добавить в запись»">
           <img src="screens/entry-form/07-entry-sheet.png" alt="Шторка «Добавить в запись»" loading="lazy">
         </button>
@@ -418,7 +442,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="09-entry-from-comment.png новая запись из «комментария» форма записи согласовано">
-        <button class="preview" type="button" data-preview="15"
+        <button class="preview" type="button" data-preview="16"
           data-src="screens/entry-form/09-entry-from-comment.png" data-title="Новая запись из «Комментария»">
           <img src="screens/entry-form/09-entry-from-comment.png" alt="Новая запись из «Комментария»" loading="lazy">
         </button>
@@ -433,7 +457,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="15-entry-errors.png ошибки валидации формы (ru) форма записи согласовано">
-        <button class="preview" type="button" data-preview="16"
+        <button class="preview" type="button" data-preview="17"
           data-src="screens/entry-form/15-entry-errors.png" data-title="Ошибки валидации формы (RU)">
           <img src="screens/entry-form/15-entry-errors.png" alt="Ошибки валидации формы (RU)" loading="lazy">
         </button>
@@ -448,7 +472,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="20-discard-confirm.png закрытие формы с несохранёнными изменениями: диалог «закрыть без сохранения?» с чекбоксом «не спрашивать снова» (выбран вариант 04) форма записи согласовано">
-        <button class="preview" type="button" data-preview="17"
+        <button class="preview" type="button" data-preview="18"
           data-src="screens/entry-form/20-discard-confirm.png" data-title="Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04)">
           <img src="screens/entry-form/20-discard-confirm.png" alt="Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04)" loading="lazy">
         </button>
@@ -463,7 +487,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="22-remove-indicator.png редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01) форма записи согласовано">
-        <button class="preview" type="button" data-preview="18"
+        <button class="preview" type="button" data-preview="19"
           data-src="screens/entry-form/22-remove-indicator.png" data-title="Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01)">
           <img src="screens/entry-form/22-remove-indicator.png" alt="Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01)" loading="lazy">
         </button>
@@ -478,7 +502,7 @@
       </article>
       </div>
     </section>
-    <section class="section" id="section-6">
+    <section class="section" id="section-7">
       <div class="section-head">
         <h2>Настройки</h2>
         <span class="section-count">4 макет(ов) · согласовано 4</span>
@@ -486,7 +510,7 @@
       <div class="grid">
       <article class="card" data-status="yes"
         data-search="10-settings.svg экран «настройки» (с разделом «редактирование записи» и строкой «экспорт») настройки согласовано">
-        <button class="preview" type="button" data-preview="19"
+        <button class="preview" type="button" data-preview="20"
           data-src="screens/settings/10-settings.svg" data-title="Экран «Настройки» (с разделом «Редактирование записи» и строкой «Экспорт»)">
           <img src="screens/settings/10-settings.svg" alt="Экран «Настройки» (с разделом «Редактирование записи» и строкой «Экспорт»)" loading="lazy">
         </button>
@@ -501,7 +525,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="11-settings-language.svg выбор языка в настройках (в фоне разделы «редактирование записи» и «данные» со строкой «экспорт») настройки согласовано">
-        <button class="preview" type="button" data-preview="20"
+        <button class="preview" type="button" data-preview="21"
           data-src="screens/settings/11-settings-language.svg" data-title="Выбор языка в настройках (в фоне разделы «Редактирование записи» и «Данные» со строкой «Экспорт»)">
           <img src="screens/settings/11-settings-language.svg" alt="Выбор языка в настройках (в фоне разделы «Редактирование записи» и «Данные» со строкой «Экспорт»)" loading="lazy">
         </button>
@@ -516,7 +540,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="14-timezone.png выбор часового пояса настройки согласовано">
-        <button class="preview" type="button" data-preview="21"
+        <button class="preview" type="button" data-preview="22"
           data-src="screens/settings/14-timezone.png" data-title="Выбор часового пояса">
           <img src="screens/settings/14-timezone.png" alt="Выбор часового пояса" loading="lazy">
         </button>
@@ -531,7 +555,7 @@
       </article>
       <article class="card" data-status="yes"
         data-search="21-settings-discard.png настройки: раздел «редактирование записи» с выключенным переключателем «подтверждать закрытие» после галочки «не спрашивать снова» (выбран вариант 04) настройки согласовано">
-        <button class="preview" type="button" data-preview="22"
+        <button class="preview" type="button" data-preview="23"
           data-src="screens/entry-form/21-settings-discard.png" data-title="Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04)">
           <img src="screens/entry-form/21-settings-discard.png" alt="Настройки: раздел «Редактирование записи» с выключенным переключателем «Подтверждать закрытие» после галочки «Не спрашивать снова» (выбран вариант 04)" loading="lazy">
         </button>
