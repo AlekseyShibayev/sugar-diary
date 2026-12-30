@@ -20,6 +20,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Locale;
@@ -189,9 +190,9 @@ public class SettingsActivity extends BaseActivity {
         flag.setBackgroundResource(selected
                 ? R.drawable.bg_icon_tile_surface
                 : R.drawable.bg_icon_tile_surface_container);
-        title.setTextColor(getColor(selected
-                ? R.color.color_on_primary_container
-                : R.color.color_on_surface));
+        title.setTextColor(MaterialColors.getColor(title, selected
+                ? com.google.android.material.R.attr.colorOnPrimaryContainer
+                : com.google.android.material.R.attr.colorOnSurface));
         radio.setChecked(selected);
         row.setContentDescription(title.getText());
         ViewCompat.setAccessibilityDelegate(row, new AccessibilityDelegateCompat() {
