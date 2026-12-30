@@ -497,7 +497,7 @@
                                 android:hint="@string/comment_hint"
                                 android:imeOptions="actionNone"
                                 android:importantForAutofill="no"
-                                android:inputType="textCapSentences|textMultiLine|textNoSuggestions" />
+                                android:inputType="textCapSentences|textMultiLine" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <TextView
