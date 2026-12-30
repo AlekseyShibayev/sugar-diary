@@ -29,12 +29,27 @@ import org.junit.runner.RunWith;
 public class TimeZoneSheetTest {
 
     private static void launchRussian(Runnable test) {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-                AppCompatDelegate.setApplicationLocales(
-                        LocaleListCompat.forLanguageTags("ru")));
-        try (ActivityScenario<SettingsActivity> ignored =
+        LocaleListCompat originalLocales = AppCompatDelegate.getApplicationLocales();
+        try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                    AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags("ru")));
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            scenario.recreate();
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            scenario.onActivity(activity -> {
+                LocaleList locales = activity.getResources().getConfiguration().getLocales();
+                assertNotNull(locales);
+                assertEquals("ru", locales.get(0).getLanguage());
+                assertEquals("Выберите часовой пояс",
+                        activity.getString(R.string.time_zone_dialog_title));
+            });
             test.run();
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                    AppCompatDelegate.setApplicationLocales(originalLocales));
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         }
     }
 
