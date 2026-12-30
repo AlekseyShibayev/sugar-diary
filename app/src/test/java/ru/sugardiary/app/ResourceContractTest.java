@@ -112,6 +112,42 @@ public class ResourceContractTest {
     }
 
     @Test
+    public void allActivitiesLockPortraitOrientation() throws Exception {
+        Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
+        NodeList activities = manifest.getElementsByTagName("activity");
+        Set<String> activityNames = new LinkedHashSet<>();
+        for (int i = 0; i < activities.getLength(); i++) {
+            Element activity = (Element) activities.item(i);
+            String name = activity.getAttributeNS(ANDROID_NS, "name");
+            activityNames.add(simpleActivityName(name));
+            assertThat(activity.getAttributeNS(ANDROID_NS, "screenOrientation"))
+                    .as("Portrait orientation for %s", name)
+                    .isEqualTo("portrait");
+        }
+        assertThat(activityNames).containsAll(List.of(
+                "MainActivity",
+                "LanguageActivity",
+                "SettingsActivity",
+                "RecordsActivity",
+                "EntryActivity"));
+
+        NodeList aliases = manifest.getElementsByTagName("activity-alias");
+        for (int i = 0; i < aliases.getLength(); i++) {
+            Element alias = (Element) aliases.item(i);
+            String name = alias.getAttributeNS(ANDROID_NS, "name");
+            String target = alias.getAttributeNS(ANDROID_NS, "targetActivity");
+            assertThat(activityNames)
+                    .as("Portrait target activity for alias %s", name)
+                    .contains(simpleActivityName(target));
+        }
+    }
+
+    private static String simpleActivityName(String name) {
+        int separator = name.lastIndexOf('.');
+        return separator >= 0 ? name.substring(separator + 1) : name;
+    }
+
+    @Test
     public void recordsLayoutsExposeFieldSwitchesAndCommentContract() throws Exception {
         Document records = parse(resFile("layout/activity_records.xml"));
         Element popover = findById(records, "fieldsPopoverCard");
