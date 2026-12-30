@@ -9,11 +9,12 @@
     <TextView
         android:id="@+id/titleText"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_screen"
         android:layout_marginTop="@dimen/space_screen"
         android:layout_marginEnd="@dimen/space_screen"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/touch_target"
         android:text="@string/main_title"
         android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
         android:textColor="?attr/colorOnSurface"
@@ -58,6 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_stack"
                 android:clickable="true"
+                android:contentDescription="@string/quick_sugar"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -70,6 +72,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
                     android:padding="@dimen/space_card">
 
@@ -78,6 +81,7 @@
                         android:layout_height="40dp"
                         android:background="@drawable/bg_quick_icon_sugar"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_drop"
                         app:tint="@color/sugar_fg" />
@@ -96,6 +100,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_add"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -107,6 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_stack"
                 android:clickable="true"
+                android:contentDescription="@string/quick_food"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -119,6 +125,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
                     android:padding="@dimen/space_card">
 
@@ -127,6 +134,7 @@
                         android:layout_height="40dp"
                         android:background="@drawable/bg_quick_icon_food"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_food"
                         app:tint="@color/food_fg" />
@@ -145,6 +153,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_add"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -156,6 +165,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_stack"
                 android:clickable="true"
+                android:contentDescription="@string/quick_insulin"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -168,6 +178,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
                     android:padding="@dimen/space_card">
 
@@ -176,6 +187,7 @@
                         android:layout_height="40dp"
                         android:background="@drawable/bg_quick_icon_insulin"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_syringe"
                         app:tint="@color/insulin_fg" />
@@ -194,6 +206,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_add"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -204,6 +217,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
+                android:contentDescription="@string/quick_comment"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -216,6 +230,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
                     android:padding="@dimen/space_card">
 
@@ -224,6 +239,7 @@
                         android:layout_height="40dp"
                         android:background="@drawable/bg_quick_icon_comment"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_comment"
                         app:tint="?attr/colorOnSecondaryContainer" />
@@ -242,6 +258,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_add"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -266,8 +283,9 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="63dp"
+            android:layout_height="wrap_content"
             android:baselineAligned="false"
+            android:minHeight="63dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -281,6 +299,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:importantForAccessibility="yes"
+                android:minHeight="63dp"
                 android:orientation="vertical">
 
                 <FrameLayout
@@ -323,6 +342,8 @@
                 android:contentDescription="@string/records"
                 android:focusable="true"
                 android:gravity="center"
+                android:importantForAccessibility="yes"
+                android:minHeight="63dp"
                 android:orientation="vertical">
 
                 <FrameLayout
@@ -365,6 +386,8 @@
                 android:contentDescription="@string/settings"
                 android:focusable="true"
                 android:gravity="center"
+                android:importantForAccessibility="yes"
+                android:minHeight="63dp"
                 android:orientation="vertical">
 
                 <FrameLayout

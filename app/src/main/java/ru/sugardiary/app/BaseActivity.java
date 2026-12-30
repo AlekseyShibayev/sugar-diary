@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +12,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.google.android.material.snackbar.Snackbar;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
@@ -74,5 +77,27 @@ public abstract class BaseActivity extends AppCompatActivity {
             return insets;
         });
         ViewCompat.requestApplyInsets(root);
+    }
+
+    protected void applySnackbarBottomInset(Snackbar snackbar) {
+        View snackbarView = snackbar.getView();
+        ViewGroup.MarginLayoutParams baseParams =
+                (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
+        int baseBottomMargin = baseParams != null ? baseParams.bottomMargin : 0;
+        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params =
+                        (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+                int bottomMargin = baseBottomMargin + bars.bottom;
+                if (params.bottomMargin != bottomMargin) {
+                    params.bottomMargin = bottomMargin;
+                    view.setLayoutParams(params);
+                }
+            }
+            return insets;
+        });
     }
 }

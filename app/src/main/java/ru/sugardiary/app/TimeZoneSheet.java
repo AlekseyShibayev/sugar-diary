@@ -51,17 +51,24 @@ public final class TimeZoneSheet {
         }
         BottomSheetTimeZoneBinding binding =
                 BottomSheetTimeZoneBinding.inflate(activity.getLayoutInflater());
+        ViewCompat.setAccessibilityPaneTitle(binding.getRoot(),
+                activity.getString(R.string.time_zone_dialog_title));
         dialog.setContentView(binding.getRoot());
 
         final int minList = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_list_min);
         final int maxList = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_list_max);
-        final int chrome = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_sheet_chrome);
-        final int rowEstimate = activity.getResources().getDimensionPixelSize(R.dimen.time_zone_row_estimate);
+        final int fallbackRowHeight =
+                activity.getResources().getDimensionPixelSize(R.dimen.time_zone_row_estimate);
         final int listPaddingBottom = binding.timeZoneList.getPaddingBottom();
         final int[] baseListHeight = {0};
+        final int[] rowHeight = {fallbackRowHeight};
         final String[] currentQuery = {""};
 
         List<TimeZoneCatalog.Option> options = TimeZoneCatalog.sortedOptions(activity);
+        final String sampleCity = longestCityName(activity, options);
+        final String sampleOffset = longestOffset(options);
+        final int[] cachedRowWidth = {-1};
+        final int[] cachedRowHeight = {0};
         TimeZoneAdapter adapter = new TimeZoneAdapter(activity, options, currentZoneId, zoneId -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 return;
@@ -75,10 +82,26 @@ public final class TimeZoneSheet {
         final View root = binding.getRoot();
         final Runnable[] recompute = new Runnable[1];
         recompute[0] = () -> {
+            int width = root.getWidth();
+            if (width <= 0) {
+                width = activity.getResources().getDisplayMetrics().widthPixels;
+            }
+            int chrome = measureChromeHeight(root, binding.timeZoneList, width);
+            int rowWidth = Math.max(0, width - root.getPaddingLeft() - root.getPaddingRight()
+                    - binding.timeZoneList.getPaddingLeft()
+                    - binding.timeZoneList.getPaddingRight());
+            if (rowWidth > 0 && (cachedRowWidth[0] != rowWidth || cachedRowHeight[0] <= 0)) {
+                cachedRowHeight[0] = measureRowHeight(
+                        activity, sampleCity, sampleOffset, rowWidth);
+                cachedRowWidth[0] = rowWidth;
+            }
+            rowHeight[0] = cachedRowHeight[0] > 0 ? cachedRowHeight[0] : fallbackRowHeight;
             int available = availableListHeight(root, chrome);
-            baseListHeight[0] = Math.max(minList, Math.min(maxList, available));
+            baseListHeight[0] = available >= minList
+                    ? Math.min(maxList, available)
+                    : Math.max(0, available);
             updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
-                    baseListHeight[0], rowEstimate, listPaddingBottom,
+                    baseListHeight[0], rowHeight[0], listPaddingBottom,
                     !currentQuery[0].trim().isEmpty());
         };
         recompute[0].run();
@@ -100,7 +123,7 @@ public final class TimeZoneSheet {
                 boolean empty = adapter.getItemCount() == 0;
                 boolean wasEmpty = binding.emptyText.getVisibility() == View.VISIBLE;
                 updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
-                        baseListHeight[0], rowEstimate, listPaddingBottom,
+                        baseListHeight[0], rowHeight[0], listPaddingBottom,
                         !query.trim().isEmpty());
                 if (empty && !wasEmpty) {
                     binding.emptyText.announceForAccessibility(
@@ -161,7 +184,7 @@ public final class TimeZoneSheet {
     }
 
     private static void updateListHeight(RecyclerView list, View emptyText, int count,
-                                         int baseHeight, int rowEstimate, int paddingBottom,
+                                         int baseHeight, int rowHeight, int paddingBottom,
                                          boolean hasQuery) {
         if (count == 0) {
             list.setVisibility(View.GONE);
@@ -172,14 +195,99 @@ public final class TimeZoneSheet {
         list.setVisibility(View.VISIBLE);
         int height = baseHeight;
         if (hasQuery) {
-            height = Math.min(baseHeight,
-                    Math.max(rowEstimate, count * rowEstimate + paddingBottom));
+            long desired = (long) count * rowHeight + paddingBottom;
+            int wanted = (int) Math.min(Integer.MAX_VALUE, Math.max(rowHeight, desired));
+            height = Math.min(baseHeight, wanted);
         }
         ViewGroup.LayoutParams params = list.getLayoutParams();
         if (params.height != height) {
             params.height = height;
             list.setLayoutParams(params);
         }
+    }
+
+    private static String longestCityName(Activity activity,
+                                          List<TimeZoneCatalog.Option> options) {
+        String longest = "";
+        for (TimeZoneCatalog.Option option : options) {
+            String name = activity.getString(option.nameRes);
+            if (name.length() > longest.length()) {
+                longest = name;
+            }
+        }
+        return longest;
+    }
+
+    private static String longestOffset(List<TimeZoneCatalog.Option> options) {
+        String longest = "";
+        for (TimeZoneCatalog.Option option : options) {
+            String offset = TimeZoneCatalog.utcOffset(option.zoneId);
+            if (offset.length() > longest.length()) {
+                longest = offset;
+            }
+        }
+        return longest;
+    }
+
+    private static int measureRowHeight(Activity activity, String city, String offset, int width) {
+        ItemTimeZoneBinding item = ItemTimeZoneBinding.inflate(activity.getLayoutInflater());
+        item.cityName.setText(city);
+        item.cityName.setTypeface(null, Typeface.BOLD);
+        item.utcBadge.setText(offset);
+        View row = item.getRoot();
+        row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return row.getMeasuredHeight();
+    }
+
+    private static int measureChromeHeight(View root, View list, int width) {
+        if (!(root instanceof ViewGroup)) {
+            return 0;
+        }
+        ViewGroup group = (ViewGroup) root;
+        int contentWidth = Math.max(0,
+                width - group.getPaddingLeft() - group.getPaddingRight());
+        int height = 0;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() == View.GONE || child.getId() == R.id.emptyText) {
+                continue;
+            }
+            ViewGroup.LayoutParams lp = child.getLayoutParams();
+            int leftMargin = 0;
+            int rightMargin = 0;
+            int topMargin = 0;
+            int bottomMargin = 0;
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) lp;
+                leftMargin = margins.leftMargin;
+                rightMargin = margins.rightMargin;
+                topMargin = margins.topMargin;
+                bottomMargin = margins.bottomMargin;
+            }
+            if (child == list) {
+                height += topMargin + bottomMargin;
+                continue;
+            }
+            int availableWidth = Math.max(0, contentWidth - leftMargin - rightMargin);
+            int childWidthSpec;
+            if (lp.width == ViewGroup.LayoutParams.MATCH_PARENT) {
+                childWidthSpec = View.MeasureSpec.makeMeasureSpec(
+                        availableWidth, View.MeasureSpec.EXACTLY);
+            } else if (lp.width > 0) {
+                childWidthSpec = View.MeasureSpec.makeMeasureSpec(
+                        lp.width, View.MeasureSpec.EXACTLY);
+            } else {
+                childWidthSpec = View.MeasureSpec.makeMeasureSpec(
+                        availableWidth, View.MeasureSpec.AT_MOST);
+            }
+            int childHeightSpec = lp.height > 0
+                    ? View.MeasureSpec.makeMeasureSpec(lp.height, View.MeasureSpec.EXACTLY)
+                    : View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            child.measure(childWidthSpec, childHeightSpec);
+            height += child.getMeasuredHeight() + topMargin + bottomMargin;
+        }
+        return height;
     }
 
     private static int availableListHeight(View root, int chrome) {
@@ -307,6 +415,7 @@ public final class TimeZoneSheet {
                                 info.setClassName(RadioButton.class.getName());
                                 info.setCheckable(true);
                                 info.setChecked(selected);
+                                info.setSelected(selected);
                             }
                         });
                 binding.row.setOnClickListener(v -> listener.onSelected(option.zoneId));

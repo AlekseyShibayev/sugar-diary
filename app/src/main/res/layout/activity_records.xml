@@ -104,8 +104,9 @@
                 android:id="@+id/emptyAddButton"
                 style="@style/Widget.SugarDiary.Button.Primary"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:minHeight="@dimen/touch_target"
                 android:minWidth="200dp"
                 android:text="@string/records_add"
                 app:icon="@drawable/ic_add"
@@ -146,6 +147,8 @@
             android:layout_gravity="top"
             android:layout_marginHorizontal="16dp"
             android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
             app:cardCornerRadius="@dimen/corner_popover"
             app:cardElevation="6dp"
@@ -199,6 +202,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:importantForAccessibility="no"
                             android:labelFor="@id/switchSugar"
                             android:text="@string/indicator_sugar"
                             android:textColor="?attr/colorOnSurface"
@@ -207,14 +211,18 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchSugar"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/indicator_sugar"
+                            android:minWidth="@dimen/touch_target"
+                            android:minHeight="@dimen/touch_target" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:alpha="0.6"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="?attr/colorOutlineVariant"
+                        android:importantForAccessibility="no" />
 
                     <LinearLayout
                         android:id="@+id/fieldRowFood"
@@ -235,6 +243,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:importantForAccessibility="no"
                             android:labelFor="@id/switchFood"
                             android:text="@string/indicator_food"
                             android:textColor="?attr/colorOnSurface"
@@ -243,14 +252,18 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchFood"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/indicator_food"
+                            android:minWidth="@dimen/touch_target"
+                            android:minHeight="@dimen/touch_target" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:alpha="0.6"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="?attr/colorOutlineVariant"
+                        android:importantForAccessibility="no" />
 
                     <LinearLayout
                         android:id="@+id/fieldRowInsulinShort"
@@ -271,6 +284,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:importantForAccessibility="no"
                             android:labelFor="@id/switchInsulinShort"
                             android:text="@string/indicator_insulin_short"
                             android:textColor="?attr/colorOnSurface"
@@ -279,14 +293,18 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchInsulinShort"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/indicator_insulin_short"
+                            android:minWidth="@dimen/touch_target"
+                            android:minHeight="@dimen/touch_target" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:alpha="0.6"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="?attr/colorOutlineVariant"
+                        android:importantForAccessibility="no" />
 
                     <LinearLayout
                         android:id="@+id/fieldRowInsulinLong"
@@ -307,6 +325,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:importantForAccessibility="no"
                             android:labelFor="@id/switchInsulinLong"
                             android:text="@string/indicator_insulin_long"
                             android:textColor="?attr/colorOnSurface"
@@ -315,14 +334,18 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchInsulinLong"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/indicator_insulin_long"
+                            android:minWidth="@dimen/touch_target"
+                            android:minHeight="@dimen/touch_target" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:alpha="0.6"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="?attr/colorOutlineVariant"
+                        android:importantForAccessibility="no" />
 
                     <LinearLayout
                         android:id="@+id/fieldRowComment"
@@ -343,6 +366,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-medium"
+                            android:importantForAccessibility="no"
                             android:labelFor="@id/switchComment"
                             android:text="@string/indicator_comment"
                             android:textColor="?attr/colorOnSurface"
@@ -351,7 +375,10 @@
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchComment"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/indicator_comment"
+                            android:minWidth="@dimen/touch_target"
+                            android:minHeight="@dimen/touch_target" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

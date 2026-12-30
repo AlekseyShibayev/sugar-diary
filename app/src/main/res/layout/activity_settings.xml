@@ -62,6 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
+                android:contentDescription="@string/language_interface"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -74,6 +75,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:minHeight="@dimen/row_list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -124,6 +126,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
+                android:contentDescription="@string/time_zone_title"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -137,6 +140,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:minHeight="@dimen/row_list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -213,6 +217,7 @@
                     android:clickable="true"
                     android:focusable="false"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="no"
                     android:minHeight="@dimen/row_list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -258,7 +263,9 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/discardConfirmSwitch"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:minWidth="@dimen/touch_target"
+                        android:minHeight="@dimen/touch_target" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -282,10 +289,12 @@
                 app:strokeWidth="1dp">
 
                 <LinearLayout
+                    android:id="@+id/dataRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:alpha="0.55"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="yes"
                     android:minHeight="@dimen/row_list"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -296,6 +305,7 @@
                         android:layout_height="40dp"
                         android:background="@drawable/bg_icon_tile_surface_variant"
                         android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_swap"
                         app:tint="?attr/colorOnSurfaceVariant" />
@@ -310,6 +320,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
                             android:text="@string/export_import"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp"
@@ -319,6 +330,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
+                            android:importantForAccessibility="no"
                             android:text="@string/coming_later"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="13sp" />

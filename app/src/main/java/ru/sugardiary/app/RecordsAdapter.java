@@ -8,6 +8,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityEvent;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -97,6 +99,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         final ItemRecordBinding binding;
         private long boundRecordId;
         private String boundComment;
+        private String baseCardDescription;
         private ViewTreeObserver commentObserver;
         private ViewTreeObserver.OnPreDrawListener commentPreDrawListener;
         private View.OnAttachStateChangeListener commentAttachListener;
@@ -104,6 +107,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         RecordHolder(ItemRecordBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            ViewCompat.setAccessibilityDelegate(binding.recordCard, buttonDelegate());
         }
 
         void clearPendingCommentCheck() {
@@ -230,35 +234,44 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.insulinShortChip.setVisibility(hasShortInsulin ? View.VISIBLE : View.GONE);
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
 
+            List<String> cardParts = new ArrayList<>();
+            cardParts.add(binding.recordTime.getText().toString());
+
             if (hasSugar) {
                 String value = FormatUtils.formatNumber(record.sugar, locale);
+                String description = context.getString(R.string.record_sugar_desc, value);
                 binding.recordSugar.setText(value);
-                binding.recordSugar.setContentDescription(
-                        context.getString(R.string.record_sugar_desc, value));
+                binding.recordSugar.setContentDescription(description);
+                cardParts.add(description);
             }
 
             if (hasFood) {
                 String value = FormatUtils.formatNumber(record.foodCarbs, locale);
+                String description = context.getString(R.string.record_food_desc, value);
                 binding.recordFood.setText(value);
-                binding.recordFood.setContentDescription(
-                        context.getString(R.string.record_food_desc, value));
+                binding.recordFood.setContentDescription(description);
+                cardParts.add(description);
             }
 
             if (hasShortInsulin) {
                 String value = FormatUtils.formatNumber(record.insulinShort, locale);
+                String description = quantityDescription(context,
+                        R.plurals.record_insulin_short_desc, record.insulinShort, value);
                 binding.recordInsulinShort.setText(value);
-                binding.recordInsulinShort.setContentDescription(
-                        quantityDescription(context, R.plurals.record_insulin_short_desc,
-                                record.insulinShort, value));
+                binding.recordInsulinShort.setContentDescription(description);
+                cardParts.add(description);
             }
 
             if (hasLongInsulin) {
                 String value = FormatUtils.formatNumber(record.insulinLong, locale);
+                String description = quantityDescription(context,
+                        R.plurals.record_insulin_long_desc, record.insulinLong, value);
                 binding.recordInsulinLong.setText(value);
-                binding.recordInsulinLong.setContentDescription(
-                        quantityDescription(context, R.plurals.record_insulin_long_desc,
-                                record.insulinLong, value));
+                binding.recordInsulinLong.setContentDescription(description);
+                cardParts.add(description);
             }
+            baseCardDescription = TextUtils.join(", ", cardParts);
+            binding.recordCard.setContentDescription(baseCardDescription);
 
             binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
             binding.commentDivider.setVisibility(
@@ -291,6 +304,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
             binding.commentCollapse.setContentDescription(null);
+            ViewCompat.setAccessibilityDelegate(binding.commentCollapse, null);
             binding.recordComment.setImportantForAccessibility(
                     View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
             binding.commentCollapseText.setImportantForAccessibility(
@@ -318,6 +332,19 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             Context context = binding.getRoot().getContext();
             if (!longComment) {
                 expandedCommentIds.remove(recordId);
+                binding.recordComment.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                binding.commentCollapseText.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+                binding.recordCard.setContentDescription(
+                        baseCardDescription + ", " + context.getString(
+                                R.string.record_comment_desc, comment));
+            } else {
+                binding.recordCard.setContentDescription(baseCardDescription);
+                binding.recordComment.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+                binding.commentCollapseText.setImportantForAccessibility(
+                        View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
             }
             boolean expanded = longComment && expandedCommentIds.contains(recordId);
             binding.recordComment.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
@@ -335,10 +362,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             binding.commentCollapse.setClickable(false);
             binding.commentCollapse.setFocusable(false);
             binding.commentCollapse.setContentDescription(null);
-            binding.recordComment.setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-            binding.commentCollapseText.setImportantForAccessibility(
-                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            ViewCompat.setAccessibilityDelegate(binding.commentCollapse, null);
             if (longComment && !expanded) {
                 binding.recordComment.setImportantForAccessibility(
                         View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -350,6 +374,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                         context,
                         context.getString(R.string.comment_expand, comment),
                         context.getString(R.string.comment_state_collapsed));
+                ViewCompat.setAccessibilityDelegate(binding.commentRow, buttonDelegate());
                 binding.commentRow.setOnClickListener(v -> {
                     expandedCommentIds.add(recordId);
                     applyCommentState(recordId, comment, true);
@@ -374,11 +399,23 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                         context.getString(R.string.comment_collapse));
                 binding.commentCollapse.setClickable(true);
                 binding.commentCollapse.setFocusable(true);
+                ViewCompat.setAccessibilityDelegate(
+                        binding.commentCollapse, buttonDelegate());
                 binding.commentCollapse.setOnClickListener(v -> {
                     expandedCommentIds.remove(recordId);
                     applyCommentState(recordId, comment, true);
+                    focusCommentRowAfterCollapse();
                 });
             }
+        }
+
+        private void focusCommentRowAfterCollapse() {
+            binding.commentRow.post(() -> {
+                binding.commentRow.requestFocus();
+                binding.commentRow.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+                ViewCompat.performAccessibilityAction(binding.commentRow,
+                        AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+            });
         }
 
         private AccessibilityDelegateCompat commentStateDelegate(String description,
@@ -388,8 +425,13 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 public void onInitializeAccessibilityNodeInfo(
                         @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
                     super.onInitializeAccessibilityNodeInfo(host, info);
-                    info.setContentDescription(description);
-                    info.setStateDescription(stateDescription);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        info.setContentDescription(description);
+                        info.setStateDescription(stateDescription);
+                    } else {
+                        info.setContentDescription(host.getContext().getString(
+                                R.string.comment_state_desc, description, stateDescription));
+                    }
                     info.setClassName(TextView.class.getName());
                     info.setClickable(false);
                     info.setFocusable(false);
@@ -397,6 +439,17 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 }
             };
         }
+    }
+
+    private static AccessibilityDelegateCompat buttonDelegate() {
+        return new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        };
     }
 
     static boolean isFieldVisible(boolean[] fields, int index, boolean present) {

@@ -1,13 +1,18 @@
 package ru.sugardiary.app;
 
 import android.app.Activity;
+import android.os.Build;
 import android.view.View;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
+import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
@@ -29,20 +34,21 @@ public final class AddIndicatorSheet {
         BottomSheetAddIndicatorBinding binding =
                 BottomSheetAddIndicatorBinding.inflate(activity.getLayoutInflater());
         binding.sheetTitle.setText(titleRes);
+        ViewCompat.setAccessibilityPaneTitle(binding.getRoot(), activity.getString(titleRes));
         dialog.setContentView(binding.getRoot());
 
-        bindRow(binding.optSugar, binding.optSugarIcon, binding.optSugarSub,
-                binding.optSugarCheck, binding.optSugarChevron, EntryActivity.BLOCK_SUGAR,
-                listener, dialog);
-        bindRow(binding.optFood, binding.optFoodIcon, binding.optFoodSub,
-                binding.optFoodCheck, binding.optFoodChevron, EntryActivity.BLOCK_FOOD,
-                listener, dialog);
-        bindRow(binding.optInsulin, binding.optInsulinIcon, binding.optInsulinSub,
-                binding.optInsulinCheck, binding.optInsulinChevron, EntryActivity.BLOCK_INSULIN,
-                listener, dialog);
-        bindRow(binding.optComment, binding.optCommentIcon, binding.optCommentSub,
-                binding.optCommentCheck, binding.optCommentChevron, EntryActivity.BLOCK_COMMENT,
-                listener, dialog);
+        bindRow(binding.optSugar, binding.optSugarIcon, binding.optSugarTitle,
+                binding.optSugarSub, binding.optSugarCheck, binding.optSugarChevron,
+                EntryActivity.BLOCK_SUGAR, listener, dialog);
+        bindRow(binding.optFood, binding.optFoodIcon, binding.optFoodTitle,
+                binding.optFoodSub, binding.optFoodCheck, binding.optFoodChevron,
+                EntryActivity.BLOCK_FOOD, listener, dialog);
+        bindRow(binding.optInsulin, binding.optInsulinIcon, binding.optInsulinTitle,
+                binding.optInsulinSub, binding.optInsulinCheck, binding.optInsulinChevron,
+                EntryActivity.BLOCK_INSULIN, listener, dialog);
+        bindRow(binding.optComment, binding.optCommentIcon, binding.optCommentTitle,
+                binding.optCommentSub, binding.optCommentCheck, binding.optCommentChevron,
+                EntryActivity.BLOCK_COMMENT, listener, dialog);
 
         final int initialBottom = binding.getRoot().getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
@@ -62,9 +68,10 @@ public final class AddIndicatorSheet {
         dialog.show();
     }
 
-    private static void bindRow(View row, View iconTile, TextView subtitle, View check,
-                                View chevron, String block, Listener listener,
+    private static void bindRow(View row, View iconTile, TextView title, TextView subtitle,
+                                View check, View chevron, String block, Listener listener,
                                 BottomSheetDialog dialog) {
+        String titleText = title.getText().toString();
         if (listener.isAdded(block)) {
             subtitle.setText(R.string.already_added);
             subtitle.setVisibility(View.VISIBLE);
@@ -77,6 +84,17 @@ public final class AddIndicatorSheet {
             iconTile.setAlpha(0.55f);
             check.setAlpha(0.55f);
             chevron.setAlpha(0.55f);
+            ViewCompat.setImportantForAccessibility(
+                    row, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            String alreadyAdded = row.getContext().getString(R.string.already_added);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                row.setContentDescription(titleText);
+                row.setStateDescription(alreadyAdded);
+            } else {
+                row.setContentDescription(row.getContext().getString(
+                        R.string.option_already_added_desc, titleText, alreadyAdded));
+            }
+            ViewCompat.setAccessibilityDelegate(row, optionDelegate(false));
         } else {
             subtitle.setVisibility(View.GONE);
             check.setVisibility(View.GONE);
@@ -85,10 +103,32 @@ public final class AddIndicatorSheet {
             iconTile.setAlpha(1f);
             check.setAlpha(1f);
             chevron.setAlpha(1f);
+            row.setContentDescription(titleText);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                row.setStateDescription(null);
+            }
+            ViewCompat.setAccessibilityDelegate(row, optionDelegate(true));
             row.setOnClickListener(v -> {
                 dialog.dismiss();
                 listener.onAdd(block);
             });
         }
+    }
+
+    private static AccessibilityDelegateCompat optionDelegate(boolean enabled) {
+        return new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+                info.setEnabled(enabled);
+                if (!enabled) {
+                    info.setClickable(false);
+                    info.removeAction(
+                            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK);
+                }
+            }
+        };
     }
 }

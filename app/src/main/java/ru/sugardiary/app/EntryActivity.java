@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.Editable;
@@ -16,7 +17,9 @@ import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +30,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -36,6 +42,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
+import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
@@ -83,6 +90,7 @@ public class EntryActivity extends BaseActivity {
     private boolean insulinLongRemoved;
     private boolean commentRemoved;
     private boolean saving;
+    private final IdentityHashMap<TextView, String> fieldErrors = new IdentityHashMap<>();
 
     private enum Indicator {
         SUGAR,
@@ -185,6 +193,20 @@ public class EntryActivity extends BaseActivity {
         binding.closeButton.setOnClickListener(v -> attemptClose());
         binding.timeInput.setOnClickListener(v -> showDateTimePicker());
         binding.timeInputLayout.setOnClickListener(v -> showDateTimePicker());
+        ViewCompat.setAccessibilityDelegate(binding.timeInput, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+        installFieldAccessibility(binding.sugarInput, null);
+        installFieldAccessibility(binding.carbsInput, null);
+        installFieldAccessibility(binding.insulinShortInput,
+                getString(R.string.indicator_insulin_short));
+        installFieldAccessibility(binding.insulinLongInput,
+                getString(R.string.indicator_insulin_long));
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
@@ -246,6 +268,29 @@ public class EntryActivity extends BaseActivity {
             public void afterTextChanged(Editable s) {
                 updateCommentCounter();
                 updateSaveState();
+            }
+        });
+    }
+
+    private void installFieldAccessibility(TextView input, @Nullable String hint) {
+        ViewCompat.setAccessibilityDelegate(input, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                if (hint != null) {
+                    info.setHintText(hint);
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    String error = fieldErrors.get(input);
+                    if (error != null) {
+                        CharSequence description = info.getContentDescription();
+                        info.setContentDescription(description == null
+                                || description.length() == 0
+                                ? error
+                                : description + ", " + error);
+                    }
+                }
             }
         });
     }
@@ -424,6 +469,97 @@ public class EntryActivity extends BaseActivity {
         }
         applyRemovalState();
         updateSaveState();
+        if (editing != null) {
+            View focusTarget = removed
+                    ? restoreButtonFor(indicator)
+                    : inputFor(indicator);
+            if (focusTarget != null) {
+                focusForAccessibility(focusTarget,
+                        getString(removed
+                                ? restoreLabelFor(indicator)
+                                : indicatorLabelFor(indicator)));
+            }
+        }
+    }
+
+    private void focusForAccessibility(View target, @Nullable CharSequence announcement) {
+        target.post(() -> {
+            target.requestFocus();
+            target.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            ViewCompat.performAccessibilityAction(target,
+                    AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+            if (announcement != null && announcement.length() > 0) {
+                target.announceForAccessibility(announcement);
+            }
+        });
+    }
+
+    private int restoreLabelFor(Indicator indicator) {
+        switch (indicator) {
+            case SUGAR:
+                return R.string.restore_sugar_indicator;
+            case FOOD:
+                return R.string.restore_food_indicator;
+            case INSULIN_SHORT:
+                return R.string.restore_insulin_short_indicator;
+            case INSULIN_LONG:
+                return R.string.restore_insulin_long_indicator;
+            case COMMENT:
+                return R.string.restore_comment_indicator;
+            default:
+                return R.string.restore_indicator;
+        }
+    }
+
+    private int indicatorLabelFor(Indicator indicator) {
+        switch (indicator) {
+            case SUGAR:
+                return R.string.indicator_sugar;
+            case FOOD:
+                return R.string.indicator_food;
+            case INSULIN_SHORT:
+                return R.string.indicator_insulin_short;
+            case INSULIN_LONG:
+                return R.string.indicator_insulin_long;
+            case COMMENT:
+                return R.string.indicator_comment;
+            default:
+                return R.string.indicator_insulin;
+        }
+    }
+
+    private View restoreButtonFor(Indicator indicator) {
+        switch (indicator) {
+            case SUGAR:
+                return binding.sugarRestoreButton;
+            case FOOD:
+                return binding.foodRestoreButton;
+            case INSULIN_SHORT:
+                return binding.insulinShortRestoreButton;
+            case INSULIN_LONG:
+                return binding.insulinLongRestoreButton;
+            case COMMENT:
+                return binding.commentRestoreButton;
+            default:
+                return null;
+        }
+    }
+
+    private View inputFor(Indicator indicator) {
+        switch (indicator) {
+            case SUGAR:
+                return binding.sugarInput;
+            case FOOD:
+                return binding.carbsInput;
+            case INSULIN_SHORT:
+                return binding.insulinShortInput;
+            case INSULIN_LONG:
+                return binding.insulinLongInput;
+            case COMMENT:
+                return binding.commentInput;
+            default:
+                return null;
+        }
     }
 
     private void updateSaveState() {
@@ -496,8 +632,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        binding.timeInput.setText(
-                FormatUtils.formatDateTime(this, selectedTimestamp, timeZone));
+        String value = FormatUtils.formatDateTime(this, selectedTimestamp, timeZone);
+        binding.timeInput.setText(value);
+        binding.timeInput.setContentDescription(
+                getString(R.string.time_field_desc, value));
     }
 
     private Locale appLocale() {
@@ -533,23 +671,29 @@ public class EntryActivity extends BaseActivity {
 
     private void addBlock(String block) {
         View target;
+        TextView input;
+        int labelRes;
         if (BLOCK_SUGAR.equals(block)) {
             target = binding.sugarBlock;
-            target.setVisibility(View.VISIBLE);
-            binding.sugarInput.requestFocus();
+            input = binding.sugarInput;
+            labelRes = R.string.indicator_sugar;
         } else if (BLOCK_FOOD.equals(block)) {
             target = binding.foodBlock;
-            target.setVisibility(View.VISIBLE);
+            input = binding.carbsInput;
+            labelRes = R.string.indicator_food;
         } else if (BLOCK_COMMENT.equals(block)) {
             target = binding.commentBlock;
-            target.setVisibility(View.VISIBLE);
-            binding.commentInput.requestFocus();
+            input = binding.commentInput;
+            labelRes = R.string.indicator_comment;
         } else {
             target = binding.insulinBlock;
-            target.setVisibility(View.VISIBLE);
+            input = binding.insulinShortInput;
+            labelRes = R.string.insulin_label;
         }
+        target.setVisibility(View.VISIBLE);
         updateBlockControls();
         updateSaveState();
+        focusBlockInput(input, labelRes, false);
         target.post(() -> binding.scroll.smoothScrollTo(0, Math.max(0, target.getTop())));
     }
 
@@ -560,15 +704,47 @@ public class EntryActivity extends BaseActivity {
         binding.commentBlock.setVisibility(View.VISIBLE);
         updateBlockControls();
         updateSaveState();
-        View focused = getCurrentFocus();
-        if (focused != null) {
-            focused.clearFocus();
+        focusFirstVisibleBlock(true);
+    }
+
+    private void focusFirstVisibleBlock(boolean hideKeyboard) {
+        TextView input;
+        int labelRes;
+        if (isVisible(binding.sugarBlock)) {
+            input = binding.sugarInput;
+            labelRes = R.string.indicator_sugar;
+        } else if (isVisible(binding.foodBlock)) {
+            input = binding.carbsInput;
+            labelRes = R.string.indicator_food;
+        } else if (isVisible(binding.insulinBlock)) {
+            input = binding.insulinShortInput;
+            labelRes = R.string.insulin_label;
+        } else if (isVisible(binding.commentBlock)) {
+            input = binding.commentInput;
+            labelRes = R.string.indicator_comment;
+        } else {
+            return;
         }
-        InputMethodManager inputMethodManager =
-                (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (inputMethodManager != null) {
-            inputMethodManager.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-        }
+        focusBlockInput(input, labelRes, hideKeyboard);
+    }
+
+    private void focusBlockInput(TextView input, int labelRes, boolean hideKeyboard) {
+        final String label = getString(labelRes);
+        input.post(() -> {
+            input.requestFocus();
+            input.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            ViewCompat.performAccessibilityAction(input,
+                    AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+            input.announceForAccessibility(label);
+            if (hideKeyboard) {
+                InputMethodManager inputMethodManager =
+                        (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (inputMethodManager != null) {
+                    inputMethodManager.hideSoftInputFromWindow(
+                            binding.getRoot().getWindowToken(), 0);
+                }
+            }
+        });
     }
 
     private void save() {
@@ -586,6 +762,8 @@ public class EntryActivity extends BaseActivity {
         }
 
         boolean valid = true;
+        TextView firstInvalidInput = null;
+        int firstInvalidMessageRes = 0;
 
         Double sugar = null;
         if (binding.sugarBlock.getVisibility() == View.VISIBLE && !sugarRemoved) {
@@ -594,6 +772,10 @@ public class EntryActivity extends BaseActivity {
                 if (!isSugarInputValid(raw)) {
                     setFieldError(binding.sugarInputLayout, binding.sugarInput,
                             R.string.sugar_error_range);
+                    if (firstInvalidInput == null) {
+                        firstInvalidInput = binding.sugarInput;
+                        firstInvalidMessageRes = R.string.sugar_error_range;
+                    }
                     valid = false;
                 } else {
                     sugar = FormatUtils.parseNumber(raw);
@@ -608,6 +790,10 @@ public class EntryActivity extends BaseActivity {
                 if (!isWholeNumberValid(raw, 1, 1000)) {
                     setFieldError(binding.carbsInputLayout, binding.carbsInput,
                             R.string.food_error);
+                    if (firstInvalidInput == null) {
+                        firstInvalidInput = binding.carbsInput;
+                        firstInvalidMessageRes = R.string.food_error;
+                    }
                     valid = false;
                 } else {
                     foodCarbs = FormatUtils.parseNumber(raw);
@@ -624,6 +810,10 @@ public class EntryActivity extends BaseActivity {
                     if (!isWholeNumberValid(shortRaw, 1, 100)) {
                         setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
                                 R.string.insulin_error_range);
+                        if (firstInvalidInput == null) {
+                            firstInvalidInput = binding.insulinShortInput;
+                            firstInvalidMessageRes = R.string.insulin_error_range;
+                        }
                         valid = false;
                     } else {
                         insulinShort = FormatUtils.parseNumber(shortRaw);
@@ -636,6 +826,10 @@ public class EntryActivity extends BaseActivity {
                     if (!isWholeNumberValid(longRaw, 1, 100)) {
                         setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
                                 R.string.insulin_error_range);
+                        if (firstInvalidInput == null) {
+                            firstInvalidInput = binding.insulinLongInput;
+                            firstInvalidMessageRes = R.string.insulin_error_range;
+                        }
                         valid = false;
                     } else {
                         insulinLong = FormatUtils.parseNumber(longRaw);
@@ -654,6 +848,7 @@ public class EntryActivity extends BaseActivity {
         }
 
         if (!valid) {
+            focusInvalidField(firstInvalidInput, firstInvalidMessageRes);
             return;
         }
         if (sugar == null && foodCarbs == null && insulinShort == null && insulinLong == null
@@ -817,7 +1012,8 @@ public class EntryActivity extends BaseActivity {
                     finish();
                 })
                 .create();
-        showWithDestructivePositiveButton(dialog);
+        configureDialogButtonsOnShow(dialog);
+        dialog.show();
     }
 
     private void confirmDelete() {
@@ -838,18 +1034,32 @@ public class EntryActivity extends BaseActivity {
                     }
                 })
                 .create();
-        showWithDestructivePositiveButton(dialog);
+        configureDialogButtonsOnShow(dialog);
+        dialog.show();
     }
 
-    private void showWithDestructivePositiveButton(AlertDialog dialog) {
+    private void configureDialogButtonsOnShow(AlertDialog dialog) {
         dialog.setOnShowListener(d -> {
-            TextView positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
+            int[] buttonIds = {
+                    AlertDialog.BUTTON_POSITIVE,
+                    AlertDialog.BUTTON_NEGATIVE,
+                    AlertDialog.BUTTON_NEUTRAL
+            };
+            for (int buttonId : buttonIds) {
+                Button button = dialog.getButton(buttonId);
+                if (button == null) {
+                    continue;
+                }
+                button.setMinimumHeight(touchTarget);
+                button.setMinimumWidth(touchTarget);
+            }
+            Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (positive != null) {
                 positive.setTextColor(MaterialColors.getColor(positive,
                         com.google.android.material.R.attr.colorError));
             }
         });
-        dialog.show();
     }
 
     private static final Pattern SUGAR_INPUT_PATTERN =
@@ -879,6 +1089,20 @@ public class EntryActivity extends BaseActivity {
         return parsed != null && parsed >= min && parsed <= max;
     }
 
+    private void focusInvalidField(@Nullable TextView input, int messageRes) {
+        if (input == null) {
+            return;
+        }
+        final String message = getString(messageRes);
+        input.post(() -> {
+            input.requestFocus();
+            input.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            ViewCompat.performAccessibilityAction(input,
+                    AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+            input.announceForAccessibility(message);
+        });
+    }
+
     private void setFieldError(TextInputLayout layout, TextView input, int messageRes) {
         int errorColor = MaterialColors.getColor(
                 layout, com.google.android.material.R.attr.colorError);
@@ -897,6 +1121,13 @@ public class EntryActivity extends BaseActivity {
         layout.setError(errorText);
         input.setTextColor(errorColor);
         layout.setSuffixTextColor(ColorStateList.valueOf(errorColor));
+        String message = getString(messageRes);
+        fieldErrors.put(input, message);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            input.setStateDescription(message);
+        } else {
+            input.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+        }
     }
 
     private void clearFieldError(TextInputLayout layout, TextView input) {
@@ -907,6 +1138,12 @@ public class EntryActivity extends BaseActivity {
         }
         if (defaultSuffixTextColor != null) {
             layout.setSuffixTextColor(defaultSuffixTextColor);
+        }
+        fieldErrors.remove(input);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            input.setStateDescription(null);
+        } else {
+            input.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
     }
 

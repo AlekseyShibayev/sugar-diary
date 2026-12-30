@@ -13,7 +13,8 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_sheet_handle" />
+        android:background="@drawable/bg_sheet_handle"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -38,9 +39,10 @@
         <EditText
             android:id="@+id/searchInput"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_search_field"
+            android:minHeight="@dimen/touch_target"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="8dp"
             android:drawableTint="?attr/colorOnSurfaceVariant"
@@ -82,14 +84,16 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="8dp"
-        android:background="?attr/colorOutlineVariant" />
+        android:background="?attr/colorOutlineVariant"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/cancelButton"
         style="@style/Widget.SugarDiary.Button.Tonal"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
+        android:minHeight="@dimen/touch_target"
         android:text="@string/action_cancel" />
 </LinearLayout>

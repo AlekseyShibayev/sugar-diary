@@ -34,8 +34,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:ellipsize="middle"
-                android:maxLines="1"
+                android:importantForAccessibility="no"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -54,7 +53,8 @@
             android:id="@+id/chipsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="8dp"
+            android:importantForAccessibility="noHideDescendants">
 
             <androidx.constraintlayout.helper.widget.Flow
                 android:id="@+id/chipsFlow"
@@ -71,11 +71,13 @@
             <LinearLayout
                 android:id="@+id/sugarChip"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
+                android:minHeight="32dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="11dp">
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -101,11 +103,13 @@
             <LinearLayout
                 android:id="@+id/foodChip"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
+                android:minHeight="32dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="11dp">
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -131,11 +135,13 @@
             <LinearLayout
                 android:id="@+id/insulinShortChip"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
+                android:minHeight="32dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="11dp">
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -161,11 +167,13 @@
             <LinearLayout
                 android:id="@+id/insulinLongChip"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_record_chip"
                 android:gravity="center_vertical"
+                android:minHeight="32dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="11dp">
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:layout_width="20dp"
@@ -195,6 +203,7 @@
             android:layout_height="1dp"
             android:layout_marginTop="8dp"
             android:background="?attr/colorOutlineVariant"
+            android:importantForAccessibility="no"
             android:visibility="gone" />
 
         <LinearLayout

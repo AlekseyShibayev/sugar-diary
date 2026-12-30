@@ -18,6 +18,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:importantForAccessibility="no"
         android:textColor="@color/timezone_row_text"
         android:textSize="16sp" />
 
@@ -27,6 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:background="@drawable/bg_utc_badge"
+        android:importantForAccessibility="no"
         android:paddingHorizontal="8dp"
         android:paddingVertical="4dp"
         android:textColor="@color/utc_badge_text"

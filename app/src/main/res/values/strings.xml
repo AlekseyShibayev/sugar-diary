@@ -16,6 +16,7 @@
     <string name="quick_food">Food</string>
     <string name="quick_insulin">Insulin</string>
     <string name="quick_comment">Comment</string>
+    <string name="quick_action_desc">%1$s. %2$s</string>
 
     <!-- Bottom navigation -->
     <string name="nav_diary">Diary</string>
@@ -23,6 +24,7 @@
 
     <!-- Sections -->
     <string name="coming_later">Coming later</string>
+    <string name="unavailable_state">Unavailable</string>
 
     <!-- Settings -->
     <string name="language_interface">Interface language</string>
@@ -81,6 +83,8 @@
     <string name="version_label">Version 0.1.0</string>
     <string name="data_local_only">Data is stored only on this device</string>
     <string name="language_changed">Language changed: %1$s</string>
+    <string name="language_value_desc">Interface language: %1$s</string>
+    <string name="time_zone_value_desc">Time zone: %1$s, %2$s</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
@@ -89,6 +93,7 @@
     <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>
     <string name="already_added">Already added</string>
+    <string name="option_already_added_desc">%1$s. %2$s</string>
     <string name="indicator_sugar">Sugar</string>
     <string name="indicator_food">Food</string>
     <string name="indicator_insulin">Insulin</string>
@@ -107,7 +112,13 @@
     <string name="time_error_past">Date before 1970 is unavailable</string>
     <string name="indicator_removed">Deleted</string>
     <string name="restore_indicator">Restore</string>
+    <string name="restore_sugar_indicator">Restore sugar</string>
+    <string name="restore_food_indicator">Restore food</string>
+    <string name="restore_insulin_short_indicator">Restore short-acting insulin</string>
+    <string name="restore_insulin_long_indicator">Restore long-acting insulin</string>
+    <string name="restore_comment_indicator">Restore comment</string>
     <string name="time_change">Change</string>
+    <string name="time_field_desc">Time, %1$s</string>
     <string name="sugar_label">Sugar</string>
     <string name="sugar_unit">mmol/L</string>
     <string name="close">Close</string>
@@ -160,6 +171,7 @@
         <item quantity="one">Long-acting insulin %1$s unit</item>
         <item quantity="other">Long-acting insulin %1$s units</item>
     </plurals>
+    <string name="record_comment_desc">Comment: %1$s</string>
     <string name="unit_g">g</string>
     <string name="comment_collapse">Collapse</string>
     <string name="comment_expand">Expand comment: %1$s</string>
