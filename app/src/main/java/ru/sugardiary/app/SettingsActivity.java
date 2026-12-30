@@ -235,6 +235,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
     }

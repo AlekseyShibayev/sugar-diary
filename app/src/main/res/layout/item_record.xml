@@ -57,19 +57,19 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
-                android:layout_weight="1"
                 android:minHeight="32dp">
 
                 <LinearLayout
                     android:id="@+id/sugarChip"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_record_chip"
                     android:gravity="center_vertical"
                     android:minHeight="32dp"
+                    android:minWidth="56dp"
                     android:orientation="horizontal"
                     android:paddingHorizontal="4dp">
 
@@ -96,19 +96,19 @@
             </FrameLayout>
 
             <FrameLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
-                android:layout_weight="1"
                 android:minHeight="32dp">
 
                 <LinearLayout
                     android:id="@+id/foodChip"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_record_chip"
                     android:gravity="center_vertical"
                     android:minHeight="32dp"
+                    android:minWidth="56dp"
                     android:orientation="horizontal"
                     android:paddingHorizontal="4dp">
 
@@ -135,19 +135,19 @@
             </FrameLayout>
 
             <FrameLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
-                android:layout_weight="1"
                 android:minHeight="32dp">
 
                 <LinearLayout
                     android:id="@+id/insulinShortChip"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_record_chip"
                     android:gravity="center_vertical"
                     android:minHeight="32dp"
+                    android:minWidth="56dp"
                     android:orientation="horizontal"
                     android:paddingHorizontal="4dp">
 
@@ -174,18 +174,18 @@
             </FrameLayout>
 
             <FrameLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:minHeight="32dp">
 
                 <LinearLayout
                     android:id="@+id/insulinLongChip"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_record_chip"
                     android:gravity="center_vertical"
                     android:minHeight="32dp"
+                    android:minWidth="56dp"
                     android:orientation="horizontal"
                     android:paddingHorizontal="4dp">
 
