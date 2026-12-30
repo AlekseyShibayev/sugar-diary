@@ -4,6 +4,8 @@ import android.os.SystemClock;
 
 import androidx.lifecycle.ViewModel;
 
+import java.util.function.LongSupplier;
+
 /**
  * Holds the latest undo snapshot in memory only. Cleared when the activity is destroyed
  * or when the snackbar is dismissed/undone.
@@ -12,9 +14,22 @@ public class UndoViewModel extends ViewModel {
 
     public static final long UNDO_DURATION_MS = 3000;
 
+    private final LongSupplier clock;
     private EntryRecord pendingOriginal;
     private UndoState activeUndo;
     private long deadlineElapsedRealtime;
+
+    public UndoViewModel() {
+        this(SystemClock::elapsedRealtime);
+    }
+
+    UndoViewModel(LongSupplier clock) {
+        if (clock == null) {
+            this.clock = SystemClock::elapsedRealtime;
+        } else {
+            this.clock = clock;
+        }
+    }
 
     public void rememberOriginal(EntryRecord record) {
         clearActive();
@@ -22,6 +37,15 @@ public class UndoViewModel extends ViewModel {
     }
 
     public UndoState completeAction(String action, long postFingerprint) {
+        return completeAction(action, postFingerprint, clock);
+    }
+
+    UndoState completeAction(String action, long postFingerprint, long nowElapsedRealtime) {
+        return completeAction(action, postFingerprint, () -> nowElapsedRealtime);
+    }
+
+    private UndoState completeAction(String action, long postFingerprint,
+                                     LongSupplier nowSupplier) {
         EntryRecord snapshot = pendingOriginal;
         pendingOriginal = null;
         activeUndo = null;
@@ -30,8 +54,16 @@ public class UndoViewModel extends ViewModel {
             return null;
         }
         activeUndo = new UndoState(action, snapshot, postFingerprint);
-        deadlineElapsedRealtime = SystemClock.elapsedRealtime() + UNDO_DURATION_MS;
+        deadlineElapsedRealtime = deadlineFrom(nowSupplier.getAsLong());
         return activeUndo;
+    }
+
+    static long deadlineFrom(long nowElapsedRealtime) {
+        return nowElapsedRealtime + UNDO_DURATION_MS;
+    }
+
+    static long remainingMillis(long deadlineElapsedRealtime, long nowElapsedRealtime) {
+        return Math.max(0, deadlineElapsedRealtime - nowElapsedRealtime);
     }
 
     public UndoState getActiveUndo() {
@@ -42,7 +74,14 @@ public class UndoViewModel extends ViewModel {
         if (activeUndo == null) {
             return 0;
         }
-        return Math.max(0, deadlineElapsedRealtime - SystemClock.elapsedRealtime());
+        return getRemainingMillis(clock.getAsLong());
+    }
+
+    long getRemainingMillis(long nowElapsedRealtime) {
+        if (activeUndo == null) {
+            return 0;
+        }
+        return remainingMillis(deadlineElapsedRealtime, nowElapsedRealtime);
     }
 
     public UndoState takeActive() {

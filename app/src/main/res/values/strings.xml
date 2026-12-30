@@ -146,7 +146,7 @@
     <string name="records_empty_title">No records yet</string>
     <string name="records_empty_sub">Use the quick buttons on the main screen or choose a type below</string>
     <string name="records_add">Add record</string>
-    <string name="records_fields_title">Fields in list</string>
+    <string name="records_fields_title">List fields</string>
     <string name="records_fields_min_one">At least one field must stay enabled</string>
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>

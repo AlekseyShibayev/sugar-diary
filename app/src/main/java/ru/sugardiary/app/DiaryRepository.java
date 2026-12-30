@@ -149,37 +149,41 @@ public class DiaryRepository {
     }
 
     public boolean[] getRecordsListFields() {
+        return parseRecordsListFields(getSetting(KEY_RECORDS_LIST_FIELDS));
+    }
+
+    public void setRecordsListFields(boolean[] fields) {
+        putSetting(KEY_RECORDS_LIST_FIELDS, serializeRecordsListFields(fields));
+    }
+
+    static boolean[] parseRecordsListFields(String value) {
         boolean[] fields = new boolean[LIST_FIELD_COUNT];
         for (int i = 0; i < fields.length; i++) {
             fields[i] = true;
         }
-        String value = getSetting(KEY_RECORDS_LIST_FIELDS);
-        if (value != null && value.length() == LIST_FIELD_COUNT) {
-            boolean valid = true;
-            for (int i = 0; i < value.length(); i++) {
-                char c = value.charAt(i);
-                if (c != '0' && c != '1') {
-                    valid = false;
-                    break;
-                }
+        if (value == null || value.length() != LIST_FIELD_COUNT) {
+            return fields;
+        }
+        for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+            char c = value.charAt(i);
+            if (c != '0' && c != '1') {
+                return fields;
             }
-            if (valid) {
-                boolean anyEnabled = false;
-                for (int i = 0; i < LIST_FIELD_COUNT; i++) {
-                    fields[i] = value.charAt(i) == '1';
-                    anyEnabled |= fields[i];
-                }
-                if (!anyEnabled) {
-                    for (int i = 0; i < LIST_FIELD_COUNT; i++) {
-                        fields[i] = true;
-                    }
-                }
+        }
+        boolean anyEnabled = false;
+        for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+            fields[i] = value.charAt(i) == '1';
+            anyEnabled |= fields[i];
+        }
+        if (!anyEnabled) {
+            for (int i = 0; i < LIST_FIELD_COUNT; i++) {
+                fields[i] = true;
             }
         }
         return fields;
     }
 
-    public void setRecordsListFields(boolean[] fields) {
+    static String serializeRecordsListFields(boolean[] fields) {
         if (fields == null || fields.length != LIST_FIELD_COUNT) {
             throw new IllegalArgumentException("Invalid records list fields");
         }
@@ -194,7 +198,7 @@ public class DiaryRepository {
         for (boolean field : fields) {
             value.append(field ? '1' : '0');
         }
-        putSetting(KEY_RECORDS_LIST_FIELDS, value.toString());
+        return value.toString();
     }
 
     private String getSetting(String key) {

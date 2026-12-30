@@ -11,6 +11,11 @@ public final class FormatUtils {
     private FormatUtils() {
     }
 
+    static String resolveLanguageTag(Locale appLocale, Locale defaultLocale) {
+        Locale locale = appLocale != null ? appLocale : defaultLocale;
+        return locale != null && "ru".equalsIgnoreCase(locale.getLanguage()) ? "ru" : "en";
+    }
+
     public static Locale appLocale(Context context) {
         LocaleList locales = context.getResources().getConfiguration().getLocales();
         if (!locales.isEmpty()) {

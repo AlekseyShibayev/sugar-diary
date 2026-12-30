@@ -225,13 +225,8 @@ public class SettingsActivity extends BaseActivity {
 
     private String currentLanguage() {
         LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
-        if (!locales.isEmpty()) {
-            Locale locale = locales.get(0);
-            if (locale != null) {
-                return "ru".equalsIgnoreCase(locale.getLanguage()) ? "ru" : "en";
-            }
-        }
-        return "ru".equalsIgnoreCase(Locale.getDefault().getLanguage()) ? "ru" : "en";
+        Locale appLocale = locales.isEmpty() ? null : locales.get(0);
+        return FormatUtils.resolveLanguageTag(appLocale, Locale.getDefault());
     }
 
     @Override
