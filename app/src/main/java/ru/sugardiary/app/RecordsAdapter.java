@@ -13,13 +13,18 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -28,28 +33,52 @@ import java.util.TimeZone;
 
 import ru.sugardiary.app.databinding.ItemRecordBinding;
 
-public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHolder> {
+public class RecordsAdapter extends ListAdapter<RecordRowModel, RecordsAdapter.RecordHolder> {
 
     public interface OnRecordClickListener {
         void onRecordClick(EntryRecord record);
     }
 
-    private final List<EntryRecord> records = new ArrayList<>();
+    enum DayLabelKind {
+        TODAY,
+        YESTERDAY,
+        DATE
+    }
+
+    static final DiffUtil.ItemCallback<RecordRowModel> RECORD_DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<RecordRowModel>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull RecordRowModel oldItem,
+                                               @NonNull RecordRowModel newItem) {
+                    return oldItem.sameItem(newItem);
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull RecordRowModel oldItem,
+                                                  @NonNull RecordRowModel newItem) {
+                    return oldItem.sameContent(newItem);
+                }
+            };
+
+    private final List<RecordRowModel> rows = new ArrayList<>();
+    private final List<Runnable> pendingCommitCallbacks = new ArrayList<>();
     private final Set<Long> expandedCommentIds = new HashSet<>();
     private final OnRecordClickListener listener;
     private TimeZone timeZone;
     private boolean[] listFields = {
             true, true, true, true, true
     };
+    private Locale locale = Locale.getDefault();
 
     public RecordsAdapter(TimeZone timeZone, OnRecordClickListener listener) {
-        this.timeZone = timeZone;
+        super(RECORD_DIFF_CALLBACK);
+        this.timeZone = (TimeZone) timeZone.clone();
         this.listener = listener;
     }
 
     public void setTimeZone(TimeZone timeZone) {
-        this.timeZone = timeZone;
-        notifyDataSetChanged();
+        this.timeZone = (TimeZone) timeZone.clone();
+        rebuildRows();
     }
 
     public void setListFields(boolean[] fields) {
@@ -57,46 +86,111 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             return;
         }
         listFields = fields.clone();
-        notifyDataSetChanged();
+        rebuildRows();
+    }
+
+    public void setLocale(Locale locale) {
+        this.locale = locale != null ? locale : Locale.getDefault();
+        rebuildRows();
     }
 
     public void setRecords(List<EntryRecord> newRecords) {
-        records.clear();
+        setRecords(newRecords, null);
+    }
+
+    public void setRecords(List<EntryRecord> newRecords, @Nullable Runnable commitCallback) {
+        rows.clear();
         if (newRecords != null) {
-            records.addAll(newRecords);
+            for (EntryRecord record : newRecords) {
+                if (record != null) {
+                    rows.add(createRow(record));
+                }
+            }
         }
         Set<Long> currentIds = new HashSet<>();
-        for (EntryRecord record : records) {
-            currentIds.add(record.id);
+        for (RecordRowModel row : rows) {
+            currentIds.add(row.record.id);
         }
         expandedCommentIds.retainAll(currentIds);
-        notifyDataSetChanged();
+        submitRows(commitCallback);
     }
 
     public void appendRecords(List<EntryRecord> newRecords) {
+        appendRecords(newRecords, null);
+    }
+
+    public void appendRecords(List<EntryRecord> newRecords, @Nullable Runnable commitCallback) {
         if (newRecords == null || newRecords.isEmpty()) {
+            runOrQueueCommitCallback(commitCallback);
             return;
         }
         Set<Long> existingIds = new HashSet<>();
-        for (EntryRecord record : records) {
-            existingIds.add(record.id);
+        for (RecordRowModel row : rows) {
+            existingIds.add(row.record.id);
         }
-        List<EntryRecord> added = new ArrayList<>();
+        List<RecordRowModel> added = new ArrayList<>();
         for (EntryRecord record : newRecords) {
             if (record != null && existingIds.add(record.id)) {
-                added.add(record);
+                added.add(createRow(record));
             }
         }
         if (added.isEmpty()) {
+            runOrQueueCommitCallback(commitCallback);
             return;
         }
-        int start = records.size();
-        records.addAll(added);
-        notifyItemRangeInserted(start, added.size());
+        rows.addAll(added);
+        submitRows(commitCallback);
     }
 
     public EntryRecord getLastRecord() {
-        return records.isEmpty() ? null : records.get(records.size() - 1);
+        return rows.isEmpty() ? null : rows.get(rows.size() - 1).record;
+    }
+
+    private RecordRowModel createRow(EntryRecord record) {
+        return new RecordRowModel(record, timeZone, listFields, locale);
+    }
+
+    private void rebuildRows() {
+        if (rows.isEmpty()) {
+            return;
+        }
+        List<RecordRowModel> rebuilt = new ArrayList<>(rows.size());
+        for (RecordRowModel row : rows) {
+            rebuilt.add(new RecordRowModel(row.record, timeZone, listFields, locale));
+        }
+        rows.clear();
+        rows.addAll(rebuilt);
+        submitRows(null);
+    }
+
+    private void submitRows(@Nullable Runnable commitCallback) {
+        if (commitCallback != null) {
+            pendingCommitCallbacks.add(commitCallback);
+        }
+        List<RecordRowModel> snapshot = new ArrayList<>(rows);
+        submitList(snapshot, this::dispatchCommitCallbacks);
+    }
+
+    private void runOrQueueCommitCallback(@Nullable Runnable commitCallback) {
+        if (commitCallback == null) {
+            return;
+        }
+        if (pendingCommitCallbacks.isEmpty()) {
+            commitCallback.run();
+        } else {
+            pendingCommitCallbacks.add(commitCallback);
+        }
+    }
+
+    private void dispatchCommitCallbacks() {
+        if (pendingCommitCallbacks.isEmpty()) {
+            return;
+        }
+        List<Runnable> callbacks = new ArrayList<>(pendingCommitCallbacks);
+        pendingCommitCallbacks.clear();
+        for (Runnable callback : callbacks) {
+            callback.run();
+        }
     }
 
     @NonNull
@@ -109,18 +203,13 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
 
     @Override
     public void onBindViewHolder(@NonNull RecordHolder holder, int position) {
-        holder.bind(records.get(position));
+        holder.bind(getItem(position));
     }
 
     @Override
     public void onViewRecycled(@NonNull RecordHolder holder) {
         holder.clearPendingCommentCheck();
         super.onViewRecycled(holder);
-    }
-
-    @Override
-    public int getItemCount() {
-        return records.size();
     }
 
     class RecordHolder extends RecyclerView.ViewHolder {
@@ -235,10 +324,12 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             }
         }
 
-        void bind(EntryRecord record) {
+        void bind(RecordRowModel row) {
+            EntryRecord record = row.record;
+            boolean[] listFields = row.listFields;
+            Locale locale = row.locale;
             Context context = binding.getRoot().getContext();
-            Locale locale = FormatUtils.appLocale(context);
-            binding.recordTime.setText(formatDateTime(context, record.timestamp));
+            binding.recordTime.setText(formatDateTime(context, record.timestamp, row.timeZone));
 
             boolean hasSugar = isFieldVisible(
                     listFields, DiaryRepository.LIST_FIELD_SUGAR, record.hasSugar());
@@ -499,29 +590,30 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         return context.getResources().getQuantityString(pluralsRes, quantity, formattedValue);
     }
 
-    private String formatDateTime(Context context, long timestamp) {
-        Calendar now = Calendar.getInstance(timeZone);
-        Calendar target = Calendar.getInstance(timeZone);
-        target.setTimeInMillis(timestamp);
-
-        String dayLabel;
-        if (sameDay(now, target)) {
-            dayLabel = context.getString(R.string.today);
-        } else {
-            Calendar yesterday = Calendar.getInstance(timeZone);
-            yesterday.add(Calendar.DAY_OF_YEAR, -1);
-            if (sameDay(yesterday, target)) {
-                dayLabel = context.getString(R.string.yesterday);
-            } else {
-                dayLabel = FormatUtils.formatDate(context, timestamp, timeZone);
-            }
+    static DayLabelKind dayLabelKind(long timestamp, TimeZone timeZone, LocalDate today) {
+        ZoneId zoneId = timeZone.toZoneId();
+        LocalDate date = Instant.ofEpochMilli(timestamp).atZone(zoneId).toLocalDate();
+        if (date.equals(today)) {
+            return DayLabelKind.TODAY;
         }
-
-        return FormatUtils.formatDateTime(context, dayLabel, timestamp, timeZone);
+        if (date.equals(today.minusDays(1))) {
+            return DayLabelKind.YESTERDAY;
+        }
+        return DayLabelKind.DATE;
     }
 
-    private static boolean sameDay(Calendar a, Calendar b) {
-        return a.get(Calendar.YEAR) == b.get(Calendar.YEAR)
-                && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR);
+    private String formatDateTime(Context context, long timestamp, TimeZone timeZone) {
+        ZoneId zoneId = timeZone.toZoneId();
+        LocalDate today = Instant.now().atZone(zoneId).toLocalDate();
+        DayLabelKind kind = dayLabelKind(timestamp, timeZone, today);
+        String dayLabel;
+        if (kind == DayLabelKind.TODAY) {
+            dayLabel = context.getString(R.string.today);
+        } else if (kind == DayLabelKind.YESTERDAY) {
+            dayLabel = context.getString(R.string.yesterday);
+        } else {
+            dayLabel = FormatUtils.formatDate(context, timestamp, timeZone);
+        }
+        return FormatUtils.formatDateTime(context, dayLabel, timestamp, timeZone);
     }
 }
