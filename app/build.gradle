@@ -2,55 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-def releaseSigningTaskNames = [
-    'assembleRelease',
-    'bundleRelease',
-    'installRelease',
-    'packageRelease',
-    'packageReleaseBundle',
-    'packageReleaseUniversalApk',
-    'signReleaseBundle',
-    'validateSigningRelease',
-] as Set
-
-def keyProperties = new Properties()
-def releaseSigningError = null
-def releaseStoreFile = null
 def keyPropertiesPath = System.getenv('SUGAR_DIARY_KEY_PROPERTIES')
-if (!keyPropertiesPath) {
-    releaseSigningError = 'Не задана переменная окружения SUGAR_DIARY_KEY_PROPERTIES (путь к key.properties)'
-} else {
-    try {
-        def keyPropertiesFile = new File(keyPropertiesPath)
-        if (!keyPropertiesFile.absolute) {
-            keyPropertiesFile = rootProject.file(keyPropertiesPath)
-        }
-        if (!keyPropertiesFile.exists()) {
-            releaseSigningError = "Файл ключей не найден: ${keyPropertiesFile}"
-        } else {
-            keyPropertiesFile.withInputStream { keyProperties.load(it) }
-
-            def requiredFields = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
-            def missingFields = requiredFields.findAll { !keyProperties[it] }
-            if (missingFields) {
-                releaseSigningError = "В key.properties отсутствуют поля: ${missingFields.join(', ')}"
-            } else {
-                def rawStoreFile = keyProperties['storeFile']
-                def storeFile = new File(rawStoreFile)
-                if (!storeFile.absolute) {
-                    def relativeToKeyProperties = new File(keyPropertiesFile.parentFile, rawStoreFile)
-                    storeFile = relativeToKeyProperties.exists() ? relativeToKeyProperties : rootProject.file(rawStoreFile)
-                }
-                if (!storeFile.exists()) {
-                    releaseSigningError = "Файл хранилища ключей не найден: ${storeFile}"
-                } else {
-                    releaseStoreFile = storeFile
-                }
-            }
-        }
-    } catch (Exception e) {
-        releaseSigningError = "Не удалось прочитать key.properties: ${e.message}"
-    }
+def keyProperties = new Properties()
+if (keyPropertiesPath) {
+    file(keyPropertiesPath).withInputStream { keyProperties.load(it) }
 }
 
 android {
@@ -67,12 +22,10 @@ android {
 
     signingConfigs {
         release {
-            if (releaseStoreFile != null) {
-                storeFile releaseStoreFile
-                storePassword keyProperties['storePassword']
-                keyAlias keyProperties['keyAlias']
-                keyPassword keyProperties['keyPassword']
-            }
+            storeFile keyProperties['storeFile'] ? rootProject.file(keyProperties['storeFile']) : null
+            storePassword keyProperties['storePassword']
+            keyAlias keyProperties['keyAlias']
+            keyPassword keyProperties['keyPassword']
         }
     }
 
@@ -95,11 +48,9 @@ android {
 }
 
 gradle.taskGraph.whenReady { taskGraph ->
-    def needsReleaseSigning = taskGraph.allTasks.any { task ->
-        releaseSigningTaskNames.contains(task.name)
-    }
-    if (needsReleaseSigning && releaseSigningError) {
-        throw new GradleException(releaseSigningError)
+    def releaseTasks = ['assembleRelease', 'bundleRelease', 'installRelease', 'packageRelease', 'packageReleaseBundle', 'signReleaseBundle', 'validateSigningRelease']
+    if (taskGraph.allTasks.any { it.name in releaseTasks } && !keyPropertiesPath) {
+        throw new GradleException('Задайте SUGAR_DIARY_KEY_PROPERTIES — путь к key.properties для release-подписи')
     }
 }
 
