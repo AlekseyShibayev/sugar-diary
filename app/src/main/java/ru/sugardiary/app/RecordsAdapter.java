@@ -16,10 +16,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -250,14 +248,16 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
                 String value = FormatUtils.formatNumber(record.insulinShort, locale);
                 binding.recordInsulinShort.setText(value);
                 binding.recordInsulinShort.setContentDescription(
-                        context.getString(R.string.record_insulin_short_desc, value));
+                        quantityDescription(context, R.plurals.record_insulin_short_desc,
+                                record.insulinShort, value));
             }
 
             if (hasLongInsulin) {
                 String value = FormatUtils.formatNumber(record.insulinLong, locale);
                 binding.recordInsulinLong.setText(value);
                 binding.recordInsulinLong.setContentDescription(
-                        context.getString(R.string.record_insulin_long_desc, value));
+                        quantityDescription(context, R.plurals.record_insulin_long_desc,
+                                record.insulinLong, value));
             }
 
             binding.commentRow.setVisibility(hasComment ? View.VISIBLE : View.GONE);
@@ -412,8 +412,13 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
         return longComment && expanded;
     }
 
+    private static String quantityDescription(Context context, int pluralsRes,
+                                               double value, String formattedValue) {
+        int quantity = (int) Math.round(value);
+        return context.getResources().getQuantityString(pluralsRes, quantity, formattedValue);
+    }
+
     private String formatDateTime(Context context, long timestamp) {
-        Locale locale = FormatUtils.appLocale(context);
         Calendar now = Calendar.getInstance(timeZone);
         Calendar target = Calendar.getInstance(timeZone);
         target.setTimeInMillis(timestamp);
@@ -427,15 +432,11 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecordsAdapter.RecordHo
             if (sameDay(yesterday, target)) {
                 dayLabel = context.getString(R.string.yesterday);
             } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM", locale);
-                dateFormat.setTimeZone(timeZone);
-                dayLabel = dateFormat.format(new Date(timestamp));
+                dayLabel = FormatUtils.formatDate(context, timestamp, timeZone);
             }
         }
 
-        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", locale);
-        timeFormat.setTimeZone(timeZone);
-        return dayLabel + " · " + timeFormat.format(new Date(timestamp));
+        return FormatUtils.formatDateTime(context, dayLabel, timestamp, timeZone);
     }
 
     private static boolean sameDay(Calendar a, Calendar b) {

@@ -8,16 +8,13 @@
     <string name="language">Language</string>
     <string name="coming_soon">Coming soon</string>
     <string name="back">Back</string>
-    <string name="add_entry">Add entry</string>
+    <string name="add_entry">Add record</string>
 
     <!-- Main screen quick actions -->
     <string name="quick_caption">Quick entry</string>
     <string name="quick_sugar">Sugar</string>
-    <string name="quick_sugar_sub">Glucose reading, mmol/L</string>
     <string name="quick_food">Food</string>
-    <string name="quick_food_sub">Carbohydrates, g</string>
     <string name="quick_insulin">Insulin</string>
-    <string name="quick_insulin_sub">Short and long-acting, units</string>
     <string name="quick_comment">Comment</string>
 
     <!-- Bottom navigation -->
@@ -144,17 +141,25 @@
 
     <!-- Records list -->
     <string name="records_empty_title">No records yet</string>
-    <string name="records_empty_sub">Use the quick buttons on the main screen or choose a type below</string>
     <string name="records_add">Add record</string>
     <string name="records_fields_title">List fields</string>
     <string name="records_fields_min_one">At least one field must stay enabled</string>
     <string name="records_choose">What to add?</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
+    <string name="date_format_short" translatable="false">dd.MM</string>
+    <string name="time_format_short" translatable="false">HH:mm</string>
+    <string name="date_time_format" translatable="false">%1$s · %2$s</string>
     <string name="record_sugar_desc">Sugar %1$s mmol/L</string>
     <string name="record_food_desc">Food %1$s g carbs</string>
-    <string name="record_insulin_short_desc">Short-acting insulin %1$s units</string>
-    <string name="record_insulin_long_desc">Long-acting insulin %1$s units</string>
+    <plurals name="record_insulin_short_desc">
+        <item quantity="one">Short-acting insulin %1$s unit</item>
+        <item quantity="other">Short-acting insulin %1$s units</item>
+    </plurals>
+    <plurals name="record_insulin_long_desc">
+        <item quantity="one">Long-acting insulin %1$s unit</item>
+        <item quantity="other">Long-acting insulin %1$s units</item>
+    </plurals>
     <string name="unit_g">g</string>
     <string name="comment_collapse">Collapse</string>
     <string name="comment_expand">Expand comment: %1$s</string>

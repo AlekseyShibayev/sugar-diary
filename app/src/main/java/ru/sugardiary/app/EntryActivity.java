@@ -32,12 +32,10 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
@@ -498,9 +496,8 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateTimeText() {
-        SimpleDateFormat format = new SimpleDateFormat("dd.MM · HH:mm", appLocale());
-        format.setTimeZone(timeZone);
-        binding.timeInput.setText(format.format(new Date(selectedTimestamp)));
+        binding.timeInput.setText(
+                FormatUtils.formatDateTime(this, selectedTimestamp, timeZone));
     }
 
     private Locale appLocale() {

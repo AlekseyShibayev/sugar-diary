@@ -101,18 +101,10 @@ public final class TimeZoneCatalog {
 
     public static String utcOffset(String zoneId) {
         if (zoneId == null || zoneId.isEmpty()) {
-            return "UTC+0";
+            return TimeZoneFormat.formatUtcOffset(0);
         }
         TimeZone zone = TimeZone.getTimeZone(zoneId);
         int offsetMinutes = zone.getOffset(System.currentTimeMillis()) / 60000;
-        int sign = offsetMinutes < 0 ? -1 : 1;
-        int absolute = Math.abs(offsetMinutes);
-        int hours = absolute / 60;
-        int minutes = absolute % 60;
-        String signText = sign < 0 ? "-" : "+";
-        if (minutes == 0) {
-            return "UTC" + signText + hours;
-        }
-        return String.format(Locale.ROOT, "UTC%s%d:%02d", signText, hours, minutes);
+        return TimeZoneFormat.formatUtcOffset(offsetMinutes);
     }
 }
