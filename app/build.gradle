@@ -2,6 +2,17 @@ plugins {
     id 'com.android.application'
 }
 
+def keyPropertiesPath = System.getenv('SUGAR_DIARY_KEY_PROPERTIES')
+if (!keyPropertiesPath) {
+    throw new GradleException('Не задана переменная окружения SUGAR_DIARY_KEY_PROPERTIES (путь к key.properties)')
+}
+def keyPropertiesFile = rootProject.file(keyPropertiesPath)
+if (!keyPropertiesFile.exists()) {
+    throw new GradleException("Файл ключей не найден: ${keyPropertiesFile}")
+}
+def keyProperties = new Properties()
+keyPropertiesFile.withInputStream { keyProperties.load(it) }
+
 android {
     namespace 'ru.sugardiary.app'
     compileSdk 36
@@ -14,8 +25,22 @@ android {
         versionName "0.0.1"
     }
 
+    signingConfigs {
+        release {
+            if (keyProperties['storeFile']) {
+                storeFile new File(keyProperties['storeFile'])
+                storePassword keyProperties['storePassword']
+                keyAlias keyProperties['keyAlias']
+                keyPassword keyProperties['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keyProperties['storeFile']) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
