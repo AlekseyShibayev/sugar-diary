@@ -12,7 +12,7 @@
 ## 2. Хранение данных
 
 - БД: Room (`androidx.room`) поверх локального SQLite: сущности `EntryEntity` и `AppSettingEntity`, DAO `EntryDao` и `AppSettingDao`, база `DiaryDatabase`; только локально на устройстве, без сервера и аккаунтов.
-- Схема БД: версия 3, Room-схемы хранятся в `app/schemas/`; миграции 1→2 и 2→3 сохраняют существующие данные. Индекс `entries(timestamp DESC, id ASC)` задан в `EntryEntity`.
+- Схема БД: версия 1, Room-схема хранится в `app/schemas/`; миграции не нужны, приложение ещё не устанавливалось на устройства. Индекс `entries(timestamp DESC, id ASC)` задан в `EntryEntity`.
 - Шифрование БД: без SQLCipher; защита — шифрование ОС (FBE) + песочница приложения. SQLCipher — возможное усиление позже.
 - Безопасность: компоненты не экспортированы (MainActivity экспортирована только как launcher); логов с данными нет; `FLAG_SECURE` в текущей версии не установлен.
 

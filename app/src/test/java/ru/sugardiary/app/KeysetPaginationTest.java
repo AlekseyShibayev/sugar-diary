@@ -196,7 +196,7 @@ public class KeysetPaginationTest {
     @Test
     public void roomSchemaDefinesDescendingTimestampAscendingIdIndex()
             throws IOException, JSONException {
-        File schema = projectFile("app/schemas/ru.sugardiary.app.DiaryDatabase/3.json");
+        File schema = projectFile("app/schemas/ru.sugardiary.app.DiaryDatabase/1.json");
         JSONObject root = new JSONObject(new String(Files.readAllBytes(schema.toPath()),
                 StandardCharsets.UTF_8));
         JSONArray entities = root.getJSONObject("database").getJSONArray("entities");
