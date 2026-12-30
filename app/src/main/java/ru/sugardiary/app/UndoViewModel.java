@@ -37,14 +37,20 @@ public class UndoViewModel extends ViewModel {
     }
 
     public UndoState completeAction(String action, long postFingerprint) {
-        return completeAction(action, postFingerprint, clock);
+        return completeAction(action, postFingerprint, UNDO_DURATION_MS, clock);
+    }
+
+    public UndoState completeActionWithDuration(String action, long postFingerprint,
+                                                long durationMs) {
+        return completeAction(action, postFingerprint, durationMs, clock);
     }
 
     UndoState completeAction(String action, long postFingerprint, long nowElapsedRealtime) {
-        return completeAction(action, postFingerprint, () -> nowElapsedRealtime);
+        return completeAction(action, postFingerprint, UNDO_DURATION_MS,
+                () -> nowElapsedRealtime);
     }
 
-    private UndoState completeAction(String action, long postFingerprint,
+    private UndoState completeAction(String action, long postFingerprint, long durationMs,
                                      LongSupplier nowSupplier) {
         EntryRecord snapshot = pendingOriginal;
         pendingOriginal = null;
@@ -54,7 +60,7 @@ public class UndoViewModel extends ViewModel {
             return null;
         }
         activeUndo = new UndoState(action, snapshot, postFingerprint);
-        deadlineElapsedRealtime = deadlineFrom(nowSupplier.getAsLong());
+        deadlineElapsedRealtime = nowSupplier.getAsLong() + durationMs;
         return activeUndo;
     }
 

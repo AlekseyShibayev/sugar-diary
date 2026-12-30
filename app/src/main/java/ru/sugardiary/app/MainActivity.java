@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -28,10 +29,14 @@ public class MainActivity extends BaseActivity {
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot(), binding.bottomNav);
 
-        binding.quickSugar.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_SUGAR));
-        binding.quickFood.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_FOOD));
-        binding.quickInsulin.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_INSULIN));
-        binding.quickComment.setOnClickListener(v -> openEntry(EntryActivity.BLOCK_COMMENT));
+        setupQuickCard(binding.quickSugar, R.string.quick_sugar, R.string.quick_sugar_sub,
+                EntryActivity.BLOCK_SUGAR);
+        setupQuickCard(binding.quickFood, R.string.quick_food, R.string.quick_food_sub,
+                EntryActivity.BLOCK_FOOD);
+        setupQuickCard(binding.quickInsulin, R.string.quick_insulin,
+                R.string.quick_insulin_sub, EntryActivity.BLOCK_INSULIN);
+        setupQuickCard(binding.quickComment, R.string.quick_comment, 0,
+                EntryActivity.BLOCK_COMMENT);
 
         binding.navDiary.setSelected(true);
         setupNavItem(binding.navDiary);
@@ -42,6 +47,27 @@ public class MainActivity extends BaseActivity {
                 startActivity(new Intent(this, RecordsActivity.class)));
         binding.navSettings.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
+    }
+
+    private void setupQuickCard(View card, int titleRes, int subtitleRes, String block) {
+        String title = getString(titleRes);
+        String description = subtitleRes == 0
+                ? title
+                : getString(R.string.quick_action_desc, title, getString(subtitleRes));
+        card.setContentDescription(description);
+        card.setOnClickListener(v -> openEntry(block));
+        ViewCompat.setAccessibilityDelegate(card, buttonDelegate());
+    }
+
+    private AccessibilityDelegateCompat buttonDelegate() {
+        return new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        };
     }
 
     private void setupNavItem(View item) {

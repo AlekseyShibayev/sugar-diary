@@ -3,11 +3,14 @@ package ru.sugardiary.app;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -52,9 +55,12 @@ public class SettingsActivity extends BaseActivity {
         binding.backButton.setOnClickListener(v -> finish());
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
+        ViewCompat.setAccessibilityDelegate(binding.languageCard, buttonDelegate());
+        ViewCompat.setAccessibilityDelegate(binding.timeZoneCard, buttonDelegate());
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
+        bindUnavailableDataRow();
         binding.discardConfirmRow.setOnClickListener(
                 v -> binding.discardConfirmSwitch.toggle());
         binding.discardConfirmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -68,10 +74,16 @@ public class SettingsActivity extends BaseActivity {
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
             if (pending != null) {
                 pendingLanguageName = null;
-                binding.getRoot().post(() ->
-                        Snackbar.make(binding.getRoot(),
-                                getString(R.string.language_changed, pending),
-                                Snackbar.LENGTH_SHORT).show());
+                binding.getRoot().post(() -> {
+                    Snackbar snackbar = Snackbar.make(binding.getRoot(),
+                            getString(R.string.language_changed, pending),
+                            Snackbar.LENGTH_SHORT);
+                    ViewCompat.setAccessibilityLiveRegion(snackbar.getView(),
+                            ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE);
+                    applySnackbarBottomInset(snackbar);
+                    snackbar.show();
+                    ViewCompat.requestApplyInsets(snackbar.getView());
+                });
             }
         }
     }
@@ -80,6 +92,8 @@ public class SettingsActivity extends BaseActivity {
         boolean russian = "ru".equals(currentLanguage());
         binding.languageValue.setText(russian ? R.string.language_ru : R.string.language_en);
         binding.languageFlag.setImageResource(russian ? R.drawable.flag_ru : R.drawable.flag_us);
+        binding.languageCard.setContentDescription(getString(
+                R.string.language_value_desc, binding.languageValue.getText()));
     }
 
     private void updateTimeZoneValue() {
@@ -93,6 +107,50 @@ public class SettingsActivity extends BaseActivity {
         } else {
             binding.timeZoneSubtitle.setText(offset);
         }
+        binding.timeZoneCard.setContentDescription(getString(
+                R.string.time_zone_value_desc,
+                binding.timeZoneValue.getText(),
+                binding.timeZoneSubtitle.getText()));
+    }
+
+    private AccessibilityDelegateCompat buttonDelegate() {
+        return new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    View host, AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        };
+    }
+
+    private void bindUnavailableDataRow() {
+        View row = binding.dataRow;
+        ViewCompat.setImportantForAccessibility(
+                row, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        String label = getString(R.string.export_import);
+        String comingLater = getString(R.string.coming_later);
+        String unavailable = getString(R.string.unavailable_state);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            row.setContentDescription(getString(
+                    R.string.option_already_added_desc, label, comingLater));
+            row.setStateDescription(unavailable);
+        } else {
+            row.setContentDescription(getString(
+                    R.string.comment_state_desc,
+                    getString(R.string.option_already_added_desc, label, comingLater),
+                    unavailable));
+        }
+        ViewCompat.setAccessibilityDelegate(row, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                    View host, AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(TextView.class.getName());
+                info.setEnabled(false);
+                info.setClickable(false);
+            }
+        });
     }
 
     private void updateDiscardConfirmValue() {
@@ -130,6 +188,7 @@ public class SettingsActivity extends BaseActivity {
         Dialog dialog = new Dialog(this);
         languageDialog = dialog;
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setTitle(R.string.language_title);
         DialogLanguageBinding dialogBinding = DialogLanguageBinding.inflate(getLayoutInflater());
         dialog.setContentView(dialogBinding.getRoot());
 
@@ -145,6 +204,9 @@ public class SettingsActivity extends BaseActivity {
         });
 
         updateLanguageDialogSelection(dialogBinding, currentLanguage());
+        View initialFocus = "ru".equals(currentLanguage())
+                ? dialogBinding.rowRussian
+                : dialogBinding.rowEnglish;
 
         dialogBinding.rowRussian.setOnClickListener(v -> {
             dialog.dismiss();
@@ -156,6 +218,15 @@ public class SettingsActivity extends BaseActivity {
         });
 
         dialog.show();
+        initialFocus.post(() -> {
+            if (!initialFocus.isShown()) {
+                return;
+            }
+            initialFocus.requestFocus();
+            ViewCompat.performAccessibilityAction(initialFocus,
+                    AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+            initialFocus.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+        });
 
         if (window != null) {
             int screenWidth = getResources().getDisplayMetrics().widthPixels;
@@ -202,6 +273,7 @@ public class SettingsActivity extends BaseActivity {
                 info.setClassName(RadioButton.class.getName());
                 info.setCheckable(true);
                 info.setChecked(selected);
+                info.setSelected(selected);
             }
         });
     }

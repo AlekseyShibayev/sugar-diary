@@ -19,7 +19,8 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_sheet_handle" />
+        android:background="@drawable/bg_sheet_handle"
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/sheetTitle"
@@ -50,6 +51,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:importantForAccessibility="noHideDescendants"
             android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
@@ -60,6 +62,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_sugar"
                 android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_drop"
                 app:tint="@color/sugar_fg" />
@@ -72,6 +75,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/optSugarTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_sugar"
@@ -128,6 +132,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:importantForAccessibility="noHideDescendants"
             android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
@@ -138,6 +143,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_food"
                 android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_food"
                 app:tint="@color/food_fg" />
@@ -150,6 +156,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/optFoodTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_food"
@@ -206,6 +213,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:importantForAccessibility="noHideDescendants"
             android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
@@ -216,6 +224,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_insulin"
                 android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_syringe"
                 app:tint="@color/insulin_fg" />
@@ -228,6 +237,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/optInsulinTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_insulin"
@@ -284,6 +294,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:importantForAccessibility="noHideDescendants"
             android:minHeight="@dimen/row_list"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
@@ -294,6 +305,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_quick_icon_comment"
                 android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_comment"
                 app:tint="?attr/colorOnSecondaryContainer" />
@@ -306,6 +318,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/optCommentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_comment"

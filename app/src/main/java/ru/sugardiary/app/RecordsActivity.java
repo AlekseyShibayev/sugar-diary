@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -17,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -159,9 +162,20 @@ public class RecordsActivity extends BaseActivity {
         String action = UndoState.actionFromIntent(data);
         long postFingerprint = UndoState.postFingerprintFromIntent(data);
         clearActiveUndo();
-        undoViewModel.completeAction(action, postFingerprint);
+        if (isAccessibilityEnabled()) {
+            undoViewModel.completeActionWithDuration(action, postFingerprint,
+                    Long.MAX_VALUE / 4);
+        } else {
+            undoViewModel.completeAction(action, postFingerprint);
+        }
         loadEntries();
         binding.getRoot().post(this::showUndoIfNeeded);
+    }
+
+    private boolean isAccessibilityEnabled() {
+        AccessibilityManager manager =
+                (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        return manager != null && manager.isEnabled();
     }
 
     private void showUndoIfNeeded() {
@@ -172,8 +186,9 @@ public class RecordsActivity extends BaseActivity {
         if (state == null) {
             return;
         }
+        boolean accessibilityEnabled = isAccessibilityEnabled();
         long remaining = undoViewModel.getRemainingMillis();
-        if (remaining <= 0) {
+        if (!accessibilityEnabled && remaining <= 0) {
             undoViewModel.clearActive();
             return;
         }
@@ -195,43 +210,36 @@ public class RecordsActivity extends BaseActivity {
         });
         undoSnackbar = snackbar;
         applySnackbarBottomInset(snackbar);
+        configureSnackbarAccessibility(snackbar);
         snackbar.show();
         ViewCompat.requestApplyInsets(snackbar.getView());
         cancelUndoTimer();
-        undoTimeout = () -> {
-            undoTimeout = null;
-            clearActiveUndo();
-        };
-        binding.getRoot().postDelayed(undoTimeout, remaining);
+        if (!accessibilityEnabled) {
+            undoTimeout = () -> {
+                undoTimeout = null;
+                clearActiveUndo();
+            };
+            binding.getRoot().postDelayed(undoTimeout, remaining);
+        }
     }
 
-    private void applySnackbarBottomInset(Snackbar snackbar) {
+    private void configureSnackbarAccessibility(Snackbar snackbar) {
         View snackbarView = snackbar.getView();
-        ViewGroup.MarginLayoutParams baseParams =
-                (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
-        int baseBottomMargin = baseParams != null ? baseParams.bottomMargin : 0;
-        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                            | WindowInsetsCompat.Type.displayCutout());
-            if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams params =
-                        (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-                int bottomMargin = baseBottomMargin + bars.bottom;
-                if (params.bottomMargin != bottomMargin) {
-                    params.bottomMargin = bottomMargin;
-                    view.setLayoutParams(params);
-                }
-            }
-            return insets;
-        });
+        ViewCompat.setAccessibilityLiveRegion(
+                snackbarView, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE);
+        View action = snackbarView.findViewById(com.google.android.material.R.id.snackbar_action);
+        if (action != null) {
+            int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
+            action.setMinimumHeight(touchTarget);
+            action.setMinimumWidth(touchTarget);
+        }
     }
 
     private void undoPendingChange() {
         if (undoViewModel.getActiveUndo() == null) {
             return;
         }
-        if (undoViewModel.getRemainingMillis() <= 0) {
+        if (!isAccessibilityEnabled() && undoViewModel.getRemainingMillis() <= 0) {
             clearActiveUndo();
             return;
         }
@@ -372,9 +380,9 @@ public class RecordsActivity extends BaseActivity {
         binding.fieldsPopoverLayer.setVisibility(View.VISIBLE);
         ViewCompat.setImportantForAccessibility(binding.recordsContent,
                 ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        ViewCompat.setAccessibilityPaneTitle(binding.fieldsPopoverCard,
+        ViewCompat.setAccessibilityPaneTitle(binding.fieldsPopoverLayer,
                 getString(R.string.records_fields_title));
-        binding.switchSugar.post(() -> binding.switchSugar.requestFocus());
+        binding.switchSugar.post(() -> focusForAccessibility(binding.switchSugar));
     }
 
     private void hideFieldsPopover() {
@@ -385,7 +393,19 @@ public class RecordsActivity extends BaseActivity {
         binding.fieldsScrim.setVisibility(View.GONE);
         ViewCompat.setImportantForAccessibility(binding.recordsContent,
                 ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        binding.fieldsButton.requestFocus();
+        if (binding.fieldsButton.getVisibility() == View.VISIBLE) {
+            focusForAccessibility(binding.fieldsButton);
+        }
+    }
+
+    private void focusForAccessibility(@Nullable View target) {
+        if (target == null || !target.isShown()) {
+            return;
+        }
+        target.requestFocus();
+        ViewCompat.performAccessibilityAction(target,
+                AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null);
+        target.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
     }
 
     private void syncSwitchesFromState() {

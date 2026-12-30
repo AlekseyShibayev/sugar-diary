@@ -72,6 +72,7 @@
                     style="@style/Widget.SugarDiary.TextField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
                     app:errorEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -80,6 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:clickable="true"
+                        android:contentDescription="@string/time_label"
                         android:cursorVisible="false"
                         android:focusable="false"
                         android:focusableInTouchMode="false"
@@ -101,10 +103,12 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/sugarLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:labelFor="@id/sugarInput"
                     android:text="@string/indicator_sugar"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
@@ -171,7 +175,9 @@
                         android:id="@+id/sugarRestoreButton"
                         style="@style/Widget.SugarDiary.Button.Tertiary"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/restore_sugar_indicator"
+                        android:minHeight="@dimen/touch_target"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
                         android:text="@string/restore_indicator" />
@@ -188,10 +194,12 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/foodLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:labelFor="@id/carbsInput"
                     android:text="@string/indicator_food"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
@@ -258,7 +266,9 @@
                         android:id="@+id/foodRestoreButton"
                         style="@style/Widget.SugarDiary.Button.Tertiary"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/restore_food_indicator"
+                        android:minHeight="@dimen/touch_target"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
                         android:text="@string/restore_indicator" />
@@ -275,10 +285,12 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/insulinLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:labelFor="@id/insulinShortInput"
                     android:text="@string/insulin_label"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
@@ -350,7 +362,9 @@
                             android:id="@+id/insulinShortRestoreButton"
                             style="@style/Widget.SugarDiary.Button.Tertiary"
                             android:layout_width="wrap_content"
-                            android:layout_height="48dp"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/restore_insulin_short_indicator"
+                            android:minHeight="@dimen/touch_target"
                             android:minWidth="0dp"
                             android:paddingHorizontal="12dp"
                             android:text="@string/restore_indicator" />
@@ -426,7 +440,9 @@
                             android:id="@+id/insulinLongRestoreButton"
                             style="@style/Widget.SugarDiary.Button.Tertiary"
                             android:layout_width="wrap_content"
-                            android:layout_height="48dp"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/restore_insulin_long_indicator"
+                            android:minHeight="@dimen/touch_target"
                             android:minWidth="0dp"
                             android:paddingHorizontal="12dp"
                             android:text="@string/restore_indicator" />
@@ -444,10 +460,12 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/commentLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:labelFor="@id/commentInput"
                     android:text="@string/indicator_comment"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
 
@@ -532,7 +550,9 @@
                         android:id="@+id/commentRestoreButton"
                         style="@style/Widget.SugarDiary.Button.Tertiary"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/restore_comment_indicator"
+                        android:minHeight="@dimen/touch_target"
                         android:minWidth="0dp"
                         android:paddingHorizontal="12dp"
                         android:text="@string/restore_indicator" />
@@ -586,15 +606,17 @@
             android:id="@+id/saveButton"
             style="@style/Widget.SugarDiary.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
             android:text="@string/save" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/deleteButton"
             style="@style/Widget.SugarDiary.Button.Destructive"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:minHeight="@dimen/touch_target"
             android:text="@string/delete_record"
             android:visibility="gone"
             app:icon="@drawable/ic_trash"

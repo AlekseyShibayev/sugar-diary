@@ -16,6 +16,7 @@
     <string name="quick_insulin">Инсулин</string>
     <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
     <string name="quick_comment">Комментарий</string>
+    <string name="quick_action_desc">%1$s. %2$s</string>
 
     <!-- Bottom navigation -->
     <string name="nav_diary">Дневник</string>
@@ -23,6 +24,7 @@
 
     <!-- Sections -->
     <string name="coming_later">Появится позже</string>
+    <string name="unavailable_state">Недоступно</string>
 
     <!-- Settings -->
     <string name="language_interface">Язык интерфейса</string>
@@ -80,6 +82,8 @@
     <string name="version_label">Версия 0.1.0</string>
     <string name="data_local_only">Данные хранятся только на устройстве</string>
     <string name="language_changed">Язык изменён: %1$s</string>
+    <string name="language_value_desc">Язык интерфейса: %1$s</string>
+    <string name="time_zone_value_desc">Часовой пояс: %1$s, %2$s</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">Новая запись</string>
@@ -88,6 +92,7 @@
     <string name="add_all">Добавить всё</string>
     <string name="add_to_entry">Добавить в запись</string>
     <string name="already_added">Уже добавлено</string>
+    <string name="option_already_added_desc">%1$s. %2$s</string>
     <string name="indicator_sugar">Сахар</string>
     <string name="indicator_food">Еда</string>
     <string name="indicator_insulin">Инсулин</string>
@@ -105,7 +110,13 @@
     <string name="time_error_past">Дата раньше 1970 года недоступна</string>
     <string name="indicator_removed">Удалена</string>
     <string name="restore_indicator">Вернуть</string>
+    <string name="restore_sugar_indicator">Вернуть сахар</string>
+    <string name="restore_food_indicator">Вернуть еду</string>
+    <string name="restore_insulin_short_indicator">Вернуть короткий инсулин</string>
+    <string name="restore_insulin_long_indicator">Вернуть длинный инсулин</string>
+    <string name="restore_comment_indicator">Вернуть комментарий</string>
     <string name="time_change">Изменить</string>
+    <string name="time_field_desc">Время, %1$s</string>
     <string name="sugar_label">Сахар</string>
     <string name="sugar_unit">ммоль/л</string>
     <string name="close">Закрыть</string>
@@ -150,6 +161,7 @@
     <string name="record_food_desc">Еда %1$s г углеводов</string>
     <string name="record_insulin_short_desc">Короткий инсулин %1$s ед.</string>
     <string name="record_insulin_long_desc">Длинный инсулин %1$s ед.</string>
+    <string name="record_comment_desc">Комментарий: %1$s</string>
     <string name="unit_g">г</string>
     <string name="comment_collapse">Свернуть</string>
     <string name="comment_expand">Развернуть комментарий: %1$s</string>
