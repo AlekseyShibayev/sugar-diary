@@ -10,11 +10,8 @@
     <!-- Main screen quick actions -->
     <string name="quick_caption">Быстрая запись</string>
     <string name="quick_sugar">Сахар</string>
-    <string name="quick_sugar_sub">Замер глюкозы, ммоль/л</string>
     <string name="quick_food">Еда</string>
-    <string name="quick_food_sub">Углеводы, г</string>
     <string name="quick_insulin">Инсулин</string>
-    <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
     <string name="quick_comment">Комментарий</string>
 
     <!-- Bottom navigation -->
@@ -94,7 +91,7 @@
     <string name="indicator_insulin_short">Короткий инсулин</string>
     <string name="indicator_insulin_long">Длинный инсулин</string>
     <string name="indicator_comment">Комментарий</string>
-    <string name="comment_hint">Добавьте комментарий...</string>
+    <string name="comment_hint">Добавьте комментарий…</string>
     <string name="time_label">Время</string>
     <string name="remove_indicator">Удалить показатель</string>
     <string name="remove_sugar_indicator">Удалить сахар</string>
@@ -139,7 +136,6 @@
 
     <!-- Records list -->
     <string name="records_empty_title">Пока нет записей</string>
-    <string name="records_empty_sub">Нажмите «+» на главном экране или выберите тип ниже</string>
     <string name="records_add">Добавить запись</string>
     <string name="records_fields_title">Поля в списке</string>
     <string name="records_fields_min_one">Хотя бы одно поле должно оставаться включённым</string>
@@ -148,8 +144,18 @@
     <string name="yesterday">Вчера</string>
     <string name="record_sugar_desc">Сахар %1$s ммоль/л</string>
     <string name="record_food_desc">Еда %1$s г углеводов</string>
-    <string name="record_insulin_short_desc">Короткий инсулин %1$s ед.</string>
-    <string name="record_insulin_long_desc">Длинный инсулин %1$s ед.</string>
+    <plurals name="record_insulin_short_desc">
+        <item quantity="one">Короткий инсулин %1$s ед.</item>
+        <item quantity="few">Короткий инсулин %1$s ед.</item>
+        <item quantity="many">Короткий инсулин %1$s ед.</item>
+        <item quantity="other">Короткий инсулин %1$s ед.</item>
+    </plurals>
+    <plurals name="record_insulin_long_desc">
+        <item quantity="one">Длинный инсулин %1$s ед.</item>
+        <item quantity="few">Длинный инсулин %1$s ед.</item>
+        <item quantity="many">Длинный инсулин %1$s ед.</item>
+        <item quantity="other">Длинный инсулин %1$s ед.</item>
+    </plurals>
     <string name="unit_g">г</string>
     <string name="comment_collapse">Свернуть</string>
     <string name="comment_expand">Развернуть комментарий: %1$s</string>

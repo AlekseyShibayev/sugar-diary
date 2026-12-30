@@ -5,7 +5,10 @@ import android.os.LocaleList;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public final class FormatUtils {
     private FormatUtils() {
@@ -72,5 +75,30 @@ public final class FormatUtils {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    static String formatDate(Context context, long timestamp, TimeZone timeZone) {
+        SimpleDateFormat format = new SimpleDateFormat(
+                context.getString(R.string.date_format_short), appLocale(context));
+        format.setTimeZone(timeZone);
+        return format.format(new Date(timestamp));
+    }
+
+    static String formatTime(Context context, long timestamp, TimeZone timeZone) {
+        SimpleDateFormat format = new SimpleDateFormat(
+                context.getString(R.string.time_format_short), appLocale(context));
+        format.setTimeZone(timeZone);
+        return format.format(new Date(timestamp));
+    }
+
+    static String formatDateTime(Context context, String dayLabel, long timestamp,
+                                 TimeZone timeZone) {
+        return context.getString(R.string.date_time_format, dayLabel,
+                formatTime(context, timestamp, timeZone));
+    }
+
+    static String formatDateTime(Context context, long timestamp, TimeZone timeZone) {
+        return formatDateTime(context, formatDate(context, timestamp, timeZone),
+                timestamp, timeZone);
     }
 }
