@@ -3,11 +3,14 @@ package ru.sugardiary.app;
 import android.content.Context;
 
 import java.text.Collator;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /**
  * Curated list of cities and their time zones shown in the settings picker.
@@ -97,12 +100,28 @@ public final class TimeZoneCatalog {
         return option == null ? null : context.getString(option.nameRes);
     }
 
+    static List<Option> options() {
+        List<Option> result = new ArrayList<>();
+        Collections.addAll(result, OPTIONS);
+        return Collections.unmodifiableList(result);
+    }
+
     public static String utcOffset(String zoneId) {
+        return utcOffset(zoneId, Instant.now());
+    }
+
+    public static String utcOffset(String zoneId, Instant instant) {
         if (zoneId == null || zoneId.trim().isEmpty()) {
             return TimeZoneFormat.formatUtcOffset(0);
         }
-        TimeZone zone = TimeZone.getTimeZone(zoneId);
-        int offsetMinutes = zone.getOffset(System.currentTimeMillis()) / 60000;
-        return TimeZoneFormat.formatUtcOffset(offsetMinutes);
+        ZoneId zone;
+        try {
+            zone = ZoneId.of(zoneId);
+        } catch (DateTimeException e) {
+            return TimeZoneFormat.formatUtcOffset(0);
+        }
+        Instant moment = instant == null ? Instant.now() : instant;
+        ZoneOffset offset = zone.getRules().getOffset(moment);
+        return TimeZoneFormat.formatUtcOffset(offset.getTotalSeconds() / 60);
     }
 }
