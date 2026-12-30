@@ -48,9 +48,6 @@ public final class TimeZoneSheet {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
         BottomSheetTimeZoneBinding binding =
                 BottomSheetTimeZoneBinding.inflate(activity.getLayoutInflater());
-        // XML nestedScrollingEnabled crashes in NestedScrollView's constructor (helper is null);
-        // disable it here so BottomSheetBehavior tracks the RecyclerView instead of the wrapper.
-        ViewCompat.setNestedScrollingEnabled(binding.getRoot(), false);
         ViewCompat.setAccessibilityPaneTitle(binding.getRoot(),
                 activity.getString(R.string.time_zone_dialog_title));
         dialog.setContentView(binding.getRoot());
