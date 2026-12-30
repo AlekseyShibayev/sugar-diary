@@ -23,4 +23,5 @@
     <dimen name="time_zone_list_max">388dp</dimen>
     <dimen name="time_zone_sheet_chrome">224dp</dimen>
     <dimen name="time_zone_row_estimate">48dp</dimen>
+    <dimen name="entry_compact_height_threshold">280dp</dimen>
 </resources>

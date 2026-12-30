@@ -23,6 +23,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -45,6 +46,12 @@ public class RecordsActivity extends BaseActivity {
     private Runnable undoTimeout;
     private boolean[] listFields;
     private boolean syncingSwitches;
+    private BottomSheetDialog addIndicatorDialog;
+    private final Runnable positionFieldsPopoverRunnable = () -> {
+        if (binding != null && isFieldsPopoverVisible()) {
+            positionFieldsPopover();
+        }
+    };
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -89,10 +96,20 @@ public class RecordsActivity extends BaseActivity {
 
         binding.root.addOnLayoutChangeListener((v, left, top, right, bottom,
                                                 oldLeft, oldTop, oldRight, oldBottom) -> {
-            if ((right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)
-                    && isFieldsPopoverVisible()) {
-                positionFieldsPopover();
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                schedulePositionFieldsPopover();
             }
+        });
+        binding.fieldsButton.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (left != oldLeft || top != oldTop
+                            || right != oldRight || bottom != oldBottom) {
+                        schedulePositionFieldsPopover();
+                    }
+                });
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root, (v, insets) -> {
+            schedulePositionFieldsPopover();
+            return insets;
         });
         if (savedInstanceState != null
                 && savedInstanceState.getBoolean(STATE_FIELDS_POPOVER_VISIBLE, false)) {
@@ -298,7 +315,10 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void showAddChooser() {
-        AddIndicatorSheet.show(this, R.string.new_entry_title,
+        if (addIndicatorDialog != null && addIndicatorDialog.isShowing()) {
+            return;
+        }
+        BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.new_entry_title,
                 new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
@@ -311,6 +331,12 @@ public class RecordsActivity extends BaseActivity {
             @Override
             public boolean isAdded(String block) {
                 return false;
+            }
+        });
+        addIndicatorDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (addIndicatorDialog == d) {
+                addIndicatorDialog = null;
             }
         });
     }
@@ -383,6 +409,15 @@ public class RecordsActivity extends BaseActivity {
         ViewCompat.setAccessibilityPaneTitle(binding.fieldsPopoverLayer,
                 getString(R.string.records_fields_title));
         binding.switchSugar.post(() -> focusForAccessibility(binding.switchSugar));
+        schedulePositionFieldsPopover();
+    }
+
+    private void schedulePositionFieldsPopover() {
+        if (binding == null) {
+            return;
+        }
+        binding.root.removeCallbacks(positionFieldsPopoverRunnable);
+        binding.root.post(positionFieldsPopoverRunnable);
     }
 
     private void hideFieldsPopover() {
@@ -424,7 +459,7 @@ public class RecordsActivity extends BaseActivity {
         int layerWidth = binding.root.getWidth();
         int layerHeight = binding.root.getHeight();
         if (layerWidth <= 0 || layerHeight <= 0) {
-            binding.root.post(this::positionFieldsPopover);
+            schedulePositionFieldsPopover();
             return;
         }
         int[] rootLocation = new int[2];
@@ -433,6 +468,7 @@ public class RecordsActivity extends BaseActivity {
         binding.fieldsButton.getLocationInWindow(gearLocation);
 
         int leftInset = 0;
+        int topInset = 0;
         int rightInset = 0;
         int bottomInset = 0;
         WindowInsetsCompat windowInsets = ViewCompat.getRootWindowInsets(binding.root);
@@ -441,6 +477,7 @@ public class RecordsActivity extends BaseActivity {
                     WindowInsetsCompat.Type.systemBars()
                             | WindowInsetsCompat.Type.displayCutout());
             leftInset = bars.left;
+            topInset = bars.top;
             rightInset = bars.right;
             bottomInset = bars.bottom;
         }
@@ -451,14 +488,22 @@ public class RecordsActivity extends BaseActivity {
         int cardTop = gearLocation[1] - rootLocation[1]
                 + binding.fieldsButton.getHeight() + gapBelowGear;
 
+        int topLimit = Math.max(0, topInset);
+        int bottomLimit = Math.max(topLimit, layerHeight - bottomInset);
+        int minCardHeight = dp(48);
+        int maxCardTop = Math.max(topLimit,
+                bottomLimit - dp(16) - minCardHeight);
+        int effectiveCardTop = Math.max(topLimit, Math.min(cardTop, maxCardTop));
+
         FrameLayout.LayoutParams cardParams =
                 (FrameLayout.LayoutParams) binding.fieldsPopoverCard.getLayoutParams();
         int horizontalMargin = dp(16);
         cardParams.leftMargin = horizontalMargin + leftInset;
         cardParams.rightMargin = horizontalMargin + rightInset;
-        cardParams.topMargin = cardTop;
+        cardParams.topMargin = effectiveCardTop;
 
-        int maxHeight = Math.max(dp(120), layerHeight - cardTop - bottomInset - dp(16));
+        int maxHeight = Math.max(0,
+                bottomLimit - effectiveCardTop - dp(16));
         int cardWidth = Math.max(0, layerWidth - cardParams.leftMargin - cardParams.rightMargin);
         int cardHeight = FrameLayout.LayoutParams.WRAP_CONTENT;
         if (cardWidth > 0) {
@@ -478,7 +523,8 @@ public class RecordsActivity extends BaseActivity {
         FrameLayout.LayoutParams arrowParams =
                 (FrameLayout.LayoutParams) binding.fieldsPopoverArrow.getLayoutParams();
         arrowParams.gravity = Gravity.TOP | Gravity.LEFT;
-        arrowParams.topMargin = cardTop - arrowHeight + dp(1);
+        arrowParams.topMargin = Math.max(topLimit,
+                effectiveCardTop - arrowHeight + dp(1));
         arrowParams.leftMargin = Math.max(0,
                 Math.min(layerWidth - arrowWidth, gearCenterX - arrowWidth / 2));
         arrowParams.rightMargin = 0;
@@ -491,6 +537,13 @@ public class RecordsActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (binding != null) {
+            binding.root.removeCallbacks(positionFieldsPopoverRunnable);
+        }
+        if (addIndicatorDialog != null) {
+            addIndicatorDialog.dismiss();
+            addIndicatorDialog = null;
+        }
         dismissSnackbarSilently();
         if (!isChangingConfigurations()) {
             undoViewModel.clearAll();
