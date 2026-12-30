@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.TimeZone;
 
@@ -23,6 +24,11 @@ public class DiaryRepository {
     public static final int LIST_FIELD_INSULIN_LONG = 3;
     public static final int LIST_FIELD_COMMENT = 4;
     public static final int LIST_FIELD_COUNT = 5;
+
+    static final Comparator<EntryRecord> ENTRY_ORDER = (first, second) -> {
+        int byTime = Long.compare(second.timestamp, first.timestamp);
+        return byTime != 0 ? byTime : Long.compare(first.id, second.id);
+    };
 
     private static final String TABLE_ENTRIES = "entries";
     private static final String TABLE_SETTINGS = "app_settings";
@@ -60,7 +66,13 @@ public class DiaryRepository {
                 result.add(readEntry(cursor));
             }
         }
-        return result;
+        return sortEntries(result);
+    }
+
+    static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
+        List<EntryRecord> sorted = new ArrayList<>(entries);
+        sorted.sort(ENTRY_ORDER);
+        return sorted;
     }
 
     public EntryRecord getEntry(long id) {
@@ -89,10 +101,7 @@ public class DiaryRepository {
     }
 
     public void restoreEntry(EntryRecord entry) {
-        if (entry == null || entry.id <= 0) {
-            throw new IllegalArgumentException("Invalid entry id");
-        }
-        validateEntry(entry);
+        validateRestorableEntry(entry);
         ContentValues values = toValues(entry);
         values.put("id", entry.id);
         long result = db.insertWithOnConflict(TABLE_ENTRIES, null, values,
@@ -100,6 +109,13 @@ public class DiaryRepository {
         if (result == -1) {
             throw new IllegalStateException("Cannot restore entry");
         }
+    }
+
+    static void validateRestorableEntry(EntryRecord entry) {
+        if (entry == null || entry.id <= 0) {
+            throw new IllegalArgumentException("Invalid entry id");
+        }
+        validateEntry(entry);
     }
 
     public String getTimeZoneId() {
@@ -116,7 +132,11 @@ public class DiaryRepository {
     }
 
     public boolean isSkipDiscardConfirmation() {
-        return "1".equals(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
+        return parseSkipDiscardConfirmation(getSetting(KEY_SKIP_DISCARD_CONFIRMATION));
+    }
+
+    static boolean parseSkipDiscardConfirmation(String value) {
+        return "1".equals(value);
     }
 
     public void setSkipDiscardConfirmation(boolean skip) {
@@ -254,7 +274,7 @@ public class DiaryRepository {
         }
     }
 
-    private static void validateEntry(EntryRecord entry) {
+    static void validateEntry(EntryRecord entry) {
         if (entry.timestamp < 0) {
             throw new IllegalArgumentException("Invalid timestamp");
         }
