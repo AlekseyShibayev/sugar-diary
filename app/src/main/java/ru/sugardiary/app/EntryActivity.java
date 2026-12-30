@@ -33,7 +33,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
@@ -452,13 +453,19 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void showDateTimePicker() {
-        Calendar calendar = Calendar.getInstance(timeZone);
-        calendar.setTimeInMillis(selectedTimestamp);
+        final ZoneId zoneId = timeZone.toZoneId();
+        final ZonedDateTime initialSelection =
+                Instant.ofEpochMilli(selectedTimestamp).atZone(zoneId);
+        final int[] pickedDate = {
+                initialSelection.getYear(),
+                initialSelection.getMonthValue() - 1,
+                initialSelection.getDayOfMonth()
+        };
         DatePickerDialog dateDialog = new DatePickerDialog(this,
                 (view, year, month, dayOfMonth) -> {
-                    calendar.set(Calendar.YEAR, year);
-                    calendar.set(Calendar.MONTH, month);
-                    calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    pickedDate[0] = year;
+                    pickedDate[1] = month;
+                    pickedDate[2] = dayOfMonth;
                     TimePickerDialog timeDialog = new TimePickerDialog(this,
                             (timeView, hourOfDay, minute) -> {
                                 long timestamp = resolveLocalTimestamp(timeZone,
@@ -471,14 +478,14 @@ public class EntryActivity extends BaseActivity {
                                 selectedTimestamp = timestamp;
                                 updateTimeText();
                             },
-                            calendar.get(Calendar.HOUR_OF_DAY),
-                            calendar.get(Calendar.MINUTE),
+                            initialSelection.getHour(),
+                            initialSelection.getMinute(),
                             true);
                     timeDialog.show();
                 },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH));
+                initialSelection.getYear(),
+                initialSelection.getMonthValue() - 1,
+                initialSelection.getDayOfMonth());
         Calendar minCalendar = Calendar.getInstance(timeZone);
         minCalendar.setTimeInMillis(0L);
         minCalendar.set(Calendar.HOUR_OF_DAY, 0);
@@ -790,6 +797,14 @@ public class EntryActivity extends BaseActivity {
         }
         return isVisible(binding.commentBlock)
                 && commentChanged(binding.commentInput, editing.comment);
+    }
+
+    private boolean isRemovedIndicatorChanged() {
+        return (sugarRemoved && editing.sugar != null)
+                || (foodRemoved && editing.foodCarbs != null)
+                || (insulinShortRemoved && editing.insulinShort != null)
+                || (insulinLongRemoved && editing.insulinLong != null)
+                || (commentRemoved && editing.hasComment());
     }
 
     private static boolean isVisible(View view) {

@@ -6,7 +6,7 @@
     android:background="@drawable/bg_bottom_sheet_surface"
     android:orientation="vertical"
     android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="16dp">
 
     <View
         android:layout_width="36dp"

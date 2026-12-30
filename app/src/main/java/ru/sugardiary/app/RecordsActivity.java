@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -193,13 +194,37 @@ public class RecordsActivity extends BaseActivity {
             }
         });
         undoSnackbar = snackbar;
+        applySnackbarBottomInset(snackbar);
         snackbar.show();
+        ViewCompat.requestApplyInsets(snackbar.getView());
         cancelUndoTimer();
         undoTimeout = () -> {
             undoTimeout = null;
             clearActiveUndo();
         };
         binding.getRoot().postDelayed(undoTimeout, remaining);
+    }
+
+    private void applySnackbarBottomInset(Snackbar snackbar) {
+        View snackbarView = snackbar.getView();
+        ViewGroup.MarginLayoutParams baseParams =
+                (ViewGroup.MarginLayoutParams) snackbarView.getLayoutParams();
+        int baseBottomMargin = baseParams != null ? baseParams.bottomMargin : 0;
+        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            if (view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params =
+                        (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+                int bottomMargin = baseBottomMargin + bars.bottom;
+                if (params.bottomMargin != bottomMargin) {
+                    params.bottomMargin = bottomMargin;
+                    view.setLayoutParams(params);
+                }
+            }
+            return insets;
+        });
     }
 
     private void undoPendingChange() {
