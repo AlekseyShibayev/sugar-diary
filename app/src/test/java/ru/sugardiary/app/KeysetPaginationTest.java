@@ -194,6 +194,30 @@ public class KeysetPaginationTest {
     }
 
     @Test
+    public void schemaV1DefinesTablesAndDescendingIndex() throws IOException {
+        File schema = projectFile("app/src/main/assets/db/schema_v1.sql");
+        String sql = new String(Files.readAllBytes(schema.toPath()),
+                StandardCharsets.UTF_8);
+
+        assertThat(sql)
+                .contains("CREATE TABLE IF NOT EXISTS entries")
+                .contains("CREATE TABLE IF NOT EXISTS app_settings")
+                .contains("CREATE INDEX IF NOT EXISTS idx_entries_timestamp_desc_id")
+                .contains("ON entries(timestamp DESC, id ASC)");
+        assertThat(SchemaScript.split(sql)).hasSize(4);
+    }
+
+    @Test
+    public void schemaScriptSplitIgnoresCommentsAndKeepsSemicolonsInStrings() {
+        String sql = "-- comment;\nCREATE TABLE t (v TEXT);\n"
+                + "/* block; */ INSERT INTO t VALUES ('a;b');\n";
+
+        assertThat(SchemaScript.split(sql))
+                .containsExactly("CREATE TABLE t (v TEXT)",
+                        "INSERT INTO t VALUES ('a;b')");
+    }
+
+    @Test
     public void roomSchemaDefinesDescendingTimestampAscendingIdIndex()
             throws IOException, JSONException {
         File schema = projectFile("app/schemas/ru.sugardiary.app.DiaryDatabase/1.json");
