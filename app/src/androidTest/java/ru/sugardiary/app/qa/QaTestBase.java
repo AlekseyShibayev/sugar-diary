@@ -7,6 +7,7 @@ import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
@@ -21,6 +22,12 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.NoMatchingViewException;
+import androidx.test.espresso.UiController;
+import androidx.test.espresso.ViewAction;
+import androidx.test.espresso.action.GeneralClickAction;
+import androidx.test.espresso.action.GeneralLocation;
+import androidx.test.espresso.action.Press;
+import androidx.test.espresso.action.Tap;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.UiDevice;
 
@@ -28,6 +35,7 @@ import org.hamcrest.Matcher;
 import org.junit.After;
 
 import ru.sugardiary.app.DiaryRepository;
+import ru.sugardiary.app.R;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.MainActivity;
 import org.junit.Before;
@@ -272,34 +280,36 @@ public abstract class QaTestBase {
         return args.length == 0 ? activity.getString(res) : activity.getString(res, args);
     }
 
-    private static final androidx.test.espresso.ViewAction RELAXED_CLICK =
-            new androidx.test.espresso.ViewAction() {
-                @Override
-                public Matcher<View> getConstraints() {
-                    return isDisplayed();
-                }
+    private static final ViewAction CLIPPED_HEADER_CLICK = new ViewAction() {
+        private final ViewAction delegate = new GeneralClickAction(
+                Tap.SINGLE, GeneralLocation.VISIBLE_CENTER, Press.FINGER, 0, 1);
 
-                @Override
-                public String getDescription() {
-                    return "relaxed click";
-                }
+        @Override
+        public Matcher<View> getConstraints() {
+            // The header back/close icons are intentionally shifted into the root padding by
+            // -12dp, so only ~75% of the 48dp target is inside the padded parent and Espresso's
+            // default 90% visible-area constraint rejects them. Keep injecting a real touch at
+            // the visible center instead of calling View.performClick().
+            return isDisplayingAtLeast(50);
+        }
 
-                @Override
-                public void perform(androidx.test.espresso.UiController uiController, View view) {
-                    view.performClick();
-                    uiController.loopMainThreadUntilIdle();
-                }
-            };
+        @Override
+        public String getDescription() {
+            return delegate.getDescription();
+        }
+
+        @Override
+        public void perform(UiController uiController, View view) {
+            delegate.perform(uiController, view);
+        }
+    };
 
     protected final void clickId(int id) {
-        try {
-            onView(withId(id)).perform(click());
-        } catch (androidx.test.espresso.PerformException e) {
-            // Header icon buttons are intentionally offset into the root padding; Espresso's
-            // default 90% visible-area constraint rejects the clipped corner. Fall back to
-            // invoking the same click listener on the main thread.
-            onView(withId(id)).perform(RELAXED_CLICK);
+        if (id == R.id.backButton || id == R.id.closeButton) {
+            onView(withId(id)).perform(CLIPPED_HEADER_CLICK);
+            return;
         }
+        onView(withId(id)).perform(click());
     }
 
     protected final void clickIdScrolled(int id) {

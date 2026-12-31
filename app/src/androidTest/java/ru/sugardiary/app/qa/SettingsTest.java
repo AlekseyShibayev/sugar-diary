@@ -18,6 +18,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -270,35 +271,65 @@ public class SettingsTest extends QaTestBase {
         }
     }
 
+    private void setDeviceTime(Instant moment) {
+        long millis = moment.toEpochMilli();
+        shell("cmd alarm set-time " + millis);
+        waitUntil("device time set to " + moment, 5000L,
+                () -> Math.abs(System.currentTimeMillis() - millis) < 60_000L);
+    }
+
+    private void assertSheetOffsetLabels(String berlin, String delhi, String moscow) {
+        clickId(R.id.timeZoneCard);
+        waitForView(withId(R.id.searchInput));
+        onView(withId(R.id.searchInput)).perform(replaceText("Europe/Berlin"));
+        waitForView(city(R.string.tz_city_berlin));
+        assertEquals(berlin, badgeTextForCity(R.string.tz_city_berlin));
+
+        onView(withId(R.id.searchInput)).perform(replaceText("Дели"));
+        waitForView(city(R.string.tz_city_delhi));
+        assertEquals(delhi, badgeTextForCity(R.string.tz_city_delhi));
+
+        onView(withId(R.id.searchInput)).perform(replaceText("Москва"));
+        waitForView(city(R.string.tz_city_moscow));
+        assertEquals(moscow, badgeTextForCity(R.string.tz_city_moscow));
+        clickId(R.id.cancelButton);
+        waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
+    }
+
+    private void assertBerlinSubtitle(ActivityScenario<SettingsActivity> scenario,
+                                      String offset) {
+        String expected = appContext().getString(R.string.time_zone_value_sub, offset,
+                appContext().getString(R.string.tz_city_berlin));
+        assertEquals(expected, activityText(scenario, R.id.timeZoneSubtitle));
+    }
+
     @Test
     @QaCase("QA-SET-06")
     public void qa_set_06_dstLabelsForBerlinDelhiAndMoscow() {
-        Instant winter = Instant.parse("2024-01-15T12:00:00Z");
-        Instant summer = Instant.parse("2024-07-01T12:00:00Z");
-        assertEquals("UTC+1", TimeZoneCatalog.utcOffset("Europe/Berlin", winter));
-        assertEquals("UTC+2", TimeZoneCatalog.utcOffset("Europe/Berlin", summer));
-        assertEquals("UTC+5:30", TimeZoneCatalog.utcOffset("Asia/Kolkata", winter));
-        assertEquals("UTC+5:30", TimeZoneCatalog.utcOffset("Asia/Kolkata", summer));
-        assertEquals("UTC+3", TimeZoneCatalog.utcOffset("Europe/Moscow", winter));
-        assertEquals("UTC+3", TimeZoneCatalog.utcOffset("Europe/Moscow", summer));
+        String originalAutoTime = shell("settings get global auto_time").trim();
+        long originalWall = System.currentTimeMillis();
+        long startElapsed = SystemClock.elapsedRealtime();
+        try {
+            shell("settings put global auto_time 0");
+            repo().setTimeZoneId("Europe/Berlin");
 
-        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            onView(withId(R.id.searchInput)).perform(replaceText("Europe/Berlin"));
-            waitForView(city(R.string.tz_city_berlin));
-            assertEquals(TimeZoneCatalog.utcOffset("Europe/Berlin"),
-                    badgeTextForCity(R.string.tz_city_berlin));
+            setDeviceTime(Instant.parse("2024-01-15T12:00:00Z"));
+            try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+                assertBerlinSubtitle(scenario, "UTC+1");
+                assertSheetOffsetLabels("UTC+1", "UTC+5:30", "UTC+3");
+            }
 
-            onView(withId(R.id.searchInput)).perform(replaceText("Дели"));
-            waitForView(city(R.string.tz_city_delhi));
-            assertEquals(TimeZoneCatalog.utcOffset("Asia/Kolkata"),
-                    badgeTextForCity(R.string.tz_city_delhi));
-
-            onView(withId(R.id.searchInput)).perform(replaceText("Москва"));
-            waitForView(city(R.string.tz_city_moscow));
-            assertEquals(TimeZoneCatalog.utcOffset("Europe/Moscow"),
-                    badgeTextForCity(R.string.tz_city_moscow));
+            setDeviceTime(Instant.parse("2024-07-01T12:00:00Z"));
+            try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+                assertBerlinSubtitle(scenario, "UTC+2");
+                assertSheetOffsetLabels("UTC+2", "UTC+5:30", "UTC+3");
+            }
+        } finally {
+            long restored = originalWall + (SystemClock.elapsedRealtime() - startElapsed);
+            shell("cmd alarm set-time " + restored);
+            if (!originalAutoTime.isEmpty() && !"null".equals(originalAutoTime)) {
+                shell("settings put global auto_time " + originalAutoTime);
+            }
         }
     }
 

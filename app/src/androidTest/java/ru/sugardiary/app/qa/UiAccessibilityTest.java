@@ -1024,8 +1024,14 @@ public class UiAccessibilityTest extends QaTestBase {
             waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
         }
 
+        String originalSize = shell("wm size");
+        String originalDensity = shell("wm density");
+        // 1200x1920 px at 320 dpi is 600x960 dp, independent of the device's physical density.
         shell("wm size 1200x1920");
+        shell("wm density 320");
         try {
+            waitUntil("window width >= 600dp", 5000L, () -> appContext().getResources()
+                    .getConfiguration().screenWidthDp >= 600);
             try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
                 main.onActivity(activity -> {
                     int widthDp = Math.round(activity.getResources().getConfiguration()
@@ -1041,8 +1047,21 @@ public class UiAccessibilityTest extends QaTestBase {
                         activity.getResources().getConfiguration().screenWidthDp >= 600));
             }
         } finally {
-            shell("wm size reset");
+            restoreWmSetting("size", originalSize);
+            restoreWmSetting("density", originalDensity);
         }
+    }
+
+    private void restoreWmSetting(String kind, String snapshot) {
+        String override = null;
+        String prefix = "Override " + kind + ": ";
+        for (String line : snapshot.split("\\r?\\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith(prefix)) {
+                override = trimmed.substring(prefix.length());
+            }
+        }
+        shell("wm " + kind + " " + (override == null ? "reset" : override));
     }
 
     @Test
