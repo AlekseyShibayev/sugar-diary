@@ -56,19 +56,43 @@
             android:layout_marginTop="@dimen/space_stack"
             android:importantForAccessibility="noHideDescendants">
 
-            <androidx.constraintlayout.helper.widget.Flow
-                android:id="@+id/chipsFlow"
+            <Space
+                android:id="@+id/tileSlotSugar"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:constraint_referenced_ids="sugarChip,foodChip,insulinShortChip,insulinLongChip"
-                app:flow_horizontalAlign="start"
-                app:flow_horizontalBias="0"
-                app:flow_horizontalGap="8dp"
-                app:flow_horizontalStyle="packed"
-                app:flow_verticalGap="8dp"
-                app:flow_wrapMode="aligned"
-                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_height="1dp"
+                app:layout_constraintEnd_toStartOf="@id/tileSlotFood"
+                app:layout_constraintHorizontal_weight="1"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <Space
+                android:id="@+id/tileSlotFood"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="8dp"
+                app:layout_constraintEnd_toStartOf="@id/tileSlotInsulinShort"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@id/tileSlotSugar"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <Space
+                android:id="@+id/tileSlotInsulinShort"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="8dp"
+                app:layout_constraintEnd_toStartOf="@id/tileSlotInsulinLong"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@id/tileSlotFood"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <Space
+                android:id="@+id/tileSlotInsulinLong"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@id/tileSlotInsulinShort"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <LinearLayout
@@ -80,7 +104,12 @@
                 android:minHeight="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="11dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="4dp"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="@id/tileSlotSugar"
+                app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintStart_toStartOf="@id/tileSlotSugar"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -112,7 +141,12 @@
                 android:minHeight="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="11dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="4dp"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="@id/tileSlotFood"
+                app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintStart_toStartOf="@id/tileSlotFood"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -144,7 +178,12 @@
                 android:minHeight="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="11dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="4dp"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="@id/tileSlotInsulinShort"
+                app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintStart_toStartOf="@id/tileSlotInsulinShort"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -176,7 +215,12 @@
                 android:minHeight="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="11dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="4dp"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="1"
+                app:layout_constraintStart_toStartOf="@id/tileSlotInsulinLong"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:layout_width="20dp"

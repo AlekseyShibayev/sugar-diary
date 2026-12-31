@@ -410,6 +410,82 @@ public class ResourceContractTest {
     }
 
     @Test
+    public void recordChipsUseNeutralValuesAndFixedSlots() throws Exception {
+        Document item = parse(resFile("layout/item_record.xml"));
+
+        String[][] values = {
+                {"recordSugar", "@color/sugar_fg"},
+                {"recordFood", "@color/food_fg"},
+                {"recordInsulinShort", "@color/insulin_fg"},
+                {"recordInsulinLong", "@color/insulin_fg"}
+        };
+        for (String[] value : values) {
+            Element text = findById(item, value[0]);
+            assertThat(text).as(value[0]).isNotNull();
+            assertThat(text.getAttributeNS(ANDROID_NS, "textColor"))
+                    .as("neutral value color for " + value[0])
+                    .isEqualTo("?attr/colorOnSurface");
+        }
+
+        assertThat(findById(item, "chipsFlow")).isNull();
+        Element sugarChip = findById(item, "sugarChip");
+        Element foodChip = findById(item, "foodChip");
+        Element shortChip = findById(item, "insulinShortChip");
+        Element longChip = findById(item, "insulinLongChip");
+        assertThat(sugarChip).isNotNull();
+        assertThat(foodChip).isNotNull();
+        assertThat(shortChip).isNotNull();
+        assertThat(longChip).isNotNull();
+        assertThat(sugarChip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
+                .isEqualTo("@id/tileSlotSugar");
+        assertThat(foodChip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
+                .isEqualTo("@id/tileSlotFood");
+        assertThat(shortChip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
+                .isEqualTo("@id/tileSlotInsulinShort");
+        assertThat(longChip.getAttributeNS(APP_NS, "layout_constraintEnd_toEndOf"))
+                .isEqualTo("parent");
+
+        String[][] boundedChips = {
+                {"sugarChip", "tileSlotSugar", "0"},
+                {"foodChip", "tileSlotFood", "0"},
+                {"insulinShortChip", "tileSlotInsulinShort", "0"},
+                {"insulinLongChip", "tileSlotInsulinLong", "1"}
+        };
+        for (String[] bounded : boundedChips) {
+            Element chip = findById(item, bounded[0]);
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constrainedWidth"))
+                    .as("constrained width for " + bounded[0])
+                    .isEqualTo("true");
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
+                    .as("start bound for " + bounded[0])
+                    .isEqualTo("@id/" + bounded[1]);
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constraintHorizontal_bias"))
+                    .as("bias for " + bounded[0])
+                    .isEqualTo(bounded[2]);
+        }
+
+        for (String[] slot : new String[][]{
+                {"tileSlotSugar", "@id/tileSlotFood"},
+                {"tileSlotFood", "@id/tileSlotInsulinShort"},
+                {"tileSlotInsulinShort", "@id/tileSlotInsulinLong"}
+        }) {
+            Element anchor = findById(item, slot[0]);
+            assertThat(anchor).as(slot[0]).isNotNull();
+            assertThat(anchor.getAttributeNS(APP_NS, "layout_constraintHorizontal_weight"))
+                    .as("weight for " + slot[0])
+                    .isEqualTo("1");
+            assertThat(anchor.getAttributeNS(APP_NS, "layout_constraintEnd_toStartOf"))
+                    .isEqualTo(slot[1]);
+        }
+        Element lastSlot = findById(item, "tileSlotInsulinLong");
+        assertThat(lastSlot).isNotNull();
+        assertThat(lastSlot.getAttributeNS(APP_NS, "layout_constraintEnd_toEndOf"))
+                .isEqualTo("parent");
+        assertThat(lastSlot.getAttributeNS(APP_NS, "layout_constraintHorizontal_weight"))
+                .isEqualTo("1");
+    }
+
+    @Test
     public void recordsEmptyStateAndHeaderContract() throws Exception {
         Document records = parse(resFile("layout/activity_records.xml"));
 
