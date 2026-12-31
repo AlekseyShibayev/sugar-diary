@@ -42,8 +42,6 @@
 | Макет | Описание | Согласовано |
 |---|---|---|
 | [13-records-list.png](screens/records/13-records-list.png) | Список записей | Да |
-| [20-record-undo-delete.png](screens/records/20-record-undo-delete.png) | Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить» | Да |
-| [21-record-undo-edit.png](screens/records/21-record-undo-edit.png) | Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить» | Да |
 | [16-records-comment-collapsed.png](screens/records/16-records-comment-collapsed.png) | Длинный комментарий в карточке свёрнут (2 строки с «…») | Да |
 | [17-records-comment-expanded.png](screens/records/17-records-comment-expanded.png) | Длинный комментарий раскрыт, кнопка «Свернуть» | Да |
 
@@ -61,6 +59,8 @@
 
 | Макет | Описание | Согласовано |
 |---|---|---|
+| [20-record-undo-delete.png](screens/records/20-record-undo-delete.png) | Удаление записи: сообщение «Запись удалена» с кнопкой «Отменить» | Да |
+| [21-record-undo-edit.png](screens/records/21-record-undo-edit.png) | Изменение записи: сообщение «Запись изменена» с кнопкой «Отменить» | Да |
 | [20-discard-confirm.png](screens/entry-form/20-discard-confirm.png) | Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04) | Да |
 | [22-remove-indicator.png](screens/entry-form/22-remove-indicator.png) | Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01) | Да |
 | [23-edit-add-field.png](screens/entry-form/23-edit-add-field.png) | Редактирование записи: «Ещё показатель» и «Добавить всё» для добавления отсутствующих блоков (выбран вариант 2) | Да |
