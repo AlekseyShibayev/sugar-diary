@@ -11,4 +11,4 @@
 
 ## Согласованный макет
 
-- `docs/mockups/screens/main/02-main.png`
+- `docs/mockups/screens/main/02-main-screen-v3.png`
