@@ -30,6 +30,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
@@ -57,6 +58,7 @@ public class RecordsActivity extends BaseActivity {
     private long cursorId;
     private boolean fieldsTouchedByUser;
     private boolean skipNextResumeRefresh;
+    private boolean newestFirst = true;
 
     private ActivityResultLauncher<Intent> entryLauncher;
     private UndoViewModel undoViewModel;
@@ -117,7 +119,11 @@ public class RecordsActivity extends BaseActivity {
         binding.recordsList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy > 0 && !recyclerView.canScrollVertically(1)) {
+                if (newestFirst) {
+                    if (dy > 0 && !recyclerView.canScrollVertically(1)) {
+                        requestNextPage();
+                    }
+                } else if (dy < 0 && !recyclerView.canScrollVertically(-1)) {
                     requestNextPage();
                 }
             }
@@ -224,7 +230,10 @@ public class RecordsActivity extends BaseActivity {
         try {
             DiaryRepository repo = ensureRepository();
             String timeZoneId = repo.getTimeZoneId();
-            List<EntryRecord> fetched = repo.getEntriesPage(PAGE_SIZE + 1);
+            boolean loadNewestFirst = repo.isNewestFirst();
+            // Keyset pages always walk from newest to oldest; newest-last
+            // reverses the page and prepends older pages on scroll up.
+            List<EntryRecord> fetched = repo.getEntriesPage(PAGE_SIZE + 1, true);
             int pageCount = Math.min(PAGE_SIZE, fetched.size());
             List<EntryRecord> page = new ArrayList<>(fetched.subList(0, pageCount));
             boolean more = fetched.size() > PAGE_SIZE;
@@ -232,11 +241,14 @@ public class RecordsActivity extends BaseActivity {
             long nextTimestamp = 0;
             long nextId = 0;
             if (cursorPresent) {
-                EntryRecord last = page.get(page.size() - 1);
-                nextTimestamp = last.timestamp;
-                nextId = last.id;
+                EntryRecord oldest = page.get(page.size() - 1);
+                nextTimestamp = oldest.timestamp;
+                nextId = oldest.id;
             }
-            publishFirstPage(generation, timeZoneId, page, more,
+            if (!loadNewestFirst) {
+                Collections.reverse(page);
+            }
+            publishFirstPage(generation, timeZoneId, loadNewestFirst, page, more,
                     cursorPresent, nextTimestamp, nextId);
         } catch (RuntimeException e) {
             publishLoadError(generation);
@@ -244,6 +256,7 @@ public class RecordsActivity extends BaseActivity {
     }
 
     private void publishFirstPage(int generation, String timeZoneId,
+                                  boolean loadNewestFirst,
                                   List<EntryRecord> entries, boolean more,
                                   boolean cursorPresent, long nextTimestamp, long nextId) {
         binding.getRoot().post(() -> {
@@ -251,6 +264,7 @@ public class RecordsActivity extends BaseActivity {
                     || generation != loadGeneration) {
                 return;
             }
+            newestFirst = loadNewestFirst;
             hasMore = more;
             hasCursor = cursorPresent;
             cursorTimestamp = nextTimestamp;
@@ -280,7 +294,8 @@ public class RecordsActivity extends BaseActivity {
                     return;
                 }
                 loading = false;
-                binding.recordsList.scrollToPosition(0);
+                binding.recordsList.scrollToPosition(
+                        newestFirst ? 0 : adapter.getItemCount() - 1);
                 binding.recordsList.post(this::maybeLoadNextPage);
             });
         });
@@ -309,19 +324,21 @@ public class RecordsActivity extends BaseActivity {
         loading = true;
         final long beforeTimestamp = cursorTimestamp;
         final long beforeId = cursorId;
+        final boolean loadNewestFirst = newestFirst;
         try {
             executor.execute(() -> loadNextPage(
-                    generation, beforeTimestamp, beforeId));
+                    generation, beforeTimestamp, beforeId, loadNewestFirst));
         } catch (RejectedExecutionException ignored) {
             loading = false;
         }
     }
 
-    private void loadNextPage(int generation, long beforeTimestamp, long beforeId) {
+    private void loadNextPage(int generation, long beforeTimestamp, long beforeId,
+                              boolean loadNewestFirst) {
         try {
             DiaryRepository repo = ensureRepository();
             List<EntryRecord> fetched = repo.getEntriesPage(
-                    PAGE_SIZE + 1, beforeTimestamp, beforeId);
+                    PAGE_SIZE + 1, beforeTimestamp, beforeId, true);
             int pageCount = Math.min(PAGE_SIZE, fetched.size());
             List<EntryRecord> page = new ArrayList<>(fetched.subList(0, pageCount));
             boolean more = fetched.size() > PAGE_SIZE;
@@ -329,22 +346,27 @@ public class RecordsActivity extends BaseActivity {
             long nextTimestamp = 0;
             long nextId = 0;
             if (cursorPresent) {
-                EntryRecord last = page.get(page.size() - 1);
-                nextTimestamp = last.timestamp;
-                nextId = last.id;
+                EntryRecord oldest = page.get(page.size() - 1);
+                nextTimestamp = oldest.timestamp;
+                nextId = oldest.id;
             }
-            publishNextPage(generation, page, more,
+            if (!loadNewestFirst) {
+                Collections.reverse(page);
+            }
+            publishNextPage(generation, loadNewestFirst, page, more,
                     cursorPresent, nextTimestamp, nextId);
         } catch (RuntimeException e) {
             publishLoadMoreError(generation);
         }
     }
 
-    private void publishNextPage(int generation, List<EntryRecord> entries, boolean more,
+    private void publishNextPage(int generation, boolean loadNewestFirst,
+                                 List<EntryRecord> entries, boolean more,
                                  boolean cursorPresent, long nextTimestamp, long nextId) {
         binding.getRoot().post(() -> {
             if (binding == null || isFinishing() || isDestroyed()
-                    || generation != loadGeneration) {
+                    || generation != loadGeneration
+                    || loadNewestFirst != newestFirst) {
                 return;
             }
             hasMore = more;
@@ -357,10 +379,46 @@ public class RecordsActivity extends BaseActivity {
             }
             binding.emptyState.setVisibility(View.GONE);
             binding.recordsList.setVisibility(View.VISIBLE);
-            adapter.appendRecords(entries, () -> {
+            if (loadNewestFirst) {
+                adapter.appendRecords(entries, () -> {
+                    if (binding == null || isFinishing() || isDestroyed()
+                            || generation != loadGeneration) {
+                        return;
+                    }
+                    loading = false;
+                    binding.recordsList.post(this::maybeLoadNextPage);
+                });
+                return;
+            }
+            LinearLayoutManager layoutManager =
+                    (LinearLayoutManager) binding.recordsList.getLayoutManager();
+            int anchorPosition = RecyclerView.NO_POSITION;
+            int anchorOffset = 0;
+            if (layoutManager != null) {
+                anchorPosition = layoutManager.findFirstVisibleItemPosition();
+                if (anchorPosition != RecyclerView.NO_POSITION) {
+                    View anchorView = layoutManager.findViewByPosition(anchorPosition);
+                    if (anchorView != null) {
+                        anchorOffset = anchorView.getTop()
+                                - binding.recordsList.getPaddingTop();
+                    }
+                }
+            }
+            final int firstPosition = anchorPosition;
+            final int firstOffset = anchorOffset;
+            final int oldCount = adapter.getItemCount();
+            adapter.prependRecords(entries, () -> {
                 if (binding == null || isFinishing() || isDestroyed()
                         || generation != loadGeneration) {
                     return;
+                }
+                int addedCount = adapter.getItemCount() - oldCount;
+                LinearLayoutManager currentLayoutManager =
+                        (LinearLayoutManager) binding.recordsList.getLayoutManager();
+                if (firstPosition != RecyclerView.NO_POSITION
+                        && currentLayoutManager != null) {
+                    currentLayoutManager.scrollToPositionWithOffset(
+                            firstPosition + addedCount, firstOffset);
                 }
                 loading = false;
                 binding.recordsList.post(this::maybeLoadNextPage);
@@ -384,7 +442,13 @@ public class RecordsActivity extends BaseActivity {
                 || loading || !hasMore || !hasCursor) {
             return;
         }
-        if (adapter.getItemCount() > 0 && !binding.recordsList.canScrollVertically(1)) {
+        if (adapter.getItemCount() == 0) {
+            return;
+        }
+        boolean atLoadEdge = newestFirst
+                ? !binding.recordsList.canScrollVertically(1)
+                : !binding.recordsList.canScrollVertically(-1);
+        if (atLoadEdge) {
             requestNextPage();
         }
     }

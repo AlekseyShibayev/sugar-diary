@@ -66,6 +66,7 @@ public class SettingsActivity extends BaseActivity {
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
     private boolean updatingDiscardSwitch;
+    private boolean updatingRecordsOrderSwitch;
     private ActivityResultLauncher<String> storagePermissionLauncher;
     private ActivityResultLauncher<String[]> importFileLauncher;
     private ExportViewModel exportViewModel;
@@ -118,6 +119,18 @@ public class SettingsActivity extends BaseActivity {
                 return;
             }
             repository.setSkipDiscardConfirmation(!isChecked);
+        });
+        updateRecordsOrderValue();
+        binding.recordsOrderRow.setOnClickListener(
+                v -> binding.recordsOrderSwitch.toggle());
+        binding.recordsOrderSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingRecordsOrderSwitch) {
+                return;
+            }
+            updateRecordsOrderSubtitle(isChecked);
+            repository.setRecordsOrder(isChecked
+                    ? DiaryRepository.RECORDS_ORDER_NEWEST_FIRST
+                    : DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
         });
 
         if (savedInstanceState != null) {
@@ -453,6 +466,7 @@ public class SettingsActivity extends BaseActivity {
                     updateLanguageValue();
                     updateTimeZoneValue();
                     updateDiscardConfirmValue();
+                    updateRecordsOrderValue();
                 } else {
                     showImportErrorDialog(result.messageRes);
                 }
@@ -504,6 +518,22 @@ public class SettingsActivity extends BaseActivity {
             binding.discardConfirmSwitch.setChecked(shouldConfirm);
             updatingDiscardSwitch = false;
         }
+    }
+
+    private void updateRecordsOrderValue() {
+        boolean newestFirst = repository.isNewestFirst();
+        if (binding.recordsOrderSwitch.isChecked() != newestFirst) {
+            updatingRecordsOrderSwitch = true;
+            binding.recordsOrderSwitch.setChecked(newestFirst);
+            updatingRecordsOrderSwitch = false;
+        }
+        updateRecordsOrderSubtitle(newestFirst);
+    }
+
+    private void updateRecordsOrderSubtitle(boolean newestFirst) {
+        binding.recordsOrderSubtitle.setText(newestFirst
+                ? R.string.records_order_newest_first
+                : R.string.records_order_newest_last);
     }
 
     private void showTimeZoneSheet() {
@@ -781,6 +811,7 @@ public class SettingsActivity extends BaseActivity {
         updateLanguageValue();
         updateTimeZoneValue();
         updateDiscardConfirmValue();
+        updateRecordsOrderValue();
     }
 
     @Override

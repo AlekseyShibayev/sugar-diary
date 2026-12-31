@@ -145,6 +145,30 @@ public class RecordsAdapter extends ListAdapter<RecordRowModel, RecordsAdapter.R
         submitRows(commitCallback);
     }
 
+    public void prependRecords(List<EntryRecord> newRecords,
+                               @Nullable Runnable commitCallback) {
+        if (newRecords == null || newRecords.isEmpty()) {
+            runOrQueueCommitCallback(commitCallback);
+            return;
+        }
+        Set<Long> existingIds = new HashSet<>();
+        for (RecordRowModel row : rows) {
+            existingIds.add(row.record.id);
+        }
+        List<RecordRowModel> added = new ArrayList<>();
+        for (EntryRecord record : newRecords) {
+            if (record != null && existingIds.add(record.id)) {
+                added.add(createRow(record));
+            }
+        }
+        if (added.isEmpty()) {
+            runOrQueueCommitCallback(commitCallback);
+            return;
+        }
+        rows.addAll(0, added);
+        submitRows(commitCallback);
+    }
+
     public EntryRecord getLastRecord() {
         return rows.isEmpty() ? null : rows.get(rows.size() - 1).record;
     }

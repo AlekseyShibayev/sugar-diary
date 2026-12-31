@@ -95,6 +95,10 @@
     <string name="tz_city_riyadh">Riyadh</string>
     <string name="about_section">About</string>
     <string name="entry_editing_section">Entry editing</string>
+    <string name="records_display_section">Records display</string>
+    <string name="records_order_title">Records order</string>
+    <string name="records_order_newest_first">Newest records on top</string>
+    <string name="records_order_newest_last">Newest records at bottom</string>
     <string name="confirm_close_title">Confirm before closing</string>
     <string name="confirm_close_subtitle">If the entry has unsaved changes</string>
     <string name="version_label">Version %1$s</string>

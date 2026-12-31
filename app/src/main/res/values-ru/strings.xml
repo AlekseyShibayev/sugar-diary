@@ -91,6 +91,10 @@
     <string name="tz_city_riyadh">Эр-Рияд</string>
     <string name="about_section">О приложении</string>
     <string name="entry_editing_section">Редактирование записи</string>
+    <string name="records_display_section">Отображение записей</string>
+    <string name="records_order_title">Порядок записей</string>
+    <string name="records_order_newest_first">Свежие записи сверху</string>
+    <string name="records_order_newest_last">Свежие записи снизу</string>
     <string name="confirm_close_title">Подтверждать закрытие</string>
     <string name="confirm_close_subtitle">Если запись изменена и не сохранена</string>
     <string name="version_label">Версия %1$s</string>
