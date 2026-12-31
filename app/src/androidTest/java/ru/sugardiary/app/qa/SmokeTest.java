@@ -61,12 +61,14 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import ru.sugardiary.app.DiaryRepository;
 import ru.sugardiary.app.EntryActivity;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.LanguageActivity;
 import ru.sugardiary.app.MainActivity;
 import ru.sugardiary.app.R;
 import ru.sugardiary.app.RecordsActivity;
+import ru.sugardiary.app.RecordsAdapter;
 import ru.sugardiary.app.SettingsActivity;
 import ru.sugardiary.app.qa.QaCase;
 import ru.sugardiary.app.qa.QaTestBase;
@@ -244,8 +246,8 @@ extends QaTestBase {
             this.assertDisplayedId(R.id.emptyAddButton);
         }
         long now = System.currentTimeMillis();
-        this.insertEntry(now, 5.0, null, null, null, null);
-        this.insertEntry(now - 60000L, 6.0, null, null, null, null);
+        long olderId = this.insertEntry(now - 60000L, 6.0, null, null, null, null);
+        long newerId = this.insertEntry(now, 5.0, null, null, null, null);
         try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
             this.waitRecordsCount(scenario, 2);
             this.waitUntil("order newest first", () -> {
@@ -282,6 +284,23 @@ extends QaTestBase {
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.switchComment)).check(ViewAssertions.matches((Matcher)ViewMatchers.isChecked()));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.switchSugar)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isChecked())));
         }
+        Assert.assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                this.repo().getRecordsOrder());
+        this.repo().setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
+        try (ActivityScenario<RecordsActivity> reversed = this.launchRecords("ru");){
+            this.waitRecordsCount(reversed, 2);
+            this.waitUntil("order newest last appends newest at bottom", () -> {
+                long[] lastId = new long[]{-1L};
+                reversed.onActivity(activity -> {
+                    RecordsAdapter adapter = (RecordsAdapter)((RecyclerView)activity
+                            .findViewById(R.id.recordsList)).getAdapter();
+                    lastId[0] = adapter.getLastRecord().id;
+                });
+                return lastId[0] == newerId;
+            });
+            Assert.assertTrue(olderId < newerId);
+        }
+        this.repo().setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
         long base = now - 10000000L;
         for (int i = 0; i < 49; ++i) {
             this.insertEntry(base + (long)i * 1000L, 1.0 + (double)(i % 30), null, null, null, null);

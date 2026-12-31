@@ -236,7 +236,8 @@ public class BackupImportTest {
     @Test
     public void rejectsInvalidRecordsOrder() {
         String[] badValues = {
-                "\"oldest\"", "\"newest-first\"", "1", "true", "null", "[]"
+                "\"oldest\"", "\"newest-first\"", "\"\"", "\"NEWEST_LAST\"",
+                "\" newest_last\"", "1", "true", "null", "[]"
         };
         for (String badValue : badValues) {
             String settings = "{\"time_zone_id\":\"Europe/Moscow\","

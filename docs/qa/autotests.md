@@ -58,7 +58,7 @@ adb shell getprop sys.boot_completed
 - **BLOCKED** — автоматизировать в текущем окружении нельзя; указана причина и альтернативное покрытие.
 - **BUG** — тест выявляет баг приложения; тест помечен `@Ignore`, чтобы не ломать сборку.
 
-Итого: 89 QA-кейсов; 89 методов `@QaCase` (88 выполняется + 1 `@Ignore`), все кейсы имеют автотест.
+Итого: 92 QA-кейса; 92 метода `@QaCase` (91 выполняется + 1 `@Ignore`), все кейсы имеют автотест.
 Все AUTOMATED-тесты проходят на эмуляторе `sugardiary` (Android 16, 720×1280, density 320).
 
 ## Соответствие QA-ID → автотест
@@ -105,6 +105,8 @@ adb shell getprop sys.boot_completed
 | QA-RECORDS-16 | `RecordsListTest#qa_records_16_onlyCommentFieldEnabledHidesChipsAndKeepsTap` | AUTOMATED |  |
 | QA-RECORDS-17 | `RecordsListTest#qa_records_17_disableCommentWhileExpandedThenEnableCollapses` | AUTOMATED |  |
 | QA-RECORDS-18 | `RecordsListTest#qa_records_18_changeTimeZoneRecalculatesHeadersKeepsOrder` | AUTOMATED |  |
+| QA-RECORDS-19 | `RecordsListTest#qa_records_19_recordsOrderSwitchesNewestFirstAndNewestLast` | AUTOMATED |  |
+| QA-RECORDS-20 | `RecordsListTest#qa_records_20_newestLastPaginationPrependsOlderPageAtTop` | AUTOMATED |  |
 | QA-SET-01 | `SettingsTest#qa_set_01_switchRuToEnUpdatesSettingsSheetDialogAndSnackbar` | AUTOMATED |  |
 | QA-SET-02 | `SettingsTest#qa_set_02_sheetStartsAtAlmatyWithoutAutoScrollToMoscow` | AUTOMATED |  |
 | QA-SET-03 | `SettingsTest#qa_set_03_all40CitiesMax8RowsScrollInsideAndCancel` | AUTOMATED |  |
@@ -125,6 +127,7 @@ adb shell getprop sys.boot_completed
 | QA-SET-18 | `SettingsTest#qa_set_18_cancelClosesDialogWithoutSendingAndClearsDraft` | AUTOMATED |  |
 | QA-SET-19 | `SettingsTest#qa_set_19_draftSurvivesActivityRecreation` | AUTOMATED |  |
 | QA-SET-20 | `SettingsTest#qa_set_20_noEmailAppShowsSnackbarAndKeepsText` | AUTOMATED |  |
+| QA-SET-21 | `SettingsTest#qa_set_21_recordsOrderSwitchDefaultsToNewestFirstPersistsAndIsLocalized` | AUTOMATED |  |
 | QA-SMOKE-01 | `SmokeTest#qa_smoke_01_firstLaunchLanguageChoiceAndBack` | AUTOMATED |  |
 | QA-SMOKE-02 | `SmokeTest#qa_smoke_02_mainCardsNavigationAndPortraitOrientation` | AUTOMATED |  |
 | QA-SMOKE-03 | `SmokeTest#qa_smoke_03_quickCardsSheetAndEmptySaveDisabled` | AUTOMATED |  |

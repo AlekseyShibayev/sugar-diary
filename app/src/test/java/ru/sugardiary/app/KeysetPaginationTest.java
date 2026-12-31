@@ -229,6 +229,73 @@ public class KeysetPaginationTest {
     }
 
     @Test
+    public void newestLastFirstPageOrdersEqualTimestampsByDescendingId() {
+        List<EntryRecord> entries = Arrays.asList(
+                entry(1, 1000), entry(5, 1000), entry(2, 2000),
+                entry(4, 1000), entry(3, 1500));
+
+        List<EntryRecord> first = DiaryRepository.selectEntriesPage(
+                entries, null, null, 2, false);
+        assertThat(ids(first)).containsExactly(5L, 4L);
+
+        List<Long> visited = new ArrayList<>();
+        Long cursorTimestamp = null;
+        Long cursorId = null;
+        while (true) {
+            List<EntryRecord> page = DiaryRepository.selectEntriesPage(
+                    entries, cursorTimestamp, cursorId, 2, false);
+            if (page.isEmpty()) {
+                break;
+            }
+            for (EntryRecord entry : page) {
+                visited.add(entry.id);
+            }
+            EntryRecord last = page.get(page.size() - 1);
+            cursorTimestamp = last.timestamp;
+            cursorId = last.id;
+        }
+
+        assertThat(visited).containsExactly(5L, 4L, 1L, 3L, 2L);
+    }
+
+    @Test
+    public void newestLastCursorExcludesSameTimestampHigherIdAndEarlierEntries() {
+        List<EntryRecord> entries = Arrays.asList(
+                entry(5, 1000), entry(1, 1000), entry(3, 1000),
+                entry(2, 1000), entry(4, 1000));
+
+        assertThat(ids(DiaryRepository.selectEntriesPage(
+                entries, 1000L, 3L, 10, false))).containsExactly(2L, 1L);
+        assertThat(ids(DiaryRepository.selectEntriesPage(
+                entries, 500L, 10L, 10, false)))
+                .containsExactly(5L, 4L, 3L, 2L, 1L);
+        assertThat(DiaryRepository.selectEntriesPage(
+                entries, 1000L, 1L, 10, false)).isEmpty();
+        assertThat(DiaryRepository.selectEntriesPage(
+                entries, 2000L, 10L, 10, false)).isEmpty();
+    }
+
+    @Test
+    public void newestLastLookaheadAppendsFollowingPageAtTheEnd() {
+        List<EntryRecord> entries = new ArrayList<>();
+        for (long id = 1; id <= 51; id++) {
+            entries.add(entry(id, 10000 - id));
+        }
+
+        List<EntryRecord> firstFetch = DiaryRepository.selectEntriesPage(
+                entries, null, null, 51, false);
+        assertThat(firstFetch).hasSize(51);
+        List<EntryRecord> firstPage = firstFetch.subList(0, 50);
+        EntryRecord cursor = firstPage.get(firstPage.size() - 1);
+        assertThat(firstPage.get(0).id).isEqualTo(51L);
+        assertThat(cursor.id).isEqualTo(2L);
+
+        List<EntryRecord> nextFetch = DiaryRepository.selectEntriesPage(
+                entries, cursor.timestamp, cursor.id, 51, false);
+        assertThat(nextFetch).extracting(e -> e.id).containsExactly(1L);
+    }
+
+    @Test
     public void schemaV1DefinesTablesAndDescendingIndex() throws IOException {
         File schema = projectFile("app/src/main/assets/db/schema_v1.sql");
         String sql = new String(Files.readAllBytes(schema.toPath()),

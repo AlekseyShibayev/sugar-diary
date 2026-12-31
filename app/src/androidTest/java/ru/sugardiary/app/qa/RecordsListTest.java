@@ -53,6 +53,7 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import ru.sugardiary.app.DiaryRepository;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.MainActivity;
 import ru.sugardiary.app.R;
@@ -99,6 +100,13 @@ extends QaTestBase {
         int current = this.recordsCount(scenario);
         this.scrollToPosition(Math.max(0, current - 3));
         Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.recordsList)).perform(new ViewAction[]{ViewActions.swipeUp()});
+        this.waitRecordsCount(scenario, expectedCount);
+    }
+
+    private void loadPreviousPage(ActivityScenario<?> scenario, int expectedCount) {
+        int current = this.recordsCount(scenario);
+        this.scrollToPosition(Math.min(2, Math.max(0, current - 1)));
+        Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.recordsList)).perform(new ViewAction[]{ViewActions.swipeDown()});
         this.waitRecordsCount(scenario, expectedCount);
     }
 
@@ -632,6 +640,65 @@ extends QaTestBase {
         Assert.assertNotNull((Object)e2);
         Assert.assertEquals((long)ts1, (long)e1.timestamp);
         Assert.assertEquals((long)ts2, (long)e2.timestamp);
+    }
+
+    @Test
+    @QaCase(value="QA-RECORDS-19")
+    public void qa_records_19_recordsOrderSwitchesNewestFirstAndNewestLast() {
+        long newerTimestamp = System.currentTimeMillis() - 60000L;
+        long olderTimestamp = newerTimestamp - 60000L;
+        long lowerId = this.insertEntry(newerTimestamp, 5.0, null, null, null, null);
+        long higherId = this.insertEntry(newerTimestamp, 6.0, null, null, null, null);
+        this.insertEntry(olderTimestamp, 7.0, null, null, null, null);
+        Assert.assertTrue(lowerId < higherId);
+
+        Assert.assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                this.repo().getRecordsOrder());
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 3);
+            this.waitCardText(scenario, 0, R.id.recordSugar, "5");
+            this.waitCardText(scenario, 1, R.id.recordSugar, "6");
+            this.waitCardText(scenario, 2, R.id.recordSugar, "7");
+        }
+
+        this.repo().setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 3);
+            this.waitCardText(scenario, 0, R.id.recordSugar, "7");
+            this.waitCardText(scenario, 1, R.id.recordSugar, "6");
+            this.waitCardText(scenario, 2, R.id.recordSugar, "5");
+        }
+    }
+
+    @Test
+    @QaCase(value="QA-RECORDS-20")
+    public void qa_records_20_newestLastPaginationPrependsOlderPageAtTop() {
+        long base = System.currentTimeMillis() - 10000000L;
+        long newestId = -1L;
+        for (int i = 0; i < 51; ++i) {
+            long id = this.insertEntry(base + (long)i * 60000L,
+                    0.5 + (double)i * 0.5, null, null, null, null);
+            if (i == 50) {
+                newestId = id;
+            }
+        }
+        this.repo().setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 50);
+            this.scrollToPosition(49);
+            this.waitCardText(scenario, 49, R.id.recordSugar, "25,5");
+            this.loadPreviousPage(scenario, 51);
+            this.scrollToPosition(0);
+            this.waitCardText(scenario, 0, R.id.recordSugar, "0,5");
+            this.waitCardText(scenario, 1, R.id.recordSugar, "1");
+            long[] lastId = new long[]{-1L};
+            scenario.onActivity(activity -> {
+                RecordsAdapter adapter = (RecordsAdapter)((RecyclerView)activity
+                        .findViewById(R.id.recordsList)).getAdapter();
+                lastId[0] = adapter.getLastRecord().id;
+            });
+            Assert.assertEquals(newestId, lastId[0]);
+        }
     }
 
     private static Matcher<View> withString(String text) {
