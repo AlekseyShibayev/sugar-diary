@@ -67,7 +67,7 @@
             android:id="@+id/timeZoneList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_inner"
             android:clipToPadding="false"
             android:overScrollMode="never"
             android:paddingHorizontal="16dp"
@@ -89,7 +89,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_inner"
             android:background="?attr/colorOutlineVariant"
             android:importantForAccessibility="no" />
 
@@ -99,7 +99,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_inner"
             android:minHeight="@dimen/touch_target"
             android:text="@string/action_cancel" />
     </LinearLayout>

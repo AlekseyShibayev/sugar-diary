@@ -7,30 +7,41 @@
     android:background="?attr/colorSurface"
     android:padding="@dimen/space_screen">
 
-    <ImageButton
-        android:id="@+id/closeButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="-12dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/close"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_close"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="?attr/colorOnSurface" />
+        app:layout_constraintWidth_max="@dimen/content_max_width">
 
-    <TextView
-        android:id="@+id/titleText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:text="@string/new_entry_title"
-        android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
-        android:textColor="?attr/colorOnSurface"
-        app:layout_constraintBottom_toBottomOf="@id/closeButton"
-        app:layout_constraintStart_toEndOf="@id/closeButton"
-        app:layout_constraintTop_toTopOf="@id/closeButton" />
+        <ImageButton
+            android:id="@+id/closeButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="-12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="@string/new_entry_title"
+            android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
+            android:textColor="?attr/colorOnSurface"
+            app:layout_constraintBottom_toBottomOf="@id/closeButton"
+            app:layout_constraintStart_toEndOf="@id/closeButton"
+            app:layout_constraintTop_toTopOf="@id/closeButton" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ScrollView
         android:id="@+id/scroll"
@@ -40,8 +51,10 @@
         android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/closeButton">
+        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
 
         <LinearLayout
             android:id="@+id/scrollContent"
@@ -55,7 +68,7 @@
                 android:id="@+id/timeBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -63,7 +76,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:labelFor="@+id/timeInput"
                     android:text="@string/time_label"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -99,7 +112,7 @@
                 android:id="@+id/sugarBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -108,7 +121,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:labelFor="@id/sugarInput"
                     android:text="@string/indicator_sugar"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -190,7 +203,7 @@
                 android:id="@+id/foodBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -199,7 +212,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:labelFor="@id/carbsInput"
                     android:text="@string/indicator_food"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -281,7 +294,7 @@
                 android:id="@+id/insulinBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -290,7 +303,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:labelFor="@id/insulinShortInput"
                     android:text="@string/insulin_label"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -375,7 +388,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/space_inner"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -456,7 +469,7 @@
                 android:id="@+id/commentBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="vertical"
                 android:visibility="gone">
 
@@ -465,7 +478,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:labelFor="@id/commentInput"
                     android:text="@string/indicator_comment"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -564,7 +577,7 @@
                 android:id="@+id/actionsRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_stack"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
@@ -602,7 +615,9 @@
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"
@@ -617,7 +632,7 @@
             style="@style/Widget.SugarDiary.Button.Destructive"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_stack"
             android:minHeight="@dimen/touch_target"
             android:text="@string/delete_record"
             android:visibility="gone"

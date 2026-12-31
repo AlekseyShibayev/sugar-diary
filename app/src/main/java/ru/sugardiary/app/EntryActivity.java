@@ -411,6 +411,10 @@ public class EntryActivity extends BaseActivity {
             params.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
             params.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
             params.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
+            params.constrainedWidth = true;
+            params.matchConstraintMaxWidth = getResources().getDimensionPixelSize(
+                    R.dimen.content_max_width);
+            params.horizontalBias = 0.5f;
             ((ConstraintLayout) root).addView(binding.bottomActions, params);
         }
         updateScrollContentBottomPadding();

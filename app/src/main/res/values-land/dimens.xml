@@ -1,0 +1,4 @@
+<resources>
+    <!-- Ландшафт/низкое окно: нижние действия формы переносим в скролл. -->
+    <dimen name="entry_compact_height_threshold">320dp</dimen>
+</resources>

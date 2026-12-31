@@ -323,6 +323,51 @@ public class ResourceContractTest {
     }
 
     @Test
+    public void adaptiveLayoutResourcesProvideBreakpointsAndCenteredContent() throws Exception {
+        Document base = parse(resFile("values/dimens.xml"));
+        assertThat(dimenValue(base, "space_screen")).isEqualTo("24dp");
+        assertThat(dimenValue(base, "space_section")).isEqualTo("20dp");
+        assertThat(dimenValue(base, "space_stack")).isEqualTo("12dp");
+        assertThat(dimenValue(base, "content_max_width")).isEqualTo("600dp");
+        assertThat(dimenValue(base, "popover_max_width")).isEqualTo("400dp");
+
+        Document compact = parse(resFile("values-sw320dp/dimens.xml"));
+        assertThat(dimenValue(compact, "space_screen")).isEqualTo("16dp");
+        assertThat(dimenValue(compact, "space_section")).isEqualTo("16dp");
+        assertThat(dimenValue(compact, "space_stack")).isEqualTo("8dp");
+
+        Document regular = parse(resFile("values-sw360dp/dimens.xml"));
+        assertThat(dimenValue(regular, "space_screen")).isEqualTo("24dp");
+        assertThat(dimenValue(regular, "space_section")).isEqualTo("20dp");
+        assertThat(dimenValue(regular, "space_stack")).isEqualTo("12dp");
+
+        Document large = parse(resFile("values-sw600dp/dimens.xml"));
+        assertThat(dimenValue(large, "content_max_width")).isEqualTo("600dp");
+        assertThat(dimenValue(large, "space_screen")).isEqualTo("24dp");
+
+        Document land = parse(resFile("values-land/dimens.xml"));
+        assertThat(dimenValue(land, "entry_compact_height_threshold")).isEqualTo("320dp");
+
+        Document main = parse(resFile("layout/activity_main.xml"));
+        assertHasContentMaxWidth(findById(main, "titleText"));
+        assertHasContentMaxWidth(findById(main, "quickScroll"));
+
+        Document entry = parse(resFile("layout/activity_entry.xml"));
+        assertHasContentMaxWidth(findById(entry, "header"));
+        assertHasContentMaxWidth(findById(entry, "scroll"));
+        assertHasContentMaxWidth(findById(entry, "bottomActions"));
+
+        Document settings = parse(resFile("layout/activity_settings.xml"));
+        assertHasContentMaxWidth(findById(settings, "settingsContent"));
+
+        Document records = parse(resFile("layout/activity_records.xml"));
+        assertHasContentMaxWidth(findById(records, "recordsBody"));
+
+        Document language = parse(resFile("layout/activity_language.xml"));
+        assertHasContentMaxWidth(findById(language, "languageChoices"));
+    }
+
+    @Test
     public void recordsLayoutsExposeFieldSwitchesAndCommentContract() throws Exception {
         Document records = parse(resFile("layout/activity_records.xml"));
         Element popover = findById(records, "fieldsPopoverCard");
@@ -614,6 +659,23 @@ public class ResourceContractTest {
         }
         Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
         assertThat(manifest.getElementsByTagName("queries").getLength()).isGreaterThan(0);
+    }
+
+    private static String dimenValue(Document doc, String name) {
+        NodeList dimens = doc.getElementsByTagName("dimen");
+        for (int i = 0; i < dimens.getLength(); i++) {
+            Element element = (Element) dimens.item(i);
+            if (name.equals(element.getAttribute("name"))) {
+                return element.getTextContent().trim();
+            }
+        }
+        throw new AssertionError("Missing dimen: " + name);
+    }
+
+    private static void assertHasContentMaxWidth(Element element) {
+        assertThat(element).isNotNull();
+        assertThat(element.getAttributeNS(APP_NS, "layout_constraintWidth_max"))
+                .isEqualTo("@dimen/content_max_width");
     }
 
     private static List<String> collectIds(Element root) {

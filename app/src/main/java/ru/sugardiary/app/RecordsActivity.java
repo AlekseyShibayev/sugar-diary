@@ -791,13 +791,33 @@ public class RecordsActivity extends BaseActivity {
         FrameLayout.LayoutParams cardParams =
                 (FrameLayout.LayoutParams) binding.fieldsPopoverCard.getLayoutParams();
         int horizontalMargin = dp(16);
-        cardParams.leftMargin = horizontalMargin + leftInset;
-        cardParams.rightMargin = horizontalMargin + rightInset;
+        int screenPadding = getResources().getDimensionPixelSize(R.dimen.space_screen);
+        int maxContentWidth = getResources().getDimensionPixelSize(R.dimen.content_max_width);
+        int maxPopoverWidth = getResources().getDimensionPixelSize(R.dimen.popover_max_width);
+        int safeLeft = leftInset;
+        int safeRight = rightInset;
+        int availableWidth = Math.max(0, layerWidth - safeLeft - safeRight);
+        int innerAvailable = Math.max(0, availableWidth - 2 * screenPadding);
+        int contentWidth = Math.min(innerAvailable, maxContentWidth);
+        int contentLeft = safeLeft + screenPadding
+                + Math.max(0, (innerAvailable - contentWidth) / 2);
+        int contentRight = contentLeft + contentWidth;
+        int edgeExtra = Math.max(0, screenPadding - horizontalMargin);
+        int maxLeft = safeLeft + horizontalMargin;
+        int maxRight = Math.max(maxLeft, layerWidth - safeRight - horizontalMargin);
+        int desiredRight = Math.min(contentRight + edgeExtra, maxRight);
+        int desiredWidth = Math.min(contentWidth + 2 * edgeExtra, maxPopoverWidth);
+        int cardWidth = Math.min(desiredWidth, maxRight - maxLeft);
+        int cardLeft = Math.max(maxLeft, desiredRight - cardWidth);
+        int cardRight = Math.min(maxRight, cardLeft + cardWidth);
+        cardLeft = Math.max(maxLeft, cardRight - cardWidth);
+        cardParams.leftMargin = cardLeft;
+        cardParams.rightMargin = Math.max(0, layerWidth - cardRight);
         cardParams.topMargin = effectiveCardTop;
 
         int maxHeight = Math.max(0,
                 bottomLimit - effectiveCardTop - dp(16));
-        int cardWidth = Math.max(0, layerWidth - cardParams.leftMargin - cardParams.rightMargin);
+        cardWidth = Math.max(0, layerWidth - cardParams.leftMargin - cardParams.rightMargin);
         int cardHeight = FrameLayout.LayoutParams.WRAP_CONTENT;
         if (cardWidth > 0) {
             binding.fieldsPopoverCard.measure(
@@ -818,8 +838,9 @@ public class RecordsActivity extends BaseActivity {
         arrowParams.gravity = Gravity.TOP | Gravity.LEFT;
         arrowParams.topMargin = Math.max(topLimit,
                 effectiveCardTop - arrowHeight + dp(1));
-        arrowParams.leftMargin = Math.max(0,
-                Math.min(layerWidth - arrowWidth, gearCenterX - arrowWidth / 2));
+        int arrowMax = Math.max(cardLeft, cardRight - arrowWidth);
+        arrowParams.leftMargin = Math.max(cardLeft,
+                Math.min(arrowMax, gearCenterX - arrowWidth / 2));
         arrowParams.rightMargin = 0;
         binding.fieldsPopoverArrow.setLayoutParams(arrowParams);
     }

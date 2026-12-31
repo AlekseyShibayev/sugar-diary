@@ -1,0 +1,6 @@
+<resources>
+    <!-- Обычные смартфоны (от 360dp): отступы согласованных макетов. -->
+    <dimen name="space_screen">24dp</dimen>
+    <dimen name="space_section">20dp</dimen>
+    <dimen name="space_stack">12dp</dimen>
+</resources>

@@ -4,7 +4,7 @@
     android:id="@+id/recordCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="@dimen/space_stack"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
@@ -53,7 +53,7 @@
             android:id="@+id/chipsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_stack"
             android:importantForAccessibility="noHideDescendants">
 
             <androidx.constraintlayout.helper.widget.Flow
@@ -204,7 +204,7 @@
             android:id="@+id/commentDivider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_inner"
             android:background="?attr/colorOutlineVariant"
             android:importantForAccessibility="no"
             android:visibility="gone" />
@@ -213,7 +213,7 @@
             android:id="@+id/commentRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_inner"
             android:gravity="top"
             android:orientation="horizontal">
 
