@@ -28,6 +28,7 @@ import android.app.Instrumentation;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.os.SystemClock;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -47,25 +48,48 @@ public class ReportBugTest {
     private static final String SAMPLE = "При экспорте не создаётся файл резервной копии";
 
     private static void launchRussian(SettingsScenario consumer) {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         LocaleListCompat original = AppCompatDelegate.getApplicationLocales();
-        try (ActivityScenario<SettingsActivity> scenario =
-                     ActivityScenario.launch(SettingsActivity.class)) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-                    AppCompatDelegate.setApplicationLocales(
-                            LocaleListCompat.forLanguageTags("ru")));
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-            scenario.recreate();
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-            consumer.run(scenario);
+        try {
+            // AppCompat needs an attached activity to persist the locale; applying it to this
+            // bootstrap recreates that activity instead of racing with a launched scenario.
+            try (ActivityScenario<LanguageActivity> bootstrap =
+                         ActivityScenario.launch(LanguageActivity.class)) {
+                instrumentation.waitForIdleSync();
+                instrumentation.runOnMainSync(() -> AppCompatDelegate.setApplicationLocales(
+                        LocaleListCompat.forLanguageTags("ru")));
+                instrumentation.waitForIdleSync();
+            }
+            try (ActivityScenario<SettingsActivity> scenario =
+                         ActivityScenario.launch(SettingsActivity.class)) {
+                instrumentation.waitForIdleSync();
+                consumer.run(scenario);
+            }
         } finally {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+            instrumentation.runOnMainSync(() ->
                     AppCompatDelegate.setApplicationLocales(original));
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            instrumentation.waitForIdleSync();
         }
     }
 
     private interface SettingsScenario {
         void run(ActivityScenario<SettingsActivity> scenario);
+    }
+
+    private static void waitForReportBugDialog() {
+        long deadline = SystemClock.uptimeMillis() + 10_000L;
+        AssertionError last = null;
+        while (SystemClock.uptimeMillis() < deadline) {
+            try {
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+                onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
+                return;
+            } catch (AssertionError | RuntimeException e) {
+                last = e instanceof AssertionError
+                        ? (AssertionError) e : new AssertionError(e);
+            }
+        }
+        throw last != null ? last : new AssertionError("Report bug dialog not shown");
     }
 
     @Test
@@ -112,7 +136,7 @@ public class ReportBugTest {
             onView(withText("Отправить")).check(matches(isEnabled()));
 
             scenario.recreate();
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            waitForReportBugDialog();
             onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
             onView(withId(R.id.reportBugInput)).check(matches(withText(SAMPLE)));
             onView(withText("Отправить")).check(matches(isEnabled()));

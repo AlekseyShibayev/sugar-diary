@@ -8,7 +8,7 @@
 - [entry-form/cases.md](entry-form/cases.md) — создание, валидация и редактирование записи (`QA-ENTRY-*`).
 - [records-list/cases.md](records-list/cases.md) — список записей, пагинация, отмена и поповер полей (`QA-RECORDS-*`).
 - [first-launch/cases.md](first-launch/cases.md) — первый запуск и выбор языка (`QA-FL-*`).
-- [settings/cases.md](settings/cases.md) — настройки, язык, часовой пояс, экспорт и «О приложении» (`QA-SET-*`).
+- [settings/cases.md](settings/cases.md) — настройки, язык, часовой пояс, экспорт, «О приложении» и «Сообщить об ошибке» (`QA-SET-*`).
 - [ui-accessibility/cases.md](ui-accessibility/cases.md) — темы, локализация, доступность, клавиатура и системные состояния (`QA-UI-*`).
 
 ## Формат кейса

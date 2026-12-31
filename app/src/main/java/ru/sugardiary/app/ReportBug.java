@@ -9,7 +9,7 @@ public final class ReportBug {
 
     public static final String RECIPIENT = "support.sugar.diary@gmail.com";
 
-    interface Launcher {
+    public interface Launcher {
         boolean canResolve(Activity activity, Intent send);
 
         void start(Activity activity, Intent chooser);
@@ -32,7 +32,7 @@ public final class ReportBug {
     private ReportBug() {
     }
 
-    static void setLauncherForTests(Launcher testLauncher) {
+    public static void setLauncherForTests(Launcher testLauncher) {
         launcher = testLauncher == null ? DEFAULT_LAUNCHER : testLauncher;
     }
 

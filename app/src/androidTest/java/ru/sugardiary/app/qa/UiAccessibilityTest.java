@@ -920,6 +920,66 @@ public class UiAccessibilityTest extends QaTestBase {
         }
     }
 
+    @Test
+    @QaCase("QA-UI-19")
+    public void qa_ui_19_reportBugRowAndDialogExposeSemanticsAndTouchTargets() {
+        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+            onView(withId(R.id.reportBugCard)).perform(scrollTo());
+            scenario.onActivity(activity -> {
+                int touchTarget = activity.getResources()
+                        .getDimensionPixelSize(R.dimen.touch_target);
+                View card = activity.findViewById(R.id.reportBugCard);
+                assertEquals("Сообщить об ошибке",
+                        card.getContentDescription().toString());
+                assertTrue("row clickable", card.isClickable());
+                assertTrue("card touch width", card.getWidth() >= touchTarget);
+                View row = activity.findViewById(R.id.reportBugRow);
+                assertTrue("row touch target >= 48dp", row.getHeight() >= touchTarget);
+                View title = activity.findViewById(R.id.reportBugTitle);
+                assertEquals("Сообщить об ошибке",
+                        ((TextView) title).getText().toString());
+                assertNotImportant(activity.findViewById(R.id.reportBugIcon));
+            });
+
+            clickId(R.id.reportBugCard);
+            waitForView(withId(R.id.reportBugDialogTitle));
+            onView(withId(R.id.reportBugDialogTitle)).check((view, e) -> {
+                if (e != null) {
+                    throw e;
+                }
+                assertTrue(view instanceof TextView);
+                assertEquals(R.id.reportBugInput,
+                        ((TextView) view).getLabelFor());
+                assertEquals("Сообщить об ошибке",
+                        ((TextView) view).getText().toString());
+            });
+            onView(withId(R.id.reportBugInput)).check((view, e) -> {
+                if (e != null) {
+                    throw e;
+                }
+                EditText input = (EditText) view;
+                assertEquals("Опишите проблему…", input.getHint().toString());
+                assertTrue("input touch target",
+                        input.getHeight() >= appContext().getResources()
+                                .getDimensionPixelSize(R.dimen.touch_target));
+            });
+            for (int buttonRes : new int[]{R.string.report_bug_cancel,
+                    R.string.report_bug_send}) {
+                onView(withText(buttonRes)).check((view, e) -> {
+                    if (e != null) {
+                        throw e;
+                    }
+                    int touchTarget = appContext().getResources()
+                            .getDimensionPixelSize(R.dimen.touch_target);
+                    assertTrue("button width", view.getWidth() >= touchTarget);
+                    assertTrue("button height", view.getHeight() >= touchTarget);
+                    assertFalse("button not AllCaps",
+                            ((TextView) view).isAllCaps());
+                });
+            }
+        }
+    }
+
     private AccessibilityNodeInfo findNodeByDescription(AccessibilityNodeInfo node,
                                                         String description) {
         if (node == null) {
