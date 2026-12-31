@@ -398,6 +398,25 @@ public class ResourceContractTest {
         assertThat(longChip.getAttributeNS(APP_NS, "layout_constraintEnd_toEndOf"))
                 .isEqualTo("parent");
 
+        String[][] boundedChips = {
+                {"sugarChip", "tileSlotSugar", "0"},
+                {"foodChip", "tileSlotFood", "0"},
+                {"insulinShortChip", "tileSlotInsulinShort", "0"},
+                {"insulinLongChip", "tileSlotInsulinLong", "1"}
+        };
+        for (String[] bounded : boundedChips) {
+            Element chip = findById(item, bounded[0]);
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constrainedWidth"))
+                    .as("constrained width for " + bounded[0])
+                    .isEqualTo("true");
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
+                    .as("start bound for " + bounded[0])
+                    .isEqualTo("@id/" + bounded[1]);
+            assertThat(chip.getAttributeNS(APP_NS, "layout_constraintHorizontal_bias"))
+                    .as("bias for " + bounded[0])
+                    .isEqualTo(bounded[2]);
+        }
+
         for (String[] slot : new String[][]{
                 {"tileSlotSugar", "@id/tileSlotFood"},
                 {"tileSlotFood", "@id/tileSlotInsulinShort"},
