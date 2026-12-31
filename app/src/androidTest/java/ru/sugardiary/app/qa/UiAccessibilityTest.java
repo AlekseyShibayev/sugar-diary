@@ -915,7 +915,8 @@ extends QaTestBase {
             boolean[] initialChecked = new boolean[1];
             settings.onActivity(activity -> {
                 initialChecked[0] =
-                        activity.findViewById(R.id.recordsOrderSwitch).isChecked();
+                        ((CompoundButton) activity.findViewById(R.id.recordsOrderSwitch))
+                                .isChecked();
             });
             Assert.assertEquals("repository state matches switch",
                     initialChecked[0], this.repo().isNewestFirst());

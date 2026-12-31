@@ -58,7 +58,7 @@ adb shell getprop sys.boot_completed
 - **BLOCKED** — автоматизировать в текущем окружении нельзя; указана причина и альтернативное покрытие.
 - **BUG** — тест выявляет баг приложения; тест помечен `@Ignore`, чтобы не ломать сборку.
 
-Итого: 92 QA-кейса; 92 метода `@QaCase` (91 выполняется + 1 `@Ignore`), все кейсы имеют автотест.
+Итого: 93 QA-кейса; 93 метода `@QaCase` (92 выполняется + 1 `@Ignore`), все кейсы имеют автотест.
 Все AUTOMATED-тесты проходят на эмуляторе `sugardiary` (Android 16, 720×1280, density 320).
 
 ## Соответствие QA-ID → автотест
@@ -107,6 +107,7 @@ adb shell getprop sys.boot_completed
 | QA-RECORDS-18 | `RecordsListTest#qa_records_18_changeTimeZoneRecalculatesHeadersKeepsOrder` | AUTOMATED |  |
 | QA-RECORDS-19 | `RecordsListTest#qa_records_19_recordsOrderSwitchesNewestFirstAndNewestLast` | AUTOMATED |  |
 | QA-RECORDS-20 | `RecordsListTest#qa_records_20_newestLastPaginationPrependsOlderPageAtTop` | AUTOMATED |  |
+| QA-RECORDS-21 | `RecordsListTest#qa_records_21_newestLastPaginationKeepsScrollAnchorAtTop` | AUTOMATED |  |
 | QA-SET-01 | `SettingsTest#qa_set_01_switchRuToEnUpdatesSettingsSheetDialogAndSnackbar` | AUTOMATED |  |
 | QA-SET-02 | `SettingsTest#qa_set_02_sheetStartsAtAlmatyWithoutAutoScrollToMoscow` | AUTOMATED |  |
 | QA-SET-03 | `SettingsTest#qa_set_03_all40CitiesMax8RowsScrollInsideAndCancel` | AUTOMATED |  |
@@ -148,7 +149,7 @@ adb shell getprop sys.boot_completed
 | QA-UI-08 | `UiAccessibilityTest#qa_ui_08_englishUiHasNoRussianStrings` | AUTOMATED |  |
 | QA-UI-09 | `UiAccessibilityTest#qa_ui_09_numberTimeTodayPluralsAndBackupNameFormats` | AUTOMATED |  |
 | QA-UI-10 | `UiAccessibilityTest#qa_ui_10_languageSwitchStaysOnSettingsAndUpdatesImmediately` | AUTOMATED |  |
-| QA-UI-11 | `UiAccessibilityTest#qa_ui_11_accessibilitySemanticsDescriptionsRolesAndStates` | PARTIAL | На AVD нет TalkBack-сервиса, поэтому реальное озвучивание — BLOCKED/вручную. Автоматизированы семантика: `contentDescription`, роли/`roleDescription`, `selected`/`checkable`/`checked`, игнорирование декоративных иконок, состояния «Удалена»/«Вернуть», строки пояса. Наблюдение: карточки быстрых действий в `UiAutomation` отдают класс `CardView` (делегат `Button` перекрывается `MaterialCardView`), но имеют `contentDescription` и `clickable`. |
+| QA-UI-11 | `UiAccessibilityTest#qa_ui_11_accessibilitySemanticsDescriptionsRolesAndStates` | PARTIAL | На AVD нет TalkBack-сервиса, поэтому реальное озвучивание — BLOCKED/вручную. Автоматизированы семантика: `contentDescription`, роли/`roleDescription`, `selected`/`checkable`/`checked`, игнорирование декоративных иконок, состояния «Удалена»/«Вернуть», строки пояса, раздел «Отображение записей» (заголовок «Порядок записей» с `labelFor` на переключатель, строка не важна для доступности, `MaterialSwitch` с ролью, `checkable`/`checked`/`enabled`, focusable/clickable, touch target 48dp при высоте строки 56dp, подпись следует состоянию переключателя). Наблюдение: карточки быстрых действий в `UiAutomation` отдают класс `CardView` (делегат `Button` перекрывается `MaterialCardView`), но имеют `contentDescription` и `clickable`. |
 | QA-UI-12 | `UiAccessibilityTest#qa_ui_12_largeFont200PercentKeepsKeyControlsReachable` | PARTIAL | Автоматизированы `font_scale 200%` (с возвратом `1.0` в `finally`), размеры текста ≥12sp, доступность ключевых контролов скроллом на главном экране, форме, настройках, записях и шторке. Визуальная проверка отсутствия обрезаний/наездов текста на конкретных экранах — вручную. |
 | QA-UI-13 | `UiAccessibilityTest#qa_ui_13_rotationLockedStatePreservedAnd600dpWindow` | AUTOMATED |  |
 | QA-UI-14 | `UiAccessibilityTest#qa_ui_14_bottomNavigationOnlyOnDiaryAndSelectionNotOnlyColor` | AUTOMATED |  |
