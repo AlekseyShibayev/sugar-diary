@@ -4,6 +4,8 @@
 
 Макеты всех экранов: `docs/mockups/registry.md` (просмотр — `docs/mockups/gallery.html`).
 
+Системная часть всех согласованных макетов с мобильным телефоном едина (статус-бар, системная навигационная панель, рамка и скругления); эталон — `docs/mockups/screens/first-launch/01-first-launch.png` (см. `AGENTS.md`).
+
 ---
 
 ## 1. Цвет
