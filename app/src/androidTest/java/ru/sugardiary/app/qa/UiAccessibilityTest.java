@@ -86,6 +86,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
@@ -337,16 +338,20 @@ extends QaTestBase {
         for (boolean night : new boolean[]{false, true}) {
             this.useNightMode(night ? 2 : 1);
             try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
                 this.instrumentation().waitForIdleSync();
                 scenario.onActivity(activity -> {
-                    MaterialButton save = (MaterialButton)activity.findViewById(R.id.saveButton);
-                    int expectedBg = activity.getColor(R.color.color_primary);
-                    int expectedText = activity.getColor(R.color.color_on_primary);
-                    Assert.assertEquals((long)expectedBg, (long)save.getBackgroundTintList().getDefaultColor());
-                    Assert.assertEquals((long)expectedText, (long)save.getCurrentTextColor());
-                    int primaryButtons = this.countVisiblePrimaryButtons(activity, expectedBg);
-                    Assert.assertEquals((String)"only one primary button", (long)1L, (long)primaryButtons);
+                    View save = activity.findViewById(R.id.saveButton);
+                    Assert.assertNotNull((Object)save);
+                    Assert.assertTrue((boolean)(save instanceof ImageButton));
+                    Assert.assertTrue((boolean)save.isEnabled());
+                    Assert.assertEquals((Object)"\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c",
+                            (Object)save.getContentDescription().toString());
+                    ColorStateList tint = ((ImageButton)save).getImageTintList();
+                    Assert.assertNotNull((Object)tint);
+                    Assert.assertEquals((long)activity.getColor(R.color.color_primary),
+                            (long)tint.getDefaultColor());
+                    View delete = activity.findViewById(R.id.deleteButton);
+                    Assert.assertEquals((long)8L, (long)delete.getVisibility());
                 });
             }
         }
@@ -497,7 +502,10 @@ extends QaTestBase {
             });
         }
         try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
-            entry.onActivity(activity -> this.assertTouch(activity, R.id.closeButton, touch));
+            entry.onActivity(activity -> {
+                this.assertTouch(activity, R.id.closeButton, touch);
+                this.assertTouch(activity, R.id.saveButton, touch);
+            });
         }
     }
 
@@ -539,9 +547,6 @@ extends QaTestBase {
         try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
             entry.onActivity(activity -> {
                 this.assertMinTextSize(activity);
-                TextView save = (TextView)activity.findViewById(R.id.saveButton);
-                Assert.assertEquals((float)14.0f, (float)(save.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
-                Assert.assertTrue((save.getTransformationMethod() == null || !save.getTransformationMethod().getClass().getSimpleName().contains("AllCaps") ? 1 : 0) != 0);
                 EditText sugar = (EditText)activity.findViewById(R.id.sugarInput);
                 Assert.assertEquals((float)18.0f, (float)(sugar.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
                 Assert.assertEquals((long)1L, (long)(sugar.getTypeface().getStyle() & 1));

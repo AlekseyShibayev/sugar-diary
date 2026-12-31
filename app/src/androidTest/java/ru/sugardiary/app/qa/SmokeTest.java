@@ -180,7 +180,10 @@ extends QaTestBase {
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
             this.clickIdScrolled(R.id.addAllButton);
             this.scenarioBlocks();
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isEnabled())));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)ViewMatchers.isEnabled()));
+            this.clickId(R.id.saveButton);
+            this.instrumentation().waitForIdleSync();
+            Assert.assertEquals((long)0L, (long)this.repo().getAllEntries().size());
         }
     }
 

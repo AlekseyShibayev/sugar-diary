@@ -24,7 +24,6 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,7 +31,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
@@ -110,8 +108,6 @@ public class EntryActivity extends BaseActivity {
     private boolean commentRemoved;
     private boolean saving;
     private final IdentityHashMap<TextView, String> fieldErrors = new IdentityHashMap<>();
-    private boolean bottomActionsInline;
-    private int scrollContentBasePaddingBottom;
     private ViewTreeObserver.OnGlobalFocusChangeListener focusChangeListener;
     private AlertDialog discardDialog;
     private AlertDialog deleteDialog;
@@ -119,7 +115,6 @@ public class EntryActivity extends BaseActivity {
     private BottomSheetDialog addIndicatorDialog;
     private View pendingScrollTarget;
     private final Runnable scrollFocusRunnable = this::scrollFocusedIntoView;
-    private final Runnable refreshAdaptiveActionsRunnable = this::refreshAdaptiveActions;
 
     private enum Indicator {
         SUGAR,
@@ -144,7 +139,6 @@ public class EntryActivity extends BaseActivity {
         binding = ActivityEntryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         applySystemBarInsets(binding.getRoot());
-        scrollContentBasePaddingBottom = binding.scrollContent.getPaddingBottom();
         setupScrollBehavior();
 
         editId = getIntent().getLongExtra(EXTRA_ENTRY_ID, -1);
@@ -327,16 +321,10 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void setupScrollBehavior() {
-        binding.bottomActions.addOnLayoutChangeListener(
-                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                        updateScrollContentBottomPadding());
-        updateScrollContentBottomPadding();
-
         binding.scroll.addOnLayoutChangeListener(
                 (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
                     if ((right - left) != (oldRight - oldLeft)
                             || (bottom - top) != (oldBottom - oldTop)) {
-                        binding.scroll.post(refreshAdaptiveActionsRunnable);
                         scheduleScrollFocusedIntoView();
                     }
                 });
@@ -352,7 +340,6 @@ public class EntryActivity extends BaseActivity {
         addAutoScrollLayoutListener(binding.insulinShortLayout);
         addAutoScrollLayoutListener(binding.insulinLongLayout);
         addAutoScrollLayoutListener(binding.commentInputLayout);
-        binding.getRoot().post(refreshAdaptiveActionsRunnable);
 
         focusChangeListener = (oldFocus, newFocus) -> {
             if (newFocus != null && isDescendantOf(binding.scrollContent, newFocus)) {
@@ -379,68 +366,6 @@ public class EntryActivity extends BaseActivity {
                         scheduleScrollFocusedIntoView();
                     }
                 });
-    }
-
-    private void refreshAdaptiveActions() {
-        if (binding == null || isFinishing() || isDestroyed()) {
-            return;
-        }
-        View root = binding.getRoot();
-        int availableHeight = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
-        if (availableHeight <= 0) {
-            return;
-        }
-        int threshold = getResources().getDimensionPixelSize(
-                R.dimen.entry_compact_height_threshold);
-        boolean shouldInline = availableHeight < threshold;
-        if (shouldInline == bottomActionsInline) {
-            return;
-        }
-        bottomActionsInline = shouldInline;
-        if (shouldInline) {
-            ((ConstraintLayout) root).removeView(binding.bottomActions);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.topMargin = getResources().getDimensionPixelSize(R.dimen.space_stack);
-            binding.scrollContent.addView(binding.bottomActions, params);
-        } else {
-            binding.scrollContent.removeView(binding.bottomActions);
-            ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(
-                    0, ConstraintLayout.LayoutParams.WRAP_CONTENT);
-            params.startToStart = ConstraintLayout.LayoutParams.PARENT_ID;
-            params.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID;
-            params.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
-            params.constrainedWidth = true;
-            params.matchConstraintMaxWidth = getResources().getDimensionPixelSize(
-                    R.dimen.content_max_width);
-            params.horizontalBias = 0.5f;
-            ((ConstraintLayout) root).addView(binding.bottomActions, params);
-        }
-        updateScrollContentBottomPadding();
-        scheduleScrollFocusedIntoView();
-    }
-
-    private void updateScrollContentBottomPadding() {
-        if (binding == null) {
-            return;
-        }
-        int actionsHeight = 0;
-        if (!bottomActionsInline && binding.bottomActions.getVisibility() == View.VISIBLE) {
-            actionsHeight = binding.bottomActions.getHeight();
-            if (actionsHeight == 0) {
-                actionsHeight = binding.bottomActions.getMeasuredHeight();
-            }
-        }
-        int gap = getResources().getDimensionPixelSize(R.dimen.space_stack);
-        int paddingBottom = scrollContentBasePaddingBottom + actionsHeight + gap;
-        if (binding.scrollContent.getPaddingBottom() != paddingBottom) {
-            binding.scrollContent.setPadding(
-                    binding.scrollContent.getPaddingLeft(),
-                    binding.scrollContent.getPaddingTop(),
-                    binding.scrollContent.getPaddingRight(),
-                    paddingBottom);
-        }
     }
 
     private void scrollFocusedIntoView() {
@@ -488,12 +413,7 @@ public class EntryActivity extends BaseActivity {
         int targetTop = targetLocation[1] - scrollLocation[1];
         int targetBottom = targetTop + target.getHeight();
         int visibleTop = getResources().getDimensionPixelSize(R.dimen.space_inner);
-        int reservedBottom = 0;
-        if (!bottomActionsInline && binding.bottomActions.getVisibility() == View.VISIBLE) {
-            reservedBottom = binding.bottomActions.getHeight()
-                    + getResources().getDimensionPixelSize(R.dimen.space_stack);
-        }
-        int visibleBottom = binding.scroll.getHeight() - reservedBottom;
+        int visibleBottom = binding.scroll.getHeight();
         if (visibleBottom <= visibleTop) {
             return;
         }
@@ -553,7 +473,6 @@ public class EntryActivity extends BaseActivity {
         Locale locale = appLocale();
         if (editing != null) {
             binding.titleText.setText(R.string.edit_entry_title);
-            binding.deleteButton.setVisibility(View.VISIBLE);
             if (restoredState == null) {
                 selectedTimestamp = editing.timestamp;
             }
@@ -648,6 +567,7 @@ public class EntryActivity extends BaseActivity {
 
     private void updateRemoveButtonsVisibility() {
         int visibility = editing != null ? View.VISIBLE : View.GONE;
+        binding.deleteButton.setVisibility(visibility);
         binding.sugarRemoveButton.setVisibility(visibility);
         binding.foodRemoveButton.setVisibility(visibility);
         binding.insulinShortRemoveButton.setVisibility(visibility);
@@ -800,20 +720,7 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateSaveState() {
-        binding.saveButton.setEnabled(!saving && hasAnyValue());
-    }
-
-    private boolean hasAnyValue() {
-        return hasAnyValue(
-                binding.sugarBlock.getVisibility() == View.VISIBLE, sugarRemoved,
-                textOf(binding.sugarInput),
-                binding.foodBlock.getVisibility() == View.VISIBLE, foodRemoved,
-                textOf(binding.carbsInput),
-                binding.insulinBlock.getVisibility() == View.VISIBLE,
-                insulinShortRemoved, textOf(binding.insulinShortInput),
-                insulinLongRemoved, textOf(binding.insulinLongInput),
-                binding.commentBlock.getVisibility() == View.VISIBLE, commentRemoved,
-                textOf(binding.commentInput));
+        binding.saveButton.setEnabled(!saving);
     }
 
     static boolean hasAnyValue(boolean sugarVisible, boolean sugarRemoved, String sugar,
@@ -1540,8 +1447,6 @@ public class EntryActivity extends BaseActivity {
     protected void onDestroy() {
         if (binding != null) {
             binding.scroll.removeCallbacks(scrollFocusRunnable);
-            binding.scroll.removeCallbacks(refreshAdaptiveActionsRunnable);
-            binding.getRoot().removeCallbacks(refreshAdaptiveActionsRunnable);
             binding.getRoot().removeCallbacks(scrollFocusRunnable);
             if (focusChangeListener != null) {
                 ViewTreeObserver observer = binding.scroll.getViewTreeObserver();

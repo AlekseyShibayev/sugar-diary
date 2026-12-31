@@ -479,12 +479,11 @@ public abstract class QaTestBase {
         }
 
         public String getDescription() {
-            return "scroll view above bottom actions overlay";
+            return "scroll view into visible scroll area";
         }
 
         public void perform(UiController uiController, View view) {
             View root = view.getRootView();
-            View actions = root.findViewById(R.id.bottomActions);
             View scroll = root.findViewById(R.id.scroll);
             if (scroll == null || !(scroll instanceof ScrollView)) {
                 return;
@@ -497,16 +496,6 @@ public abstract class QaTestBase {
                 int[] scrollLocation = new int[2];
                 scroll.getLocationOnScreen(scrollLocation);
                 int safeBottom = scrollLocation[1] + scroll.getHeight();
-                if (actions != null && actions.getVisibility() == View.VISIBLE) {
-                    ViewParent actionsParent = actions.getParent();
-                    boolean overlay = !(actionsParent instanceof View && ((View)actionsParent).getId() == R.id.scrollContent);
-                    if (overlay) {
-                        int[] actionsLocation = new int[2];
-                        actions.getLocationOnScreen(actionsLocation);
-                        int gap = view.getResources().getDimensionPixelSize(R.dimen.space_stack);
-                        safeBottom = actionsLocation[1] - gap;
-                    }
-                }
                 int delta = 0;
                 int viewBottom = viewLocation[1] + view.getHeight();
                 if (viewBottom > safeBottom) {
