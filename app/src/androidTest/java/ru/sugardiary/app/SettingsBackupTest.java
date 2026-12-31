@@ -41,6 +41,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collections;
+import java.util.Locale;
 
 @RunWith(AndroidJUnit4.class)
 public class SettingsBackupTest {
@@ -117,9 +118,20 @@ public class SettingsBackupTest {
     }
 
     private byte[] backupWithEntry(EntryRecord entry) throws IOException {
+        return backupWithEntry(entry, "ru");
+    }
+
+    private byte[] backupWithEntry(EntryRecord entry, String language) throws IOException {
         return BackupArchive.createZip(Collections.singletonList(entry),
                 "Europe/Moscow", DiaryRepository.recordsListFieldsJson("10110"),
-                false, "ru", "0.0.1", TIMESTAMP, ZoneId.of("Europe/Moscow"));
+                false, language, "0.0.1", TIMESTAMP, ZoneId.of("Europe/Moscow"));
+    }
+
+    private String currentLanguageTag() {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        String language = FormatUtils.resolveLanguageTag(
+                locales.isEmpty() ? null : locales.get(0), Locale.getDefault());
+        return language;
     }
 
     private void stubFilePicker(Uri uri, int resultCode) {
@@ -172,13 +184,15 @@ public class SettingsBackupTest {
                      ActivityScenario.launch(SettingsActivity.class)) {
             onView(withId(R.id.downloadCard)).perform(scrollTo());
             onView(withText(R.string.download_backup)).check(matches(isDisplayed()));
+            onView(withId(R.id.uploadCard)).perform(scrollTo());
             onView(withText(R.string.upload_backup)).check(matches(isDisplayed()));
         }
     }
 
     @Test
-    public void uploadRestoresBackupAndShowsSuccessMessage() throws Exception {
-        File backup = writeBackup(backupWithEntry(entry(1, 6.8, "Восстановлено")),
+    public void uploadRestoresBackupOnlyAfterReplaceConfirmation() throws Exception {
+        File backup = writeBackup(
+                backupWithEntry(entry(1, 6.8, "Восстановлено"), currentLanguageTag()),
                 "restore.zip");
         stubFilePicker(Uri.fromFile(backup), Activity.RESULT_OK);
 
@@ -186,6 +200,11 @@ public class SettingsBackupTest {
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT));
+            waitForText(context.getString(R.string.import_confirm_title));
+            onView(withText(context.getString(R.string.import_confirm_message)))
+                    .check(matches(isDisplayed()));
+            assertEquals(0, entryCount());
+            onView(withText(R.string.import_confirm_replace)).perform(click());
             waitForEntryCount(1);
             waitForText(context.getString(R.string.import_success));
         }
@@ -194,6 +213,26 @@ public class SettingsBackupTest {
         assertEquals(TIMESTAMP, restored.timestamp);
         assertEquals(6.8, restored.sugar, 0.0001);
         assertEquals("Восстановлено", restored.comment);
+    }
+
+    @Test
+    public void emptyDatabaseCancelKeepsNoEntries() throws Exception {
+        File backup = writeBackup(backupWithEntry(entry(1, 7.1, "Не импортировано")),
+                "empty-cancel.zip");
+        stubFilePicker(Uri.fromFile(backup), Activity.RESULT_OK);
+
+        try (ActivityScenario<SettingsActivity> scenario =
+                     ActivityScenario.launch(SettingsActivity.class)) {
+            clickUpload();
+            waitForText(context.getString(R.string.import_confirm_title));
+            onView(withText(R.string.action_cancel)).perform(click());
+            onView(withText(context.getString(R.string.import_confirm_title)))
+                    .check(doesNotExist());
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            SystemClock.sleep(200);
+            assertEquals(0, entryCount());
+            onView(withText(R.string.import_success)).check(doesNotExist());
+        }
     }
 
     @Test
@@ -223,6 +262,8 @@ public class SettingsBackupTest {
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
             waitForText(context.getString(R.string.import_invalid));
+            onView(withText(context.getString(R.string.import_confirm_title)))
+                    .check(doesNotExist());
         }
 
         assertEquals(1, entryCount());
@@ -230,9 +271,27 @@ public class SettingsBackupTest {
     }
 
     @Test
+    public void corruptBackupInEmptyDatabaseShowsErrorAndNoConfirmation() throws Exception {
+        File corrupt = writeBackup("not a zip".getBytes(StandardCharsets.UTF_8),
+                "corrupt-empty.zip");
+        stubFilePicker(Uri.fromFile(corrupt), Activity.RESULT_OK);
+
+        try (ActivityScenario<SettingsActivity> scenario =
+                     ActivityScenario.launch(SettingsActivity.class)) {
+            clickUpload();
+            waitForText(context.getString(R.string.import_invalid));
+            onView(withText(context.getString(R.string.import_confirm_title)))
+                    .check(doesNotExist());
+        }
+
+        assertEquals(0, entryCount());
+    }
+
+    @Test
     public void uploadAsksBeforeOverwritingAndCancelKeepsData() throws Exception {
         seedEntry(entry(0, 5.5, "Текущая запись"));
-        File backup = writeBackup(backupWithEntry(entry(1, 7.2, "Из копии")),
+        File backup = writeBackup(
+                backupWithEntry(entry(1, 7.2, "Из копии"), currentLanguageTag()),
                 "overwrite.zip");
         stubFilePicker(Uri.fromFile(backup), Activity.RESULT_OK);
 

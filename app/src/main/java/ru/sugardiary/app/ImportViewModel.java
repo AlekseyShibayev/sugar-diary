@@ -95,29 +95,17 @@ public class ImportViewModel extends ViewModel {
                     }
                     parsed = BackupImport.read(input);
                 }
-                boolean hasExistingEntries;
-                DiaryRepository repository = new DiaryRepository(context);
-                try {
-                    hasExistingEntries = repository.hasEntries();
-                } finally {
-                    repository.close();
+                synchronized (ImportViewModel.this) {
+                    pendingData = parsed;
+                    confirmationPending = true;
+                    busy = false;
                 }
-                if (hasExistingEntries) {
-                    synchronized (ImportViewModel.this) {
-                        pendingData = parsed;
-                        confirmationPending = true;
-                        busy = false;
-                    }
-                    notifyListener();
-                    return;
-                }
+                notifyListener();
+                return;
             } catch (BackupImport.InvalidBackupException e) {
                 result = ImportResult.invalid();
             } catch (Exception e) {
                 result = ImportResult.failed();
-            }
-            if (result == null && parsed != null) {
-                result = applyData(context, parsed);
             }
             if (result == null) {
                 result = ImportResult.failed();
