@@ -53,7 +53,7 @@
 |---|---|---|
 | [05-entry-start.png](screens/entry-form/05-entry-start.png) | Новая запись, старт с сахара; заголовок «Новая», галка в шапке | Да |
 | [06-entry-all-four.png](screens/entry-form/06-entry-all-four.png) | Новая запись, все четыре блока; заголовок «Новая», галка в шапке | Да |
-| [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
+| [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись»; заголовок «Новая», галка в шапке под затемнением | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария»; заголовок «Новая», галка в шапке | Да |
 | [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU), инсулин — как на макете 06; заголовок «Новая», галка в шапке | Да |
 

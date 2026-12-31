@@ -115,8 +115,9 @@
     <string name="report_bug_no_app">No email app found</string>
 
     <!-- Entry form -->
-    <string name="new_entry_title">New entry</string>
-    <string name="edit_entry_title">Edit entry</string>
+    <string name="new_entry_title">New</string>
+    <string name="edit_entry_title">Edit</string>
+    <string name="new_entry_sheet_title">New entry</string>
     <string name="add_indicator">Add indicator</string>
     <string name="add_all">Add all</string>
     <string name="add_to_entry">Add to entry</string>

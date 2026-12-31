@@ -673,7 +673,7 @@ public class RecordsActivity extends BaseActivity {
                 || (addIndicatorDialog != null && addIndicatorDialog.isShowing())) {
             return;
         }
-        BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.new_entry_title,
+        BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.new_entry_sheet_title,
                 new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
