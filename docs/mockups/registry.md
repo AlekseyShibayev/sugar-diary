@@ -53,7 +53,7 @@
 | [06-entry-all-four.png](screens/entry-form/06-entry-all-four.png) | Новая запись, все четыре блока | Да |
 | [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
-| [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU) | Да |
+| [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU), инсулин — как на макете 06 | Да |
 
 ## Редактирование записи
 
