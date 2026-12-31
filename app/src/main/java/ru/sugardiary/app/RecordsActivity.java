@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.CompoundButton;
@@ -296,7 +297,7 @@ public class RecordsActivity extends BaseActivity {
                 loading = false;
                 binding.recordsList.scrollToPosition(
                         newestFirst ? 0 : adapter.getItemCount() - 1);
-                binding.recordsList.post(this::maybeLoadNextPage);
+                runAfterNextLayout(this::maybeLoadNextPage);
             });
         });
     }
@@ -386,7 +387,7 @@ public class RecordsActivity extends BaseActivity {
                         return;
                     }
                     loading = false;
-                    binding.recordsList.post(this::maybeLoadNextPage);
+                    runAfterNextLayout(this::maybeLoadNextPage);
                 });
                 return;
             }
@@ -419,9 +420,11 @@ public class RecordsActivity extends BaseActivity {
                         && currentLayoutManager != null) {
                     currentLayoutManager.scrollToPositionWithOffset(
                             firstPosition + addedCount, firstOffset);
+                } else {
+                    binding.recordsList.scrollToPosition(adapter.getItemCount() - 1);
                 }
                 loading = false;
-                binding.recordsList.post(this::maybeLoadNextPage);
+                runAfterNextLayout(this::maybeLoadNextPage);
             });
         });
     }
@@ -434,6 +437,26 @@ public class RecordsActivity extends BaseActivity {
             }
             loading = false;
             Toast.makeText(this, R.string.records_load_failed, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void runAfterNextLayout(Runnable action) {
+        if (binding == null || isFinishing() || isDestroyed()
+                || !binding.recordsList.isAttachedToWindow()) {
+            return;
+        }
+        final ViewTreeObserver observer = binding.recordsList.getViewTreeObserver();
+        if (!observer.isAlive()) {
+            return;
+        }
+        observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (observer.isAlive()) {
+                    observer.removeOnGlobalLayoutListener(this);
+                }
+                action.run();
+            }
         });
     }
 
