@@ -12,6 +12,8 @@
 ```bash
 export ANDROID_HOME=/home/user/Android/Sdk
 export PATH=$PATH:$ANDROID_HOME/platform-tools
+# -no-audio: не захватывать микрофон и динамики хоста
+$ANDROID_HOME/emulator/emulator -avd sugardiary -no-audio &
 adb devices
 adb shell getprop sys.boot_completed
 ```
