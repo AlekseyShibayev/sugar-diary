@@ -56,15 +56,15 @@
 | [07-entry-sheet.png](screens/entry-form/07-entry-sheet.png) | Шторка «Добавить в запись» | Да |
 | [09-entry-from-comment.png](screens/entry-form/09-entry-from-comment.png) | Новая запись из «Комментария» | Да |
 | [15-entry-errors.png](screens/entry-form/15-entry-errors.png) | Ошибки валидации формы (RU) | Да |
-| [20-discard-confirm.png](screens/entry-form/20-discard-confirm.png) | Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04) | Да |
 
 ## Редактирование записи
 
 | Макет | Описание | Согласовано |
 |---|---|---|
-| [22-remove-indicator.png](screens/entry-form/22-remove-indicator.png) | Удаление показателя корзиной справа от строки ввода (выбран вариант 01) | Да |
-| [23-edit-add-field.png](screens/entry-form/23-edit-add-field.png) | «Ещё показатель» и «Добавить всё» для добавления отсутствующих блоков (выбран вариант 2) | Да |
-| [24-edit-add-field-sheet.png](screens/entry-form/24-edit-add-field-sheet.png) | Шторка «Добавить в запись» с пометкой «Уже добавлено» у присутствующих блоков | Да |
+| [20-discard-confirm.png](screens/entry-form/20-discard-confirm.png) | Закрытие формы с несохранёнными изменениями: диалог «Закрыть без сохранения?» с чекбоксом «Не спрашивать снова» (выбран вариант 04) | Да |
+| [22-remove-indicator.png](screens/entry-form/22-remove-indicator.png) | Редактирование записи: удаление показателя корзиной справа от строки ввода (выбран вариант 01) | Да |
+| [23-edit-add-field.png](screens/entry-form/23-edit-add-field.png) | Редактирование записи: «Ещё показатель» и «Добавить всё» для добавления отсутствующих блоков (выбран вариант 2) | Да |
+| [24-edit-add-field-sheet.png](screens/entry-form/24-edit-add-field-sheet.png) | Редактирование записи: шторка «Добавить в запись» с пометкой «Уже добавлено» у присутствующих блоков | Да |
 
 ## Настройки
 
