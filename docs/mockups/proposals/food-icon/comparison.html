@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 48px 48px;
+    background: #EDF4F2;
+    font-family: "Noto Sans", "Roboto", Arial, sans-serif;
+    color: #16211F;
+  }
+  h1 { margin: 0 0 28px; font-size: 26px; font-weight: 700; }
+  .variant { margin-bottom: 36px; }
+  .variant-head {
+    display: flex; align-items: center; gap: 14px; margin: 0 0 16px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 10px;
+    background: #00695C; color: #fff; font-size: 17px; font-weight: 700;
+  }
+  .variant-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  .screens { display: flex; gap: 28px; }
+  .item { width: 360px; }
+  .caption { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #3F4948; }
+  .screen {
+    position: relative; width: 360px; height: 780px;
+    border-radius: 24px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(63,73,72,.18), 0 10px 28px rgba(24,45,42,.12);
+    background: #F7FAF9;
+  }
+  .screen img.base { display: block; width: 360px; height: 780px; }
+  .ov { position: absolute; }
+  .tile {
+    width: 40px; height: 40px; border-radius: 12px; background: #FBF0D9;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile svg { width: 24px; height: 24px; display: block; }
+  .chip-icon { width: 16px; height: 16px; background: #fff; }
+  .chip-icon svg { width: 16px; height: 16px; display: block; }
+</style>
+</head>
+<body>
+<h1>Иконка «Еда»: два варианта</h1>
+
+<div class="variant">
+  <div class="variant-head">
+    <span class="badge">1</span>
+    <h2>Яблоко везде</h2>
+  </div>
+  <div class="screens">
+    <div class="item">
+      <p class="caption">Главный экран</p>
+      <div class="screen">
+        <img class="base" src="../../screens/main/02-main-screen-v3.png">
+        <!-- food tile at 44,314 (40x40), icon 24dp -->
+        <div class="ov tile" style="left:44px; top:314px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12,20.94c1.5,0 2.75,1.06 4,1.06c3,0 6,-4.06 6,-9.44c0,-3.22 -2.35,-5.56 -5.5,-5.56c-1.5,0 -2.5,0.5 -4.5,0.5s-3,-0.5 -4.5,-0.5C4.35,7 2,9.34 2,12.56c0,5.38 3,9.44 6,9.44c1.25,0 2.5,-1.06 4,-1.06z"/>
+            <path d="M12,7.5c0,-2 1,-4 3,-4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="item">
+      <p class="caption">Записи</p>
+      <div class="screen">
+        <img class="base" src="../../screens/records/13-records-list-v3.png">
+      </div>
+    </div>
+    <div class="item">
+      <p class="caption">Шторка «Новая запись»</p>
+      <div class="screen">
+        <img class="base" src="../../screens/records/23-records-add-sheet-empty.png">
+        <!-- food tile at 29,525 (40x40), icon 24dp -->
+        <div class="ov tile" style="left:29px; top:525px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12,20.94c1.5,0 2.75,1.06 4,1.06c3,0 6,-4.06 6,-9.44c0,-3.22 -2.35,-5.56 -5.5,-5.56c-1.5,0 -2.5,0.5 -4.5,0.5s-3,-0.5 -4.5,-0.5C4.35,7 2,9.34 2,12.56c0,5.38 3,9.44 6,9.44c1.25,0 2.5,-1.06 4,-1.06z"/>
+            <path d="M12,7.5c0,-2 1,-4 3,-4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="variant">
+  <div class="variant-head">
+    <span class="badge" style="background:#8A5A00;">2</span>
+    <h2>Вилка и нож везде</h2>
+  </div>
+  <div class="screens">
+    <div class="item">
+      <p class="caption">Главный экран</p>
+      <div class="screen">
+        <img class="base" src="../../screens/main/02-main-screen-v3.png">
+      </div>
+    </div>
+    <div class="item">
+      <p class="caption">Записи</p>
+      <div class="screen">
+        <img class="base" src="../../screens/records/13-records-list-v3.png">
+        <!-- three food chips: apple 16dp at x124,y332 / y429 / y623 -->
+        <div class="ov chip-icon" style="left:124px; top:332px;">
+          <svg viewBox="0 0 24 24" fill="#8A5A00"><path d="M11,9H9V2H7v7H5V2H3v7c0,2.12 1.66,3.84 3.75,3.97V22h2.5v-9.03C11.34,12.84 13,11.12 13,9V2h-2v7zM16,6v8h2.5v8H21V2c-2.76,0 -5,2.24 -5,4z"/></svg>
+        </div>
+        <div class="ov chip-icon" style="left:124px; top:429px;">
+          <svg viewBox="0 0 24 24" fill="#8A5A00"><path d="M11,9H9V2H7v7H5V2H3v7c0,2.12 1.66,3.84 3.75,3.97V22h2.5v-9.03C11.34,12.84 13,11.12 13,9V2h-2v7zM16,6v8h2.5v8H21V2c-2.76,0 -5,2.24 -5,4z"/></svg>
+        </div>
+        <div class="ov chip-icon" style="left:124px; top:623px;">
+          <svg viewBox="0 0 24 24" fill="#8A5A00"><path d="M11,9H9V2H7v7H5V2H3v7c0,2.12 1.66,3.84 3.75,3.97V22h2.5v-9.03C11.34,12.84 13,11.12 13,9V2h-2v7zM16,6v8h2.5v8H21V2c-2.76,0 -5,2.24 -5,4z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="item">
+      <p class="caption">Шторка «Новая запись»</p>
+      <div class="screen">
+        <img class="base" src="../../screens/records/23-records-add-sheet-empty.png">
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

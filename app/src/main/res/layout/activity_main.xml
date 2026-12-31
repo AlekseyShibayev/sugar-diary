@@ -140,7 +140,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:padding="8dp"
-                        android:src="@drawable/ic_food"
+                        android:src="@drawable/ic_apple_outline"
                         app:tint="@color/food_fg" />
 
                     <TextView
