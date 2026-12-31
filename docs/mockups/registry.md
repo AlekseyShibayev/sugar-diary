@@ -41,7 +41,7 @@
 
 | Макет | Описание | Согласовано |
 |---|---|---|
-| [13-records-list-v2.png](screens/records/13-records-list-v2.png) | Список записей | Да |
+| [13-records-list-v3.png](screens/records/13-records-list-v3.png) | Список записей | Да |
 | [16-records-comment-collapsed.png](screens/records/16-records-comment-collapsed.png) | Длинный комментарий в карточке свёрнут (2 строки с «…») | Да |
 | [17-records-comment-expanded.png](screens/records/17-records-comment-expanded.png) | Длинный комментарий раскрыт, кнопка «Свернуть» | Да |
 
