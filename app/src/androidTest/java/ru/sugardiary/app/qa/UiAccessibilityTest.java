@@ -734,7 +734,7 @@ public class UiAccessibilityTest extends QaTestBase {
         deleteBackupFiles();
         try {
             try (ActivityScenario<SettingsActivity> settings = launchSettings("en")) {
-                onView(withId(R.id.dataCard)).perform(scrollTo(), click());
+                onView(withId(R.id.downloadCard)).perform(scrollTo(), click());
                 waitUntil("backup created", () -> !downloadBackupNames().isEmpty());
                 String name = downloadBackupNames().get(0);
                 assertTrue("backup name format: " + name, name.matches(

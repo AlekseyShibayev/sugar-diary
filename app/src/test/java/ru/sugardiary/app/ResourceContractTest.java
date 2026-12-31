@@ -76,6 +76,10 @@ public class ResourceContractTest {
         assertThat(en.get("import_failed")).isEqualTo("Could not load backup");
         assertThat(ru.get("import_failed"))
                 .isEqualTo("Не удалось загрузить резервную копию");
+        assertThat(en.get("import_error_title")).isEqualTo("Could not load");
+        assertThat(ru.get("import_error_title")).isEqualTo("Не удалось загрузить");
+        assertThat(en.get("import_error_ok")).isEqualTo("Got it");
+        assertThat(ru.get("import_error_ok")).isEqualTo("Понятно");
         assertThat(en.get("import_success")).isEqualTo("Data restored from backup");
         assertThat(ru.get("import_success"))
                 .isEqualTo("Данные восстановлены из резервной копии");

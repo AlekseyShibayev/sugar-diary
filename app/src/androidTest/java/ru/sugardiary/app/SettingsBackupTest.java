@@ -200,9 +200,9 @@ public class SettingsBackupTest {
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
             intended(hasAction(Intent.ACTION_OPEN_DOCUMENT));
-            waitForText(context.getString(R.string.import_confirm_title));
-            onView(withText(context.getString(R.string.import_confirm_message)))
-                    .check(matches(isDisplayed()));
+            waitForText(context.getString(R.string.import_confirm_message));
+            onView(withText(context.getString(R.string.import_confirm_title)))
+                    .check(doesNotExist());
             assertEquals(0, entryCount());
             onView(withText(R.string.import_confirm_replace)).perform(click());
             waitForEntryCount(1);
@@ -224,9 +224,9 @@ public class SettingsBackupTest {
         try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
-            waitForText(context.getString(R.string.import_confirm_title));
+            waitForText(context.getString(R.string.import_confirm_message));
             onView(withText(R.string.action_cancel)).perform(click());
-            onView(withText(context.getString(R.string.import_confirm_title)))
+            onView(withText(context.getString(R.string.import_confirm_message)))
                     .check(doesNotExist());
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             SystemClock.sleep(200);
@@ -261,8 +261,13 @@ public class SettingsBackupTest {
         try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
-            waitForText(context.getString(R.string.import_invalid));
-            onView(withText(context.getString(R.string.import_confirm_title)))
+            waitForText(context.getString(R.string.import_error_title));
+            onView(withText(context.getString(R.string.import_invalid)))
+                    .check(matches(isDisplayed()));
+            onView(withText(context.getString(R.string.import_confirm_message)))
+                    .check(doesNotExist());
+            onView(withText(R.string.import_error_ok)).perform(click());
+            onView(withText(context.getString(R.string.import_error_title)))
                     .check(doesNotExist());
         }
 
@@ -279,8 +284,13 @@ public class SettingsBackupTest {
         try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
-            waitForText(context.getString(R.string.import_invalid));
-            onView(withText(context.getString(R.string.import_confirm_title)))
+            waitForText(context.getString(R.string.import_error_title));
+            onView(withText(context.getString(R.string.import_invalid)))
+                    .check(matches(isDisplayed()));
+            onView(withText(context.getString(R.string.import_confirm_message)))
+                    .check(doesNotExist());
+            onView(withText(R.string.import_error_ok)).perform(click());
+            onView(withText(context.getString(R.string.import_error_title)))
                     .check(doesNotExist());
         }
 
@@ -298,11 +308,11 @@ public class SettingsBackupTest {
         try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
-            waitForText(context.getString(R.string.import_confirm_title));
-            onView(withText(context.getString(R.string.import_confirm_message)))
-                    .check(matches(isDisplayed()));
-            onView(withText(R.string.action_cancel)).perform(click());
+            waitForText(context.getString(R.string.import_confirm_message));
             onView(withText(context.getString(R.string.import_confirm_title)))
+                    .check(doesNotExist());
+            onView(withText(R.string.action_cancel)).perform(click());
+            onView(withText(context.getString(R.string.import_confirm_message)))
                     .check(doesNotExist());
         }
 
@@ -313,7 +323,7 @@ public class SettingsBackupTest {
         try (ActivityScenario<SettingsActivity> scenario =
                      ActivityScenario.launch(SettingsActivity.class)) {
             clickUpload();
-            waitForText(context.getString(R.string.import_confirm_title));
+            waitForText(context.getString(R.string.import_confirm_message));
             onView(withText(R.string.import_confirm_replace)).perform(click());
             waitForText(context.getString(R.string.import_success));
         }

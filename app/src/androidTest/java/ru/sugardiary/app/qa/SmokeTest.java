@@ -456,7 +456,7 @@ public class SmokeTest extends QaTestBase {
                 waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
                 assertEquals("Europe/Berlin", repo().getTimeZoneId());
 
-                onView(withId(R.id.dataCard)).perform(scrollTo(), click());
+                onView(withId(R.id.downloadCard)).perform(scrollTo(), click());
                 waitForView(withText(org.hamcrest.Matchers.containsString("Backup saved:")));
                 waitUntil("backup file in Downloads", () -> !downloadBackupNames().isEmpty());
                 String expectedVersion = appContext().getString(R.string.version_label, "0.0.1");

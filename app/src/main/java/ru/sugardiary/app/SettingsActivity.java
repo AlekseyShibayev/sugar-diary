@@ -60,6 +60,7 @@ public class SettingsActivity extends BaseActivity {
     private Dialog languageDialog;
     private AlertDialog reportBugDialog;
     private AlertDialog importDialog;
+    private AlertDialog importErrorDialog;
     private String reportBugDraft = "";
     private boolean reportBugDialogPending;
     private String pendingLanguageName;
@@ -337,7 +338,6 @@ public class SettingsActivity extends BaseActivity {
             return;
         }
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.import_confirm_title)
                 .setMessage(R.string.import_confirm_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.import_confirm_replace, (d, which) -> {
@@ -355,11 +355,31 @@ public class SettingsActivity extends BaseActivity {
                 importViewModel.cancelPendingImport();
             }
         });
-        dialog.setOnShowListener(d -> configureDialogButtons(dialog));
+        dialog.setOnShowListener(d -> configureDialogButtons(dialog, true));
         dialog.show();
     }
 
-    private void configureDialogButtons(AlertDialog dialog) {
+    private void showImportErrorDialog(int messageRes) {
+        if (isFinishing() || isDestroyed()
+                || (importErrorDialog != null && importErrorDialog.isShowing())) {
+            return;
+        }
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.import_error_title)
+                .setMessage(messageRes)
+                .setPositiveButton(R.string.import_error_ok, null)
+                .create();
+        importErrorDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (importErrorDialog == d) {
+                importErrorDialog = null;
+            }
+        });
+        dialog.setOnShowListener(d -> configureDialogButtons(dialog, false));
+        dialog.show();
+    }
+
+    private void configureDialogButtons(AlertDialog dialog, boolean destructivePositive) {
         int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
         for (int buttonId : new int[]{
                 AlertDialog.BUTTON_POSITIVE,
@@ -373,7 +393,7 @@ public class SettingsActivity extends BaseActivity {
             }
         }
         Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        if (positive != null) {
+        if (positive != null && destructivePositive) {
             positive.setTextColor(MaterialColors.getColor(positive,
                     com.google.android.material.R.attr.colorError));
         }
@@ -428,11 +448,13 @@ public class SettingsActivity extends BaseActivity {
             }
             result = importViewModel.takePendingResult();
             if (result != null) {
-                showDataMessage(result.messageRes);
                 if (result.success) {
+                    showDataMessage(result.messageRes);
                     updateLanguageValue();
                     updateTimeZoneValue();
                     updateDiscardConfirmValue();
+                } else {
+                    showImportErrorDialog(result.messageRes);
                 }
             }
         }
@@ -778,6 +800,10 @@ public class SettingsActivity extends BaseActivity {
         if (importDialog != null) {
             importDialog.dismiss();
             importDialog = null;
+        }
+        if (importErrorDialog != null) {
+            importErrorDialog.dismiss();
+            importErrorDialog = null;
         }
         if (repository != null) {
             repository.close();

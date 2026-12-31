@@ -9,6 +9,8 @@
     <string name="upload_backup">Upload</string>
     <string name="import_invalid">The file is damaged or is not a Sugar Diary backup</string>
     <string name="import_failed">Could not load backup</string>
+    <string name="import_error_title">Could not load</string>
+    <string name="import_error_ok">Got it</string>
     <string name="import_success">Data restored from backup</string>
     <string name="import_confirm_title">Replace data?</string>
     <string name="import_confirm_message">Current records and settings will be replaced with the data from the backup.</string>

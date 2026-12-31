@@ -6,6 +6,8 @@
     <string name="upload_backup">Загрузить</string>
     <string name="import_invalid">Файл повреждён или не является резервной копией Sugar Diary</string>
     <string name="import_failed">Не удалось загрузить резервную копию</string>
+    <string name="import_error_title">Не удалось загрузить</string>
+    <string name="import_error_ok">Понятно</string>
     <string name="import_success">Данные восстановлены из резервной копии</string>
     <string name="import_confirm_title">Заменить данные?</string>
     <string name="import_confirm_message">Текущие записи и настройки будут заменены данными из резервной копии.</string>

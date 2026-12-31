@@ -558,7 +558,7 @@ public class SettingsTest extends QaTestBase {
             });
             long before = System.currentTimeMillis();
             try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
-                onView(withId(R.id.dataCard)).perform(scrollTo(), click());
+                onView(withId(R.id.downloadCard)).perform(scrollTo(), click());
                 waitForView(withText(org.hamcrest.Matchers.containsString(
                         "Резервная копия сохранена:")));
                 waitUntil("first backup file saved", () -> downloadBackupNames().size() == 1);
@@ -581,7 +581,7 @@ public class SettingsTest extends QaTestBase {
 
                 waitForViewGone(withText(org.hamcrest.Matchers.containsString(
                         "Резервная копия сохранена:")), 5000L);
-                onView(withId(R.id.dataCard)).perform(scrollTo(), click());
+                onView(withId(R.id.downloadCard)).perform(scrollTo(), click());
                 waitUntil("second backup file saved", () -> downloadBackupNames().size() == 2);
                 onView(withText(org.hamcrest.Matchers.containsString(" (1).zip")))
                         .check(matches(isDisplayed()));
