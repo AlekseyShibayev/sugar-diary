@@ -36,7 +36,7 @@
 
 ### 1.2 Семантические цвета показателей
 
-Только для иконок-плиток и небольших акцентов. Не заливать цветом целые экраны и карточки.
+Только для иконок-плиток и небольших акцентов. Не заливать цветом целые экраны и карточки. Цифры значений в плитках показателей — `onSurface` (`#191C1C` в светлой теме), семантический цвет — только у иконок.
 
 | Показатель | Light fg | Light bg | Dark fg (контейнер) | Dark bg (контейнер) |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@
 
 ### 5.1 Карточка
 
-`MaterialCardView`: `cardBackgroundColor = colorSurfaceContainerHigh`, `cardCornerRadius = 16dp`, `cardElevation = 0dp`, `strokeColor = colorOutlineVariant`, `strokeWidth = 1dp`, padding 16dp. Для нажатия — `selectableItemBackground`. Не использовать тяжёлую рамку `outline` для карточек. Исключение — карточки списка записей и плитки показателей в них (макеты 13, 16, 17, 20, 21): фон `colorSurfaceContainerLowest` (`#FFFFFF` в светлой теме).
+`MaterialCardView`: `cardBackgroundColor = colorSurfaceContainerHigh`, `cardCornerRadius = 16dp`, `cardElevation = 0dp`, `strokeColor = colorOutlineVariant`, `strokeWidth = 1dp`, padding 16dp. Для нажатия — `selectableItemBackground`. Не использовать тяжёлую рамку `outline` для карточек. Исключение — карточки списка записей и плитки показателей в них (макеты 13, 16, 17, 20, 21): фон `colorSurfaceContainerLowest` (`#FFFFFF` в светлой теме). Значения в плитках показателей — `onSurface`; семантический цвет используется только у иконок (макеты 12, 13, 16, 17, 20, 21).
 
 ### 5.2 Единое поле ввода
 
