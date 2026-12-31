@@ -396,32 +396,45 @@ public abstract class QaTestBase {
             if (scroll == null || !(scroll instanceof ScrollView)) {
                 return;
             }
-            int[] viewLocation = new int[2];
-            view.getLocationOnScreen(viewLocation);
-            int[] scrollLocation = new int[2];
-            scroll.getLocationOnScreen(scrollLocation);
-            boolean overlay = false;
-            int safeBottom = scrollLocation[1] + scroll.getHeight();
-            if (actions != null && actions.getVisibility() == View.VISIBLE) {
-                ViewParent actionsParent = actions.getParent();
-                overlay = !(actionsParent instanceof View && ((View)actionsParent).getId() == R.id.scrollContent);
-                if (overlay) {
-                    int[] actionsLocation = new int[2];
-                    actions.getLocationOnScreen(actionsLocation);
-                    int gap = view.getResources().getDimensionPixelSize(R.dimen.space_stack);
-                    safeBottom = actionsLocation[1] - gap;
+            long deadline = SystemClock.uptimeMillis() + 3000L;
+            Rect visible = new Rect();
+            while (true) {
+                int[] viewLocation = new int[2];
+                view.getLocationOnScreen(viewLocation);
+                int[] scrollLocation = new int[2];
+                scroll.getLocationOnScreen(scrollLocation);
+                int safeBottom = scrollLocation[1] + scroll.getHeight();
+                if (actions != null && actions.getVisibility() == View.VISIBLE) {
+                    ViewParent actionsParent = actions.getParent();
+                    boolean overlay = !(actionsParent instanceof View && ((View)actionsParent).getId() == R.id.scrollContent);
+                    if (overlay) {
+                        int[] actionsLocation = new int[2];
+                        actions.getLocationOnScreen(actionsLocation);
+                        int gap = view.getResources().getDimensionPixelSize(R.dimen.space_stack);
+                        safeBottom = actionsLocation[1] - gap;
+                    }
                 }
-            }
-            int delta = 0;
-            int viewBottom = viewLocation[1] + view.getHeight();
-            if (viewBottom > safeBottom) {
-                delta = viewBottom - safeBottom;
-            } else if (viewLocation[1] < scrollLocation[1]) {
-                delta = viewLocation[1] - scrollLocation[1];
-            }
-            if (delta != 0) {
-                scroll.scrollBy(0, delta);
-                uiController.loopMainThreadUntilIdle();
+                int delta = 0;
+                int viewBottom = viewLocation[1] + view.getHeight();
+                if (viewBottom > safeBottom) {
+                    delta = viewBottom - safeBottom;
+                } else if (viewLocation[1] < scrollLocation[1]) {
+                    delta = viewLocation[1] - scrollLocation[1];
+                }
+                if (delta != 0) {
+                    scroll.scrollBy(0, delta);
+                    uiController.loopMainThreadUntilIdle();
+                }
+                view.getGlobalVisibleRect(visible);
+                long totalArea = (long) view.getWidth() * view.getHeight();
+                long visibleArea = (long) visible.width() * visible.height();
+                if (totalArea > 0 && visibleArea * 100L >= totalArea * 90L) {
+                    return;
+                }
+                if (SystemClock.uptimeMillis() >= deadline) {
+                    return;
+                }
+                uiController.loopMainThreadForAtLeast(50L);
             }
         }
     };
