@@ -1,144 +1,245 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  android.app.Activity
+ *  android.app.Instrumentation
+ *  android.content.ContentUris
+ *  android.content.Context
+ *  android.content.Intent
+ *  android.database.Cursor
+ *  android.net.Uri
+ *  android.os.ParcelFileDescriptor
+ *  android.os.ParcelFileDescriptor$AutoCloseInputStream
+ *  android.os.SystemClock
+ *  android.provider.MediaStore$Downloads
+ *  android.view.View
+ *  android.widget.TextView
+ *  androidx.appcompat.app.AppCompatDelegate
+ *  androidx.core.os.LocaleListCompat
+ *  androidx.test.core.app.ActivityScenario
+ *  androidx.test.espresso.Espresso
+ *  androidx.test.espresso.NoMatchingViewException
+ *  androidx.test.espresso.PerformException
+ *  androidx.test.espresso.UiController
+ *  androidx.test.espresso.ViewAction
+ *  androidx.test.espresso.action.ViewActions
+ *  androidx.test.espresso.assertion.ViewAssertions
+ *  androidx.test.espresso.matcher.ViewMatchers
+ *  androidx.test.platform.app.InstrumentationRegistry
+ *  androidx.test.uiautomator.UiDevice
+ *  org.hamcrest.Matcher
+ *  org.junit.After
+ *  org.junit.Before
+ *  org.junit.Rule
+ *  ru.sugardiary.app.DiaryRepository
+ *  ru.sugardiary.app.EntryActivity
+ *  ru.sugardiary.app.EntryRecord
+ *  ru.sugardiary.app.LanguageActivity
+ *  ru.sugardiary.app.MainActivity
+ *  ru.sugardiary.app.RecordsActivity
+ *  ru.sugardiary.app.SettingsActivity
+ */
 package ru.sugardiary.app.qa;
-
-import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
-import static androidx.test.espresso.action.ViewActions.replaceText;
-import static androidx.test.espresso.action.ViewActions.scrollTo;
-import static androidx.test.espresso.assertion.ViewAssertions.matches;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Rect;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.provider.MediaStore;
 import android.view.View;
-
+import android.view.ViewParent;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.Espresso;
+import androidx.test.espresso.FailureHandler;
 import androidx.test.espresso.NoMatchingViewException;
+import androidx.test.espresso.PerformException;
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
-import androidx.test.espresso.action.GeneralClickAction;
-import androidx.test.espresso.action.GeneralLocation;
+import androidx.test.espresso.action.MotionEvents;
 import androidx.test.espresso.action.Press;
-import androidx.test.espresso.action.Tap;
+import androidx.test.espresso.action.ViewActions;
+import androidx.test.espresso.assertion.ViewAssertions;
+import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.UiDevice;
-
-import org.hamcrest.Matcher;
-import org.junit.After;
-
-import ru.sugardiary.app.DiaryRepository;
-import ru.sugardiary.app.R;
-import ru.sugardiary.app.EntryRecord;
-import ru.sugardiary.app.MainActivity;
-import org.junit.Before;
-import org.junit.Rule;
-
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import org.hamcrest.Matcher;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import ru.sugardiary.app.DiaryRepository;
+import ru.sugardiary.app.EntryActivity;
+import ru.sugardiary.app.EntryRecord;
+import ru.sugardiary.app.LanguageActivity;
+import ru.sugardiary.app.MainActivity;
+import ru.sugardiary.app.RecordsActivity;
+import ru.sugardiary.app.SettingsActivity;
+import ru.sugardiary.app.qa.QaFailureWatcher;
 
-/**
- * Shared infrastructure for QA instrumentation tests: language selection, activity launch,
- * data seeding through the production repository, condition based waits and failure capture.
- */
 public abstract class QaTestBase {
-
-    protected static final long TIMEOUT_MS = 10_000L;
-
+    protected static final long TIMEOUT_MS = 10000L;
     @Rule
     public final QaFailureWatcher qaFailureWatcher = new QaFailureWatcher();
-
     protected DiaryRepository repository;
     private boolean defaultNightModeOverridden;
     private boolean orientationChanged;
+    private static final ViewAction CLIPPED_HEADER_CLICK = new ViewAction(){
+
+        public Matcher<View> getConstraints() {
+            return ViewMatchers.isDisplayingAtLeast(1);
+        }
+
+        public String getDescription() {
+            return "click clipped header button in visible area";
+        }
+
+        public void perform(UiController uiController, View view) {
+            Rect visible = new Rect(0, 0, view.getWidth(), view.getHeight());
+            int offsetX = 0;
+            int offsetY = 0;
+            View child = view;
+            ViewParent parent = view.getParent();
+            while (parent instanceof View) {
+                View parentView = (View)parent;
+                offsetX += child.getLeft() - parentView.getScrollX();
+                offsetY += child.getTop() - parentView.getScrollY();
+                if (!visible.intersect(-offsetX, -offsetY,
+                        parentView.getWidth() - offsetX, parentView.getHeight() - offsetY)) {
+                    throw new AssertionError("Header button is clipped out of parent bounds: " + view);
+                }
+                child = parentView;
+                parent = parentView.getParent();
+            }
+            if (visible.isEmpty()) {
+                throw new AssertionError("Header button has no visible area: " + view);
+            }
+            int[] location = new int[2];
+            view.getLocationOnScreen(location);
+            float[] coordinates = new float[]{
+                    location[0] + visible.exactCenterX(),
+                    location[1] + visible.exactCenterY()
+            };
+            MotionEvents.DownResultHolder down = MotionEvents.sendDown(
+                    uiController, coordinates, Press.FINGER.describePrecision());
+            boolean sentUp;
+            try {
+                sentUp = MotionEvents.sendUp(uiController, down.down);
+                if (!sentUp) {
+                    MotionEvents.sendCancel(uiController, down.down);
+                }
+            }
+            finally {
+                down.down.recycle();
+            }
+            if (!sentUp) {
+                throw new AssertionError("Cannot inject touch up on header button: " + view);
+            }
+            uiController.loopMainThreadUntilIdle();
+        }
+    };
 
     protected final Instrumentation instrumentation() {
         return InstrumentationRegistry.getInstrumentation();
     }
 
     protected final Context appContext() {
-        return instrumentation().getTargetContext();
+        return this.instrumentation().getTargetContext();
     }
 
     protected final UiDevice device() {
-        return UiDevice.getInstance(instrumentation());
+        return UiDevice.getInstance((Instrumentation)this.instrumentation());
     }
 
     @Before
     public void qaSetUp() {
-        // ActivityScenario / repository state is cleaned between tests by the Android Test
-        // Orchestrator (clearPackageData=true). Locale is reset explicitly for safety when
-        // tests are executed without the orchestrator from an IDE.
-        instrumentation().waitForIdleSync();
+        // Espresso's default failure handler tries to take a screenshot for every failed
+        // interaction (including expected misses inside waitForView/waitForViewGone), and
+        // that screenshot call blocks for 5s on this emulator. Failures are captured by
+        // QaFailureWatcher at the test level instead.
+        Espresso.setFailureHandler(new FailureHandler(){
+            public void handle(Throwable error, Matcher<View> viewMatcher) {
+                if (error instanceof RuntimeException) {
+                    throw (RuntimeException)error;
+                }
+                if (error instanceof Error) {
+                    throw (Error)error;
+                }
+                throw new RuntimeException(error);
+            }
+        });
+        this.instrumentation().waitForIdleSync();
     }
 
     @After
     public void qaTearDown() {
         try {
-            if (orientationChanged) {
-                device().setOrientationNatural();
-                device().waitForIdle();
-                orientationChanged = false;
+            if (this.orientationChanged) {
+                this.device().setOrientationNatural();
+                this.device().waitForIdle();
+                this.orientationChanged = false;
             }
-        } catch (Exception ignored) {
-            // Best effort device cleanup.
+        }
+        catch (Exception exception) {
+            // empty catch block
         }
         try {
-            if (defaultNightModeOverridden) {
-                setNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                defaultNightModeOverridden = false;
+            if (this.defaultNightModeOverridden) {
+                this.setNightMode(-1);
+                this.defaultNightModeOverridden = false;
             }
-        } catch (Exception ignored) {
-            // Best effort theme cleanup.
         }
-        if (repository != null) {
-            repository.close();
-            repository = null;
+        catch (Exception exception) {
+            // empty catch block
+        }
+        if (this.repository != null) {
+            this.repository.close();
+            this.repository = null;
         }
     }
 
     protected final DiaryRepository repo() {
-        if (repository == null) {
-            repository = new DiaryRepository(appContext());
+        if (this.repository == null) {
+            this.repository = new DiaryRepository(this.appContext());
         }
-        return repository;
+        return this.repository;
     }
 
-    /**
-     * Stores the app language like LanguageActivity / SettingsActivity do. Should be used when
-     * an activity is already attached (AppCompat applies locale synchronously then).
-     */
     protected final void setLanguage(String languageTag) {
-        instrumentation().runOnMainSync(() -> AppCompatDelegate.setApplicationLocales(
-                LocaleListCompat.forLanguageTags(languageTag)));
-        instrumentation().waitForIdleSync();
+        this.instrumentation().runOnMainSync(() -> AppCompatDelegate.setApplicationLocales((LocaleListCompat)LocaleListCompat.forLanguageTags((String)languageTag)));
+        this.instrumentation().waitForIdleSync();
     }
 
-    /**
-     * Prepares the app locale before launching the target activity. AppCompat needs an attached
-     * activity to persist the locale reliably, so a short LanguageActivity bootstrap is used.
-     */
     protected final void prepareLanguage(String languageTag) {
+        String currentTag;
         String expected = languageTag == null ? "" : languageTag;
         LocaleListCompat current = AppCompatDelegate.getApplicationLocales();
-        String currentTag = current.isEmpty() ? "" : current.get(0).getLanguage();
+        String string2 = currentTag = current.isEmpty() ? "" : current.get(0).getLanguage();
         if (expected.equals(currentTag)) {
             return;
         }
-        try (ActivityScenario<ru.sugardiary.app.LanguageActivity> bootstrap =
-                     ActivityScenario.launch(ru.sugardiary.app.LanguageActivity.class)) {
-            instrumentation().waitForIdleSync();
-            instrumentation().runOnMainSync(() -> AppCompatDelegate.setApplicationLocales(
-                    LocaleListCompat.forLanguageTags(expected)));
-            instrumentation().waitForIdleSync();
+        try (ActivityScenario bootstrap = ActivityScenario.launch(LanguageActivity.class);){
+            this.instrumentation().waitForIdleSync();
+            this.instrumentation().runOnMainSync(() -> AppCompatDelegate.setApplicationLocales((LocaleListCompat)LocaleListCompat.forLanguageTags((String)expected)));
+            this.instrumentation().waitForIdleSync();
         }
     }
 
@@ -148,120 +249,113 @@ public abstract class QaTestBase {
     }
 
     protected final void setNightMode(int mode) {
-        instrumentation().runOnMainSync(() -> AppCompatDelegate.setDefaultNightMode(mode));
-        instrumentation().waitForIdleSync();
+        this.instrumentation().runOnMainSync(() -> AppCompatDelegate.setDefaultNightMode((int)mode));
+        this.instrumentation().waitForIdleSync();
     }
 
     protected final void useNightMode(int mode) {
-        defaultNightModeOverridden = true;
-        setNightMode(mode);
+        this.defaultNightModeOverridden = true;
+        this.setNightMode(mode);
     }
 
     protected final void rotateLandscape() {
         try {
-            device().setOrientationLeft();
-            orientationChanged = true;
-            device().waitForIdle();
-        } catch (Exception e) {
+            this.device().setOrientationLeft();
+            this.orientationChanged = true;
+            this.device().waitForIdle();
+        }
+        catch (Exception e) {
             throw new AssertionError("Cannot rotate device", e);
         }
     }
 
     protected final void pressBack() {
-        device().pressBack();
-        instrumentation().waitForIdleSync();
+        this.device().pressBack();
+        this.instrumentation().waitForIdleSync();
     }
 
-    /** Launches an activity, closing the previous activity first is left to the test. */
     protected final <A extends Activity> ActivityScenario<A> launch(Class<A> activityClass) {
-        ActivityScenario<A> scenario = ActivityScenario.launch(activityClass);
-        instrumentation().waitForIdleSync();
+        ActivityScenario scenario = ActivityScenario.launch(activityClass);
+        this.instrumentation().waitForIdleSync();
         return scenario;
     }
 
-    protected final <A extends Activity> ActivityScenario<A> launch(Class<A> activityClass,
-                                                                    Intent intent) {
-        ActivityScenario<A> scenario = ActivityScenario.launch(intent);
-        instrumentation().waitForIdleSync();
+    protected final <A extends Activity> ActivityScenario<A> launch(Class<A> activityClass, Intent intent) {
+        ActivityScenario scenario = ActivityScenario.launch((Intent)intent);
+        this.instrumentation().waitForIdleSync();
         return scenario;
     }
 
     protected final ActivityScenario<MainActivity> launchMainWithRussian() {
-        prepareLanguage("ru");
-        return launch(MainActivity.class);
+        this.prepareLanguage("ru");
+        return this.launch(MainActivity.class);
     }
 
     protected final ActivityScenario<MainActivity> launchMainWithEnglish() {
-        prepareLanguage("en");
-        return launch(MainActivity.class);
+        this.prepareLanguage("en");
+        return this.launch(MainActivity.class);
     }
 
-    protected final <A extends Activity> ActivityScenario<A> launchLocalized(
-            Class<A> cls, String language) {
-        prepareLanguage(language);
-        return launch(cls);
+    protected final <A extends Activity> ActivityScenario<A> launchLocalized(Class<A> cls, String language) {
+        this.prepareLanguage(language);
+        return this.launch(cls);
     }
 
-    protected final ActivityScenario<ru.sugardiary.app.EntryActivity> launchNewEntry(
-            String language, String block) {
-        prepareLanguage(language);
-        Intent intent = new Intent(appContext(), ru.sugardiary.app.EntryActivity.class);
+    protected final ActivityScenario<EntryActivity> launchNewEntry(String language, String block) {
+        this.prepareLanguage(language);
+        Intent intent = new Intent(this.appContext(), EntryActivity.class);
         if (block != null) {
-            intent.putExtra(ru.sugardiary.app.EntryActivity.EXTRA_INITIAL_BLOCK, block);
+            intent.putExtra("initial_block", block);
         }
-        return launch(ru.sugardiary.app.EntryActivity.class, intent);
+        return this.launch(EntryActivity.class, intent);
     }
 
-    protected final ActivityScenario<ru.sugardiary.app.EntryActivity> launchEditEntry(
-            String language, long entryId) {
-        prepareLanguage(language);
-        Intent intent = new Intent(appContext(), ru.sugardiary.app.EntryActivity.class);
-        intent.putExtra(ru.sugardiary.app.EntryActivity.EXTRA_ENTRY_ID, entryId);
-        return launch(ru.sugardiary.app.EntryActivity.class, intent);
+    protected final ActivityScenario<EntryActivity> launchEditEntry(String language, long entryId) {
+        this.prepareLanguage(language);
+        Intent intent = new Intent(this.appContext(), EntryActivity.class);
+        intent.putExtra("entry_id", entryId);
+        return this.launch(EntryActivity.class, intent);
     }
 
-    protected final ActivityScenario<ru.sugardiary.app.RecordsActivity> launchRecords(
-            String language) {
-        prepareLanguage(language);
-        return launch(ru.sugardiary.app.RecordsActivity.class);
+    protected final ActivityScenario<RecordsActivity> launchRecords(String language) {
+        this.prepareLanguage(language);
+        return this.launch(RecordsActivity.class);
     }
 
-    protected final ActivityScenario<ru.sugardiary.app.SettingsActivity> launchSettings(
-            String language) {
-        prepareLanguage(language);
-        return launch(ru.sugardiary.app.SettingsActivity.class);
+    protected final ActivityScenario<SettingsActivity> launchSettings(String language) {
+        this.prepareLanguage(language);
+        return this.launch(SettingsActivity.class);
     }
 
-    protected final String activityText(ActivityScenario<? extends Activity> scenario, int id) {
-        final String[] holder = new String[1];
+    protected final String activityText(ActivityScenario<? extends Activity> scenario, int id2) {
+        String[] holder = new String[1];
         scenario.onActivity(activity -> {
-            View view = activity.findViewById(id);
-            if (view instanceof android.widget.TextView) {
-                holder[0] = ((android.widget.TextView) view).getText().toString();
+            View view = activity.findViewById(id2);
+            if (view instanceof TextView) {
+                holder[0] = ((TextView)view).getText().toString();
             }
         });
         return holder[0];
     }
 
-    protected final boolean isViewEnabled(ActivityScenario<? extends Activity> scenario, int id) {
-        final boolean[] holder = new boolean[1];
-        scenario.onActivity(activity -> holder[0] = activity.findViewById(id).isEnabled());
+    protected final boolean isViewEnabled(ActivityScenario<? extends Activity> scenario, int id2) {
+        boolean[] holder = new boolean[1];
+        scenario.onActivity(activity -> {
+            holder[0] = activity.findViewById(id2).isEnabled();
+        });
         return holder[0];
     }
 
     protected final Intent mainIntent() {
-        return new Intent(appContext(), MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return new Intent(this.appContext(), MainActivity.class).addFlags(0x10008000);
     }
 
     protected final Intent activityIntent(Class<?> cls, String language) {
-        prepareLanguage(language);
-        return new Intent(appContext(), cls)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        this.prepareLanguage(language);
+        return new Intent(this.appContext(), cls).addFlags(0x10008000);
     }
 
-    protected final long insertEntry(long timestamp, Double sugar, Double food,
-                                     Double insulinShort, Double insulinLong, String comment) {
+    protected final long insertEntry(long timestamp, Double sugar, Double food, Double insulinShort, Double insulinLong, String comment) {
         EntryRecord record = new EntryRecord();
         record.timestamp = timestamp;
         record.sugar = sugar;
@@ -269,265 +363,239 @@ public abstract class QaTestBase {
         record.insulinShort = insulinShort;
         record.insulinLong = insulinLong;
         record.comment = comment;
-        return repo().insertEntry(record);
+        return this.repo().insertEntry(record);
     }
 
     protected final long insertSugar(long timestamp, double sugar) {
-        return insertEntry(timestamp, sugar, null, null, null, null);
+        return this.insertEntry(timestamp, sugar, null, null, null, null);
     }
 
-    protected final String getString(Activity activity, int res, Object... args) {
+    protected final String getString(Activity activity, int res, Object ... args) {
         return args.length == 0 ? activity.getString(res) : activity.getString(res, args);
     }
 
-    private static final ViewAction CLIPPED_HEADER_CLICK = new ViewAction() {
-        private final ViewAction delegate = new GeneralClickAction(
-                Tap.SINGLE, GeneralLocation.VISIBLE_CENTER, Press.FINGER, 0, 1);
-
-        @Override
-        public Matcher<View> getConstraints() {
-            // The header back/close icons are intentionally shifted into the root padding by
-            // -12dp, so only ~75% of the 48dp target is inside the padded parent and Espresso's
-            // default 90% visible-area constraint rejects them. Keep injecting a real touch at
-            // the visible center instead of calling View.performClick().
-            return isDisplayingAtLeast(50);
-        }
-
-        @Override
-        public String getDescription() {
-            return delegate.getDescription();
-        }
-
-        @Override
-        public void perform(UiController uiController, View view) {
-            delegate.perform(uiController, view);
-        }
-    };
-
-    protected final void clickId(int id) {
-        if (id == R.id.backButton || id == R.id.closeButton) {
-            onView(withId(id)).perform(CLIPPED_HEADER_CLICK);
-            return;
-        }
-        onView(withId(id)).perform(click());
+    protected final void clickId(int id2) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.click()});
     }
 
-    protected final void clickIdScrolled(int id) {
-        onView(withId(id)).perform(scrollTo(), click());
+    protected final void clickHeaderId(int id2) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{CLIPPED_HEADER_CLICK});
     }
 
-    protected final void replaceTextId(int id, String value) {
-        onView(withId(id)).perform(replaceText(value), closeSoftKeyboard());
+    protected final void clickIdScrolled(int id2) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
     }
 
-    protected final void replaceTextIdKeepKeyboard(int id, String value) {
-        onView(withId(id)).perform(replaceText(value));
+    protected final void replaceTextId(int id2, String value) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.replaceText((String)value), ViewActions.closeSoftKeyboard()});
     }
 
-    protected final void typeTextId(int id, String value) {
-        onView(withId(id)).perform(replaceText(value));
+    protected final void replaceTextIdKeepKeyboard(int id2, String value) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.replaceText((String)value)});
     }
 
-    protected final void assertDisplayedId(int id) {
-        onView(withId(id)).check(matches(isDisplayed()));
+    protected final void typeTextId(int id2, String value) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.replaceText((String)value)});
+    }
+
+    protected final void assertDisplayedId(int id2) {
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
     }
 
     protected final void assertDisplayedText(int stringRes) {
-        onView(withText(stringRes)).check(matches(isDisplayed()));
+        Espresso.onView((Matcher)ViewMatchers.withText((int)stringRes)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
     }
 
     protected final void assertDisplayedText(String text) {
-        onView(withText(text)).check(matches(isDisplayed()));
+        Espresso.onView((Matcher)ViewMatchers.withText((String)text)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
     }
 
-    /** Waits until the view matching the matcher is displayed; does not use Thread.sleep. */
     private void uiIdlePause() {
         try {
-            instrumentation().getUiAutomation().waitForIdle(25, 100);
-        } catch (TimeoutException ignored) {
-            // Accessibility idle timeout is fine; next loop iteration re-checks.
+            this.instrumentation().getUiAutomation().waitForIdle(25L, 100L);
+        }
+        catch (TimeoutException timeoutException) {
+            // empty catch block
         }
     }
 
     protected final void waitForView(Matcher<View> matcher, long timeoutMs) {
         long deadline = SystemClock.uptimeMillis() + timeoutMs;
-        Throwable last = null;
+        Object last = null;
         while (SystemClock.uptimeMillis() < deadline) {
             try {
-                onView(matcher).check(matches(isDisplayed()));
+                Espresso.onView(matcher).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
                 return;
-            } catch (NoMatchingViewException | AssertionError e) {
+            }
+            catch (RuntimeException | AssertionError e) {
                 last = e;
-                uiIdlePause();
+                this.uiIdlePause();
             }
         }
-        throw new AssertionError("View not displayed within " + timeoutMs + " ms: "
-                + matcher, last);
+        throw new AssertionError("View not displayed within " + timeoutMs + " ms: " + matcher, (Throwable)last);
     }
 
     protected final void waitForView(Matcher<View> matcher) {
-        waitForView(matcher, TIMEOUT_MS);
+        this.waitForView(matcher, 10000L);
     }
 
     protected final void waitForViewGone(Matcher<View> matcher, long timeoutMs) {
         long deadline = SystemClock.uptimeMillis() + timeoutMs;
         while (SystemClock.uptimeMillis() < deadline) {
-            if (!isViewDisplayed(matcher)) {
+            if (!this.isViewDisplayed(matcher)) {
                 return;
             }
-            uiIdlePause();
+            this.uiIdlePause();
         }
-        if (isViewDisplayed(matcher)) {
-            throw new AssertionError("View still displayed after " + timeoutMs + " ms: "
-                    + matcher);
+        if (this.isViewDisplayed(matcher)) {
+            throw new AssertionError((Object)("View still displayed after " + timeoutMs + " ms: " + matcher));
         }
     }
 
     private boolean isViewDisplayed(Matcher<View> matcher) {
         try {
-            onView(matcher).check(matches(isDisplayed()));
+            Espresso.onView(matcher).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
             return true;
-        } catch (AssertionError | RuntimeException e) {
+        }
+        catch (AssertionError | RuntimeException e) {
             return false;
         }
     }
 
-    /**
-     * Polls a condition until it becomes true. Uses accessibility idle waiting between
-     * polls instead of Thread.sleep.
-     */
     protected final void waitUntil(String description, long timeoutMs, BooleanSupplier condition) {
         long deadline = SystemClock.uptimeMillis() + timeoutMs;
         while (SystemClock.uptimeMillis() < deadline) {
-            instrumentation().waitForIdleSync();
             Boolean value;
+            this.instrumentation().waitForIdleSync();
             try {
                 value = condition.getAsBoolean();
-            } catch (RuntimeException e) {
+            }
+            catch (RuntimeException e) {
                 value = false;
             }
             if (Boolean.TRUE.equals(value)) {
                 return;
             }
-            uiIdlePause();
+            this.uiIdlePause();
         }
-        throw new AssertionError("Condition not met within " + timeoutMs + " ms: "
-                + description);
+        throw new AssertionError((Object)("Condition not met within " + timeoutMs + " ms: " + description));
     }
 
     protected final void waitUntil(String description, BooleanSupplier condition) {
-        waitUntil(description, TIMEOUT_MS, condition);
+        this.waitUntil(description, 10000L, condition);
     }
 
-    /** Polls an activity-scoped state provider on the main thread. */
-    protected final <T> T readOnActivity(ActivityScenario<? extends Activity> scenario,
-                                         Supplier<T> supplier) {
-        final Object[] holder = new Object[1];
-        scenario.onActivity(activity -> holder[0] = supplier.get());
-        @SuppressWarnings("unchecked")
-        T result = (T) holder[0];
-        return result;
+    protected final <T> T readOnActivity(ActivityScenario<? extends Activity> scenario, Supplier<T> supplier) {
+        Object[] holder = new Object[1];
+        scenario.onActivity(activity -> {
+            holder[0] = supplier.get();
+        });
+        Object result = holder[0];
+        return (T)result;
     }
 
     protected final void runOnMain(Runnable runnable) {
-        instrumentation().runOnMainSync(runnable);
+        this.instrumentation().runOnMainSync(runnable);
     }
 
-    /** Executes a shell command through UiAutomation (shell uid, no adb required). */
+    /*
+     * Enabled aggressive exception aggregation
+     */
     protected final String shell(String command) {
-        android.os.ParcelFileDescriptor pfd = instrumentation().getUiAutomation()
-                .executeShellCommand(command);
-        try (java.io.InputStream input = new android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd);
-             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int read;
-            while ((read = input.read(buffer)) != -1) {
-                output.write(buffer, 0, read);
+        ParcelFileDescriptor pfd = this.instrumentation().getUiAutomation().executeShellCommand(command);
+        try (ParcelFileDescriptor.AutoCloseInputStream input = new ParcelFileDescriptor.AutoCloseInputStream(pfd);){
+            String string2;
+            try (ByteArrayOutputStream output = new ByteArrayOutputStream();){
+                int read;
+                byte[] buffer = new byte[4096];
+                while ((read = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, read);
+                }
+                string2 = output.toString(StandardCharsets.UTF_8.name()).trim();
             }
-            return output.toString(java.nio.charset.StandardCharsets.UTF_8.name()).trim();
-        } catch (java.io.IOException e) {
+            return string2;
+        }
+        catch (IOException e) {
             throw new AssertionError("Shell command failed: " + command, e);
         }
     }
 
-    protected final java.util.List<String> downloadBackupNames() {
-        java.util.List<String> result = new java.util.ArrayList<>();
-        android.net.Uri uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        try (android.database.Cursor cursor = appContext().getContentResolver().query(
-                uri,
-                new String[]{android.provider.MediaStore.MediaColumns.DISPLAY_NAME},
-                android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
-                new String[]{"%_sugar-diary-backup%"}, null)) {
+    protected final List<String> downloadBackupNames() {
+        ArrayList<String> result = new ArrayList<String>();
+        Uri uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        try (Cursor cursor = this.appContext().getContentResolver().query(uri, new String[]{"_display_name"}, "_display_name LIKE ?", new String[]{"%_sugar-diary-backup%"}, null);){
             if (cursor != null) {
                 while (cursor.moveToNext()) {
                     String name = cursor.getString(0);
-                    if (name != null && (name.endsWith("_sugar-diary-backup.zip")
-                            || name.matches(".*_sugar-diary-backup \\(\\d+\\)\\.zip"))) {
-                        result.add(name);
-                    }
+                    if (name == null || !name.endsWith("_sugar-diary-backup.zip") && !name.matches(".*_sugar-diary-backup \\(\\d+\\)\\.zip")) continue;
+                    result.add(name);
                 }
             }
         }
-        java.util.Collections.sort(result);
+        Collections.sort(result);
         return result;
     }
 
     protected final void deleteBackupFiles() {
-        android.net.Uri uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        for (String name : downloadBackupNames()) {
-            appContext().getContentResolver().delete(uri,
-                    android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=?",
-                    new String[]{name});
+        Uri uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        for (String name : this.downloadBackupNames()) {
+            this.appContext().getContentResolver().delete(uri, "_display_name=?", new String[]{name});
         }
     }
 
-    protected final android.net.Uri backupUri(String name) {
-        android.net.Uri uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        try (android.database.Cursor cursor = appContext().getContentResolver().query(
-                uri, new String[]{android.provider.MediaStore.MediaColumns._ID},
-                android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=?",
-                new String[]{name}, null)) {
+    protected final Uri backupUri(String name) {
+        Uri uri = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        try (Cursor cursor = this.appContext().getContentResolver().query(uri, new String[]{"_id"}, "_display_name=?", new String[]{name}, null);){
             if (cursor != null && cursor.moveToFirst()) {
-                long id = cursor.getLong(0);
-                return android.content.ContentUris.withAppendedId(uri, id);
+                long id2 = cursor.getLong(0);
+                Uri uri2 = ContentUris.withAppendedId((Uri)uri, (long)id2);
+                return uri2;
             }
         }
         return null;
     }
 
     protected final long backupSize(String name) {
-        android.net.Uri uri = backupUri(name);
+        Uri uri = this.backupUri(name);
         if (uri == null) {
-            return -1;
+            return -1L;
         }
-        try (android.database.Cursor cursor = appContext().getContentResolver().query(
-                uri, new String[]{android.provider.MediaStore.MediaColumns.SIZE},
-                null, null, null)) {
+        try (Cursor cursor = this.appContext().getContentResolver().query(uri, new String[]{"_size"}, null, null, null);){
             if (cursor != null && cursor.moveToFirst()) {
-                return cursor.getLong(0);
+                long l = cursor.getLong(0);
+                return l;
             }
         }
-        return -1;
+        return -1L;
     }
 
+    /*
+     * Enabled aggressive block sorting
+     * Enabled unnecessary exception pruning
+     * Enabled aggressive exception aggregation
+     */
     protected final String backupHeader(String name, int count) {
-        android.net.Uri uri = backupUri(name);
+        Uri uri = this.backupUri(name);
         if (uri == null) {
             return "";
         }
-        try (java.io.InputStream input = appContext().getContentResolver()
-                .openInputStream(uri)) {
+        try (InputStream input = this.appContext().getContentResolver().openInputStream(uri);){
             if (input == null) {
-                return "";
+                String string2 = "";
+                return string2;
             }
             byte[] buffer = new byte[count];
             int read = input.read(buffer);
             if (read <= 0) {
-                return "";
+                String string3 = "";
+                return string3;
             }
-            return new String(buffer, 0, read, java.nio.charset.StandardCharsets.US_ASCII);
-        } catch (java.io.IOException e) {
+            String string4 = new String(buffer, 0, read, StandardCharsets.US_ASCII);
+            return string4;
+        }
+        catch (IOException e) {
             return "";
         }
     }
 }
+
