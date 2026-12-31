@@ -65,6 +65,18 @@ public class ResourceContractTest {
         assertThat(ru.get("export_import")).isEqualTo("Экспорт / Импорт");
         assertThat(en.get("export_backup")).isEqualTo("Export");
         assertThat(ru.get("export_backup")).isEqualTo("Экспорт");
+        assertThat(en.get("report_bug")).isEqualTo("Report a bug");
+        assertThat(ru.get("report_bug")).isEqualTo("Сообщить об ошибке");
+        assertThat(en.get("report_bug_placeholder")).isEqualTo("Describe the issue…");
+        assertThat(ru.get("report_bug_placeholder")).isEqualTo("Опишите проблему…");
+        assertThat(en.get("report_bug_cancel")).isEqualTo("Cancel");
+        assertThat(ru.get("report_bug_cancel")).isEqualTo("Отменить");
+        assertThat(en.get("report_bug_send")).isEqualTo("Send");
+        assertThat(ru.get("report_bug_send")).isEqualTo("Отправить");
+        assertThat(en.get("report_bug_subject")).isNotBlank();
+        assertThat(ru.get("report_bug_subject")).isNotBlank();
+        assertThat(en.get("report_bug_no_app")).isNotBlank();
+        assertThat(ru.get("report_bug_no_app")).isNotBlank();
         assertThat(en.get("export_saved")).isEqualTo("Backup saved: %1$s");
         assertThat(ru.get("export_saved")).isEqualTo("Резервная копия сохранена: %1$s");
         assertThat(en.get("export_failed")).isEqualTo("Could not save backup");
@@ -498,6 +510,63 @@ public class ResourceContractTest {
         assertThat(aboutTexts).containsExactly(
                 "@string/version_label",
                 "@string/data_local_only");
+
+        Element reportBugCard = findById(settings, "reportBugCard");
+        assertThat(reportBugCard).isNotNull();
+        assertThat(isTrue(reportBugCard, "clickable")).isTrue();
+        assertThat(isTrue(reportBugCard, "focusable")).isTrue();
+        assertThat(reportBugCard.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/report_bug");
+        List<String> reportBugTexts = new ArrayList<>();
+        collectTextAttributes(reportBugCard, reportBugTexts);
+        assertThat(reportBugTexts).containsExactly("@string/report_bug");
+        Element reportBugIcon = findById(reportBugCard, "reportBugIcon");
+        assertThat(reportBugIcon).isNotNull();
+        assertThat(reportBugIcon.getAttributeNS(ANDROID_NS, "background"))
+                .isEqualTo("@drawable/bg_icon_tile_surface");
+        assertThat(collectIds(settings.getDocumentElement()))
+                .containsSubsequence("aboutCard", "reportBugCard");
+    }
+
+    @Test
+    public void reportBugDialogLayoutContract() throws Exception {
+        Document dialog = parse(resFile("layout/dialog_report_bug.xml"));
+        Element root = dialog.getDocumentElement();
+        assertThat(root.getAttributeNS(ANDROID_NS, "orientation")).isEqualTo("vertical");
+        assertThat(root.getAttributeNS(ANDROID_NS, "paddingStart"))
+                .isEqualTo("@dimen/space_screen");
+        assertThat(root.getAttributeNS(ANDROID_NS, "paddingTop"))
+                .isEqualTo("@dimen/space_screen");
+        assertThat(root.getAttributeNS(ANDROID_NS, "paddingEnd"))
+                .isEqualTo("@dimen/space_screen");
+
+        Element title = findById(dialog, "reportBugDialogTitle");
+        assertThat(title).isNotNull();
+        assertThat(title.getAttributeNS(ANDROID_NS, "text")).isEqualTo("@string/report_bug");
+        assertThat(title.getAttributeNS(ANDROID_NS, "textSize")).isEqualTo("16sp");
+        assertThat(title.getAttributeNS(ANDROID_NS, "textStyle")).isEqualTo("bold");
+        assertThat(title.getAttributeNS(ANDROID_NS, "labelFor"))
+                .isEqualTo("@id/reportBugInput");
+
+        Element input = findById(dialog, "reportBugInput");
+        assertThat(input).isNotNull();
+        assertThat(input.getTagName()).isEqualTo("EditText");
+        assertThat(input.getAttributeNS(ANDROID_NS, "hint"))
+                .isEqualTo("@string/report_bug_placeholder");
+        assertThat(input.getAttributeNS(ANDROID_NS, "inputType"))
+                .contains("textMultiLine");
+        assertThat(input.getAttributeNS(ANDROID_NS, "minHeight")).isEqualTo("112dp");
+        assertThat(input.getAttributeNS(ANDROID_NS, "background"))
+                .isEqualTo("@drawable/bg_report_bug_input");
+
+        List<String> texts = new ArrayList<>();
+        collectTextAttributes(root, texts);
+        assertThat(texts).containsExactly("@string/report_bug");
+        for (String banned : new String[]{"@string/export_import", "mailto"}) {
+            assertThat(texts).doesNotContain(banned);
+        }
+        Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
+        assertThat(manifest.getElementsByTagName("queries").getLength()).isGreaterThan(0);
     }
 
     private static List<String> collectIds(Element root) {

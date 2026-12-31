@@ -8,6 +8,8 @@ import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +19,7 @@ import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -24,6 +27,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.os.LocaleListCompat;
@@ -36,6 +40,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Locale;
@@ -46,10 +51,15 @@ import ru.sugardiary.app.databinding.DialogLanguageBinding;
 public class SettingsActivity extends BaseActivity {
 
     private static final String KEY_PENDING_LANGUAGE = "pending_language_name";
+    private static final String KEY_REPORT_BUG_DIALOG_OPEN = "report_bug_dialog_open";
+    private static final String KEY_REPORT_BUG_DRAFT = "report_bug_draft";
 
     private ActivitySettingsBinding binding;
     private DiaryRepository repository;
     private Dialog languageDialog;
+    private AlertDialog reportBugDialog;
+    private String reportBugDraft = "";
+    private boolean reportBugDialogPending;
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
     private boolean updatingDiscardSwitch;
@@ -81,9 +91,11 @@ public class SettingsActivity extends BaseActivity {
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
         binding.dataCard.setOnClickListener(v -> onExportClicked());
+        binding.reportBugCard.setOnClickListener(v -> showReportBugDialog());
         ViewCompat.setAccessibilityDelegate(binding.languageCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.timeZoneCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.dataCard, buttonDelegate());
+        ViewCompat.setAccessibilityDelegate(binding.reportBugCard, buttonDelegate());
         updateVersionValue();
         updateLanguageValue();
         updateTimeZoneValue();
@@ -98,6 +110,9 @@ public class SettingsActivity extends BaseActivity {
         });
 
         if (savedInstanceState != null) {
+            reportBugDraft = savedInstanceState.getString(KEY_REPORT_BUG_DRAFT, "");
+            reportBugDialogPending =
+                    savedInstanceState.getBoolean(KEY_REPORT_BUG_DIALOG_OPEN, false);
             final String pending = savedInstanceState.getString(KEY_PENDING_LANGUAGE);
             if (pending != null) {
                 pendingLanguageName = null;
@@ -116,6 +131,100 @@ public class SettingsActivity extends BaseActivity {
                 });
             }
         }
+        if (reportBugDialogPending) {
+            reportBugDialogPending = false;
+            binding.getRoot().post(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                showReportBugDialog();
+            });
+        }
+    }
+
+    private void showReportBugDialog() {
+        if (isFinishing() || isDestroyed()
+                || (reportBugDialog != null && reportBugDialog.isShowing())) {
+            return;
+        }
+        View content = getLayoutInflater().inflate(R.layout.dialog_report_bug, null);
+        EditText input = content.findViewById(R.id.reportBugInput);
+        input.setText(reportBugDraft);
+        input.setSelection(input.getText().length());
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(content, 0, 0, 0, 0)
+                .setNegativeButton(R.string.report_bug_cancel, null)
+                .setPositiveButton(R.string.report_bug_send, null)
+                .create();
+        reportBugDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (reportBugDialog == d) {
+                reportBugDialog = null;
+                reportBugDraft = "";
+            }
+        });
+        dialog.setOnShowListener(d -> {
+            int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
+            Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            for (Button button : new Button[]{cancel, send}) {
+                if (button != null) {
+                    button.setAllCaps(false);
+                    button.setMinimumHeight(touchTarget);
+                    button.setMinimumWidth(touchTarget);
+                }
+            }
+            Runnable updateSend = () -> {
+                if (send != null) {
+                    boolean enabled = ReportBug.isSendable(input.getText());
+                    send.setEnabled(enabled);
+                    send.setAlpha(enabled ? 1f : 0.38f);
+                }
+            };
+            updateSend.run();
+            input.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    updateSend.run();
+                }
+            });
+            if (cancel != null) {
+                cancel.setOnClickListener(v -> dialog.dismiss());
+            }
+            if (send != null) {
+                send.setOnClickListener(v -> {
+                    String text = input.getText().toString();
+                    if (!ReportBug.isSendable(text)) {
+                        return;
+                    }
+                    if (ReportBug.launchChooser(this, text)) {
+                        dialog.dismiss();
+                    } else {
+                        showReportBugNoApp(content);
+                    }
+                });
+            }
+        });
+        dialog.show();
+    }
+
+    private void showReportBugNoApp(View anchor) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        Snackbar snackbar = Snackbar.make(anchor, R.string.report_bug_no_app,
+                Snackbar.LENGTH_LONG);
+        ViewCompat.setAccessibilityLiveRegion(snackbar.getView(),
+                ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE);
+        snackbar.show();
     }
 
     private void updateVersionValue() {
@@ -494,6 +603,13 @@ public class SettingsActivity extends BaseActivity {
         if (pendingLanguageName != null) {
             outState.putString(KEY_PENDING_LANGUAGE, pendingLanguageName);
         }
+        if (reportBugDialog != null && reportBugDialog.isShowing()) {
+            EditText input = reportBugDialog.findViewById(R.id.reportBugInput);
+            if (input != null) {
+                outState.putString(KEY_REPORT_BUG_DRAFT, input.getText().toString());
+            }
+            outState.putBoolean(KEY_REPORT_BUG_DIALOG_OPEN, true);
+        }
     }
 
     private String currentLanguage() {
@@ -520,6 +636,10 @@ public class SettingsActivity extends BaseActivity {
         if (timeZoneDialog != null) {
             timeZoneDialog.dismiss();
             timeZoneDialog = null;
+        }
+        if (reportBugDialog != null) {
+            reportBugDialog.dismiss();
+            reportBugDialog = null;
         }
         if (repository != null) {
             repository.close();

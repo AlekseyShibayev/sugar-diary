@@ -92,6 +92,13 @@
     <string name="language_changed">Language changed: %1$s</string>
     <string name="language_value_desc">Interface language: %1$s</string>
     <string name="time_zone_value_desc">Time zone: %1$s, %2$s</string>
+    <string name="report_bug">Report a bug</string>
+    <string name="report_bug_placeholder">Describe the issue…</string>
+    <string name="report_bug_cancel">Cancel</string>
+    <string name="report_bug_send">Send</string>
+    <string name="report_bug_subject">Sugar Diary bug report</string>
+    <string name="report_bug_chooser_title">Send email</string>
+    <string name="report_bug_no_app">No email app found</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">New entry</string>
