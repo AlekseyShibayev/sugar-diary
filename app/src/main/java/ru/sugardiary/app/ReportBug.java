@@ -9,7 +9,31 @@ public final class ReportBug {
 
     public static final String RECIPIENT = "support.sugar.diary@gmail.com";
 
+    interface Launcher {
+        boolean canResolve(Activity activity, Intent send);
+
+        void start(Activity activity, Intent chooser);
+    }
+
+    private static final Launcher DEFAULT_LAUNCHER = new Launcher() {
+        @Override
+        public boolean canResolve(Activity activity, Intent send) {
+            return send.resolveActivity(activity.getPackageManager()) != null;
+        }
+
+        @Override
+        public void start(Activity activity, Intent chooser) {
+            activity.startActivity(chooser);
+        }
+    };
+
+    private static volatile Launcher launcher = DEFAULT_LAUNCHER;
+
     private ReportBug() {
+    }
+
+    static void setLauncherForTests(Launcher testLauncher) {
+        launcher = testLauncher == null ? DEFAULT_LAUNCHER : testLauncher;
     }
 
     public static boolean isSendable(CharSequence text) {
@@ -36,11 +60,12 @@ public final class ReportBug {
             return false;
         }
         Intent send = buildSendIntent(activity, text);
-        if (send.resolveActivity(activity.getPackageManager()) == null) {
+        Launcher current = launcher;
+        if (!current.canResolve(activity, send)) {
             return false;
         }
         try {
-            activity.startActivity(Intent.createChooser(send,
+            current.start(activity, Intent.createChooser(send,
                     activity.getString(R.string.report_bug_chooser_title)));
             return true;
         } catch (ActivityNotFoundException e) {
