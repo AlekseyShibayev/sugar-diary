@@ -136,9 +136,15 @@ extends QaTestBase {
     @QaCase(value="QA-ENTRY-02")
     public void qa_entry_02_whitespaceOnlyCommentAndSaveWithoutComment() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "comment");){
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"   \u200b\u200b  ")});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"   \u200b\u200b  "), ViewActions.closeSoftKeyboard()});
             this.instrumentation().waitForIdleSync();
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isEnabled())));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)ViewMatchers.isEnabled()));
+            this.clickId(R.id.saveButton);
+            this.instrumentation().waitForIdleSync();
+            scenario.onActivity(activity -> {
+                Assert.assertFalse((boolean)activity.isFinishing());
+                Assert.assertNull((Object)((TextInputLayout)activity.findViewById(R.id.commentInputLayout)).getError());
+            });
             Assert.assertEquals((long)0L, (long)this.repo().getAllEntries().size());
         }
         try (ActivityScenario<EntryActivity> scenario2 = this.launchNewEntry("ru", "sugar")) {
@@ -294,15 +300,18 @@ extends QaTestBase {
 
     @Test
     @QaCase(value="QA-ENTRY-10")
-    public void qa_entry_10_clearingCommentOnlyDisablesSaveWithoutError() {
+    public void qa_entry_10_clearingCommentOnlyDoesNotShowErrorOrSave() {
         long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, null, null, null, null, "hello");
         try (ActivityScenario<EntryActivity> scenario = this.launchEditEntry("ru", id2);){
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"")});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.replaceText((String)""), ViewActions.closeSoftKeyboard()});
             this.instrumentation().waitForIdleSync();
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isEnabled())));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)ViewMatchers.isEnabled()));
+            this.clickId(R.id.saveButton);
+            this.instrumentation().waitForIdleSync();
             this.assertNoErrorComment(scenario);
             scenario.onActivity(activity -> Assert.assertFalse((boolean)activity.isFinishing()));
         }
+        Assert.assertEquals((Object)"hello", (Object)this.repo().getEntry(id2).comment);
     }
 
     private void assertNoErrorComment(ActivityScenario<EntryActivity> scenario) {

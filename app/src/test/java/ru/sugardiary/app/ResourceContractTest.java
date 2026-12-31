@@ -170,6 +170,8 @@ public class ResourceContractTest {
                     .as("remove button initial visibility %s", remove).isEqualTo("gone");
             assertThat(button.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("48dp");
             assertThat(button.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("48dp");
+            assertThat(button.getAttributeNS(APP_NS, "tint"))
+                    .as("remove button tint %s", remove).isEqualTo("?attr/colorOnSurface");
         }
         for (String row : new String[]{"sugarRemovedRow", "foodRemovedRow",
                 "insulinShortRemovedRow", "insulinLongRemovedRow",
@@ -195,12 +197,40 @@ public class ResourceContractTest {
         assertThat(actions.getAttributeNS(ANDROID_NS, "visibility")).isEmpty();
 
         assertThat(findById(scroll, "saveButton")).isNull();
-        Element bottomActions = findById(entry, "bottomActions");
-        assertThat(bottomActions).isNotNull();
-        assertThat(directChildIds(bottomActions)).containsExactly(
-                "saveButton", "deleteButton");
+        assertThat(findById(entry, "bottomActions")).isNull();
+
+        Element header = findById(entry, "header");
+        Element headerActions = findById(header, "headerActions");
+        assertThat(header).isNotNull();
+        assertThat(headerActions).isNotNull();
+        assertThat(directChildIds(headerActions)).containsExactly(
+                "deleteButton", "saveButton");
         assertThat(findById(entry, "deleteButton")
                 .getAttributeNS(ANDROID_NS, "visibility")).isEqualTo("gone");
+
+        Element title = findById(entry, "titleText");
+        assertThat(title.getAttributeNS(ANDROID_NS, "maxLines")).isEqualTo("1");
+        assertThat(title.getAttributeNS(ANDROID_NS, "ellipsize")).isEqualTo("end");
+        assertThat(title.getAttributeNS(APP_NS, "layout_constrainedWidth")).isEqualTo("true");
+        assertThat(title.getAttributeNS(APP_NS, "layout_constraintStart_toEndOf"))
+                .isEqualTo("@id/closeButton");
+        assertThat(title.getAttributeNS(APP_NS, "layout_constraintEnd_toStartOf"))
+                .isEqualTo("@id/headerActions");
+
+        Element saveButton = findById(entry, "saveButton");
+        assertThat(saveButton.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("48dp");
+        assertThat(saveButton.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("48dp");
+        assertThat(saveButton.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/save");
+        assertThat(saveButton.getAttributeNS(APP_NS, "tint"))
+                .isEqualTo("?attr/colorPrimary");
+        Element deleteButton = findById(entry, "deleteButton");
+        assertThat(deleteButton.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("48dp");
+        assertThat(deleteButton.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("48dp");
+        assertThat(deleteButton.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/delete_record");
+        assertThat(deleteButton.getAttributeNS(APP_NS, "tint"))
+                .isEqualTo("?attr/colorError");
     }
 
     @Test
@@ -357,7 +387,7 @@ public class ResourceContractTest {
         Document entry = parse(resFile("layout/activity_entry.xml"));
         assertHasContentMaxWidth(findById(entry, "header"));
         assertHasContentMaxWidth(findById(entry, "scroll"));
-        assertHasContentMaxWidth(findById(entry, "bottomActions"));
+        assertThat(findById(entry, "bottomActions")).isNull();
 
         Document settings = parse(resFile("layout/activity_settings.xml"));
         assertHasContentMaxWidth(findById(settings, "settingsContent"));
