@@ -363,6 +363,8 @@ extends QaTestBase {
             this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records_empty_title));
             this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.record_deleted));
             this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.action_undo));
+            this.assertDisplayedId(R.id.fieldsButton);
+            this.assertDisplayedId(R.id.addButton);
             Espresso.onView((Matcher)ViewMatchers.withText((int)R.string.action_undo)).perform(new ViewAction[]{ViewActions.click()});
             this.waitRecordsCount(scenario, 1);
             this.assertDisplayedId(R.id.fieldsButton);
