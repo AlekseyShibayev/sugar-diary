@@ -24,7 +24,7 @@
 
 | Макет | Описание | Согласовано |
 |---|---|---|
-| [02-main.png](screens/main/02-main.png) | Главный экран | Да |
+| [02-main-screen.png](screens/main/02-main-screen.png) | Главный экран | Да |
 
 ## Записи
 
