@@ -170,13 +170,13 @@ extends QaTestBase {
             }
             this.clickId(R.id.quickSugar);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sugarBlock));
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
             this.assertDisplayedId(R.id.optInsulin);
             this.assertDisplayedId(R.id.optComment);
             this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             this.scenarioBlocks();
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isEnabled())));
         }
@@ -192,7 +192,7 @@ extends QaTestBase {
     @QaCase(value="QA-SMOKE-04")
     public void qa_smoke_04_validationRangesAndLocaleNumberFormats() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             this.setField(R.id.sugarInput, "0,4");
             this.setField(R.id.carbsInput, "1001");
             this.setField(R.id.insulinShortInput, "101");
@@ -213,7 +213,7 @@ extends QaTestBase {
             english.onActivity(activity -> SmokeTest.assertErrorContains(activity, R.id.sugarInputLayout, "Valid range 0.5\u201335"));
         }
         try (ActivityScenario<EntryActivity> valid = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             this.setField(R.id.sugarInput, "0,5");
             this.setField(R.id.carbsInput, "1000");
             this.setField(R.id.insulinShortInput, "100");

@@ -55,6 +55,7 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.View;
 import android.view.ViewParent;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -91,6 +92,7 @@ import ru.sugardiary.app.EntryActivity;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.LanguageActivity;
 import ru.sugardiary.app.MainActivity;
+import ru.sugardiary.app.R;
 import ru.sugardiary.app.RecordsActivity;
 import ru.sugardiary.app.SettingsActivity;
 import ru.sugardiary.app.qa.QaFailureWatcher;
@@ -378,12 +380,58 @@ public abstract class QaTestBase {
         Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.click()});
     }
 
+    private static final ViewAction SCROLL_ABOVE_BOTTOM_ACTIONS = new ViewAction(){
+        public Matcher<View> getConstraints() {
+            return ViewMatchers.isDisplayingAtLeast(1);
+        }
+
+        public String getDescription() {
+            return "scroll view above bottom actions overlay";
+        }
+
+        public void perform(UiController uiController, View view) {
+            View root = view.getRootView();
+            View actions = root.findViewById(R.id.bottomActions);
+            View scroll = root.findViewById(R.id.scroll);
+            if (scroll == null || !(scroll instanceof ScrollView)) {
+                return;
+            }
+            int[] viewLocation = new int[2];
+            view.getLocationOnScreen(viewLocation);
+            int[] scrollLocation = new int[2];
+            scroll.getLocationOnScreen(scrollLocation);
+            boolean overlay = false;
+            int safeBottom = scrollLocation[1] + scroll.getHeight();
+            if (actions != null && actions.getVisibility() == View.VISIBLE) {
+                ViewParent actionsParent = actions.getParent();
+                overlay = !(actionsParent instanceof View && ((View)actionsParent).getId() == R.id.scrollContent);
+                if (overlay) {
+                    int[] actionsLocation = new int[2];
+                    actions.getLocationOnScreen(actionsLocation);
+                    int gap = view.getResources().getDimensionPixelSize(R.dimen.space_stack);
+                    safeBottom = actionsLocation[1] - gap;
+                }
+            }
+            int delta = 0;
+            int viewBottom = viewLocation[1] + view.getHeight();
+            if (viewBottom > safeBottom) {
+                delta = viewBottom - safeBottom;
+            } else if (viewLocation[1] < scrollLocation[1]) {
+                delta = viewLocation[1] - scrollLocation[1];
+            }
+            if (delta != 0) {
+                scroll.scrollBy(0, delta);
+                uiController.loopMainThreadUntilIdle();
+            }
+        }
+    };
+
     protected final void clickHeaderId(int id2) {
         Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{CLIPPED_HEADER_CLICK});
     }
 
     protected final void clickIdScrolled(int id2) {
-        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+        Espresso.onView((Matcher)ViewMatchers.withId((int)id2)).perform(new ViewAction[]{ViewActions.scrollTo(), SCROLL_ABOVE_BOTTOM_ACTIONS, ViewActions.click()});
     }
 
     protected final void replaceTextId(int id2, String value) {

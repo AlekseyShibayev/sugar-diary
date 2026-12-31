@@ -88,7 +88,7 @@ extends QaTestBase {
     }
 
     private void fillAllWithFourErrors(ActivityScenario<EntryActivity> scenario) {
-        this.clickId(R.id.addAllButton);
+        this.clickIdScrolled(R.id.addAllButton);
         this.setField(R.id.sugarInput, "40");
         this.setField(R.id.carbsInput, "0");
         this.setField(R.id.insulinShortInput, "101");
@@ -143,7 +143,7 @@ extends QaTestBase {
         }
         try (ActivityScenario<EntryActivity> scenario2 = this.launchNewEntry("ru", "sugar")) {
             this.setField(R.id.sugarInput, "6,8");
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optComment));
             Espresso.onView((Matcher<View>)ViewMatchers.withId((int)R.id.optComment)).perform(new ViewAction[]{ViewActions.click()});
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.commentInput));
@@ -186,7 +186,7 @@ extends QaTestBase {
     @QaCase(value="QA-ENTRY-05")
     public void qa_entry_05_invalidNumberFormatsBlockSaving() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             this.setField(R.id.sugarInput, "6,80");
             this.setField(R.id.carbsInput, "4.0");
             this.clickId(R.id.saveButton);
@@ -231,7 +231,7 @@ extends QaTestBase {
     public void qa_entry_07_addAllShowsFourBlocksHidesActionsAndSavesOnlySugar() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
             this.setField(R.id.sugarInput, "6,8");
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             scenario.onActivity(activity -> {
                 Assert.assertEquals((long)0L, (long)activity.findViewById(R.id.sugarBlock).getVisibility());
                 Assert.assertEquals((long)0L, (long)activity.findViewById(R.id.foodBlock).getVisibility());
@@ -255,7 +255,7 @@ extends QaTestBase {
     @QaCase(value="QA-ENTRY-08")
     public void qa_entry_08_sheetShowsAlreadyAddedSugarDisabled() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optSugar));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.optSugar)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isEnabled())));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.optSugarSub)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
@@ -280,7 +280,7 @@ extends QaTestBase {
     public void qa_entry_09_sheetAddsFoodKeepsSugarAndHasNoCancel() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
             this.setField(R.id.sugarInput, "6,8");
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
             Espresso.onView((Matcher)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.optFood)).perform(new ViewAction[]{ViewActions.click()});
@@ -409,7 +409,7 @@ extends QaTestBase {
     public void qa_entry_15_emptyAddedBlockTriggersDiscardDialogAndCancelKeepsIt() {
         long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 6.8, null, null, null, null);
         try (ActivityScenario<EntryActivity> scenario = this.launchEditEntry("ru", id2);){
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.optFood)).perform(new ViewAction[]{ViewActions.click()});
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
