@@ -35,6 +35,7 @@ import android.view.View;
 import android.widget.DatePicker;
 import android.widget.TextView;
 import android.widget.TimePicker;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.Espresso;
@@ -59,6 +60,7 @@ import ru.sugardiary.app.MainActivity;
 import ru.sugardiary.app.R;
 import ru.sugardiary.app.RecordsActivity;
 import ru.sugardiary.app.RecordsAdapter;
+import ru.sugardiary.app.SettingsActivity;
 import ru.sugardiary.app.qa.QaCase;
 import ru.sugardiary.app.qa.QaTestBase;
 
@@ -691,6 +693,90 @@ extends QaTestBase {
             this.scrollToPosition(0);
             this.waitCardText(scenario, 0, R.id.recordSugar, "0,5");
             this.waitCardText(scenario, 1, R.id.recordSugar, "1");
+            long[] lastId = new long[]{-1L};
+            scenario.onActivity(activity -> {
+                RecordsAdapter adapter = (RecordsAdapter)((RecyclerView)activity
+                        .findViewById(R.id.recordsList)).getAdapter();
+                lastId[0] = adapter.getLastRecord().id;
+            });
+            Assert.assertEquals(newestId, lastId[0]);
+        }
+    }
+
+    @Test
+    @QaCase(value="QA-RECORDS-21")
+    public void qa_records_21_newestLastPaginationKeepsScrollAnchorAtTop() {
+        long base = System.currentTimeMillis() - 10000000L;
+        long newestId = -1L;
+        for (int i = 0; i < 51; ++i) {
+            long id = this.insertEntry(base + (long)i * 60000L,
+                    0.5 + (double)i * 0.5, null, null, null, null);
+            if (i == 50) {
+                newestId = id;
+            }
+        }
+
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.recordsOrderRow))
+                    .perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("records order switched to newest last", () ->
+                    DiaryRepository.RECORDS_ORDER_NEWEST_LAST.equals(
+                            this.repo().getRecordsOrder()));
+        }
+
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 50);
+            this.scrollToPosition(49);
+            this.waitCardText(scenario, 49, R.id.recordSugar, "25,5");
+            long[] bottomId = new long[]{-1L};
+            scenario.onActivity(activity -> {
+                RecordsAdapter adapter = (RecordsAdapter)((RecyclerView)activity
+                        .findViewById(R.id.recordsList)).getAdapter();
+                bottomId[0] = adapter.getLastRecord().id;
+            });
+            Assert.assertEquals(newestId, bottomId[0]);
+
+            this.scrollToPosition(0);
+            this.waitCardText(scenario, 0, R.id.recordSugar, "1");
+            this.scrollToPosition(2);
+            this.instrumentation().waitForIdleSync();
+            final int[] anchor = new int[3];
+            scenario.onActivity(activity -> {
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                list.scrollBy(0, -100000);
+                LinearLayoutManager lm = (LinearLayoutManager)list.getLayoutManager();
+                anchor[0] = lm.findFirstVisibleItemPosition();
+                View first = lm.findViewByPosition(anchor[0]);
+                anchor[1] = first == null ? 0 : first.getTop() - list.getPaddingTop();
+                anchor[2] = first == null ? 0 : first.getTop();
+            });
+            Assert.assertEquals(0, anchor[0]);
+
+            this.waitRecordsCount(scenario, 51);
+
+            this.waitUntil("scroll anchor kept after older page prepend", () -> {
+                int[] state = new int[3];
+                scenario.onActivity(activity -> {
+                    RecyclerView list = (RecyclerView)activity
+                            .findViewById(R.id.recordsList);
+                    LinearLayoutManager lm =
+                            (LinearLayoutManager)list.getLayoutManager();
+                    state[0] = lm.findFirstVisibleItemPosition();
+                    View first = lm.findViewByPosition(state[0]);
+                    state[1] = first == null
+                            ? 0 : first.getTop() - list.getPaddingTop();
+                    state[2] = first == null ? 0 : first.getTop();
+                });
+                return state[0] == anchor[0] + 1
+                        && Math.abs(state[1] - anchor[1]) <= 1
+                        && Math.abs(state[2] - anchor[2]) <= 1;
+            });
+            this.waitCardText(scenario, 1, R.id.recordSugar, "1");
+
+            this.scrollToPosition(0);
+            this.waitCardText(scenario, 0, R.id.recordSugar, "0,5");
+            this.scrollToPosition(50);
+            this.waitCardText(scenario, 50, R.id.recordSugar, "25,5");
             long[] lastId = new long[]{-1L};
             scenario.onActivity(activity -> {
                 RecordsAdapter adapter = (RecordsAdapter)((RecyclerView)activity
