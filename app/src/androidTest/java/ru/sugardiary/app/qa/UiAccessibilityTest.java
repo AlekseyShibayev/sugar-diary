@@ -264,7 +264,7 @@ extends QaTestBase {
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
             this.clickId(R.id.quickSugar);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sugarBlock));
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo()});
             this.assertDisplayedId(R.id.commentInput);
             this.WaitNoop();
@@ -376,7 +376,7 @@ extends QaTestBase {
     @QaCase(value="QA-UI-04")
     public void qa_ui_04_allErrorStatesIconsAndSingleFixPrioritizedOverFocus() {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.carbsInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"1001"), ViewActions.closeSoftKeyboard()});
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
@@ -415,7 +415,7 @@ extends QaTestBase {
         Assert.assertEquals((long)Math.round(2.0f * density), (long)focusedWidth);
         Assert.assertEquals((long)Math.round(1.5f * density), (long)normalWidth);
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
-            this.clickId(R.id.addAllButton);
+            this.clickIdScrolled(R.id.addAllButton);
             scenario.onActivity(activity -> {
                 int[] inputs;
                 for (int id2 : inputs = new int[]{R.id.sugarInput, R.id.carbsInput, R.id.insulinShortInput, R.id.insulinLongInput}) {
@@ -530,7 +530,7 @@ extends QaTestBase {
                 Assert.assertEquals((float)18.0f, (float)(sugar.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
                 Assert.assertEquals((long)1L, (long)(sugar.getTypeface().getStyle() & 1));
             });
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sheetTitle));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).check(ViewAssertions.doesNotExist());
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sheetTitle)).check((view, e) -> {
@@ -895,7 +895,7 @@ extends QaTestBase {
                 });
             }
             try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
-                this.clickId(R.id.addAllButton);
+                this.clickIdScrolled(R.id.addAllButton);
                 Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
                 entry.onActivity(this::assertMinTextSize);
                 Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo()});
@@ -1061,7 +1061,7 @@ extends QaTestBase {
     public void qa_ui_15_backClosesOverlaysXClosesFormAndDialogBackClosesDialog() {
         try (ActivityScenario<EntryActivity> newEntry = this.launchNewEntry("ru", "sugar");){
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
-            this.clickId(R.id.addIndicatorButton);
+            this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
             this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
@@ -1109,8 +1109,8 @@ extends QaTestBase {
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6.8")});
             this.instrumentation().waitForIdleSync();
             Assert.assertEquals((Object)"6.8", (Object)this.activityText(entry, R.id.sugarInput));
-            this.clickId(R.id.addAllButton);
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.click()});
+            this.clickIdScrolled(R.id.addAllButton);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
             this.waitUntil("sugar focused", () -> this.isFocused(entry, R.id.sugarInput));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.pressImeActionButton()});
             this.waitUntil("food focused after Next", () -> this.isFocused(entry, R.id.carbsInput));
