@@ -88,6 +88,13 @@
     <string name="language_changed">Язык изменён: %1$s</string>
     <string name="language_value_desc">Язык интерфейса: %1$s</string>
     <string name="time_zone_value_desc">Часовой пояс: %1$s, %2$s</string>
+    <string name="report_bug">Сообщить об ошибке</string>
+    <string name="report_bug_placeholder">Опишите проблему…</string>
+    <string name="report_bug_cancel">Отменить</string>
+    <string name="report_bug_send">Отправить</string>
+    <string name="report_bug_subject">Сообщение об ошибке в Sugar Diary</string>
+    <string name="report_bug_chooser_title">Отправить письмо</string>
+    <string name="report_bug_no_app">Не найдено приложения для отправки письма</string>
 
     <!-- Entry form -->
     <string name="new_entry_title">Новая запись</string>
