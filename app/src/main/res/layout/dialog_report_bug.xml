@@ -9,7 +9,7 @@
     android:paddingEnd="@dimen/space_screen">
 
     <TextView
-        android:id="@+id/reportBugTitle"
+        android:id="@+id/reportBugDialogTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:labelFor="@id/reportBugInput"

@@ -88,7 +88,7 @@ public class ReportBugTest {
             onView(withText("Сообщить об ошибке")).check(matches(isDisplayed()));
             onView(withId(R.id.reportBugCard)).perform(click());
 
-            onView(withId(R.id.reportBugTitle)).check(matches(isDisplayed()));
+            onView(withId(R.id.reportBugDialogTitle)).check(matches(isDisplayed()));
             onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
             onView(withText("Отменить")).check(matches(isDisplayed()));
             onView(withText("Отправить")).check(matches(isDisplayed()));

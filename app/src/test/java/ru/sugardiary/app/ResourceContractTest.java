@@ -540,7 +540,7 @@ public class ResourceContractTest {
         assertThat(root.getAttributeNS(ANDROID_NS, "paddingEnd"))
                 .isEqualTo("@dimen/space_screen");
 
-        Element title = findById(dialog, "reportBugTitle");
+        Element title = findById(dialog, "reportBugDialogTitle");
         assertThat(title).isNotNull();
         assertThat(title.getAttributeNS(ANDROID_NS, "text")).isEqualTo("@string/report_bug");
         assertThat(title.getAttributeNS(ANDROID_NS, "textSize")).isEqualTo("16sp");
