@@ -4,4 +4,4 @@
 
 | Главный экран | Список записей |
 |---|---|
-| ![Главный экран](docs/mockups/screens/main/02-main-screen-v2.png) | ![Список записей](docs/mockups/screens/records/13-records-list.png) |
+| ![Главный экран](docs/mockups/screens/main/02-main-screen-v3.png) | ![Список записей](docs/mockups/screens/records/13-records-list.png) |
