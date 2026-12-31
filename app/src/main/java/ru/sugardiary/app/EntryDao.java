@@ -14,6 +14,9 @@ public interface EntryDao {
     @Query("SELECT * FROM entries ORDER BY timestamp DESC, id ASC")
     List<EntryEntity> getAll();
 
+    @Query("SELECT * FROM entries ORDER BY timestamp ASC, id DESC")
+    List<EntryEntity> getAllNewestLast();
+
     @Query("SELECT * FROM entries ORDER BY timestamp ASC, id ASC")
     List<EntryEntity> getAllForExport();
 
@@ -30,6 +33,14 @@ public interface EntryDao {
             + "OR (timestamp = :afterTimestamp AND id > :afterId) "
             + "ORDER BY timestamp DESC, id ASC LIMIT :limit")
     List<EntryEntity> getPage(long afterTimestamp, long afterId, int limit);
+
+    @Query("SELECT * FROM entries ORDER BY timestamp ASC, id DESC LIMIT :limit")
+    List<EntryEntity> getFirstPageNewestLast(int limit);
+
+    @Query("SELECT * FROM entries WHERE timestamp > :afterTimestamp "
+            + "OR (timestamp = :afterTimestamp AND id < :afterId) "
+            + "ORDER BY timestamp ASC, id DESC LIMIT :limit")
+    List<EntryEntity> getPageNewestLast(long afterTimestamp, long afterId, int limit);
 
     @Query("SELECT * FROM entries WHERE id = :id")
     EntryEntity getById(long id);

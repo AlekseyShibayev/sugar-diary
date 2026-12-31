@@ -135,6 +135,36 @@ public class DiaryStorageTest {
     }
 
     @Test
+    public void sortsNewestLastByTimestampAscendingThenIdDescending() {
+        List<EntryRecord> input = new ArrayList<>(Arrays.asList(
+                entry(2, 2000), entry(5, 1500), entry(1, 1000), entry(3, 1500)));
+
+        List<EntryRecord> sorted = DiaryRepository.sortEntries(input, false);
+
+        assertThat(sorted).extracting(e -> e.id).containsExactly(1L, 5L, 3L, 2L);
+        assertThat(input).extracting(e -> e.id).containsExactly(2L, 5L, 1L, 3L);
+    }
+
+    @Test
+    public void recordsOrderDefaultsToNewestFirstAndRejectsUnknownValues() {
+        assertThat(DiaryRepository.parseRecordsOrder(null))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        assertThat(DiaryRepository.parseRecordsOrder(""))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        assertThat(DiaryRepository.parseRecordsOrder("newest_last"))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
+        assertThat(DiaryRepository.parseRecordsOrder("newest_first"))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        assertThat(DiaryRepository.parseRecordsOrder("oldest"))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+
+        assertThat(DiaryRepository.isValidRecordsOrder("newest_first")).isTrue();
+        assertThat(DiaryRepository.isValidRecordsOrder("newest_last")).isTrue();
+        assertThat(DiaryRepository.isValidRecordsOrder(null)).isFalse();
+        assertThat(DiaryRepository.isValidRecordsOrder("oldest")).isFalse();
+    }
+
+    @Test
     public void defaultTimeZoneIsMoscow() {
         assertThat(DiaryRepository.DEFAULT_TIME_ZONE_ID).isEqualTo("Europe/Moscow");
     }

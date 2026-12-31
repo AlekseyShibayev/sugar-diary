@@ -124,7 +124,8 @@ public class SettingsBackupTest {
     private byte[] backupWithEntry(EntryRecord entry, String language) throws IOException {
         return BackupArchive.createZip(Collections.singletonList(entry),
                 "Europe/Moscow", DiaryRepository.recordsListFieldsJson("10110"),
-                false, language, "0.0.1", TIMESTAMP, ZoneId.of("Europe/Moscow"));
+                false, "newest_first", language, "0.0.1", TIMESTAMP,
+                ZoneId.of("Europe/Moscow"));
     }
 
     private String currentLanguageTag() {

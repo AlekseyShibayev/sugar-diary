@@ -165,13 +165,15 @@ final class BackupArchive {
     }
 
     static String buildSettingsJson(String timeZoneId, String recordsListFieldsJson,
-                                    boolean skipDiscardConfirmation, String language) {
+                                    boolean skipDiscardConfirmation, String recordsOrder,
+                                    String language) {
         String fieldsJson = DiaryRepository.recordsListFieldsJson(recordsListFieldsJson);
         return "{\n"
                 + "  \"time_zone_id\": " + JSONObject.quote(timeZoneId) + ",\n"
                 + "  \"records_list_fields\": " + fieldsJson + ",\n"
                 + "  \"skip_discard_confirmation\": "
                 + skipDiscardConfirmation + ",\n"
+                + "  \"records_order\": " + JSONObject.quote(recordsOrder) + ",\n"
                 + "  \"language\": " + JSONObject.quote(language) + "\n"
                 + "}\n";
     }
@@ -196,20 +198,21 @@ final class BackupArchive {
 
     static byte[] createZip(List<EntryRecord> entries, String timeZoneId,
                             String recordsListFieldsJson, boolean skipDiscardConfirmation,
-                            String language, String appVersion,
+                            String recordsOrder, String language, String appVersion,
                             long exportedAtMillis, ZoneId zone) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         writeZip(bytes, listSource(entries), timeZoneId, recordsListFieldsJson,
-                skipDiscardConfirmation, language, appVersion, exportedAtMillis, zone);
+                skipDiscardConfirmation, recordsOrder, language, appVersion,
+                exportedAtMillis, zone);
         return bytes.toByteArray();
     }
 
     static void writeZip(OutputStream out, EntrySource source, String timeZoneId,
                          String recordsListFieldsJson, boolean skipDiscardConfirmation,
-                         String language, String appVersion,
+                         String recordsOrder, String language, String appVersion,
                          long exportedAtMillis, ZoneId zone) throws IOException {
         String settings = buildSettingsJson(timeZoneId, recordsListFieldsJson,
-                skipDiscardConfirmation, language);
+                skipDiscardConfirmation, recordsOrder, language);
         String manifest = buildManifestJson(appVersion, exportedAtMillis, zone, timeZoneId);
 
         OutputStream nonClosing = new FilterOutputStream(out) {

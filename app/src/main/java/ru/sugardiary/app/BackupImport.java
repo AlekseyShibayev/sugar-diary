@@ -62,15 +62,17 @@ final class BackupImport {
         final String timeZoneId;
         final boolean[] recordsListFields;
         final boolean skipDiscardConfirmation;
+        final String recordsOrder;
         final String language;
 
         BackupData(List<EntryRecord> entries, String timeZoneId,
                    boolean[] recordsListFields, boolean skipDiscardConfirmation,
-                   String language) {
+                   String recordsOrder, String language) {
             this.entries = entries;
             this.timeZoneId = timeZoneId;
             this.recordsListFields = recordsListFields;
             this.skipDiscardConfirmation = skipDiscardConfirmation;
+            this.recordsOrder = recordsOrder;
             this.language = language;
         }
     }
@@ -100,7 +102,8 @@ final class BackupImport {
         }
         List<EntryRecord> entries = parseEntries(entriesBytes, zone);
         return new BackupData(entries, settings.timeZoneId, settings.recordsListFields,
-                settings.skipDiscardConfirmation, settings.language);
+                settings.skipDiscardConfirmation, settings.recordsOrder,
+                settings.language);
     }
 
     private static Map<String, byte[]> readZipEntries(InputStream rawInput)
@@ -185,13 +188,16 @@ final class BackupImport {
         final String timeZoneId;
         final boolean[] recordsListFields;
         final boolean skipDiscardConfirmation;
+        final String recordsOrder;
         final String language;
 
         Settings(String timeZoneId, boolean[] recordsListFields,
-                 boolean skipDiscardConfirmation, String language) {
+                 boolean skipDiscardConfirmation, String recordsOrder,
+                 String language) {
             this.timeZoneId = timeZoneId;
             this.recordsListFields = recordsListFields;
             this.skipDiscardConfirmation = skipDiscardConfirmation;
+            this.recordsOrder = recordsOrder;
             this.language = language;
         }
     }
@@ -215,11 +221,21 @@ final class BackupImport {
         if (!(skipValue instanceof Boolean)) {
             throw new InvalidBackupException("Invalid skip confirmation setting");
         }
+        String recordsOrder;
+        if (!settings.has("records_order")) {
+            recordsOrder = DiaryRepository.RECORDS_ORDER_NEWEST_FIRST;
+        } else {
+            recordsOrder = requireString(settings, "records_order");
+            if (!DiaryRepository.isValidRecordsOrder(recordsOrder)) {
+                throw new InvalidBackupException("Invalid records order setting");
+            }
+        }
         String language = requireString(settings, "language");
         if (!"ru".equals(language) && !"en".equals(language)) {
             throw new InvalidBackupException("Unsupported backup language");
         }
-        return new Settings(timeZoneId, fields, (Boolean) skipValue, language);
+        return new Settings(timeZoneId, fields, (Boolean) skipValue, recordsOrder,
+                language);
     }
 
     private static JSONObject parseJsonObject(byte[] bytes, String name)

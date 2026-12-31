@@ -32,6 +32,7 @@ public class BackupImportTest {
                     + "\"records_list_fields\":{\"sugar\":true,\"food_carbs\":false,"
                     + "\"insulin_short\":true,\"insulin_long\":true,\"comment\":false},"
                     + "\"skip_discard_confirmation\":true,"
+                    + "\"records_order\":\"newest_first\","
                     + "\"language\":\"ru\"}\n";
     private static final String EOF_MARKER = "\r\n";
 
@@ -110,13 +111,14 @@ public class BackupImportTest {
         String fieldsJson = DiaryRepository.recordsListFieldsJson("10110");
         byte[] zip = BackupArchive.createZip(
                 Arrays.asList(first, second), "Europe/Moscow", fieldsJson, true,
-                "en", "0.0.1", TIMESTAMP, MOSCOW);
+                "newest_last", "en", "0.0.1", TIMESTAMP, MOSCOW);
 
         BackupImport.BackupData data = read(zip);
 
         assertThat(data.timeZoneId).isEqualTo("Europe/Moscow");
         assertThat(data.recordsListFields).containsExactly(true, false, true, true, false);
         assertThat(data.skipDiscardConfirmation).isTrue();
+        assertThat(data.recordsOrder).isEqualTo("newest_last");
         assertThat(data.language).isEqualTo("en");
         assertThat(data.entries).hasSize(2);
         EntryRecord restoredFirst = data.entries.get(0);
@@ -212,6 +214,39 @@ public class BackupImportTest {
         for (String manifest : badManifests) {
             Map<String, byte[]> files = validFiles();
             files.put(BackupArchive.MANIFEST_FILE, manifest.getBytes(StandardCharsets.UTF_8));
+            assertInvalid(files);
+        }
+    }
+
+    @Test
+    public void missingRecordsOrderInOldBackupDefaultsToNewestFirst() throws Exception {
+        String settings = "{\"time_zone_id\":\"Europe/Moscow\","
+                + "\"records_list_fields\":{\"sugar\":true,\"food_carbs\":true,"
+                + "\"insulin_short\":true,\"insulin_long\":true,\"comment\":true},"
+                + "\"skip_discard_confirmation\":false,"
+                + "\"language\":\"ru\"}\n";
+        Map<String, byte[]> files = validFiles();
+        files.put(BackupArchive.SETTINGS_FILE, settings.getBytes(StandardCharsets.UTF_8));
+
+        BackupImport.BackupData data = read(files);
+
+        assertThat(data.recordsOrder).isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+    }
+
+    @Test
+    public void rejectsInvalidRecordsOrder() {
+        String[] badValues = {
+                "\"oldest\"", "\"newest-first\"", "1", "true", "null", "[]"
+        };
+        for (String badValue : badValues) {
+            String settings = "{\"time_zone_id\":\"Europe/Moscow\","
+                    + "\"records_list_fields\":{\"sugar\":true,\"food_carbs\":true,"
+                    + "\"insulin_short\":true,\"insulin_long\":true,\"comment\":true},"
+                    + "\"skip_discard_confirmation\":false,"
+                    + "\"records_order\":" + badValue + ","
+                    + "\"language\":\"ru\"}\n";
+            Map<String, byte[]> files = validFiles();
+            files.put(BackupArchive.SETTINGS_FILE, settings.getBytes(StandardCharsets.UTF_8));
             assertInvalid(files);
         }
     }

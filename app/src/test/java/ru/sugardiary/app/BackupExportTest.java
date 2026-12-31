@@ -193,7 +193,7 @@ public class BackupExportTest {
         };
 
         BackupArchive.writeZip(tracked, source, "Europe/Moscow",
-                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru", "0.1.0",
                 TIMESTAMP, MOSCOW);
 
         assertThat(closed[0]).isFalse();
@@ -250,7 +250,7 @@ public class BackupExportTest {
         };
 
         assertThatThrownBy(() -> BackupArchive.writeZip(failing, source, "Europe/Moscow",
-                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru", "0.1.0",
                 TIMESTAMP, MOSCOW))
                 .isInstanceOf(IOException.class)
                 .hasMessage("stream failed");
@@ -280,7 +280,7 @@ public class BackupExportTest {
         BackupArchive.EntrySource source = visitor -> visitor.visit(entry(1, TIMESTAMP));
 
         assertThatThrownBy(() -> BackupArchive.writeZip(failing, source, "Europe/Moscow",
-                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru", "0.1.0",
                 TIMESTAMP, MOSCOW))
                 .isInstanceOf(IOException.class)
                 .hasMessage("stream failed");
@@ -311,7 +311,7 @@ public class BackupExportTest {
                 }
             };
             BackupArchive.writeZip(failing, source, "Europe/Moscow",
-                    DiaryRepository.recordsListFieldsJson("10110"), true, "ru",
+                    DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru",
                     "0.1.0", TIMESTAMP, MOSCOW);
         }))
                 .isInstanceOf(IOException.class)
@@ -347,7 +347,7 @@ public class BackupExportTest {
         };
 
         assertThatThrownBy(() -> BackupArchive.writeZip(tracked, source, "Europe/Moscow",
-                DiaryRepository.recordsListFieldsJson("10110"), true, "ru", "0.1.0",
+                DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru", "0.1.0",
                 TIMESTAMP, MOSCOW))
                 .isInstanceOf(IOException.class)
                 .hasMessage("source failed");
@@ -364,7 +364,7 @@ public class BackupExportTest {
 
         assertThatThrownBy(() -> BackupFiles.writeUnique(downloads, BASE_NAME,
                 out -> BackupArchive.writeZip(out, source, "Europe/Moscow",
-                        DiaryRepository.recordsListFieldsJson("10110"), true, "ru",
+                        DiaryRepository.recordsListFieldsJson("10110"), true, "newest_first", "ru",
                         "0.1.0", TIMESTAMP, MOSCOW)))
                 .isInstanceOf(IOException.class)
                 .hasMessage("source failed");
@@ -417,7 +417,7 @@ public class BackupExportTest {
         String fieldsJson = DiaryRepository.recordsListFieldsJson("10110");
         byte[] zip = BackupArchive.createZip(
                 Arrays.asList(entry), "Europe/Moscow", fieldsJson, true,
-                "ru", "0.1.0", TIMESTAMP, MOSCOW);
+                "newest_first", "ru", "0.1.0", TIMESTAMP, MOSCOW);
 
         Map<String, byte[]> files = unzip(zip);
         assertThat(files.keySet()).containsExactlyInAnyOrder(
@@ -435,9 +435,10 @@ public class BackupExportTest {
         JSONObject settingsJson = new JSONObject(settings);
         assertThat(keys(settingsJson)).containsExactlyInAnyOrder(
                 "time_zone_id", "records_list_fields",
-                "skip_discard_confirmation", "language");
+                "skip_discard_confirmation", "records_order", "language");
         assertThat(settingsJson.getString("time_zone_id")).isEqualTo("Europe/Moscow");
         assertThat(settingsJson.getBoolean("skip_discard_confirmation")).isTrue();
+        assertThat(settingsJson.getString("records_order")).isEqualTo("newest_first");
         assertThat(settingsJson.getString("language")).isEqualTo("ru");
         JSONObject fields = settingsJson.getJSONObject("records_list_fields");
         assertThat(keys(fields)).containsExactlyInAnyOrder(
@@ -487,7 +488,7 @@ public class BackupExportTest {
         String language = "ru\"\\\n\u0002";
         String settings = BackupArchive.buildSettingsJson(
                 timeZoneId, DiaryRepository.recordsListFieldsJson("10110"),
-                false, language);
+                false, "newest_first", language);
         JSONObject settingsJson = new JSONObject(settings);
         assertThat(settingsJson.getString("time_zone_id")).isEqualTo(timeZoneId);
         assertThat(settingsJson.getString("language")).isEqualTo(language);
@@ -508,7 +509,7 @@ public class BackupExportTest {
         String[] invalidValues = {null, "", "not json", "[]", "null", "{\"sugar\":"};
         for (String value : invalidValues) {
             String settings = BackupArchive.buildSettingsJson(
-                    "Europe/Moscow", value, true, "en");
+                    "Europe/Moscow", value, true, "newest_first", "en");
             JSONObject settingsJson = new JSONObject(settings);
             assertThat(settingsJson.getString("time_zone_id")).isEqualTo("Europe/Moscow");
             assertThat(settingsJson.getString("language")).isEqualTo("en");
@@ -539,7 +540,7 @@ public class BackupExportTest {
                 + "\"comment\":true}";
         for (String value : invalidValues) {
             String settings = BackupArchive.buildSettingsJson(
-                    "Europe/Moscow", value, true, "en");
+                    "Europe/Moscow", value, true, "newest_first", "en");
             assertThat(settings).contains("\"records_list_fields\": " + normalized + ",\n");
             JSONObject fields = new JSONObject(settings).getJSONObject("records_list_fields");
             assertThat(keys(fields)).containsExactlyInAnyOrder(
@@ -552,7 +553,7 @@ public class BackupExportTest {
         String fieldsJson = "{ \"sugar\": true, \"food_carbs\": false, "
                 + "\"insulin_short\": true, \"insulin_long\": true, \"comment\": false }";
         String settings = BackupArchive.buildSettingsJson(
-                "Europe/Moscow", fieldsJson, true, "ru");
+                "Europe/Moscow", fieldsJson, true, "newest_first", "ru");
         assertThat(settings).contains("\"records_list_fields\": " + fieldsJson + ",\n");
         JSONObject fields = new JSONObject(settings).getJSONObject("records_list_fields");
         assertThat(fields.getBoolean("sugar")).isTrue();

@@ -37,12 +37,24 @@ public class DiaryRepository {
         return byTime != 0 ? byTime : Long.compare(first.id, second.id);
     };
 
+    static final Comparator<EntryRecord> ENTRY_ORDER_NEWEST_LAST = (first, second) -> {
+        int byTime = Long.compare(first.timestamp, second.timestamp);
+        return byTime != 0 ? byTime : Long.compare(second.id, first.id);
+    };
+
     static final String ENTRY_ORDER_SQL = "timestamp DESC, id ASC";
     static final String KEYSET_SELECTION = "timestamp < ? OR (timestamp = ? AND id > ?)";
+    static final String ENTRY_ORDER_NEWEST_LAST_SQL = "timestamp ASC, id DESC";
+    static final String KEYSET_SELECTION_NEWEST_LAST =
+            "timestamp > ? OR (timestamp = ? AND id < ?)";
+
+    public static final String RECORDS_ORDER_NEWEST_FIRST = "newest_first";
+    public static final String RECORDS_ORDER_NEWEST_LAST = "newest_last";
 
     private static final String KEY_TIME_ZONE_ID = "time_zone_id";
     private static final String KEY_RECORDS_LIST_FIELDS = "records_list_fields";
     private static final String KEY_SKIP_DISCARD_CONFIRMATION = "skip_discard_confirmation";
+    private static final String KEY_RECORDS_ORDER = "records_order";
     private static final String[] LIST_FIELD_KEYS = {
             "sugar", "food_carbs", "insulin_short", "insulin_long", "comment"
     };
@@ -62,7 +74,11 @@ public class DiaryRepository {
     }
 
     public List<EntryRecord> getAllEntries() {
-        return toRecords(entryDao.getAll());
+        return getAllEntries(true);
+    }
+
+    public List<EntryRecord> getAllEntries(boolean newestFirst) {
+        return toRecords(newestFirst ? entryDao.getAll() : entryDao.getAllNewestLast());
     }
 
     void visitEntriesForExport(BackupArchive.EntryVisitor visitor) throws IOException {
@@ -73,10 +89,22 @@ public class DiaryRepository {
 
     public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,
             @Nullable Long afterId, int limit) {
+        return getEntriesPage(afterTimestamp, afterId, limit, true);
+    }
+
+    public List<EntryRecord> getEntriesPage(@Nullable Long afterTimestamp,
+            @Nullable Long afterId, int limit, boolean newestFirst) {
         validatePageRequest(afterTimestamp, afterId, limit);
-        List<EntryEntity> entities = afterTimestamp == null
-                ? entryDao.getFirstPage(limit)
-                : entryDao.getPage(afterTimestamp, afterId, limit);
+        List<EntryEntity> entities;
+        if (newestFirst) {
+            entities = afterTimestamp == null
+                    ? entryDao.getFirstPage(limit)
+                    : entryDao.getPage(afterTimestamp, afterId, limit);
+        } else {
+            entities = afterTimestamp == null
+                    ? entryDao.getFirstPageNewestLast(limit)
+                    : entryDao.getPageNewestLast(afterTimestamp, afterId, limit);
+        }
         return toRecords(entities);
     }
 
@@ -91,8 +119,17 @@ public class DiaryRepository {
     }
 
     static boolean isEntryAfterCursor(EntryRecord entry, long cursorTimestamp, long cursorId) {
-        return entry.timestamp < cursorTimestamp
-                || (entry.timestamp == cursorTimestamp && entry.id > cursorId);
+        return isEntryAfterCursor(entry, cursorTimestamp, cursorId, true);
+    }
+
+    static boolean isEntryAfterCursor(EntryRecord entry, long cursorTimestamp,
+            long cursorId, boolean newestFirst) {
+        if (newestFirst) {
+            return entry.timestamp < cursorTimestamp
+                    || (entry.timestamp == cursorTimestamp && entry.id > cursorId);
+        }
+        return entry.timestamp > cursorTimestamp
+                || (entry.timestamp == cursorTimestamp && entry.id < cursorId);
     }
 
     /**
@@ -101,17 +138,23 @@ public class DiaryRepository {
      */
     static List<EntryRecord> selectEntriesPage(List<EntryRecord> entries,
             @Nullable Long afterTimestamp, @Nullable Long afterId, int limit) {
+        return selectEntriesPage(entries, afterTimestamp, afterId, limit, true);
+    }
+
+    static List<EntryRecord> selectEntriesPage(List<EntryRecord> entries,
+            @Nullable Long afterTimestamp, @Nullable Long afterId, int limit,
+            boolean newestFirst) {
         validatePageRequest(afterTimestamp, afterId, limit);
         List<EntryRecord> sorted = sortEntries(entries == null
                 ? new ArrayList<EntryRecord>()
-                : entries);
+                : entries, newestFirst);
         List<EntryRecord> page = new ArrayList<>();
         for (EntryRecord entry : sorted) {
             if (page.size() >= limit) {
                 break;
             }
             if (afterTimestamp != null
-                    && !isEntryAfterCursor(entry, afterTimestamp, afterId)) {
+                    && !isEntryAfterCursor(entry, afterTimestamp, afterId, newestFirst)) {
                 continue;
             }
             page.add(entry);
@@ -120,16 +163,30 @@ public class DiaryRepository {
     }
 
     public List<EntryRecord> getEntriesPage(int limit) {
-        return getEntriesPage(null, null, limit);
+        return getEntriesPage(limit, true);
+    }
+
+    public List<EntryRecord> getEntriesPage(int limit, boolean newestFirst) {
+        return getEntriesPage(null, null, limit, newestFirst);
     }
 
     public List<EntryRecord> getEntriesPage(int limit, long beforeTimestamp, long beforeId) {
-        return getEntriesPage(beforeTimestamp, beforeId, limit);
+        return getEntriesPage(limit, beforeTimestamp, beforeId, true);
+    }
+
+    public List<EntryRecord> getEntriesPage(int limit, long beforeTimestamp, long beforeId,
+            boolean newestFirst) {
+        return getEntriesPage(beforeTimestamp, beforeId, limit, newestFirst);
     }
 
     public List<EntryRecord> getEntriesPage(int limit, Long beforeTimestamp, long beforeId) {
+        return getEntriesPage(limit, beforeTimestamp, beforeId, true);
+    }
+
+    public List<EntryRecord> getEntriesPage(int limit, Long beforeTimestamp, long beforeId,
+            boolean newestFirst) {
         validateBeforePageRequest(beforeTimestamp, beforeId, limit);
-        return getEntriesPage(beforeTimestamp, Long.valueOf(beforeId), limit);
+        return getEntriesPage(beforeTimestamp, Long.valueOf(beforeId), limit, newestFirst);
     }
 
     static void validateBeforePageRequest(@Nullable Long beforeTimestamp, long beforeId,
@@ -138,15 +195,24 @@ public class DiaryRepository {
     }
 
     public List<EntryRecord> getEntriesPage(EntryRecord before, int limit) {
+        return getEntriesPage(before, limit, true);
+    }
+
+    public List<EntryRecord> getEntriesPage(EntryRecord before, int limit,
+            boolean newestFirst) {
         if (before == null) {
-            return getEntriesPage(null, null, limit);
+            return getEntriesPage(null, null, limit, newestFirst);
         }
-        return getEntriesPage(before.timestamp, before.id, limit);
+        return getEntriesPage(before.timestamp, before.id, limit, newestFirst);
     }
 
     static List<EntryRecord> sortEntries(List<EntryRecord> entries) {
+        return sortEntries(entries, true);
+    }
+
+    static List<EntryRecord> sortEntries(List<EntryRecord> entries, boolean newestFirst) {
         List<EntryRecord> sorted = new ArrayList<>(entries);
-        sorted.sort(ENTRY_ORDER);
+        sorted.sort(newestFirst ? ENTRY_ORDER : ENTRY_ORDER_NEWEST_LAST);
         return sorted;
     }
 
@@ -177,6 +243,9 @@ public class DiaryRepository {
         if (!isValidTimeZoneId(data.timeZoneId)) {
             throw new IllegalArgumentException("Invalid time zone id");
         }
+        if (!isValidRecordsOrder(data.recordsOrder)) {
+            throw new IllegalArgumentException("Invalid records order");
+        }
         boolean[] fields = data.recordsListFields == null
                 ? null : data.recordsListFields.clone();
         serializeRecordsListFields(fields);
@@ -195,6 +264,7 @@ public class DiaryRepository {
             } else {
                 removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
             }
+            putSetting(KEY_RECORDS_ORDER, data.recordsOrder);
         });
     }
 
@@ -271,6 +341,31 @@ public class DiaryRepository {
         } else {
             removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
         }
+    }
+
+    public String getRecordsOrder() {
+        return parseRecordsOrder(getSetting(KEY_RECORDS_ORDER));
+    }
+
+    static boolean isValidRecordsOrder(String value) {
+        return RECORDS_ORDER_NEWEST_FIRST.equals(value)
+                || RECORDS_ORDER_NEWEST_LAST.equals(value);
+    }
+
+    static String parseRecordsOrder(String value) {
+        return RECORDS_ORDER_NEWEST_LAST.equals(value)
+                ? RECORDS_ORDER_NEWEST_LAST : RECORDS_ORDER_NEWEST_FIRST;
+    }
+
+    public boolean isNewestFirst() {
+        return RECORDS_ORDER_NEWEST_FIRST.equals(getRecordsOrder());
+    }
+
+    public void setRecordsOrder(String recordsOrder) {
+        if (!isValidRecordsOrder(recordsOrder)) {
+            throw new IllegalArgumentException("Invalid records order");
+        }
+        putSetting(KEY_RECORDS_ORDER, recordsOrder);
     }
 
     public boolean[] getRecordsListFields() {

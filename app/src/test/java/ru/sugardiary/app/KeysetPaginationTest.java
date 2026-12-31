@@ -191,6 +191,44 @@ public class KeysetPaginationTest {
     }
 
     @Test
+    public void newestLastOrderUsesTimestampAscendingThenIdDescending() {
+        List<EntryRecord> entries = Arrays.asList(
+                entry(1, 1000), entry(2, 2000), entry(4, 2000),
+                entry(3, 1500), entry(5, 500), entry(6, 1500));
+
+        List<EntryRecord> first = DiaryRepository.selectEntriesPage(
+                entries, null, null, 2, false);
+        assertThat(ids(first)).containsExactly(5L, 1L);
+
+        List<Long> visited = new ArrayList<>();
+        Long cursorTimestamp = null;
+        Long cursorId = null;
+        while (true) {
+            List<EntryRecord> page = DiaryRepository.selectEntriesPage(
+                    entries, cursorTimestamp, cursorId, 2, false);
+            if (page.isEmpty()) {
+                break;
+            }
+            for (EntryRecord entry : page) {
+                visited.add(entry.id);
+            }
+            EntryRecord last = page.get(page.size() - 1);
+            cursorTimestamp = last.timestamp;
+            cursorId = last.id;
+        }
+
+        assertThat(visited).containsExactly(5L, 1L, 6L, 3L, 4L, 2L);
+        assertThat(DiaryRepository.isEntryAfterCursor(entry(4, 2000), 2000L, 6L, false))
+                .isTrue();
+        assertThat(DiaryRepository.isEntryAfterCursor(entry(6, 2000), 2000L, 6L, false))
+                .isFalse();
+        assertThat(DiaryRepository.isEntryAfterCursor(entry(9, 1500), 2000L, 6L, false))
+                .isFalse();
+        assertThat(DiaryRepository.isEntryAfterCursor(entry(9, 2500), 2000L, 6L, false))
+                .isTrue();
+    }
+
+    @Test
     public void schemaV1DefinesTablesAndDescendingIndex() throws IOException {
         File schema = projectFile("app/src/main/assets/db/schema_v1.sql");
         String sql = new String(Files.readAllBytes(schema.toPath()),
