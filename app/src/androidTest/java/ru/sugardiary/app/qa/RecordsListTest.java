@@ -20,7 +20,6 @@
  *  org.hamcrest.Matcher
  *  org.hamcrest.Matchers
  *  org.junit.Assert
- *  org.junit.Ignore
  *  org.junit.Test
  *  org.junit.runner.RunWith
  *  ru.sugardiary.app.EntryRecord
@@ -52,7 +51,6 @@ import java.time.ZonedDateTime;
 import org.hamcrest.Matcher;
 import org.hamcrest.Matchers;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import ru.sugardiary.app.EntryRecord;
@@ -554,7 +552,6 @@ extends QaTestBase {
     }
 
     @Test
-    @Ignore(value="BUG QA-RECORDS-17: after re-enabling Comment the previously expanded comment stays expanded; expected collapsed to 2 lines. See docs/qa/autotests.md.")
     @QaCase(value="QA-RECORDS-17")
     public void qa_records_17_disableCommentWhileExpandedThenEnableCollapses() {
         String comment = "\u041e\u0447\u0435\u043d\u044c \u0434\u043b\u0438\u043d\u043d\u044b\u0439 \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439 \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438 \u0441\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f \u0438 \u0440\u0430\u0437\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u044f \u0442\u0435\u043a\u0441\u0442\u0430 \u0432 \u0441\u043f\u0438\u0441\u043a\u0435 \u0437\u0430\u043f\u0438\u0441\u0435\u0439. \u041e\u043d \u0434\u043e\u043b\u0436\u0435\u043d \u0437\u0430\u043d\u0438\u043c\u0430\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435 \u0434\u0432\u0443\u0445 \u0441\u0442\u0440\u043e\u043a \u0438 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0442\u044c \u043a\u043d\u043e\u043f\u043a\u0443 \u0441\u0432\u0435\u0440\u043d\u0443\u0442\u044c.";

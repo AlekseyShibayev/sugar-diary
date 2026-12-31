@@ -103,7 +103,7 @@ adb shell getprop sys.boot_completed
 | QA-RECORDS-14 | `RecordsListTest#qa_records_14_longCommentExpandTextTapCollapseAndHeaderOpensForm` | AUTOMATED |  |
 | QA-RECORDS-15 | `RecordsListTest#qa_records_15_sugarTilesAndWhitespaceCommentHasNoCommentRow` | AUTOMATED |  |
 | QA-RECORDS-16 | `RecordsListTest#qa_records_16_onlyCommentFieldEnabledHidesChipsAndKeepsTap` | AUTOMATED |  |
-| QA-RECORDS-17 | `RecordsListTest#qa_records_17_disableCommentWhileExpandedThenEnableCollapses` | BUG | `@Ignore`. Баг приложения: после выключения поля «Комментарий» при раскрытом длинном комментарии и повторном включении комментарий остаётся раскрытым вместо сворачивания в 2 строки (`RecordsAdapter.expandedCommentIds` не сбрасывается при `setListFields`). Тест готов и падает на текущей сборке; см. раздел «Найденные баги». |
+| QA-RECORDS-17 | `RecordsListTest#qa_records_17_disableCommentWhileExpandedThenEnableCollapses` | AUTOMATED |  |
 | QA-RECORDS-18 | `RecordsListTest#qa_records_18_changeTimeZoneRecalculatesHeadersKeepsOrder` | AUTOMATED |  |
 | QA-SET-01 | `SettingsTest#qa_set_01_switchRuToEnUpdatesSettingsSheetDialogAndSnackbar` | AUTOMATED |  |
 | QA-SET-02 | `SettingsTest#qa_set_02_sheetStartsAtAlmatyWithoutAutoScrollToMoscow` | AUTOMATED |  |
@@ -156,19 +156,6 @@ adb shell getprop sys.boot_completed
 | QA-UI-19 | `UiAccessibilityTest#qa_ui_19_reportBugRowAndDialogExposeSemanticsAndTouchTargets` | AUTOMATED |  |
 
 ## Найденные баги и ограничения
-
-### BUG: QA-RECORDS-17 — раскрытый комментарий не сворачивается после повторного включения поля
-
-**Шаги:** открыть длинный комментарий (раскрыт), в поповере «Поля в списке» выключить «Комментарий»,
-затем включить обратно.
-
-**Ожидается:** строка комментария и «Свернуть» исчезают при выключении; после включения комментарий снова
-свёрнут в 2 строки.
-
-**Фактически:** комментарий остаётся раскрытым (не сворачивается в 2 строки), потому что
-`RecordsAdapter.expandedCommentIds` хранит id записи и не сбрасывается при `setListFields`
-(`retainAll(currentIds)` оставляет id). Тест `RecordsListTest#qa_records_17_disableCommentWhileExpandedThenEnableCollapses`
-помечен `@Ignore("BUG QA-RECORDS-17...")`.
 
 ### Наблюдение: роль карточек быстрых действий (QA-UI-11)
 

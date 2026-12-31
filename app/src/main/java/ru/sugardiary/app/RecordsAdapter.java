@@ -86,6 +86,9 @@ public class RecordsAdapter extends ListAdapter<RecordRowModel, RecordsAdapter.R
             return;
         }
         listFields = fields.clone();
+        if (!listFields[DiaryRepository.LIST_FIELD_COMMENT]) {
+            expandedCommentIds.clear();
+        }
         rebuildRows();
     }
 

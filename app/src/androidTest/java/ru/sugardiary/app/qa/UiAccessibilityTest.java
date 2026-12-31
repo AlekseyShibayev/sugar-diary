@@ -1060,7 +1060,8 @@ extends QaTestBase {
     @QaCase(value="QA-UI-15")
     public void qa_ui_15_backClosesOverlaysXClosesFormAndDialogBackClosesDialog() {
         try (ActivityScenario<EntryActivity> newEntry = this.launchNewEntry("ru", "sugar");){
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("ime hidden before add indicator", () -> !this.isImeVisible(newEntry));
             this.clickIdScrolled(R.id.addIndicatorButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
             this.pressBack();
@@ -1127,8 +1128,8 @@ extends QaTestBase {
                 EditText comment = (EditText)activity.findViewById(R.id.commentInput);
                 Assert.assertTrue((boolean)comment.getText().toString().contains("\n"));
             });
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
-            this.waitUntil("ime shown for comment", 3000L, () -> this.isImeVisible(entry));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.closeSoftKeyboard(), ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("ime shown for comment", 10000L, () -> this.isImeVisible(entry));
             this.pressBack();
             this.waitUntil("ime hidden on back", () -> !this.isImeVisible(entry));
             entry.onActivity(activity -> Assert.assertFalse((boolean)activity.isFinishing()));
