@@ -2,6 +2,14 @@
     <string name="records">Записи</string>
     <string name="settings">Настройки</string>
     <string name="export_backup">Экспорт</string>
+    <string name="download_backup">Скачать</string>
+    <string name="upload_backup">Загрузить</string>
+    <string name="import_invalid">Файл повреждён или не является резервной копией Sugar Diary</string>
+    <string name="import_failed">Не удалось загрузить резервную копию</string>
+    <string name="import_success">Данные восстановлены из резервной копии</string>
+    <string name="import_confirm_title">Заменить данные?</string>
+    <string name="import_confirm_message">Текущие записи и настройки будут заменены данными из резервной копии.</string>
+    <string name="import_confirm_replace">Заменить</string>
     <string name="export_saved">Резервная копия сохранена: %1$s</string>
     <string name="export_failed">Не удалось сохранить резервную копию</string>
     <string name="export_permission_denied">Нет доступа к папке «Загрузки»</string>

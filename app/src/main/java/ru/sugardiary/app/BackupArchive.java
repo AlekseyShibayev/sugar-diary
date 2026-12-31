@@ -36,7 +36,7 @@ final class BackupArchive {
     static final String SETTINGS_FILE = "settings.json";
     static final String MANIFEST_FILE = "manifest.json";
 
-    private static final String CSV_HEADER =
+    static final String CSV_HEADER =
             "ID;Дата;Время;Сахар, ммоль/л;Углеводы, г;Короткий инсулин, ед.;"
                     + "Длинный инсулин, ед.;Комментарий";
     private static final String LINE_END = "\r\n";

@@ -13,7 +13,9 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Room-backed storage for diary entries and app settings.
@@ -151,6 +153,49 @@ public class DiaryRepository {
     public EntryRecord getEntry(long id) {
         EntryEntity entity = entryDao.getById(id);
         return entity == null ? null : entity.toRecord();
+    }
+
+    public boolean hasEntries() {
+        return entryDao.countEntries() > 0;
+    }
+
+    /**
+     * Replaces all diary entries and settings with validated backup data in one
+     * transaction. If anything fails, existing data stays unchanged.
+     */
+    public void replaceAll(BackupImport.BackupData data) {
+        if (data == null || data.entries == null) {
+            throw new IllegalArgumentException("Invalid backup data");
+        }
+        Set<Long> ids = new HashSet<>();
+        for (EntryRecord entry : data.entries) {
+            validateRestorableEntry(entry);
+            if (!ids.add(entry.id)) {
+                throw new IllegalArgumentException("Duplicate entry id");
+            }
+        }
+        if (!isValidTimeZoneId(data.timeZoneId)) {
+            throw new IllegalArgumentException("Invalid time zone id");
+        }
+        boolean[] fields = data.recordsListFields == null
+                ? null : data.recordsListFields.clone();
+        serializeRecordsListFields(fields);
+        database.runInTransaction(() -> {
+            entryDao.deleteAll();
+            for (EntryRecord entry : data.entries) {
+                long result = entryDao.restore(EntryEntity.fromRecord(entry));
+                if (result == -1) {
+                    throw new IllegalStateException("Cannot restore entry");
+                }
+            }
+            putSetting(KEY_TIME_ZONE_ID, data.timeZoneId);
+            putSetting(KEY_RECORDS_LIST_FIELDS, serializeRecordsListFields(fields));
+            if (data.skipDiscardConfirmation) {
+                putSetting(KEY_SKIP_DISCARD_CONFIRMATION, "1");
+            } else {
+                removeSetting(KEY_SKIP_DISCARD_CONFIRMATION);
+            }
+        });
     }
 
     public long insertEntry(EntryRecord entry) {
@@ -304,7 +349,7 @@ public class DiaryRepository {
                 && parseRecordsListFieldsJson(value.trim()) != null;
     }
 
-    private static boolean[] parseRecordsListFieldsJson(String value) {
+    static boolean[] parseRecordsListFieldsJson(String value) {
         try {
             JSONObject json = new JSONObject(value);
             if (json.length() != LIST_FIELD_COUNT) {

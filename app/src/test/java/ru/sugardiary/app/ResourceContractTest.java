@@ -65,6 +65,24 @@ public class ResourceContractTest {
         assertThat(ru.get("export_import")).isEqualTo("Экспорт / Импорт");
         assertThat(en.get("export_backup")).isEqualTo("Export");
         assertThat(ru.get("export_backup")).isEqualTo("Экспорт");
+        assertThat(en.get("download_backup")).isEqualTo("Download");
+        assertThat(ru.get("download_backup")).isEqualTo("Скачать");
+        assertThat(en.get("upload_backup")).isEqualTo("Upload");
+        assertThat(ru.get("upload_backup")).isEqualTo("Загрузить");
+        assertThat(en.get("import_invalid"))
+                .isEqualTo("The file is damaged or is not a Sugar Diary backup");
+        assertThat(ru.get("import_invalid"))
+                .isEqualTo("Файл повреждён или не является резервной копией Sugar Diary");
+        assertThat(en.get("import_failed")).isEqualTo("Could not load backup");
+        assertThat(ru.get("import_failed"))
+                .isEqualTo("Не удалось загрузить резервную копию");
+        assertThat(en.get("import_success")).isEqualTo("Data restored from backup");
+        assertThat(ru.get("import_success"))
+                .isEqualTo("Данные восстановлены из резервной копии");
+        assertThat(en.get("import_confirm_title")).isEqualTo("Replace data?");
+        assertThat(ru.get("import_confirm_title")).isEqualTo("Заменить данные?");
+        assertThat(en.get("import_confirm_replace")).isEqualTo("Replace");
+        assertThat(ru.get("import_confirm_replace")).isEqualTo("Заменить");
         assertThat(en.get("report_bug")).isEqualTo("Report a bug");
         assertThat(ru.get("report_bug")).isEqualTo("Сообщить об ошибке");
         assertThat(en.get("report_bug_placeholder")).isEqualTo("Describe the issue…");
@@ -182,7 +200,7 @@ public class ResourceContractTest {
     }
 
     @Test
-    public void settingsLayoutHasSectionsAndActiveExportRow() throws Exception {
+    public void settingsLayoutHasSectionsAndDownloadUploadRows() throws Exception {
         Document settings = parse(resFile("layout/activity_settings.xml"));
 
         List<String> sectionTexts = new ArrayList<>();
@@ -196,31 +214,56 @@ public class ResourceContractTest {
         assertThat(sectionTexts).containsSubsequence(expectedSections.toArray(new String[0]));
 
         Element dataCard = findById(settings, "dataCard");
-        assertThat(dataCard).isNotNull();
-        assertThat(dataCard.getAttributeNS(ANDROID_NS, "contentDescription"))
-                .isEqualTo("@string/export_backup");
-        assertThat(isTrue(dataCard, "clickable")).isTrue();
-        assertThat(isTrue(dataCard, "focusable")).isTrue();
+        assertThat(dataCard).isNull();
 
-        Element exportRow = findById(dataCard, "exportRow");
-        assertThat(exportRow).isNotNull();
-        assertThat(exportRow.getTagName()).isEqualTo("LinearLayout");
-        assertThat(isTrue(exportRow, "clickable")).isFalse();
-        assertThat(isTrue(exportRow, "focusable")).isFalse();
-        assertThat(exportRow.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
-                .isEqualTo("noHideDescendants");
+        Element downloadCard = findById(settings, "downloadCard");
+        assertThat(downloadCard).isNotNull();
+        assertThat(downloadCard.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/download_backup");
+        assertThat(isTrue(downloadCard, "clickable")).isTrue();
+        assertThat(isTrue(downloadCard, "focusable")).isTrue();
 
-        List<String> dataTexts = new ArrayList<>();
-        collectTextAttributes(dataCard, dataTexts);
-        assertThat(dataTexts).containsExactly("@string/export_backup");
+        Element uploadCard = findById(settings, "uploadCard");
+        assertThat(uploadCard).isNotNull();
+        assertThat(uploadCard.getAttributeNS(ANDROID_NS, "contentDescription"))
+                .isEqualTo("@string/upload_backup");
+        assertThat(uploadCard.getAttributeNS(ANDROID_NS, "layout_marginTop"))
+                .isEqualTo("8dp");
+        assertThat(isTrue(uploadCard, "clickable")).isTrue();
+        assertThat(isTrue(uploadCard, "focusable")).isTrue();
+
+        String[][] rows = {
+                {"downloadRow", "downloadTitle", "@string/download_backup",
+                        "ic_download"},
+                {"uploadRow", "uploadTitle", "@string/upload_backup", "ic_upload"}
+        };
+        for (int i = 0; i < rows.length; i++) {
+            Element card = i == 0 ? downloadCard : uploadCard;
+            Element row = findById(card, rows[i][0]);
+            assertThat(row).as(rows[i][0]).isNotNull();
+            assertThat(row.getTagName()).isEqualTo("LinearLayout");
+            assertThat(isTrue(row, "clickable")).isFalse();
+            assertThat(isTrue(row, "focusable")).isFalse();
+            assertThat(row.getAttributeNS(ANDROID_NS, "importantForAccessibility"))
+                    .isEqualTo("noHideDescendants");
+
+            List<String> dataTexts = new ArrayList<>();
+            collectTextAttributes(card, dataTexts);
+            assertThat(dataTexts).containsExactly(rows[i][2]);
+            assertThat(card.getElementsByTagName("ImageView").getLength()).isEqualTo(2);
+            Element tile = (Element) card.getElementsByTagName("ImageView").item(0);
+            assertThat(tile.getAttributeNS(ANDROID_NS, "background"))
+                    .isEqualTo("@drawable/bg_icon_tile_surface");
+            assertThat(tile.getAttributeNS(ANDROID_NS, "src"))
+                    .isEqualTo("@drawable/" + rows[i][3]);
+        }
         List<String> allTexts = new ArrayList<>();
         collectTextAttributes(settings.getDocumentElement(), allTexts);
         assertThat(allTexts).doesNotContain(
                 "@string/export_import", "@string/coming_later");
-        assertThat(dataCard.getElementsByTagName("ImageView").getLength()).isEqualTo(2);
-        Element exportTile = (Element) dataCard.getElementsByTagName("ImageView").item(0);
-        assertThat(exportTile.getAttributeNS(ANDROID_NS, "background"))
-                .isEqualTo("@drawable/bg_icon_tile_surface");
+        assertThat(collectIds(settings.getDocumentElement()))
+                .containsSubsequence("discardConfirmCard", "downloadCard", "uploadCard",
+                        "aboutCard");
 
         Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
         NodeList activities = manifest.getElementsByTagName("activity");

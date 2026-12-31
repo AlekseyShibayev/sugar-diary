@@ -17,6 +17,12 @@ public interface EntryDao {
     @Query("SELECT * FROM entries ORDER BY timestamp ASC, id ASC")
     List<EntryEntity> getAllForExport();
 
+    @Query("SELECT COUNT(*) FROM entries")
+    int countEntries();
+
+    @Query("DELETE FROM entries")
+    void deleteAll();
+
     @Query("SELECT * FROM entries ORDER BY timestamp DESC, id ASC LIMIT :limit")
     List<EntryEntity> getFirstPage(int limit);
 

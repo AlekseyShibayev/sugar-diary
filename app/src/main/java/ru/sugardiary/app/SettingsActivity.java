@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -58,13 +59,16 @@ public class SettingsActivity extends BaseActivity {
     private DiaryRepository repository;
     private Dialog languageDialog;
     private AlertDialog reportBugDialog;
+    private AlertDialog importDialog;
     private String reportBugDraft = "";
     private boolean reportBugDialogPending;
     private String pendingLanguageName;
     private BottomSheetDialog timeZoneDialog;
     private boolean updatingDiscardSwitch;
     private ActivityResultLauncher<String> storagePermissionLauncher;
+    private ActivityResultLauncher<String[]> importFileLauncher;
     private ExportViewModel exportViewModel;
+    private ImportViewModel importViewModel;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -77,6 +81,7 @@ public class SettingsActivity extends BaseActivity {
 
         repository = new DiaryRepository(this);
         exportViewModel = new ViewModelProvider(this).get(ExportViewModel.class);
+        importViewModel = new ViewModelProvider(this).get(ImportViewModel.class);
         storagePermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
@@ -86,15 +91,20 @@ public class SettingsActivity extends BaseActivity {
                         exportViewModel.postPermissionDenied();
                     }
                 });
+        importFileLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                this::onImportFilePicked);
 
         binding.backButton.setOnClickListener(v -> finish());
         binding.languageCard.setOnClickListener(v -> showLanguageDialog());
         binding.timeZoneCard.setOnClickListener(v -> showTimeZoneSheet());
-        binding.dataCard.setOnClickListener(v -> onExportClicked());
+        binding.downloadCard.setOnClickListener(v -> onExportClicked());
+        binding.uploadCard.setOnClickListener(v -> onImportClicked());
         binding.reportBugCard.setOnClickListener(v -> showReportBugDialog());
         ViewCompat.setAccessibilityDelegate(binding.languageCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.timeZoneCard, buttonDelegate());
-        ViewCompat.setAccessibilityDelegate(binding.dataCard, buttonDelegate());
+        ViewCompat.setAccessibilityDelegate(binding.downloadCard, buttonDelegate());
+        ViewCompat.setAccessibilityDelegate(binding.uploadCard, buttonDelegate());
         ViewCompat.setAccessibilityDelegate(binding.reportBugCard, buttonDelegate());
         updateVersionValue();
         updateLanguageValue();
@@ -268,7 +278,8 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void onExportClicked() {
-        if (exportViewModel.isInProgress() || isFinishing() || isDestroyed()) {
+        if (exportViewModel.isInProgress() || importViewModel.isBusy()
+                || isFinishing() || isDestroyed()) {
             return;
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -284,23 +295,104 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void startExport() {
-        if (exportViewModel.isInProgress() || isFinishing() || isDestroyed()) {
+        if (exportViewModel.isInProgress() || importViewModel.isBusy()
+                || isFinishing() || isDestroyed()) {
             return;
         }
         exportViewModel.startExport(getApplicationContext(), currentLanguage(),
                 appVersionName());
+        updateDataRowsEnabled();
+    }
+
+    private void onImportClicked() {
+        if (exportViewModel.isInProgress() || importViewModel.isBusy()
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (importViewModel.hasPendingConfirmation()) {
+            showImportConfirmDialog();
+            return;
+        }
+        importFileLauncher.launch(new String[]{
+                "application/zip", "application/x-zip-compressed", "application/octet-stream"
+        });
+    }
+
+    private void onImportFilePicked(@Nullable Uri uri) {
+        if (uri == null) {
+            updateDataRowsEnabled();
+            return;
+        }
+        if (exportViewModel.isInProgress() || importViewModel.isBusy()
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        importViewModel.startRead(getApplicationContext(), uri);
+        updateDataRowsEnabled();
+    }
+
+    private void showImportConfirmDialog() {
+        if (isFinishing() || isDestroyed() || !importViewModel.hasPendingConfirmation()
+                || (importDialog != null && importDialog.isShowing())) {
+            return;
+        }
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.import_confirm_title)
+                .setMessage(R.string.import_confirm_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.import_confirm_replace, (d, which) -> {
+                    if (importViewModel.startApply(getApplicationContext())) {
+                        updateDataRowsEnabled();
+                    }
+                })
+                .create();
+        importDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (importDialog == d) {
+                importDialog = null;
+            }
+            if (!isChangingConfigurations()) {
+                importViewModel.cancelPendingImport();
+            }
+        });
+        dialog.setOnShowListener(d -> configureDialogButtons(dialog));
+        dialog.show();
+    }
+
+    private void configureDialogButtons(AlertDialog dialog) {
+        int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
+        for (int buttonId : new int[]{
+                AlertDialog.BUTTON_POSITIVE,
+                AlertDialog.BUTTON_NEGATIVE,
+                AlertDialog.BUTTON_NEUTRAL
+        }) {
+            Button button = dialog.getButton(buttonId);
+            if (button != null) {
+                button.setMinimumHeight(touchTarget);
+                button.setMinimumWidth(touchTarget);
+            }
+        }
+        Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (positive != null) {
+            positive.setTextColor(MaterialColors.getColor(positive,
+                    com.google.android.material.R.attr.colorError));
+        }
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         exportViewModel.setListener(this::onExportStateChanged);
+        importViewModel.setListener(this::onImportStateChanged);
+        updateDataRowsEnabled();
         onExportStateChanged();
+        onImportStateChanged();
     }
 
     @Override
     protected void onStop() {
         exportViewModel.setListener(null);
+        importViewModel.setListener(null);
         super.onStop();
     }
 
@@ -308,18 +400,60 @@ public class SettingsActivity extends BaseActivity {
         if (isFinishing() || isDestroyed()) {
             return;
         }
+        updateDataRowsEnabled();
         ExportViewModel.ExportResult result = exportViewModel.takePendingResult();
         if (result == null) {
             return;
         }
         if (result.savedName != null) {
-            showExportMessage(result.messageRes, result.savedName);
+            showDataMessage(result.messageRes, result.savedName);
         } else {
-            showExportMessage(result.messageRes);
+            showDataMessage(result.messageRes);
         }
     }
 
-    private void showExportMessage(int messageRes, Object... args) {
+    private void onImportStateChanged() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        updateDataRowsEnabled();
+        ImportViewModel.ImportResult result = importViewModel.peekPendingResult();
+        if (result != null) {
+            if (result.success && result.language != null
+                    && !result.language.equals(currentLanguage())) {
+                AppCompatDelegate.setApplicationLocales(
+                        LocaleListCompat.forLanguageTags(result.language));
+                binding.getRoot().postDelayed(this::onImportStateChanged, 500);
+                return;
+            }
+            result = importViewModel.takePendingResult();
+            if (result != null) {
+                showDataMessage(result.messageRes);
+                if (result.success) {
+                    updateLanguageValue();
+                    updateTimeZoneValue();
+                    updateDiscardConfirmValue();
+                }
+            }
+        }
+        if (importViewModel.hasPendingConfirmation()) {
+            binding.getRoot().post(this::showImportConfirmDialog);
+        }
+    }
+
+    private void updateDataRowsEnabled() {
+        if (binding == null) {
+            return;
+        }
+        boolean enabled = !exportViewModel.isInProgress() && !importViewModel.isBusy()
+                && !isFinishing() && !isDestroyed();
+        binding.downloadCard.setEnabled(enabled);
+        binding.uploadCard.setEnabled(enabled);
+        binding.downloadCard.setAlpha(enabled ? 1f : 0.38f);
+        binding.uploadCard.setAlpha(enabled ? 1f : 0.38f);
+    }
+
+    private void showDataMessage(int messageRes, Object... args) {
         String message = args.length == 0
                 ? getString(messageRes)
                 : getString(messageRes, args);
@@ -640,6 +774,10 @@ public class SettingsActivity extends BaseActivity {
         if (reportBugDialog != null) {
             reportBugDialog.dismiss();
             reportBugDialog = null;
+        }
+        if (importDialog != null) {
+            importDialog.dismiss();
+            importDialog = null;
         }
         if (repository != null) {
             repository.close();
