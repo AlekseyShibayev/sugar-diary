@@ -278,8 +278,8 @@ public class RecordsActivity extends BaseActivity {
             if (entries.isEmpty()) {
                 loading = false;
                 hideFieldsPopover();
-                binding.fieldsButton.setVisibility(View.GONE);
-                binding.addButton.setVisibility(View.GONE);
+                binding.fieldsButton.setVisibility(View.VISIBLE);
+                binding.addButton.setVisibility(View.VISIBLE);
                 binding.recordsList.setVisibility(View.GONE);
                 binding.emptyState.setVisibility(View.VISIBLE);
                 adapter.setRecords(new ArrayList<>());

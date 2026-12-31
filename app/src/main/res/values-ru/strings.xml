@@ -114,7 +114,7 @@
     <string name="new_entry_title">Новая</string>
     <string name="edit_entry_title">Редактировать</string>
     <string name="new_entry_sheet_title">Новая запись</string>
-    <string name="add_indicator">Ещё показатель</string>
+    <string name="add_indicator">Добавить ещё</string>
     <string name="add_all">Добавить всё</string>
     <string name="add_to_entry">Добавить в запись</string>
     <string name="already_added">Уже добавлено</string>
