@@ -1,3 +1,6 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
 package ru.sugardiary.app.qa;
 
 import java.lang.annotation.ElementType;
@@ -5,9 +8,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Binds an instrumentation test method to a QA case id from docs/qa. */
-@Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.METHOD)
+@Retention(value=RetentionPolicy.RUNTIME)
+@Target(value={ElementType.METHOD})
 public @interface QaCase {
-    String value();
+    public String value();
 }
+

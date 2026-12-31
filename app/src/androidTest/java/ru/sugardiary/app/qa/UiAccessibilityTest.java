@@ -1,75 +1,125 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  android.app.Activity
+ *  android.app.UiAutomation
+ *  android.content.Context
+ *  android.content.res.ColorStateList
+ *  android.content.res.Configuration
+ *  android.graphics.Bitmap
+ *  android.graphics.Bitmap$Config
+ *  android.graphics.Canvas
+ *  android.graphics.Color
+ *  android.graphics.Insets
+ *  android.graphics.drawable.ColorDrawable
+ *  android.graphics.drawable.Drawable
+ *  android.os.Build$VERSION
+ *  android.text.Spanned
+ *  android.text.style.ImageSpan
+ *  android.util.StateSet
+ *  android.view.View
+ *  android.view.ViewGroup
+ *  android.view.WindowInsets
+ *  android.view.WindowInsets$Type
+ *  android.view.accessibility.AccessibilityNodeInfo
+ *  android.widget.DatePicker
+ *  android.widget.EditText
+ *  android.widget.ImageView
+ *  android.widget.TextView
+ *  androidx.core.content.ContextCompat
+ *  androidx.core.graphics.ColorUtils
+ *  androidx.core.view.ViewCompat
+ *  androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+ *  androidx.lifecycle.Lifecycle$State
+ *  androidx.recyclerview.widget.RecyclerView
+ *  androidx.recyclerview.widget.RecyclerView$ViewHolder
+ *  androidx.test.core.app.ActivityScenario
+ *  androidx.test.espresso.Espresso
+ *  androidx.test.espresso.ViewAction
+ *  androidx.test.espresso.action.ViewActions
+ *  androidx.test.espresso.assertion.ViewAssertions
+ *  androidx.test.espresso.contrib.RecyclerViewActions
+ *  androidx.test.espresso.matcher.ViewMatchers
+ *  androidx.test.ext.junit.runners.AndroidJUnit4
+ *  com.google.android.material.button.MaterialButton
+ *  com.google.android.material.card.MaterialCardView
+ *  com.google.android.material.textfield.TextInputLayout
+ *  org.hamcrest.Matcher
+ *  org.hamcrest.Matchers
+ *  org.junit.Assert
+ *  org.junit.Test
+ *  org.junit.runner.RunWith
+ *  ru.sugardiary.app.EntryActivity
+ *  ru.sugardiary.app.EntryRecord
+ *  ru.sugardiary.app.LanguageActivity
+ *  ru.sugardiary.app.MainActivity
+ *  ru.sugardiary.app.R$color
+ *  ru.sugardiary.app.R$dimen
+ *  ru.sugardiary.app.R$drawable
+ *  ru.sugardiary.app.R$id
+ *  ru.sugardiary.app.R$string
+ *  ru.sugardiary.app.RecordsActivity
+ *  ru.sugardiary.app.SettingsActivity
+ */
 package ru.sugardiary.app.qa;
 
-import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
-import static androidx.test.espresso.action.ViewActions.longClick;
-import static androidx.test.espresso.action.ViewActions.replaceText;
-import static androidx.test.espresso.action.ViewActions.scrollTo;
-import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
-import static androidx.test.espresso.assertion.ViewAssertions.matches;
-import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
-import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.not;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
-import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
+import android.app.UiAutomation;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Typeface;
+import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.text.Layout;
 import android.text.Spanned;
 import android.text.style.ImageSpan;
-import android.util.TypedValue;
+import android.util.StateSet;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.DatePicker;
 import android.widget.EditText;
-import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
-
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.Espresso;
+import androidx.test.espresso.ViewAction;
+import androidx.test.espresso.action.ViewActions;
+import androidx.test.espresso.assertion.ViewAssertions;
 import androidx.test.espresso.contrib.RecyclerViewActions;
+import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
-
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textfield.TextInputLayout;
-
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
-import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
-
+import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import org.hamcrest.Matcher;
+import org.hamcrest.Matchers;
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import ru.sugardiary.app.EntryActivity;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.LanguageActivity;
@@ -77,50 +127,48 @@ import ru.sugardiary.app.MainActivity;
 import ru.sugardiary.app.R;
 import ru.sugardiary.app.RecordsActivity;
 import ru.sugardiary.app.SettingsActivity;
+import ru.sugardiary.app.qa.QaCase;
+import ru.sugardiary.app.qa.QaTestBase;
 
-@RunWith(AndroidJUnit4.class)
-public class UiAccessibilityTest extends QaTestBase {
-
+@RunWith(value=AndroidJUnit4.class)
+public class UiAccessibilityTest
+extends QaTestBase {
     private Context nightContext(boolean night) {
-        Configuration config = new Configuration(
-                appContext().getResources().getConfiguration());
-        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
-                | (night ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
-        return appContext().createConfigurationContext(config);
+        Configuration config = new Configuration(this.appContext().getResources().getConfiguration());
+        config.uiMode = config.uiMode & 0xFFFFFFCF | (night ? 32 : 16);
+        return this.appContext().createConfigurationContext(config);
     }
 
-    private static int argb(int color) {
-        return Color.argb(255, Color.red(color), Color.green(color), Color.blue(color));
+    private static int argb(int color2) {
+        return Color.argb((int)255, (int)Color.red((int)color2), (int)Color.green((int)color2), (int)Color.blue((int)color2));
     }
 
-    private static boolean isDark(int color) {
-        return ColorUtils.calculateLuminance(color) < 0.2;
+    private static boolean isDark(int color2) {
+        return ColorUtils.calculateLuminance((int)color2) < 0.2;
     }
 
     private void waitForFontScale(float expected) {
-        waitUntil("font scale " + expected, 5000L, () -> Math.abs(
-                appContext().getResources().getConfiguration().fontScale - expected) < 0.05f);
+        this.waitUntil("font scale " + expected, 5000L, () -> Math.abs(this.appContext().getResources().getConfiguration().fontScale - expected) < 0.05f);
     }
 
-    private void assertNoCyrillicInActiveWindow(String... allowed) {
-        waitUntil("active window exists", () -> instrumentation().getUiAutomation()
-                .getRootInActiveWindow() != null);
-        AccessibilityNodeInfo root = instrumentation().getUiAutomation()
-                .getRootInActiveWindow();
-        List<String> texts = new ArrayList<>();
-        collectTexts(root, texts);
-        Set<String> allowedSet = new HashSet<>();
+    private void assertNoCyrillicInActiveWindow(String ... allowed) {
+        this.waitUntil("active window exists", () -> this.instrumentation().getUiAutomation().getRootInActiveWindow() != null);
+        AccessibilityNodeInfo root = this.instrumentation().getUiAutomation().getRootInActiveWindow();
+        ArrayList<String> texts = new ArrayList<String>();
+        this.collectTexts(root, texts);
+        HashSet<String> allowedSet = new HashSet<String>();
         for (String value : allowed) {
             allowedSet.add(value);
         }
         for (String text : texts) {
-            if (text.matches(".*[А-Яа-яЁё].*") && !allowedSet.contains(text)) {
-                throw new AssertionError("Cyrillic text in English UI: '" + text + "'");
+            if (text.matches(".*[\u0410-\u042f\u0430-\u044f\u0401\u0451].*") && !allowedSet.contains(text)) {
+                throw new AssertionError((Object)("Cyrillic text in English UI: '" + text + "'"));
             }
         }
     }
 
     private void collectTexts(AccessibilityNodeInfo node, List<String> out) {
+        CharSequence desc;
         if (node == null) {
             return;
         }
@@ -128,12 +176,11 @@ public class UiAccessibilityTest extends QaTestBase {
         if (text != null) {
             out.add(text.toString());
         }
-        CharSequence desc = node.getContentDescription();
-        if (desc != null) {
+        if ((desc = node.getContentDescription()) != null) {
             out.add(desc.toString());
         }
-        for (int i = 0; i < node.getChildCount(); i++) {
-            collectTexts(node.getChild(i), out);
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            this.collectTexts(node.getChild(i), out);
         }
     }
 
@@ -142,622 +189,531 @@ public class UiAccessibilityTest extends QaTestBase {
             return;
         }
         if (view instanceof TextView) {
-            out.add((TextView) view);
+            out.add((TextView)view);
         }
         if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                collectVisibleTextViews(group.getChildAt(i), out);
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); ++i) {
+                this.collectVisibleTextViews(group.getChildAt(i), out);
             }
         }
     }
 
     private void collectAllTextViews(View view, List<TextView> out) {
         if (view instanceof TextView) {
-            out.add((TextView) view);
+            out.add((TextView)view);
         }
         if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                collectAllTextViews(group.getChildAt(i), out);
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); ++i) {
+                this.collectAllTextViews(group.getChildAt(i), out);
             }
         }
     }
 
     private void assertMinTextSize(Activity activity) {
-        List<TextView> views = new ArrayList<>();
-        collectVisibleTextViews(activity.getWindow().getDecorView(), views);
+        ArrayList<TextView> views = new ArrayList<TextView>();
+        this.collectVisibleTextViews(activity.getWindow().getDecorView(), views);
         float scaledDensity = activity.getResources().getDisplayMetrics().scaledDensity;
         for (TextView view : views) {
-            if (view.getText() == null || view.getText().length() == 0) {
-                continue;
-            }
+            if (view.getText() == null || view.getText().length() == 0) continue;
             float sp = view.getTextSize() / scaledDensity;
-            assertTrue("text smaller than 12sp: '" + view.getText() + "' = " + sp,
-                    sp >= 11.95f);
+            Assert.assertTrue((String)("text smaller than 12sp: '" + view.getText() + "' = " + sp), (sp >= 11.95f ? 1 : 0) != 0);
         }
     }
 
     @Test
-    @QaCase("QA-UI-01")
+    @QaCase(value="QA-UI-01")
     public void qa_ui_01_darkThemeScreensHaveDarkRoles() {
-        useNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-        Context dark = nightContext(true);
-        assertTrue("dark surface role", isDark(dark.getColor(R.color.color_surface)));
-        assertTrue("dark surfaceContainer",
-                isDark(dark.getColor(R.color.color_surface_container)));
-        assertTrue("dark surfaceContainerHigh",
-                isDark(dark.getColor(R.color.color_surface_container_high)));
-        assertTrue("dark surfaceContainerLowest",
-                isDark(dark.getColor(R.color.color_surface_container_lowest)));
-
-        seedCyrillicFreeData();
-        try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
-            assertDisplayedId(R.id.quickSugar);
+        this.useNightMode(2);
+        Context dark = this.nightContext(true);
+        Assert.assertTrue((String)"dark surface role", (boolean)UiAccessibilityTest.isDark(dark.getColor(R.color.color_surface)));
+        Assert.assertTrue((String)"dark surfaceContainer", (boolean)UiAccessibilityTest.isDark(dark.getColor(R.color.color_surface_container)));
+        Assert.assertTrue((String)"dark surfaceContainerHigh", (boolean)UiAccessibilityTest.isDark(dark.getColor(R.color.color_surface_container_high)));
+        Assert.assertTrue((String)"dark surfaceContainerLowest", (boolean)UiAccessibilityTest.isDark(dark.getColor(R.color.color_surface_container_lowest)));
+        this.seedCyrillicFreeData();
+        try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
+            this.assertDisplayedId(R.id.quickSugar);
             main.onActivity(activity -> {
-                ColorDrawable rootBg = (ColorDrawable) activity.findViewById(R.id.root)
-                        .getBackground();
-                assertNotNull(rootBg);
-                assertTrue("main root dark", isDark(rootBg.getColor()));
-                MaterialCardView card = activity.findViewById(R.id.quickSugar);
-                assertTrue("main card dark",
-                        isDark(card.getCardBackgroundColor().getDefaultColor()));
+                ColorDrawable rootBg = (ColorDrawable)activity.findViewById(R.id.root).getBackground();
+                Assert.assertNotNull((Object)rootBg);
+                Assert.assertTrue((String)"main root dark", (boolean)UiAccessibilityTest.isDark(rootBg.getColor()));
+                MaterialCardView card = (MaterialCardView)activity.findViewById(R.id.quickSugar);
+                Assert.assertTrue((String)"main card dark", (boolean)UiAccessibilityTest.isDark(card.getCardBackgroundColor().getDefaultColor()));
             });
-            clickId(R.id.navRecords);
-            waitForView(withId(R.id.recordsList));
-            waitForView(withText("6,8"));
-            clickId(R.id.fieldsButton);
-            waitForView(withId(R.id.switchSugar));
-            pressBack();
-            waitForViewGone(withId(R.id.fieldsPopoverLayer), TIMEOUT_MS);
-            clickId(R.id.backButton);
-            waitForView(withId(R.id.quickSugar));
-            clickId(R.id.navSettings);
-            waitForView(withId(R.id.languageCard));
-            clickId(R.id.languageCard);
-            waitForView(withId(R.id.rowRussian));
-            pressBack();
-            waitForViewGone(withId(R.id.rowRussian), TIMEOUT_MS);
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
-            clickId(R.id.backButton);
-            waitForView(withId(R.id.quickSugar));
-            clickId(R.id.quickSugar);
-            waitForView(withId(R.id.sugarBlock));
-            clickId(R.id.addAllButton);
-            onView(withId(R.id.commentInput)).perform(scrollTo());
-            assertDisplayedId(R.id.commentInput);
-            WaitNoop();
+            this.clickId(R.id.navRecords);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.recordsList));
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"6,8"));
+            this.clickId(R.id.fieldsButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.switchSugar));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.fieldsPopoverLayer), 10000L);
+            this.clickHeaderId(R.id.backButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
+            this.clickId(R.id.navSettings);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.languageCard));
+            this.clickId(R.id.languageCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.rowRussian));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.rowRussian), 10000L);
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
+            this.clickHeaderId(R.id.backButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
+            this.clickId(R.id.quickSugar);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sugarBlock));
+            this.clickId(R.id.addAllButton);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.assertDisplayedId(R.id.commentInput);
+            this.WaitNoop();
         }
     }
 
     private void WaitNoop() {
-        // Keep the screen exercised until the Espresso idling completes.
-        instrumentation().waitForIdleSync();
+        this.instrumentation().waitForIdleSync();
     }
 
     private void seedCyrillicFreeData() {
-        insertEntry(System.currentTimeMillis() - 60_000L, 6.8, 40.0,
-                null, null, "note");
+        this.insertEntry(System.currentTimeMillis() - 60000L, 6.8, 40.0, null, null, "note");
     }
 
     @Test
-    @QaCase("QA-UI-02")
+    @QaCase(value="QA-UI-02")
     public void qa_ui_02_semanticIndicatorColorsInDarkAndLight() {
-        Context dark = nightContext(true);
-        assertEquals(0xFF7FD8CC, dark.getColor(R.color.sugar_fg));
-        assertEquals(0xFF153F3A, dark.getColor(R.color.sugar_bg));
-        assertEquals(0xFFF0C36E, dark.getColor(R.color.food_fg));
-        assertEquals(0xFF45330F, dark.getColor(R.color.food_bg));
-        assertEquals(0xFF9FCBEA, dark.getColor(R.color.insulin_fg));
-        assertEquals(0xFF1B364B, dark.getColor(R.color.insulin_bg));
-        assertEquals(0xFF004F49, dark.getColor(R.color.color_secondary_container));
-
-        Context light = nightContext(false);
-        assertEquals(0xFFCDEDE9, light.getColor(R.color.color_secondary_container));
-        assertEquals(0xFF00695C, light.getColor(R.color.sugar_fg));
-        assertEquals(0xFFD9F2EE, light.getColor(R.color.sugar_bg));
-        assertEquals(0xFF8A5A00, light.getColor(R.color.food_fg));
-        assertEquals(0xFFFBF0D9, light.getColor(R.color.food_bg));
-        assertEquals(0xFF245F85, light.getColor(R.color.insulin_fg));
-        assertEquals(0xFFE3F0F8, light.getColor(R.color.insulin_bg));
-
-        try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
+        Context dark = this.nightContext(true);
+        Assert.assertEquals((long)-8398644L, (long)dark.getColor(R.color.sugar_fg));
+        Assert.assertEquals((long)-15384774L, (long)dark.getColor(R.color.sugar_bg));
+        Assert.assertEquals((long)-998546L, (long)dark.getColor(R.color.food_fg));
+        Assert.assertEquals((long)-12242161L, (long)dark.getColor(R.color.food_bg));
+        Assert.assertEquals((long)-6304790L, (long)dark.getColor(R.color.insulin_fg));
+        Assert.assertEquals((long)-14993845L, (long)dark.getColor(R.color.insulin_bg));
+        Assert.assertEquals((long)-16756919L, (long)dark.getColor(R.color.color_secondary_container));
+        Context light = this.nightContext(false);
+        Assert.assertEquals((long)-3281431L, (long)light.getColor(R.color.color_secondary_container));
+        Assert.assertEquals((long)-16750244L, (long)light.getColor(R.color.sugar_fg));
+        Assert.assertEquals((long)-2493714L, (long)light.getColor(R.color.sugar_bg));
+        Assert.assertEquals((long)-7710208L, (long)light.getColor(R.color.food_fg));
+        Assert.assertEquals((long)-266023L, (long)light.getColor(R.color.food_bg));
+        Assert.assertEquals((long)-14393467L, (long)light.getColor(R.color.insulin_fg));
+        Assert.assertEquals((long)-1838856L, (long)light.getColor(R.color.insulin_bg));
+        try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
             main.onActivity(activity -> {
-                MaterialCardView card = activity.findViewById(R.id.quickSugar);
+                MaterialCardView card = (MaterialCardView)activity.findViewById(R.id.quickSugar);
                 int cardColor = card.getCardBackgroundColor().getDefaultColor();
-                assertFalse("screen/card is not filled with sugar_bg",
-                        cardColor == activity.getColor(R.color.sugar_bg));
-                ColorDrawable bg = (ColorDrawable) activity.findViewById(R.id.root)
-                        .getBackground();
-                assertNotNull(bg);
-                assertFalse(bg.getColor() == activity.getColor(R.color.sugar_bg));
+                Assert.assertFalse((String)"screen/card is not filled with sugar_bg", (cardColor == activity.getColor(R.color.sugar_bg) ? 1 : 0) != 0);
+                ColorDrawable bg = (ColorDrawable)activity.findViewById(R.id.root).getBackground();
+                Assert.assertNotNull((Object)bg);
+                Assert.assertFalse((bg.getColor() == activity.getColor(R.color.sugar_bg) ? 1 : 0) != 0);
             });
         }
     }
 
     @Test
-    @QaCase("QA-UI-03")
+    @QaCase(value="QA-UI-03")
     public void qa_ui_03_saveButtonColorsContrastAndSinglePrimaryButton() {
         for (boolean night : new boolean[]{false, true}) {
-            Context ctx = nightContext(night);
+            Context ctx = this.nightContext(night);
             int primary = ctx.getColor(R.color.color_primary);
             int onPrimary = ctx.getColor(R.color.color_on_primary);
             int surface = ctx.getColor(R.color.color_surface);
             int onSurfaceVariant = ctx.getColor(R.color.color_on_surface_variant);
             int outline = ctx.getColor(R.color.color_outline);
             if (night) {
-                assertEquals(0xFF4DB6AC, primary);
-                assertEquals(0xFF00332E, onPrimary);
+                Assert.assertEquals((long)-11684180L, (long)primary);
+                Assert.assertEquals((long)-16764114L, (long)onPrimary);
             } else {
-                assertEquals(0xFF00695C, primary);
-                assertEquals(0xFFFFFFFF, onPrimary);
+                Assert.assertEquals((long)-16750244L, (long)primary);
+                Assert.assertEquals((long)-1L, (long)onPrimary);
             }
-            assertTrue("primary button contrast >=4.5",
-                    ColorUtils.calculateContrast(onPrimary, primary) >= 4.5);
-            assertTrue("field stroke/outline contrast >=3",
-                    ColorUtils.calculateContrast(outline, surface) >= 3.0);
-            assertTrue("focused field primary contrast >=3",
-                    ColorUtils.calculateContrast(primary, surface) >= 3.0);
-            assertTrue("secondary text contrast >=4.5",
-                    ColorUtils.calculateContrast(onSurfaceVariant, surface) >= 4.5);
+            Assert.assertTrue((String)"primary button contrast >=4.5", (ColorUtils.calculateContrast((int)onPrimary, (int)primary) >= 4.5 ? 1 : 0) != 0);
+            Assert.assertTrue((String)"field stroke/outline contrast >=3", (ColorUtils.calculateContrast((int)outline, (int)surface) >= 3.0 ? 1 : 0) != 0);
+            Assert.assertTrue((String)"focused field primary contrast >=3", (ColorUtils.calculateContrast((int)primary, (int)surface) >= 3.0 ? 1 : 0) != 0);
+            Assert.assertTrue((String)"secondary text contrast >=4.5", (ColorUtils.calculateContrast((int)onSurfaceVariant, (int)surface) >= 4.5 ? 1 : 0) != 0);
         }
-
         for (boolean night : new boolean[]{false, true}) {
-            useNightMode(night ? AppCompatDelegate.MODE_NIGHT_YES
-                    : AppCompatDelegate.MODE_NIGHT_NO);
-            try (ActivityScenario<EntryActivity> scenario =
-                         launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-                onView(withId(R.id.sugarInput)).perform(replaceText("6,8"));
-                instrumentation().waitForIdleSync();
+            this.useNightMode(night ? 2 : 1);
+            try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
+                this.instrumentation().waitForIdleSync();
                 scenario.onActivity(activity -> {
-                    com.google.android.material.button.MaterialButton save =
-                            activity.findViewById(R.id.saveButton);
+                    MaterialButton save = (MaterialButton)activity.findViewById(R.id.saveButton);
                     int expectedBg = activity.getColor(R.color.color_primary);
                     int expectedText = activity.getColor(R.color.color_on_primary);
-                    assertEquals(expectedBg,
-                            save.getBackgroundTintList().getDefaultColor());
-                    assertEquals(expectedText, save.getCurrentTextColor());
-                    int primaryButtons = countVisiblePrimaryButtons(activity,
-                            expectedBg);
-                    assertEquals("only one primary button", 1, primaryButtons);
+                    Assert.assertEquals((long)expectedBg, (long)save.getBackgroundTintList().getDefaultColor());
+                    Assert.assertEquals((long)expectedText, (long)save.getCurrentTextColor());
+                    int primaryButtons = this.countVisiblePrimaryButtons(activity, expectedBg);
+                    Assert.assertEquals((String)"only one primary button", (long)1L, (long)primaryButtons);
                 });
             }
         }
     }
 
     private int countVisiblePrimaryButtons(Activity activity, int primaryColor) {
-        int[] count = {0};
-        traverse(activity.getWindow().getDecorView(), view -> {
-            if (view.isShown() && view instanceof com.google.android.material.button.MaterialButton) {
-                com.google.android.material.button.MaterialButton button =
-                        (com.google.android.material.button.MaterialButton) view;
-                ColorStateList tint = button.getBackgroundTintList();
-                if (tint != null && tint.getDefaultColor() == primaryColor) {
-                    count[0]++;
-                }
+        int[] count = new int[]{0};
+        this.traverse(activity.getWindow().getDecorView(), view -> {
+            MaterialButton button;
+            ColorStateList tint;
+            if (view.isShown() && view instanceof MaterialButton && (tint = (button = (MaterialButton)view).getBackgroundTintList()) != null && tint.getDefaultColor() == primaryColor) {
+                count[0] = count[0] + 1;
             }
         });
         return count[0];
     }
 
-    private void traverse(View view, java.util.function.Consumer<View> visitor) {
+    private void traverse(View view, Consumer<View> visitor) {
         visitor.accept(view);
         if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                traverse(group.getChildAt(i), visitor);
+            ViewGroup group = (ViewGroup)view;
+            for (int i = 0; i < group.getChildCount(); ++i) {
+                this.traverse(group.getChildAt(i), visitor);
             }
         }
     }
 
     @Test
-    @QaCase("QA-UI-04")
+    @QaCase(value="QA-UI-04")
     public void qa_ui_04_allErrorStatesIconsAndSingleFixPrioritizedOverFocus() {
-        try (ActivityScenario<EntryActivity> scenario =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            clickId(R.id.addAllButton);
-            onView(withId(R.id.sugarInput)).perform(scrollTo(), replaceText("0"),
-                    closeSoftKeyboard());
-            onView(withId(R.id.carbsInput)).perform(scrollTo(), replaceText("1001"),
-                    closeSoftKeyboard());
-            onView(withId(R.id.insulinShortInput)).perform(scrollTo(), replaceText("0"),
-                    closeSoftKeyboard());
-            // long-acting 101 needs an added second insulin value; reuse short=101 too.
-            onView(withId(R.id.insulinShortInput)).perform(scrollTo(), replaceText("101"),
-                    closeSoftKeyboard());
-            clickId(R.id.saveButton);
+        try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
+            this.clickId(R.id.addAllButton);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.carbsInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"1001"), ViewActions.closeSoftKeyboard()});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"101"), ViewActions.closeSoftKeyboard()});
+            this.clickId(R.id.saveButton);
             scenario.onActivity(activity -> {
-                int[] layouts = {R.id.sugarInputLayout, R.id.carbsInputLayout,
-                        R.id.insulinShortLayout};
-                int[] inputs = {R.id.sugarInput, R.id.carbsInput, R.id.insulinShortInput};
-                for (int i = 0; i < layouts.length; i++) {
-                    TextInputLayout layout = activity.findViewById(layouts[i]);
-                    assertNotNull(layout.getError());
-                    assertTrue("error text is spannable",
-                            layout.getError() instanceof Spanned);
-                    Spanned error = (Spanned) layout.getError();
-                    assertTrue("error icon span present",
-                            error.getSpans(0, error.length(), ImageSpan.class).length > 0);
-                    TextView input = activity.findViewById(inputs[i]);
-                    assertEquals(layout.getError().toString().trim(),
-                            input.getStateDescription() == null ? null
-                                    : input.getStateDescription().toString());
+                int[] layouts = new int[]{R.id.sugarInputLayout, R.id.carbsInputLayout, R.id.insulinShortLayout};
+                int[] inputs = new int[]{R.id.sugarInput, R.id.carbsInput, R.id.insulinShortInput};
+                for (int i = 0; i < layouts.length; ++i) {
+                    TextInputLayout layout = (TextInputLayout)activity.findViewById(layouts[i]);
+                    Assert.assertNotNull((Object)layout.getError());
+                    Assert.assertTrue((String)"error text is spannable", (boolean)(layout.getError() instanceof Spanned));
+                    Spanned error = (Spanned)layout.getError();
+                    Assert.assertTrue((String)"error icon span present", (((ImageSpan[])error.getSpans(0, error.length(), ImageSpan.class)).length > 0 ? 1 : 0) != 0);
+                    TextView input = (TextView)activity.findViewById(inputs[i]);
+                    Assert.assertEquals((Object)layout.getError().toString().trim(), input.getStateDescription() == null ? null : input.getStateDescription().toString());
                 }
-                TextView sugar = activity.findViewById(R.id.sugarInput);
-                assertTrue("first invalid field receives focus", sugar.isFocused());
+                TextView sugar = (TextView)activity.findViewById(R.id.sugarInput);
+                Assert.assertTrue((String)"first invalid field receives focus", (boolean)sugar.isFocused());
             });
-            onView(withId(R.id.sugarInput)).perform(scrollTo(), replaceText("6,8"),
-                    closeSoftKeyboard());
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"6,8"), ViewActions.closeSoftKeyboard()});
             scenario.onActivity(activity -> {
-                assertNull(((TextInputLayout) activity.findViewById(
-                        R.id.sugarInputLayout)).getError());
-                assertNotNull(((TextInputLayout) activity.findViewById(
-                        R.id.carbsInputLayout)).getError());
-                assertNotNull(((TextInputLayout) activity.findViewById(
-                        R.id.insulinShortLayout)).getError());
+                Assert.assertNull((Object)((TextInputLayout)activity.findViewById(R.id.sugarInputLayout)).getError());
+                Assert.assertNotNull((Object)((TextInputLayout)activity.findViewById(R.id.carbsInputLayout)).getError());
+                Assert.assertNotNull((Object)((TextInputLayout)activity.findViewById(R.id.insulinShortLayout)).getError());
             });
         }
     }
 
     @Test
-    @QaCase("QA-UI-05")
+    @QaCase(value="QA-UI-05")
     public void qa_ui_05_emptyFieldPlaceholderSuffixAndFocusedStrokeWidth() {
-        float density = appContext().getResources().getDisplayMetrics().density;
-        int focusedWidth = appContext().getResources()
-                .getDimensionPixelSize(R.dimen.field_stroke_width_focused);
-        int normalWidth = appContext().getResources()
-                .getDimensionPixelSize(R.dimen.field_stroke_width);
-        assertEquals(Math.round(2 * density), focusedWidth);
-        assertEquals(Math.round(1.5f * density), normalWidth);
-
-        try (ActivityScenario<EntryActivity> scenario =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            clickId(R.id.addAllButton);
+        float density = this.appContext().getResources().getDisplayMetrics().density;
+        int focusedWidth = this.appContext().getResources().getDimensionPixelSize(R.dimen.field_stroke_width_focused);
+        int normalWidth = this.appContext().getResources().getDimensionPixelSize(R.dimen.field_stroke_width);
+        Assert.assertEquals((long)Math.round(2.0f * density), (long)focusedWidth);
+        Assert.assertEquals((long)Math.round(1.5f * density), (long)normalWidth);
+        try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
+            this.clickId(R.id.addAllButton);
             scenario.onActivity(activity -> {
-                int[] inputs = {R.id.sugarInput, R.id.carbsInput,
-                        R.id.insulinShortInput, R.id.insulinLongInput};
-                for (int id : inputs) {
-                    EditText input = activity.findViewById(id);
-                    assertEquals(1, input.getMaxLines());
-                    assertEquals("—",
-                            input.getHint() == null ? null : input.getHint().toString());
+                int[] inputs;
+                for (int id2 : inputs = new int[]{R.id.sugarInput, R.id.carbsInput, R.id.insulinShortInput, R.id.insulinLongInput}) {
+                    EditText input = (EditText)activity.findViewById(id2);
+                    Assert.assertEquals((long)1L, (long)input.getMaxLines());
+                    Assert.assertEquals((Object)"\u2014", input.getHint() == null ? null : input.getHint().toString());
                 }
-                TextInputLayout sugarLayout = activity.findViewById(R.id.sugarInputLayout);
-                assertEquals("ммоль/л", sugarLayout.getSuffixText().toString());
-                TextInputLayout foodLayout = activity.findViewById(R.id.carbsInputLayout);
-                assertEquals("углеводы, г", foodLayout.getSuffixText().toString());
+                TextInputLayout sugarLayout = (TextInputLayout)activity.findViewById(R.id.sugarInputLayout);
+                Assert.assertEquals((Object)"\u043c\u043c\u043e\u043b\u044c/\u043b", (Object)sugarLayout.getSuffixText().toString());
+                TextInputLayout foodLayout = (TextInputLayout)activity.findViewById(R.id.carbsInputLayout);
+                Assert.assertEquals((Object)"\u0443\u0433\u043b\u0435\u0432\u043e\u0434\u044b, \u0433", (Object)foodLayout.getSuffixText().toString());
             });
-            clickId(R.id.sugarInput);
-            scenario.onActivity(activity -> assertTrue(
-                    activity.findViewById(R.id.sugarInput).hasFocus()));
+            this.clickId(R.id.sugarInput);
+            scenario.onActivity(activity -> Assert.assertTrue((boolean)activity.findViewById(R.id.sugarInput).hasFocus()));
         }
     }
 
     @Test
-    @QaCase("QA-UI-06")
+    @QaCase(value="QA-UI-06")
     public void qa_ui_06_touchTargetsRowsAndCornerRadii() {
-        float density = appContext().getResources().getDisplayMetrics().density;
-        int touch = appContext().getResources().getDimensionPixelSize(R.dimen.touch_target);
-        int row = appContext().getResources().getDimensionPixelSize(R.dimen.row_list);
-        assertEquals(Math.round(48 * density), touch);
-        assertEquals(Math.round(56 * density), row);
-        assertEquals(Math.round(12 * density), appContext().getResources()
-                .getDimensionPixelSize(R.dimen.corner_interactive));
-        assertEquals(Math.round(16 * density), appContext().getResources()
-                .getDimensionPixelSize(R.dimen.corner_card));
-        assertEquals(Math.round(24 * density), appContext().getResources()
-                .getDimensionPixelSize(R.dimen.corner_sheet));
-        assertEquals(Math.round(20 * density), appContext().getResources()
-                .getDimensionPixelSize(R.dimen.corner_popover));
+        float density = this.appContext().getResources().getDisplayMetrics().density;
+        int touch = this.appContext().getResources().getDimensionPixelSize(R.dimen.touch_target);
+        int row = this.appContext().getResources().getDimensionPixelSize(R.dimen.row_list);
+        Assert.assertEquals((long)Math.round(48.0f * density), (long)touch);
+        Assert.assertEquals((long)Math.round(56.0f * density), (long)row);
+        Assert.assertEquals((long)Math.round(12.0f * density), (long)this.appContext().getResources().getDimensionPixelSize(R.dimen.corner_interactive));
+        Assert.assertEquals((long)Math.round(16.0f * density), (long)this.appContext().getResources().getDimensionPixelSize(R.dimen.corner_card));
+        Assert.assertEquals((long)Math.round(24.0f * density), (long)this.appContext().getResources().getDimensionPixelSize(R.dimen.corner_sheet));
+        Assert.assertEquals((long)Math.round(20.0f * density), (long)this.appContext().getResources().getDimensionPixelSize(R.dimen.corner_popover));
         for (int forbiddenDp : new int[]{14, 18, 28}) {
-            int forbidden = Math.round(forbiddenDp * density);
-            int[] dims = {R.dimen.corner_interactive, R.dimen.corner_card,
-                    R.dimen.corner_sheet, R.dimen.corner_popover,
-                    R.dimen.corner_pill, R.dimen.corner_empty_tile};
-            for (int dim : dims) {
-                assertFalse("forbidden radius " + forbiddenDp,
-                        appContext().getResources().getDimensionPixelSize(dim) == forbidden);
+            int[] dims;
+            int forbidden = Math.round((float)forbiddenDp * density);
+            for (int dim : dims = new int[]{R.dimen.corner_interactive, R.dimen.corner_card, R.dimen.corner_sheet, R.dimen.corner_popover, R.dimen.corner_pill, R.dimen.corner_empty_tile}) {
+                Assert.assertFalse((String)("forbidden radius " + forbiddenDp), (this.appContext().getResources().getDimensionPixelSize(dim) == forbidden ? 1 : 0) != 0);
             }
         }
-
-        try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
-            main.onActivity(activity -> assertTouch(activity, R.id.navDiary, touch));
+        try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
+            main.onActivity(activity -> this.assertTouch(activity, R.id.navDiary, touch));
         }
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
             settings.onActivity(activity -> {
-                assertTouch(activity, R.id.backButton, touch);
-                assertMinHeight(activity, R.id.languageCard, row);
-                assertMinHeight(activity, R.id.timeZoneCard, row);
-                assertMinHeight(activity, R.id.discardConfirmRow, row);
+                this.assertTouch(activity, R.id.backButton, touch);
+                this.assertMinHeight(activity, R.id.languageCard, row);
+                this.assertMinHeight(activity, R.id.timeZoneCard, row);
+                this.assertMinHeight(activity, R.id.discardConfirmRow, row);
             });
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.timeZoneList));
-            onView(withId(R.id.timeZoneList)).check((view, e) -> {
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.timeZoneList));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeZoneList)).check((view, e) -> {
                 if (e != null) {
                     throw e;
                 }
-                RecyclerView list = (RecyclerView) view;
-                for (int i = 0; i < list.getChildCount(); i++) {
-                    assertTrue("timezone row >= 48dp",
-                            list.getChildAt(i).getHeight() >= touch);
+                RecyclerView list = (RecyclerView)view;
+                for (int i = 0; i < list.getChildCount(); ++i) {
+                    Assert.assertTrue((String)"timezone row >= 48dp", (list.getChildAt(i).getHeight() >= touch ? 1 : 0) != 0);
                 }
             });
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            waitForView(withText(R.string.records_empty_title));
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records_empty_title));
             records.onActivity(activity -> {
-                assertTouch(activity, R.id.backButton, touch);
-                assertTouch(activity, R.id.emptyAddButton, touch);
+                this.assertTouch(activity, R.id.backButton, touch);
+                this.assertTouch(activity, R.id.emptyAddButton, touch);
             });
         }
-        try (ActivityScenario<EntryActivity> entry =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            entry.onActivity(activity -> assertTouch(activity, R.id.closeButton, touch));
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
+            entry.onActivity(activity -> this.assertTouch(activity, R.id.closeButton, touch));
         }
     }
 
-    private void assertTouch(Activity activity, int id, int minPx) {
-        View view = activity.findViewById(id);
-        assertNotNull("view " + id, view);
-        assertEquals("width " + id, true, view.getWidth() >= minPx);
-        assertEquals("height " + id, true, view.getHeight() >= minPx);
+    private void assertTouch(Activity activity, int id2, int minPx) {
+        View view = activity.findViewById(id2);
+        Assert.assertNotNull((String)("view " + id2), (Object)view);
+        Assert.assertTrue((String)("width " + id2), view.getWidth() >= minPx);
+        Assert.assertTrue((String)("height " + id2), view.getHeight() >= minPx);
     }
 
-    private void assertMinHeight(Activity activity, int id, int minPx) {
-        View view = activity.findViewById(id);
-        assertNotNull(view);
-        assertTrue("height >= row " + id, view.getHeight() >= minPx);
+    private void assertMinHeight(Activity activity, int id2, int minPx) {
+        View view = activity.findViewById(id2);
+        Assert.assertNotNull((Object)view);
+        Assert.assertTrue((String)("height >= row " + id2), (view.getHeight() >= minPx ? 1 : 0) != 0);
     }
 
     @Test
-    @QaCase("QA-UI-07")
+    @QaCase(value="QA-UI-07")
     public void qa_ui_07_typographyAcrossScreensAndSheets() {
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
             settings.onActivity(activity -> {
-                assertMinTextSize(activity);
-                TextView title = activity.findViewById(R.id.titleText);
-                assertEquals(22f, title.getTextSize()
-                        / activity.getResources().getDisplayMetrics().scaledDensity, 0.1f);
-                assertEquals(Typeface.BOLD, title.getTypeface().getStyle() & Typeface.BOLD);
-                TextView caption = findByText(activity, activity.getString(
-                        R.string.language_interface));
-                assertNotNull(caption);
-                assertEquals(13f, caption.getTextSize()
-                        / activity.getResources().getDisplayMetrics().scaledDensity, 0.1f);
+                this.assertMinTextSize(activity);
+                TextView title = (TextView)activity.findViewById(R.id.titleText);
+                Assert.assertEquals((float)22.0f, (float)(title.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                Assert.assertEquals((long)1L, (long)(title.getTypeface().getStyle() & 1));
+                TextView caption = this.findByText(activity, activity.getString(R.string.language_interface));
+                Assert.assertNotNull((Object)caption);
+                Assert.assertEquals((float)13.0f, (float)(caption.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
                 CharSequence captionRaw = caption.getText();
-                CharSequence captionRendered = caption.getTransformationMethod() == null
-                        ? captionRaw
-                        : caption.getTransformationMethod().getTransformation(
-                                captionRaw, caption);
-                String captionUpper = captionRaw.toString().toUpperCase(
-                        new java.util.Locale("ru"));
-                assertTrue("caption uppercase rendered='" + captionRendered + "'",
-                        captionRendered.toString().equals(captionUpper));
-                assertEquals(activity.getColor(R.color.color_primary),
-                        caption.getCurrentTextColor());
+                CharSequence captionRendered = caption.getTransformationMethod() == null ? captionRaw : caption.getTransformationMethod().getTransformation(captionRaw, (View)caption);
+                String captionUpper = captionRaw.toString().toUpperCase(new Locale("ru"));
+                Assert.assertTrue((String)("caption uppercase rendered='" + captionRendered + "'"), (boolean)captionRendered.toString().equals(captionUpper));
+                Assert.assertEquals((long)activity.getColor(R.color.color_primary), (long)caption.getCurrentTextColor());
             });
         }
-        try (ActivityScenario<EntryActivity> entry =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
             entry.onActivity(activity -> {
-                assertMinTextSize(activity);
-                TextView save = activity.findViewById(R.id.saveButton);
-                assertEquals(14f, save.getTextSize()
-                        / activity.getResources().getDisplayMetrics().scaledDensity, 0.1f);
-                assertTrue(save.getTransformationMethod() == null
-                        || !save.getTransformationMethod().getClass().getSimpleName()
-                        .contains("AllCaps"));
-                EditText sugar = activity.findViewById(R.id.sugarInput);
-                assertEquals(18f, sugar.getTextSize()
-                        / activity.getResources().getDisplayMetrics().scaledDensity, 0.1f);
-                assertEquals(Typeface.BOLD, sugar.getTypeface().getStyle() & Typeface.BOLD);
+                this.assertMinTextSize(activity);
+                TextView save = (TextView)activity.findViewById(R.id.saveButton);
+                Assert.assertEquals((float)14.0f, (float)(save.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                Assert.assertTrue((save.getTransformationMethod() == null || !save.getTransformationMethod().getClass().getSimpleName().contains("AllCaps") ? 1 : 0) != 0);
+                EditText sugar = (EditText)activity.findViewById(R.id.sugarInput);
+                Assert.assertEquals((float)18.0f, (float)(sugar.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                Assert.assertEquals((long)1L, (long)(sugar.getTypeface().getStyle() & 1));
             });
-            clickId(R.id.addIndicatorButton);
-            waitForView(withId(R.id.sheetTitle));
-            onView(withId(R.id.searchInput)).check(doesNotExist());
-            onView(withId(R.id.sheetTitle)).check((view, e) -> {
+            this.clickId(R.id.addIndicatorButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sheetTitle));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).check(ViewAssertions.doesNotExist());
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sheetTitle)).check((view, e) -> {
                 if (e == null) {
-                    TextView tv = (TextView) view;
-                    assertEquals(16f, tv.getTextSize()
-                            / appContext().getResources().getDisplayMetrics().scaledDensity,
-                            0.1f);
+                    TextView tv = (TextView)view;
+                    Assert.assertEquals((float)16.0f, (float)(tv.getTextSize() / this.appContext().getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
                 }
             });
-            pressBack();
-            waitForViewGone(withId(R.id.optFood), TIMEOUT_MS);
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
         }
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            waitForView(withText(R.string.records_empty_title));
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records_empty_title));
             records.onActivity(this::assertMinTextSize);
-            clickId(R.id.emptyAddButton);
-            waitForView(withId(R.id.optFood));
-            pressBack();
+            this.clickId(R.id.emptyAddButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
+            this.pressBack();
         }
     }
 
     private TextView findByText(Activity activity, String text) {
-        TextView[] found = {null};
-        traverse(activity.getWindow().getDecorView(), view -> {
-            if (found[0] == null && view instanceof TextView) {
-                if (text.equalsIgnoreCase(((TextView) view).getText().toString())) {
-                    found[0] = (TextView) view;
-                }
+        TextView[] found = new TextView[]{null};
+        this.traverse(activity.getWindow().getDecorView(), view -> {
+            if (found[0] == null && view instanceof TextView && text.equalsIgnoreCase(((TextView)view).getText().toString())) {
+                found[0] = (TextView)view;
             }
         });
         return found[0];
     }
 
     @Test
-    @QaCase("QA-UI-08")
+    @QaCase(value="QA-UI-08")
     public void qa_ui_08_englishUiHasNoRussianStrings() {
-        try (ActivityScenario<LanguageActivity> picker = launch(LanguageActivity.class)) {
-            waitForView(withId(R.id.buttonRussian));
-            waitForView(withText("Русский"));
-            waitForView(withText("English"));
+        try (ActivityScenario<LanguageActivity> picker = this.launch(LanguageActivity.class);){
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.buttonRussian));
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"\u0420\u0443\u0441\u0441\u043a\u0438\u0439"));
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"English"));
         }
-        prepareLanguage("en");
-        try (ActivityScenario<MainActivity> main = launch(MainActivity.class)) {
-            assertNoCyrillicInActiveWindow();
-            clickId(R.id.navSettings);
-            waitForView(withId(R.id.languageCard));
-            assertNoCyrillicInActiveWindow();
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            onView(withId(R.id.searchInput)).perform(replaceText("Atlantis"),
-                    closeSoftKeyboard());
-            waitForView(withText("Nothing found"));
-            assertNoCyrillicInActiveWindow();
-            onView(withId(R.id.searchInput)).perform(replaceText(""));
-            waitForView(withText("Almaty"));
-            assertNoCyrillicInActiveWindow();
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
-            assertNoCyrillicInActiveWindow();
+        this.prepareLanguage("en");
+        try (ActivityScenario<MainActivity> main = this.launch(MainActivity.class);){
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.clickId(R.id.navSettings);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.languageCard));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"Atlantis"), ViewActions.closeSoftKeyboard()});
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Nothing found"));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"")});
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Almaty"));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
+            this.assertNoCyrillicInActiveWindow(new String[0]);
         }
-
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 6.8, 40.0,
-                null, null, "note");
-        try (ActivityScenario<EntryActivity> entry = launchNewEntry("en", EntryActivity.BLOCK_SUGAR)) {
-            onView(withId(R.id.sugarInput)).perform(replaceText("40"), closeSoftKeyboard());
-            onView(withId(R.id.addIndicatorButton)).perform(scrollTo(), click());
-            waitForView(withId(R.id.optFood));
-            assertNoCyrillicInActiveWindow();
-            pressBack();
-            waitForViewGone(withId(R.id.optFood), TIMEOUT_MS);
-            onView(withId(R.id.addAllButton)).perform(scrollTo(), click());
-            clickId(R.id.saveButton);
-            assertNoCyrillicInActiveWindow();
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 6.8, 40.0, null, null, "note");
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("en", "sugar");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"40"), ViewActions.closeSoftKeyboard()});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.addIndicatorButton)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.addAllButton)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.clickId(R.id.saveButton);
+            this.assertNoCyrillicInActiveWindow(new String[0]);
         }
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("en", id)) {
-            onView(withId(R.id.sugarInput)).perform(scrollTo(), replaceText("7,1"),
-                    closeSoftKeyboard());
-            waitUntil("ime hidden before back", () -> !isImeVisible(edit));
-            waitUntil("edit window focused", () -> hasWindowFocus(edit));
-            pressBack();
-            waitForView(withText("Close without saving?"));
-            assertNoCyrillicInActiveWindow();
-            onView(withText("Cancel")).perform(click());
-            waitForViewGone(withText("Close without saving?"), TIMEOUT_MS);
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("en", id2);){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"7,1"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("ime hidden before back", () -> !this.isImeVisible(edit));
+            this.waitUntil("edit window focused", () -> this.hasWindowFocus(edit));
+            this.pressBack();
+            Assert.assertTrue("discard dialog shown",
+                    this.device().wait(Until.hasObject(By.text("Close without saving?")), 5000L));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            UiObject2 cancel = this.device().findObject(By.text("Cancel"));
+            Assert.assertNotNull(cancel);
+            cancel.click();
+            Assert.assertTrue("discard dialog dismissed",
+                    this.device().wait(Until.gone(By.text("Close without saving?")), 5000L));
         }
-        try (ActivityScenario<RecordsActivity> records = launchRecords("en")) {
-            waitForView(withText("6.8"));
-            assertNoCyrillicInActiveWindow();
-            clickId(R.id.fieldsButton);
-            waitForView(withId(R.id.switchSugar));
-            assertNoCyrillicInActiveWindow();
-            pressBack();
-            waitForViewGone(withId(R.id.fieldsPopoverLayer), TIMEOUT_MS);
-            onView(withId(R.id.recordsList))
-                    .perform(RecyclerViewActions.actionOnItemAtPosition(0, click()));
-            waitForView(withId(R.id.deleteButton));
-            clickId(R.id.deleteButton);
-            waitForView(withText("Delete record?"));
-            assertNoCyrillicInActiveWindow();
-            onView(withText("Cancel")).perform(click());
-            waitForViewGone(withText("Delete record?"), TIMEOUT_MS);
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("en");){
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"6.8"));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.clickId(R.id.fieldsButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.switchSugar));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.fieldsPopoverLayer), 10000L);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.recordsList)).perform(new ViewAction[]{RecyclerViewActions.actionOnItemAtPosition((int)0, (ViewAction)ViewActions.click())});
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.deleteButton));
+            this.clickId(R.id.deleteButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Delete record?"));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            Espresso.onView((Matcher)ViewMatchers.withText((String)"Cancel")).perform(new ViewAction[]{ViewActions.click()});
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withText((String)"Delete record?"), 10000L);
         }
-        repo().deleteEntry(id);
-        try (ActivityScenario<RecordsActivity> empty = launchRecords("en")) {
-            waitForView(withText("No records yet"));
-            assertNoCyrillicInActiveWindow();
+        this.repo().deleteEntry(id2);
+        try (ActivityScenario<RecordsActivity> empty = this.launchRecords("en");){
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"No records yet"));
+            this.assertNoCyrillicInActiveWindow(new String[0]);
         }
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     @Test
-    @QaCase("QA-UI-09")
+    @QaCase(value="QA-UI-09")
     public void qa_ui_09_numberTimeTodayPluralsAndBackupNameFormats() {
-        // RU: 6.8 and 6,8 are stored as 6.8 and shown with comma.
-        try (ActivityScenario<EntryActivity> entry = launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            onView(withId(R.id.sugarInput)).perform(replaceText("6.8"), closeSoftKeyboard());
-            waitUntil("save enabled", () -> isViewEnabled(entry, R.id.saveButton));
-            clickId(R.id.saveButton);
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6.8"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("save enabled", () -> this.isViewEnabled((ActivityScenario<? extends Activity>)entry, R.id.saveButton));
+            this.clickId(R.id.saveButton);
         }
-        EntryRecord first = repo().getAllEntries().get(0);
-        assertEquals(6.8, first.sugar, 0.0001);
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("ru", first.id)) {
-            assertEquals("6,8", activityText(edit, R.id.sugarInput));
+        EntryRecord first = (EntryRecord)this.repo().getAllEntries().get(0);
+        Assert.assertEquals((double)6.8, (double)first.sugar, (double)1.0E-4);
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("ru", first.id);){
+            Assert.assertEquals((Object)"6,8", (Object)this.activityText(edit, R.id.sugarInput));
         }
-
-        // EN: 6,8 and 6.8 are stored and shown with dot.
-        try (ActivityScenario<EntryActivity> entry = launchNewEntry("en", EntryActivity.BLOCK_SUGAR)) {
-            onView(withId(R.id.sugarInput)).perform(replaceText("6.8"), closeSoftKeyboard());
-            waitUntil("save enabled", () -> isViewEnabled(entry, R.id.saveButton));
-            clickId(R.id.saveButton);
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("en", "sugar");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6.8"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("save enabled", () -> this.isViewEnabled((ActivityScenario<? extends Activity>)entry, R.id.saveButton));
+            this.clickId(R.id.saveButton);
         }
-        List<EntryRecord> entries = repo().getAllEntries();
-        EntryRecord enRecord = entries.get(0);
-        assertEquals(6.8, enRecord.sugar, 0.0001);
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("en", enRecord.id)) {
-            assertEquals("6.8", activityText(edit, R.id.sugarInput));
+        List entries = this.repo().getAllEntries();
+        EntryRecord enRecord = (EntryRecord)entries.get(0);
+        Assert.assertEquals((double)6.8, (double)enRecord.sugar, (double)1.0E-4);
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("en", enRecord.id);){
+            Assert.assertEquals((Object)"6.8", (Object)this.activityText(edit, R.id.sugarInput));
         }
-
-        // Today/Yesterday labels in RU and EN.
-        ZoneId zone = ZoneId.of(repo().getTimeZoneId());
-        long today = ZonedDateTime.now(zone).withHour(12).withMinute(0)
-                .withSecond(0).withNano(0).toInstant().toEpochMilli();
-        long yesterday = today - 86_400_000L;
-        insertEntry(today - 120_000L, 5.0, null, null, null, null);
-        insertEntry(yesterday, 5.5, null, null, null, null);
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            assertAnyTextContains(records, "Сегодня · ");
-            assertAnyTextContains(records, "Вчера · ");
+        ZoneId zone = ZoneId.of(this.repo().getTimeZoneId());
+        long today = ZonedDateTime.now(zone).withHour(12).withMinute(0).withSecond(0).withNano(0).toInstant().toEpochMilli();
+        long yesterday = today - 86400000L;
+        this.insertEntry(today - 120000L, 5.0, null, null, null, null);
+        this.insertEntry(yesterday, 5.5, null, null, null, null);
+        try (ActivityScenario<RecordsActivity> recordsRu = this.launchRecords("ru")) {
+            this.assertAnyTextContains(recordsRu, "\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u00b7 ");
+            this.assertAnyTextContains(recordsRu, "\u0412\u0447\u0435\u0440\u0430 \u00b7 ");
         }
-        try (ActivityScenario<RecordsActivity> records = launchRecords("en")) {
-            assertAnyTextContains(records, "Today · ");
-            assertAnyTextContains(records, "Yesterday · ");
+        try (ActivityScenario<RecordsActivity> recordsEn = this.launchRecords("en")) {
+            this.assertAnyTextContains(recordsEn, "Today \u00b7 ");
+            this.assertAnyTextContains(recordsEn, "Yesterday \u00b7 ");
         }
-
-        // Plurals: 1 unit / 2 units and 1 ед. / 2 ед.
-        try (ActivityScenario<EntryActivity> e1 = launchNewEntry("en", EntryActivity.BLOCK_INSULIN)) {
-            onView(withId(R.id.insulinShortInput)).perform(replaceText("1"), closeSoftKeyboard());
-            waitUntil("save enabled", () -> isViewEnabled(e1, R.id.saveButton));
-            clickId(R.id.saveButton);
-            waitUntil("saved", () -> repo().getAllEntries().size() >= 5);
+        try (ActivityScenario<EntryActivity> e1 = this.launchNewEntry("en", "insulin");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"1"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("save enabled", () -> this.isViewEnabled((ActivityScenario<? extends Activity>)e1, R.id.saveButton));
+            this.clickId(R.id.saveButton);
+            this.waitUntil("saved", () -> this.repo().getAllEntries().size() >= 5);
         }
-        try (ActivityScenario<EntryActivity> e2 = launchNewEntry("en", EntryActivity.BLOCK_INSULIN)) {
-            onView(withId(R.id.insulinShortInput)).perform(replaceText("2"), closeSoftKeyboard());
-            waitUntil("save enabled", () -> isViewEnabled(e2, R.id.saveButton));
-            clickId(R.id.saveButton);
-            waitUntil("saved2", () -> repo().getAllEntries().size() >= 6);
+        try (ActivityScenario<EntryActivity> e2 = this.launchNewEntry("en", "insulin");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"2"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("save enabled", () -> this.isViewEnabled((ActivityScenario<? extends Activity>)e2, R.id.saveButton));
+            this.clickId(R.id.saveButton);
+            this.waitUntil("saved2", () -> this.repo().getAllEntries().size() >= 6);
         }
-        assertCardDescriptionContains("ru", "1 ед.");
-        assertCardDescriptionContains("ru", "2 ед.");
-        assertCardDescriptionContains("en", "1 unit");
-        assertCardDescriptionContains("en", "2 units");
-
-        // Backup file name pattern.
-        deleteBackupFiles();
-        try {
-            try (ActivityScenario<SettingsActivity> settings = launchSettings("en")) {
-                onView(withId(R.id.downloadCard)).perform(scrollTo(), click());
-                waitUntil("backup created", () -> !downloadBackupNames().isEmpty());
-                String name = downloadBackupNames().get(0);
-                assertTrue("backup name format: " + name, name.matches(
-                        "\\d{2}\\.\\d{2}\\.\\d{4}_\\d{2}\\.\\d{2}_sugar-diary-backup\\.zip"));
-            }
-        } finally {
-            deleteBackupFiles();
+        this.assertCardDescriptionContains("ru", "1 \u0435\u0434.");
+        this.assertCardDescriptionContains("ru", "2 \u0435\u0434.");
+        this.assertCardDescriptionContains("en", "1 unit");
+        this.assertCardDescriptionContains("en", "2 units");
+        this.deleteBackupFiles();
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("en");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.downloadCard)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("backup created", () -> !this.downloadBackupNames().isEmpty());
+            String name = this.downloadBackupNames().get(0);
+            Assert.assertTrue((String)("backup name format: " + name), (boolean)name.matches("\\d{2}\\.\\d{2}\\.\\d{4}_\\d{2}\\.\\d{2}_sugar-diary-backup\\.zip"));
+        }
+        finally {
+            this.deleteBackupFiles();
         }
     }
 
-    private void assertAnyTextContains(ActivityScenario<? extends Activity> scenario,
-                                       String expected) {
-        waitUntil("text containing '" + expected + "'", () -> {
-            final boolean[] found = {false};
+    private void assertAnyTextContains(ActivityScenario<? extends Activity> scenario, String expected) {
+        this.waitUntil("text containing '" + expected + "'", () -> {
+            boolean[] found = new boolean[]{false};
             scenario.onActivity(activity -> {
-                List<TextView> views = new ArrayList<>();
-                collectAllTextViews(activity.getWindow().getDecorView(), views);
+                ArrayList<TextView> views = new ArrayList<TextView>();
+                this.collectAllTextViews(activity.getWindow().getDecorView(), views);
                 for (TextView view : views) {
-                    if (view.getText() != null
-                            && view.getText().toString().contains(expected)) {
-                        found[0] = true;
-                        return;
-                    }
+                    if (view.getText() == null || !view.getText().toString().contains(expected)) continue;
+                    found[0] = true;
+                    return;
                 }
             });
             return found[0];
@@ -765,223 +721,141 @@ public class UiAccessibilityTest extends QaTestBase {
     }
 
     private void assertCardDescriptionContains(String language, String expected) {
-        try (ActivityScenario<RecordsActivity> records = launchRecords(language)) {
-            waitUntil("records loaded", () -> {
-                final boolean[] ok = {false};
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords(language);){
+            this.waitUntil("records loaded", () -> {
+                boolean[] ok = new boolean[]{false};
                 records.onActivity(activity -> {
-                    RecyclerView list = activity.findViewById(R.id.recordsList);
+                    RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
                     if (list.getAdapter() != null && list.getAdapter().getItemCount() >= 6) {
                         ok[0] = true;
                     }
                 });
                 return ok[0];
             });
-            final boolean[] found = {false};
+            boolean[] found = new boolean[]{false};
             records.onActivity(activity -> {
-                RecyclerView list = activity.findViewById(R.id.recordsList);
-                for (int i = 0; i < list.getChildCount(); i++) {
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                for (int i = 0; i < list.getChildCount(); ++i) {
                     View card = list.getChildAt(i).findViewById(R.id.recordCard);
                     CharSequence desc = card.getContentDescription();
-                    if (desc != null && desc.toString().contains(expected)) {
-                        found[0] = true;
-                    }
+                    if (desc == null || !desc.toString().contains(expected)) continue;
+                    found[0] = true;
                 }
             });
-            assertTrue("card description contains '" + expected + "' in " + language, found[0]);
+            Assert.assertTrue((String)("card description contains '" + expected + "' in " + language), (boolean)found[0]);
         }
     }
 
     @Test
-    @QaCase("QA-UI-10")
+    @QaCase(value="QA-UI-10")
     public void qa_ui_10_languageSwitchStaysOnSettingsAndUpdatesImmediately() {
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-            clickId(R.id.languageCard);
-            waitForView(withId(R.id.rowEnglish));
-            clickId(R.id.rowEnglish);
-            waitUntil("English applied", () -> "English".equals(
-                    activityText(settings, R.id.languageValue)));
-            assertEquals("Settings", activityText(settings, R.id.titleText));
-            assertDisplayedId(R.id.languageCard);
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            this.clickId(R.id.languageCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.rowEnglish));
+            this.clickId(R.id.rowEnglish);
+            this.waitUntil("English applied", () -> "English".equals(this.activityText((ActivityScenario<? extends Activity>)settings, R.id.languageValue)));
+            Assert.assertEquals((Object)"Settings", (Object)this.activityText(settings, R.id.titleText));
+            this.assertDisplayedId(R.id.languageCard);
             settings.onActivity(activity -> {
-                assertEquals("Interface language: English",
-                        activity.findViewById(R.id.languageCard)
-                                .getContentDescription().toString());
-                Drawable actual = ((android.widget.ImageView) activity.findViewById(
-                        R.id.languageFlag)).getDrawable();
-                Drawable expected = ContextCompat.getDrawable(activity, R.drawable.flag_us);
-                assertNotNull(actual);
-                assertNotNull(expected);
-                assertTrue("language flag is US flag",
-                        sameRenderedDrawable(actual, expected));
+                Assert.assertEquals((Object)"Interface language: English", (Object)activity.findViewById(R.id.languageCard).getContentDescription().toString());
+                Drawable actual = ((ImageView)activity.findViewById(R.id.languageFlag)).getDrawable();
+                Drawable expected = ContextCompat.getDrawable((Context)activity, (int)R.drawable.flag_us);
+                Assert.assertNotNull((Object)actual);
+                Assert.assertNotNull((Object)expected);
+                Assert.assertTrue((String)"language flag is US flag", (boolean)this.sameRenderedDrawable(actual, expected));
             });
-
-            clickId(R.id.languageCard);
-            waitForView(withId(R.id.rowEnglish));
-            onView(withId(R.id.radioEnglish)).check(matches(isChecked()));
-            onView(withId(R.id.radioRussian)).check(matches(not(isChecked())));
-            pressBack();
-            waitForViewGone(withId(R.id.rowEnglish), TIMEOUT_MS);
+            this.clickId(R.id.languageCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.rowEnglish));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.radioEnglish)).check(ViewAssertions.matches((Matcher)ViewMatchers.isChecked()));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.radioRussian)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isChecked())));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.rowEnglish), 10000L);
         }
-        try (ActivityScenario<SettingsActivity> restarted = launchSettings("en")) {
-            assertEquals("Settings", activityText(restarted, R.id.titleText));
-            assertEquals("English", activityText(restarted, R.id.languageValue));
+        try (ActivityScenario<SettingsActivity> restarted = this.launchSettings("en");){
+            Assert.assertEquals((Object)"Settings", (Object)this.activityText(restarted, R.id.titleText));
+            Assert.assertEquals((Object)"English", (Object)this.activityText(restarted, R.id.languageValue));
         }
     }
 
     @Test
-    @QaCase("QA-UI-11")
+    @QaCase(value="QA-UI-11")
     public void qa_ui_11_accessibilitySemanticsDescriptionsRolesAndStates() {
-        // TalkBack speech itself is a manual/BLOCKED check; this covers exposed semantics.
-        try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
+        try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
             main.onActivity(activity -> {
                 View sugar = activity.findViewById(R.id.quickSugar);
-                assertEquals("Сахар. Замер глюкозы, ммоль/л",
-                        sugar.getContentDescription().toString());
+                Assert.assertEquals((Object)"\u0421\u0430\u0445\u0430\u0440. \u0417\u0430\u043c\u0435\u0440 \u0433\u043b\u044e\u043a\u043e\u0437\u044b, \u043c\u043c\u043e\u043b\u044c/\u043b", (Object)sugar.getContentDescription().toString());
                 View diary = activity.findViewById(R.id.navDiary);
-                assertTrue(diary.isSelected());
-                assertNotNull(diary.getContentDescription());
-                View icon = ((ViewGroup) diary).getChildAt(0);
-                assertNotImportant(icon);
+                Assert.assertTrue((boolean)diary.isSelected());
+                Assert.assertNotNull((Object)diary.getContentDescription());
+                View icon = ((ViewGroup)diary).getChildAt(0);
+                UiAccessibilityTest.assertNotImportant(icon);
             });
-            waitUntil("accessibility node for sugar card", () -> {
-                AccessibilityNodeInfo root = instrumentation().getUiAutomation()
-                        .getRootInActiveWindow();
-                return findNodeByDescription(root,
-                        "Сахар. Замер глюкозы, ммоль/л") != null;
+            this.waitUntil("accessibility node for sugar card", () -> {
+                AccessibilityNodeInfo root = this.instrumentation().getUiAutomation().getRootInActiveWindow();
+                return this.findNodeByDescription(root, "\u0421\u0430\u0445\u0430\u0440. \u0417\u0430\u043c\u0435\u0440 \u0433\u043b\u044e\u043a\u043e\u0437\u044b, \u043c\u043c\u043e\u043b\u044c/\u043b") != null;
             });
-            AccessibilityNodeInfo sugarNode = findNodeByDescription(
-                    instrumentation().getUiAutomation().getRootInActiveWindow(),
-                    "Сахар. Замер глюкозы, ммоль/л");
-            assertTrue("quick card is clickable", sugarNode.isClickable());
-            assertNotNull("quick card exposes a role", sugarNode.getClassName());
+            AccessibilityNodeInfo sugarNode = this.findNodeByDescription(this.instrumentation().getUiAutomation().getRootInActiveWindow(), "\u0421\u0430\u0445\u0430\u0440. \u0417\u0430\u043c\u0435\u0440 \u0433\u043b\u044e\u043a\u043e\u0437\u044b, \u043c\u043c\u043e\u043b\u044c/\u043b");
+            Assert.assertTrue((String)"quick card is clickable", (boolean)sugarNode.isClickable());
+            Assert.assertNotNull((String)"quick card exposes a role", (Object)sugarNode.getClassName());
         }
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 5.0,
-                null, null, null, "Длинный комментарий для проверки доступности "
-                + "свёрнутого и развёрнутого состояния в списке записей. "
-                + "Он занимает больше двух строк.");
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            waitForView(allOf(withId(R.id.recordComment),
-                    withText(org.hamcrest.Matchers.containsString("Длинный"))));
-            clickId(R.id.commentRow);
-            waitForView(withId(R.id.commentCollapse));
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 5.0, null, null, null, "\u0414\u043b\u0438\u043d\u043d\u044b\u0439 \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439 \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0441\u0442\u0438 \u0441\u0432\u0451\u0440\u043d\u0443\u0442\u043e\u0433\u043e \u0438 \u0440\u0430\u0437\u0432\u0451\u0440\u043d\u0443\u0442\u043e\u0433\u043e \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u0432 \u0441\u043f\u0438\u0441\u043a\u0435 \u0437\u0430\u043f\u0438\u0441\u0435\u0439. \u041e\u043d \u0437\u0430\u043d\u0438\u043c\u0430\u0435\u0442 \u0431\u043e\u043b\u044c\u0448\u0435 \u0434\u0432\u0443\u0445 \u0441\u0442\u0440\u043e\u043a.");
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.recordComment), (Matcher)ViewMatchers.withText((Matcher)Matchers.containsString((String)"\u0414\u043b\u0438\u043d\u043d\u044b\u0439"))));
+            this.clickId(R.id.commentRow);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.commentCollapse));
             records.onActivity(activity -> {
-                RecyclerView list = activity.findViewById(R.id.recordsList);
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
                 RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(0);
-                assertNotNull(holder);
+                Assert.assertNotNull((Object)holder);
                 View collapse = holder.itemView.findViewById(R.id.commentCollapse);
-                assertEquals("Свернуть", collapse.getContentDescription().toString());
+                Assert.assertEquals((Object)"\u0421\u0432\u0435\u0440\u043d\u0443\u0442\u044c", (Object)collapse.getContentDescription().toString());
                 View collapseIcon = holder.itemView.findViewById(R.id.commentCollapseIcon);
-                assertNotImportant(collapseIcon);
+                UiAccessibilityTest.assertNotImportant(collapseIcon);
             });
         }
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("ru", id)) {
-            onView(withId(R.id.foodRemoveButton)).check(matches(not(isDisplayed())));
-            onView(withId(R.id.commentRemoveButton)).perform(scrollTo(), click());
-            waitForView(allOf(withText(R.string.indicator_removed), isDisplayed()));
-            onView(allOf(withText(R.string.restore_indicator), isDisplayed()))
-                    .check(matches(isDisplayed()));
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("ru", id2);){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.foodRemoveButton)).check(ViewAssertions.matches((Matcher)Matchers.not((Matcher)ViewMatchers.isDisplayed())));
+            this.clickIdScrolled(R.id.commentRemoveButton);
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withText((int)R.string.indicator_removed), (Matcher)ViewMatchers.isDisplayed()));
+            Espresso.onView((Matcher)Matchers.allOf((Matcher)ViewMatchers.withText((int)R.string.restore_indicator), (Matcher)ViewMatchers.isDisplayed())).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
             edit.onActivity(activity -> {
                 View restore = activity.findViewById(R.id.commentRestoreButton);
-                assertEquals("Вернуть комментарий",
-                        restore.getContentDescription().toString());
+                Assert.assertEquals((Object)"\u0412\u0435\u0440\u043d\u0443\u0442\u044c \u043a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439", (Object)restore.getContentDescription().toString());
                 View close = activity.findViewById(R.id.closeButton);
-                assertEquals("Закрыть", close.getContentDescription().toString());
+                Assert.assertEquals((Object)"\u0417\u0430\u043a\u0440\u044b\u0442\u044c", (Object)close.getContentDescription().toString());
                 View errorIcon = activity.findViewById(R.id.commentRemoveButton);
-                assertNotNull(errorIcon);
+                Assert.assertNotNull((Object)errorIcon);
             });
         }
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
             settings.onActivity(activity -> {
                 View back = activity.findViewById(R.id.backButton);
-                assertEquals("Назад", back.getContentDescription().toString());
+                Assert.assertEquals((Object)"\u041d\u0430\u0437\u0430\u0434", (Object)back.getContentDescription().toString());
                 View flag = activity.findViewById(R.id.languageFlag);
-                assertNotImportant(flag);
+                UiAccessibilityTest.assertNotImportant(flag);
             });
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            String moscow = appContext().getString(R.string.tz_city_moscow);
-            onView(withId(R.id.searchInput)).perform(replaceText(moscow), closeSoftKeyboard());
-            waitForView(allOf(withId(R.id.cityName), withText(moscow), isDisplayed()));
-            onView(withId(R.id.timeZoneList)).check((view, e) -> {
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
+            String moscow = this.appContext().getString(R.string.tz_city_moscow);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)moscow), ViewActions.closeSoftKeyboard()});
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((String)moscow), (Matcher)ViewMatchers.isDisplayed()));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeZoneList)).check((view, e) -> {
                 if (e != null) {
                     throw e;
                 }
-                RecyclerView list = (RecyclerView) view;
+                RecyclerView list = (RecyclerView)view;
                 RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(0);
-                assertNotNull(holder);
-                androidx.core.view.accessibility.AccessibilityNodeInfoCompat info =
-                        androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-                                .wrap(holder.itemView.createAccessibilityNodeInfo());
-                assertTrue(info.isCheckable());
-                assertTrue(info.isChecked());
+                Assert.assertNotNull((Object)holder);
+                AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.wrap((AccessibilityNodeInfo)holder.itemView.createAccessibilityNodeInfo());
+                Assert.assertTrue((boolean)info.isCheckable());
+                Assert.assertTrue((boolean)info.isChecked());
             });
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
     }
 
-    @Test
-    @QaCase("QA-UI-19")
-    public void qa_ui_19_reportBugRowAndDialogExposeSemanticsAndTouchTargets() {
-        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
-            onView(withId(R.id.reportBugCard)).perform(scrollTo());
-            scenario.onActivity(activity -> {
-                int touchTarget = activity.getResources()
-                        .getDimensionPixelSize(R.dimen.touch_target);
-                View card = activity.findViewById(R.id.reportBugCard);
-                assertEquals("Сообщить об ошибке",
-                        card.getContentDescription().toString());
-                assertTrue("row clickable", card.isClickable());
-                assertTrue("card touch width", card.getWidth() >= touchTarget);
-                View row = activity.findViewById(R.id.reportBugRow);
-                assertTrue("row touch target >= 48dp", row.getHeight() >= touchTarget);
-                View title = activity.findViewById(R.id.reportBugTitle);
-                assertEquals("Сообщить об ошибке",
-                        ((TextView) title).getText().toString());
-                assertNotImportant(activity.findViewById(R.id.reportBugIcon));
-            });
-
-            clickId(R.id.reportBugCard);
-            waitForView(withId(R.id.reportBugDialogTitle));
-            onView(withId(R.id.reportBugDialogTitle)).check((view, e) -> {
-                if (e != null) {
-                    throw e;
-                }
-                assertTrue(view instanceof TextView);
-                assertEquals(R.id.reportBugInput,
-                        ((TextView) view).getLabelFor());
-                assertEquals("Сообщить об ошибке",
-                        ((TextView) view).getText().toString());
-            });
-            onView(withId(R.id.reportBugInput)).check((view, e) -> {
-                if (e != null) {
-                    throw e;
-                }
-                EditText input = (EditText) view;
-                assertEquals("Опишите проблему…", input.getHint().toString());
-                assertTrue("input touch target",
-                        input.getHeight() >= appContext().getResources()
-                                .getDimensionPixelSize(R.dimen.touch_target));
-            });
-            for (int buttonRes : new int[]{R.string.report_bug_cancel,
-                    R.string.report_bug_send}) {
-                onView(withText(buttonRes)).check((view, e) -> {
-                    if (e != null) {
-                        throw e;
-                    }
-                    int touchTarget = appContext().getResources()
-                            .getDimensionPixelSize(R.dimen.touch_target);
-                    assertTrue("button width", view.getWidth() >= touchTarget);
-                    assertTrue("button height", view.getHeight() >= touchTarget);
-                    assertFalse("button not AllCaps",
-                            ((TextView) view).isAllCaps());
-                });
-            }
-        }
-    }
-
-    private AccessibilityNodeInfo findNodeByDescription(AccessibilityNodeInfo node,
-                                                        String description) {
+    private AccessibilityNodeInfo findNodeByDescription(AccessibilityNodeInfo node, String description) {
         if (node == null) {
             return null;
         }
@@ -989,466 +863,448 @@ public class UiAccessibilityTest extends QaTestBase {
         if (desc != null && description.equals(desc.toString())) {
             return node;
         }
-        for (int i = 0; i < node.getChildCount(); i++) {
-            AccessibilityNodeInfo found = findNodeByDescription(node.getChild(i), description);
-            if (found != null) {
-                return found;
-            }
+        for (int i = 0; i < node.getChildCount(); ++i) {
+            AccessibilityNodeInfo found = this.findNodeByDescription(node.getChild(i), description);
+            if (found == null) continue;
+            return found;
         }
         return null;
     }
 
     private static void assertNotImportant(View view) {
-        int mode = androidx.core.view.ViewCompat.getImportantForAccessibility(view);
-        assertTrue("decorative view should not be important",
-                mode == androidx.core.view.ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        || mode == androidx.core.view.ViewCompat
-                        .IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        int mode = ViewCompat.getImportantForAccessibility((View)view);
+        Assert.assertTrue((String)"decorative view should not be important", (mode == 2 || mode == 4 ? 1 : 0) != 0);
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     @Test
-    @QaCase("QA-UI-12")
+    @QaCase(value="QA-UI-12")
     public void qa_ui_12_largeFont200PercentKeepsKeyControlsReachable() {
-        shell("settings put secure show_ime_with_hard_keyboard 1");
-        shell("settings put system font_scale 2.0");
+        this.shell("settings put secure show_ime_with_hard_keyboard 1");
+        this.shell("settings put system font_scale 2.0");
         try {
-            waitForFontScale(2.0f);
-            try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
-                assertDisplayedId(R.id.quickSugar);
-                assertDisplayedId(R.id.navSettings);
+            this.waitForFontScale(2.0f);
+            try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
+                this.assertDisplayedId(R.id.quickSugar);
+                this.assertDisplayedId(R.id.navSettings);
                 main.onActivity(activity -> {
-                    assertEquals(2.0f,
-                            activity.getResources().getConfiguration().fontScale, 0.05f);
-                    assertMinTextSize(activity);
+                    Assert.assertEquals((float)2.0f, (float)activity.getResources().getConfiguration().fontScale, (float)0.05f);
+                    this.assertMinTextSize(activity);
                 });
             }
-            try (ActivityScenario<EntryActivity> entry =
-                         launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-                clickId(R.id.addAllButton);
-                onView(withId(R.id.saveButton)).check(matches(isDisplayed()));
+            try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
+                this.clickId(R.id.addAllButton);
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.saveButton)).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
                 entry.onActivity(this::assertMinTextSize);
-                onView(withId(R.id.commentInput)).perform(scrollTo());
-                assertDisplayedId(R.id.commentInput);
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo()});
+                this.assertDisplayedId(R.id.commentInput);
             }
-            try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-                onView(withId(R.id.aboutCard)).perform(scrollTo());
-                assertDisplayedId(R.id.aboutCard);
+            try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.aboutCard)).perform(new ViewAction[]{ViewActions.scrollTo()});
+                this.assertDisplayedId(R.id.aboutCard);
                 settings.onActivity(this::assertMinTextSize);
             }
-            try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-                waitForView(withText(R.string.records_empty_title));
-                clickId(R.id.emptyAddButton);
-                waitForView(withId(R.id.optSugar));
-                pressBack();
-                waitForViewGone(withId(R.id.optSugar), TIMEOUT_MS);
+            try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+                this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records_empty_title));
+                this.clickId(R.id.emptyAddButton);
+                this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optSugar));
+                this.pressBack();
+                this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optSugar), 10000L);
             }
-        } finally {
-            shell("settings put system font_scale 1.0");
+        }
+        finally {
+            this.shell("settings put system font_scale 1.0");
         }
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     @Test
-    @QaCase("QA-UI-13")
+    @QaCase(value="QA-UI-13")
     public void qa_ui_13_rotationLockedStatePreservedAnd600dpWindow() {
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 6.8,
-                null, null, null, null);
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("ru", id)) {
-            onView(withId(R.id.sugarInput)).perform(scrollTo(), replaceText("7,4"),
-                    closeSoftKeyboard());
-            final int[] identity = {0};
-            edit.onActivity(activity -> identity[0] = System.identityHashCode(activity));
-            rotateLandscape();
-            instrumentation().waitForIdleSync();
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 6.8, null, null, null, null);
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("ru", id2);){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"7,4"), ViewActions.closeSoftKeyboard()});
+            int[] identity = new int[]{0};
             edit.onActivity(activity -> {
-                assertEquals(identity[0], System.identityHashCode(activity));
-                assertEquals(Configuration.ORIENTATION_PORTRAIT,
-                        activity.getResources().getConfiguration().orientation);
-                assertEquals("7,4", ((EditText) activity.findViewById(R.id.sugarInput))
-                        .getText().toString());
+                identity[0] = System.identityHashCode(activity);
             });
-            clickId(R.id.closeButton);
-            waitForView(withText(R.string.discard_confirm_title));
-            rotateLandscape();
-            instrumentation().waitForIdleSync();
-            assertDisplayedText(R.string.discard_confirm_title);
-            onView(withText(R.string.action_cancel)).perform(click());
-            waitForViewGone(withText(R.string.discard_confirm_title), TIMEOUT_MS);
+            this.rotateLandscape();
+            this.instrumentation().waitForIdleSync();
+            edit.onActivity(activity -> {
+                Assert.assertEquals((long)identity[0], (long)System.identityHashCode(activity));
+                Assert.assertEquals((long)1L, (long)activity.getResources().getConfiguration().orientation);
+                Assert.assertEquals((Object)"7,4", (Object)((EditText)activity.findViewById(R.id.sugarInput)).getText().toString());
+            });
+            this.clickHeaderId(R.id.closeButton);
+            String discardTitle = this.appContext().getString(R.string.discard_confirm_title);
+            Assert.assertTrue("discard dialog shown",
+                    this.device().wait(Until.hasObject(By.text(discardTitle)), 5000L));
+            this.rotateLandscape();
+            this.instrumentation().waitForIdleSync();
+            Assert.assertTrue("discard dialog still shown after rotation",
+                    this.device().wait(Until.hasObject(By.text(discardTitle)), 5000L));
+            UiObject2 cancel = this.device().findObject(By.text(
+                    this.appContext().getString(R.string.action_cancel)));
+            Assert.assertNotNull(cancel);
+            cancel.click();
+            Assert.assertTrue("discard dialog dismissed",
+                    this.device().wait(Until.gone(By.text(discardTitle)), 5000L));
         }
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            rotateLandscape();
-            instrumentation().waitForIdleSync();
-            assertDisplayedId(R.id.searchInput);
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
+            this.rotateLandscape();
+            this.instrumentation().waitForIdleSync();
+            this.assertDisplayedId(R.id.searchInput);
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
-
-        String originalSize = shell("wm size");
-        String originalDensity = shell("wm density");
-        // 1200x1920 px at 320 dpi is 600x960 dp, independent of the device's physical density.
-        shell("wm size 1200x1920");
-        shell("wm density 320");
+        String originalSize = this.shell("wm size");
+        String originalDensity = this.shell("wm density");
+        String originalSizeOverride = UiAccessibilityTest.wmOverrideValue(originalSize, "Override size:");
+        String originalDensityOverride = UiAccessibilityTest.wmOverrideValue(originalDensity, "Override density:");
         try {
-            waitUntil("window width >= 600dp", 5000L, () -> appContext().getResources()
-                    .getConfiguration().screenWidthDp >= 600);
-            try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
-                main.onActivity(activity -> {
-                    int widthDp = Math.round(activity.getResources().getConfiguration()
-                            .screenWidthDp);
-                    assertTrue("window width >= 600dp: " + widthDp, widthDp >= 600);
+            this.shell("wm density 320");
+            this.shell("wm size 1200x1920");
+            try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
+                this.waitUntil("window width >= 600dp", () -> {
+                    int[] widthDp = new int[]{0};
+                    main.onActivity(activity -> {
+                        widthDp[0] = activity.getResources().getConfiguration().screenWidthDp;
+                    });
+                    return widthDp[0] >= 600;
                 });
-                assertDisplayedId(R.id.quickSugar);
+                main.onActivity(activity -> {
+                    int widthDp = Math.round(activity.getResources().getConfiguration().screenWidthDp);
+                    Assert.assertTrue((String)("window width >= 600dp: " + widthDp), (widthDp >= 600 ? 1 : 0) != 0);
+                });
+                this.assertDisplayedId(R.id.quickSugar);
             }
-            try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-                assertDisplayedId(R.id.languageCard);
-                assertDisplayedId(R.id.timeZoneCard);
-                settings.onActivity(activity -> assertTrue(
-                        activity.getResources().getConfiguration().screenWidthDp >= 600));
+            try (ActivityScenario<SettingsActivity> settingsWide = this.launchSettings("ru")) {
+                this.waitUntil("settings window width >= 600dp", () -> {
+                    int[] widthDp = new int[]{0};
+                    settingsWide.onActivity(activity -> {
+                        widthDp[0] = activity.getResources().getConfiguration().screenWidthDp;
+                    });
+                    return widthDp[0] >= 600;
+                });
+                this.assertDisplayedId(R.id.languageCard);
+                this.assertDisplayedId(R.id.timeZoneCard);
+                settingsWide.onActivity(activity -> Assert.assertTrue((activity.getResources().getConfiguration().screenWidthDp >= 600 ? 1 : 0) != 0));
             }
-        } finally {
-            restoreWmSetting("size", originalSize);
-            restoreWmSetting("density", originalDensity);
+        }
+        finally {
+            try {
+                if (originalSizeOverride != null) {
+                    this.shell("wm size " + originalSizeOverride);
+                }
+                else {
+                    this.shell("wm size reset");
+                }
+            }
+            finally {
+                if (originalDensityOverride != null) {
+                    this.shell("wm density " + originalDensityOverride);
+                }
+                else {
+                    this.shell("wm density reset");
+                }
+            }
         }
     }
 
-    private void restoreWmSetting(String kind, String snapshot) {
-        String override = null;
-        String prefix = "Override " + kind + ": ";
-        for (String line : snapshot.split("\\r?\\n")) {
+    private static String wmOverrideValue(String output, String prefix) {
+        for (String line : output.split("\\r?\\n")) {
             String trimmed = line.trim();
             if (trimmed.startsWith(prefix)) {
-                override = trimmed.substring(prefix.length());
+                return trimmed.substring(prefix.length()).trim();
             }
         }
-        shell("wm " + kind + " " + (override == null ? "reset" : override));
+        return null;
     }
 
     @Test
-    @QaCase("QA-UI-14")
+    @QaCase(value="QA-UI-14")
     public void qa_ui_14_bottomNavigationOnlyOnDiaryAndSelectionNotOnlyColor() {
-        try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
+        try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
             main.onActivity(activity -> {
                 View diary = activity.findViewById(R.id.navDiary);
-                assertTrue(diary.isSelected());
-                View indicator = ((ViewGroup) diary).getChildAt(0);
-                assertTrue("selected indicator state",
-                        indicator.getBackground().getState() != null);
-                assertTrue("indicator background changes with selection",
-                        android.util.StateSet.stateSetMatches(
-                                new int[]{android.R.attr.state_selected},
-                                indicator.getBackground().getState()));
-                assertFalse(activity.findViewById(R.id.navRecords).isSelected());
+                Assert.assertTrue((boolean)diary.isSelected());
+                View indicator = ((ViewGroup)diary).getChildAt(0);
+                Assert.assertTrue((String)"selected indicator state", (indicator.getBackground().getState() != null ? 1 : 0) != 0);
+                Assert.assertTrue((String)"indicator background changes with selection", (boolean)StateSet.stateSetMatches((int[])new int[]{0x10100A1}, (int[])indicator.getBackground().getState()));
+                Assert.assertFalse((boolean)activity.findViewById(R.id.navRecords).isSelected());
             });
-            clickId(R.id.navDiary);
-            assertDisplayedId(R.id.quickSugar);
-            clickId(R.id.navRecords);
-            waitForView(withText(R.string.records));
-            onView(withId(R.id.bottomNav)).check(doesNotExist());
-            pressBack();
-            waitForView(withId(R.id.quickSugar));
-            assertDisplayedId(R.id.bottomNav);
-            clickId(R.id.navSettings);
-            waitForView(withId(R.id.languageCard));
-            onView(withId(R.id.bottomNav)).check(doesNotExist());
-            pressBack();
-            waitForView(withId(R.id.quickSugar));
-            main.onActivity(activity -> assertTrue(
-                    activity.findViewById(R.id.navDiary).isSelected()));
+            this.clickId(R.id.navDiary);
+            this.assertDisplayedId(R.id.quickSugar);
+            this.clickId(R.id.navRecords);
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.bottomNav)).check(ViewAssertions.doesNotExist());
+            this.pressBack();
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
+            this.assertDisplayedId(R.id.bottomNav);
+            this.clickId(R.id.navSettings);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.languageCard));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.bottomNav)).check(ViewAssertions.doesNotExist());
+            this.pressBack();
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
+            main.onActivity(activity -> Assert.assertTrue((boolean)activity.findViewById(R.id.navDiary).isSelected()));
         }
     }
 
     @Test
-    @QaCase("QA-UI-15")
+    @QaCase(value="QA-UI-15")
     public void qa_ui_15_backClosesOverlaysXClosesFormAndDialogBackClosesDialog() {
-        try (ActivityScenario<EntryActivity> newEntry =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            onView(withId(R.id.sugarInput)).perform(replaceText("6,8"));
-            clickId(R.id.addIndicatorButton);
-            waitForView(withId(R.id.optFood));
-            pressBack();
-            waitForViewGone(withId(R.id.optFood), TIMEOUT_MS);
-            assertEquals("6,8", activityText(newEntry, R.id.sugarInput));
-            clickId(R.id.closeButton);
-            waitUntil("new form closed by X", () ->
-                    newEntry.getState() == androidx.lifecycle.Lifecycle.State.DESTROYED);
+        try (ActivityScenario<EntryActivity> newEntry = this.launchNewEntry("ru", "sugar");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
+            this.clickId(R.id.addIndicatorButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
+            Assert.assertEquals((Object)"6,8", (Object)this.activityText(newEntry, R.id.sugarInput));
+            this.clickHeaderId(R.id.closeButton);
+            this.waitUntil("new form closed by X", () -> newEntry.getState() == Lifecycle.State.DESTROYED);
         }
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            waitForView(withText(R.string.records_empty_title));
-            clickId(R.id.emptyAddButton);
-            waitForView(withId(R.id.optFood));
-            pressBack();
-            waitForViewGone(withId(R.id.optFood), TIMEOUT_MS);
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.records_empty_title));
+            this.clickId(R.id.emptyAddButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.optFood));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.optFood), 10000L);
         }
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.searchInput));
-            onView(withId(R.id.searchInput)).perform(replaceText("Берлин"),
-                    closeSoftKeyboard());
-            waitForView(allOf(withId(R.id.cityName),
-                    withText(R.string.tz_city_berlin), isDisplayed()));
-            pressBack();
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
-            assertEquals("Europe/Moscow", repo().getTimeZoneId());
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"\u0411\u0435\u0440\u043b\u0438\u043d"), ViewActions.closeSoftKeyboard()});
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((int)R.string.tz_city_berlin), (Matcher)ViewMatchers.isDisplayed()));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
+            Assert.assertEquals((Object)"Europe/Moscow", (Object)this.repo().getTimeZoneId());
         }
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 5.0,
-                null, null, null, null);
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("ru", id)) {
-            onView(withId(R.id.sugarInput)).perform(scrollTo(), replaceText("7,2"),
-                    closeSoftKeyboard());
-            waitUntil("ime hidden", () -> !isImeVisible(edit));
-            pressBack();
-            waitForView(withText(R.string.discard_confirm_title));
-            pressBack();
-            waitForViewGone(withText(R.string.discard_confirm_title), TIMEOUT_MS);
-            edit.onActivity(activity -> assertFalse(activity.isFinishing()));
-            assertDisplayedId(R.id.titleText);
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 5.0, null, null, null, null);
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("ru", id2);){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"7,2"), ViewActions.closeSoftKeyboard()});
+            this.waitUntil("ime hidden", () -> !this.isImeVisible(edit));
+            this.pressBack();
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.discard_confirm_title));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withText((int)R.string.discard_confirm_title), 10000L);
+            edit.onActivity(activity -> Assert.assertFalse((boolean)activity.isFinishing()));
+            this.assertDisplayedId(R.id.titleText);
         }
     }
 
     @Test
-    @QaCase("QA-UI-16")
+    @QaCase(value="QA-UI-16")
     public void qa_ui_16_keyboardImeActionsDecimalInputTimeAndComment() {
-        shell("settings put secure show_ime_with_hard_keyboard 1");
-        try (ActivityScenario<EntryActivity> entry =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
-            onView(withId(R.id.sugarInput)).perform(replaceText("6,8"));
-            instrumentation().waitForIdleSync();
-            assertEquals("6,8", activityText(entry, R.id.sugarInput));
-            onView(withId(R.id.sugarInput)).perform(replaceText("6.8"));
-            instrumentation().waitForIdleSync();
-            assertEquals("6.8", activityText(entry, R.id.sugarInput));
-
-            clickId(R.id.addAllButton);
-            onView(withId(R.id.sugarInput)).perform(click());
-            waitUntil("sugar focused", () -> isFocused(entry, R.id.sugarInput));
-            onView(withId(R.id.sugarInput)).perform(
-                    androidx.test.espresso.action.ViewActions.pressImeActionButton());
-            waitUntil("food focused after Next", () -> isFocused(entry, R.id.carbsInput));
-            onView(withId(R.id.carbsInput)).perform(
-                    androidx.test.espresso.action.ViewActions.pressImeActionButton());
-            waitUntil("short focused after Next",
-                    () -> isFocused(entry, R.id.insulinShortInput));
-            onView(withId(R.id.insulinShortInput)).perform(
-                    androidx.test.espresso.action.ViewActions.pressImeActionButton());
-            waitUntil("long focused after Next",
-                    () -> isFocused(entry, R.id.insulinLongInput));
-            onView(withId(R.id.insulinLongInput)).perform(
-                    androidx.test.espresso.action.ViewActions.pressImeActionButton());
-            waitUntil("keyboard hidden after Done", () -> !isImeVisible(entry));
-
-            onView(withId(R.id.commentInput)).perform(scrollTo(), replaceText("a\nb"));
-            instrumentation().waitForIdleSync();
-            assertEquals("3/500", activityText(entry, R.id.commentCounter));
+        this.shell("settings put secure show_ime_with_hard_keyboard 1");
+        try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6,8")});
+            this.instrumentation().waitForIdleSync();
+            Assert.assertEquals((Object)"6,8", (Object)this.activityText(entry, R.id.sugarInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"6.8")});
+            this.instrumentation().waitForIdleSync();
+            Assert.assertEquals((Object)"6.8", (Object)this.activityText(entry, R.id.sugarInput));
+            this.clickId(R.id.addAllButton);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.click()});
+            this.waitUntil("sugar focused", () -> this.isFocused(entry, R.id.sugarInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.pressImeActionButton()});
+            this.waitUntil("food focused after Next", () -> this.isFocused(entry, R.id.carbsInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.carbsInput)).perform(new ViewAction[]{ViewActions.pressImeActionButton()});
+            this.waitUntil("short focused after Next", () -> this.isFocused(entry, R.id.insulinShortInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.pressImeActionButton()});
+            this.waitUntil("long focused after Next", () -> this.isFocused(entry, R.id.insulinLongInput));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinLongInput)).perform(new ViewAction[]{ViewActions.pressImeActionButton()});
+            this.waitUntil("keyboard hidden after Done", () -> !this.isImeVisible(entry));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"a\nb")});
+            this.instrumentation().waitForIdleSync();
+            Assert.assertEquals((Object)"3/500", (Object)this.activityText(entry, R.id.commentCounter));
             entry.onActivity(activity -> {
-                EditText comment = activity.findViewById(R.id.commentInput);
-                assertTrue(comment.getText().toString().contains("\n"));
+                EditText comment = (EditText)activity.findViewById(R.id.commentInput);
+                Assert.assertTrue((boolean)comment.getText().toString().contains("\n"));
             });
-
-            // Back first hides the keyboard instead of closing the form.
-            onView(withId(R.id.commentInput)).perform(scrollTo(), click());
-            waitUntil("ime shown for comment", 3000L, () -> isImeVisible(entry));
-            pressBack();
-            waitUntil("ime hidden on back", () -> !isImeVisible(entry));
-            entry.onActivity(activity -> assertFalse(activity.isFinishing()));
-            assertDisplayedId(R.id.commentInput);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("ime shown for comment", 3000L, () -> this.isImeVisible(entry));
+            this.pressBack();
+            this.waitUntil("ime hidden on back", () -> !this.isImeVisible(entry));
+            entry.onActivity(activity -> Assert.assertFalse((boolean)activity.isFinishing()));
+            this.assertDisplayedId(R.id.commentInput);
         }
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 6.8,
-                null, null, null, "Комментарий");
-        try (ActivityScenario<EntryActivity> edit = launchEditEntry("ru", id)) {
-            // Time field must not open a keyboard.
-            onView(withId(R.id.timeInput)).perform(scrollTo());
-            clickId(R.id.timeInput);
-            waitForView(androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(
-                    android.widget.DatePicker.class));
-            assertFalse("no IME over time picker", isImeVisible(edit));
-            pressBack();
-            waitForViewGone(androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(
-                    android.widget.DatePicker.class), TIMEOUT_MS);
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 6.8, null, null, null, "\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439");
+        try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("ru", id2);){
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeInput)).perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.clickId(R.id.timeInput);
+            this.waitForView((Matcher<View>)ViewMatchers.isAssignableFrom(DatePicker.class));
+            Assert.assertFalse((String)"no IME over time picker", (boolean)this.isImeVisible(edit));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.isAssignableFrom(DatePicker.class), 10000L);
         }
     }
 
     private boolean hasWindowFocus(ActivityScenario<?> scenario) {
-        final boolean[] focused = {false};
-        scenario.onActivity(activity -> focused[0] = activity.hasWindowFocus());
+        boolean[] focused = new boolean[]{false};
+        scenario.onActivity(activity -> {
+            focused[0] = activity.hasWindowFocus();
+        });
         return focused[0];
     }
 
-    private boolean isFocused(ActivityScenario<?> scenario, int id) {
-        final boolean[] focused = {false};
-        scenario.onActivity(activity -> focused[0] = activity.findViewById(id).isFocused());
+    private boolean isFocused(ActivityScenario<?> scenario, int id2) {
+        boolean[] focused = new boolean[]{false};
+        scenario.onActivity(activity -> {
+            focused[0] = activity.findViewById(id2).isFocused();
+        });
         return focused[0];
     }
 
     private boolean isImeVisible(ActivityScenario<?> scenario) {
-        final boolean[] visible = {false};
+        boolean[] visible = new boolean[]{false};
         scenario.onActivity(activity -> {
             View root = activity.getWindow().getDecorView();
             WindowInsets insets = root.getRootWindowInsets();
             if (insets != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    visible[0] = insets.isVisible(WindowInsets.Type.ime());
-                } else {
-                    visible[0] = insets.getSystemWindowInsetBottom()
-                            > root.getPaddingBottom();
-                }
+                visible[0] = Build.VERSION.SDK_INT >= 30 ? insets.isVisible(WindowInsets.Type.ime()) : insets.getSystemWindowInsetBottom() > root.getPaddingBottom();
             }
         });
         return visible[0];
     }
 
     @Test
-    @QaCase("QA-UI-17")
+    @QaCase(value="QA-UI-17")
     public void qa_ui_17_edgeToEdgeTransparentBarsAndInsets() {
         for (boolean night : new boolean[]{false, true}) {
-            useNightMode(night ? AppCompatDelegate.MODE_NIGHT_YES
-                    : AppCompatDelegate.MODE_NIGHT_NO);
-            try (ActivityScenario<MainActivity> main = launchMainWithRussian()) {
+            this.useNightMode(night ? 2 : 1);
+            try (ActivityScenario<MainActivity> main = this.launchMainWithRussian();){
                 main.onActivity(activity -> {
-                    assertEquals(Color.TRANSPARENT,
-                            activity.getWindow().getStatusBarColor());
-                    assertEquals(Color.TRANSPARENT,
-                            activity.getWindow().getNavigationBarColor());
+                    Assert.assertEquals((long)0L, (long)activity.getWindow().getStatusBarColor());
+                    Assert.assertEquals((long)0L, (long)activity.getWindow().getNavigationBarColor());
                     View root = activity.findViewById(R.id.root);
                     WindowInsets insets = root.getRootWindowInsets();
-                    assertNotNull(insets);
-                    android.graphics.Insets bars = insets.getInsets(
-                            WindowInsets.Type.systemBars()
-                                    | WindowInsets.Type.displayCutout());
-                    assertTrue("root avoids status bar", root.getPaddingTop() >= bars.top);
+                    Assert.assertNotNull((Object)insets);
+                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    Assert.assertTrue((String)"root avoids status bar", (root.getPaddingTop() >= bars.top ? 1 : 0) != 0);
                     View nav = activity.findViewById(R.id.bottomNav);
-                    assertTrue("bottom nav above gesture bar",
-                            nav.getPaddingBottom() >= bars.bottom);
+                    Assert.assertTrue((String)"bottom nav above gesture bar", (nav.getPaddingBottom() >= bars.bottom ? 1 : 0) != 0);
                 });
             }
-            try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
+            try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
                 settings.onActivity(activity -> {
                     View root = activity.findViewById(R.id.root);
                     WindowInsets insets = root.getRootWindowInsets();
-                    assertNotNull(insets);
-                    android.graphics.Insets bars = insets.getInsets(
-                            WindowInsets.Type.systemBars()
-                                    | WindowInsets.Type.displayCutout());
-                    assertTrue(root.getPaddingBottom() >= bars.bottom);
-                    assertTrue(root.getPaddingTop() >= bars.top);
+                    Assert.assertNotNull((Object)insets);
+                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    Assert.assertTrue((root.getPaddingBottom() >= bars.bottom ? 1 : 0) != 0);
+                    Assert.assertTrue((root.getPaddingTop() >= bars.top ? 1 : 0) != 0);
                 });
             }
-            try (ActivityScenario<EntryActivity> entry =
-                     launchNewEntry("ru", EntryActivity.BLOCK_SUGAR)) {
+            try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
                 entry.onActivity(activity -> {
                     View root = activity.findViewById(R.id.root);
                     WindowInsets insets = root.getRootWindowInsets();
-                    assertNotNull(insets);
-                    android.graphics.Insets bars = insets.getInsets(
-                            WindowInsets.Type.systemBars()
-                                    | WindowInsets.Type.displayCutout());
+                    Assert.assertNotNull((Object)insets);
+                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                     View save = activity.findViewById(R.id.saveButton);
                     int[] loc = new int[2];
                     save.getLocationOnScreen(loc);
-                    int screenHeight = activity.getResources()
-                            .getDisplayMetrics().heightPixels;
-                    assertTrue("save button above gesture bar",
-                            loc[1] + save.getHeight() <= screenHeight - bars.bottom + 1);
+                    int screenHeight = activity.getResources().getDisplayMetrics().heightPixels;
+                    Assert.assertTrue((String)"save button above gesture bar", (loc[1] + save.getHeight() <= screenHeight - bars.bottom + 1 ? 1 : 0) != 0);
                 });
             }
         }
     }
 
+    /*
+     * WARNING - Removed try catching itself - possible behaviour change.
+     */
     @Test
-    @QaCase("QA-UI-18")
+    @QaCase(value="QA-UI-18")
     public void qa_ui_18_timeZoneSheetAndFieldsPopoverProperties() {
-        try (ActivityScenario<SettingsActivity> settings = launchSettings("ru")) {
-            clickId(R.id.timeZoneCard);
-            waitForView(withId(R.id.timeZoneList));
-            waitForView(allOf(withId(R.id.cityName),
-                    withText(R.string.tz_city_almaty), isDisplayed()));
-            onView(withId(R.id.timeZoneList)).check((view, e) -> {
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            this.clickId(R.id.timeZoneCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.timeZoneList));
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((int)R.string.tz_city_almaty), (Matcher)ViewMatchers.isDisplayed()));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeZoneList)).check((view, e) -> {
                 if (e != null) {
                     throw e;
                 }
-                RecyclerView list = (RecyclerView) view;
-                assertEquals(40, list.getAdapter().getItemCount());
-                assertTrue(list.getChildCount() <= 8);
-                assertTrue(list.canScrollVertically(1));
+                RecyclerView list = (RecyclerView)view;
+                Assert.assertEquals((long)40L, (long)list.getAdapter().getItemCount());
+                Assert.assertTrue((list.getChildCount() <= 8 ? 1 : 0) != 0);
+                Assert.assertTrue((boolean)list.canScrollVertically(1));
             });
-            assertDisplayedId(R.id.searchInput);
-            assertDisplayedId(R.id.cancelButton);
-            onView(withId(R.id.searchInput)).perform(replaceText("NoSuchCity"),
-                    closeSoftKeyboard());
-            waitForView(withText(R.string.time_zone_no_results));
-            onView(withId(R.id.searchInput)).perform(replaceText(""));
-            waitForView(allOf(withId(R.id.cityName),
-                    withText(R.string.tz_city_almaty), isDisplayed()));
-            clickId(R.id.cancelButton);
-            waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
+            this.assertDisplayedId(R.id.searchInput);
+            this.assertDisplayedId(R.id.cancelButton);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"NoSuchCity"), ViewActions.closeSoftKeyboard()});
+            this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.time_zone_no_results));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"")});
+            this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((int)R.string.tz_city_almaty), (Matcher)ViewMatchers.isDisplayed()));
+            this.clickId(R.id.cancelButton);
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
-
-        long id = insertEntry(System.currentTimeMillis() - 60_000L, 5.0,
-                null, null, null, "Комментарий");
-        try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-            waitForView(withId(R.id.recordsList));
-            waitForView(withText("5"));
-            clickId(R.id.fieldsButton);
-            waitForView(withId(R.id.switchSugar));
-            records.onActivity(activity -> assertEquals(View.VISIBLE,
-                    activity.findViewById(R.id.fieldsScrim).getVisibility()));
-            clickId(R.id.switchSugar);
-            clickId(R.id.switchFood);
-            clickId(R.id.switchInsulinShort);
-            clickId(R.id.switchInsulinLong);
-            waitUntil("comment is last enabled", () -> {
-                boolean[] f = repo().getRecordsListFields();
+        long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 5.0, null, null, null, "\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439");
+        try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.recordsList));
+            this.waitForView((Matcher<View>)ViewMatchers.withText((String)"5"));
+            this.clickId(R.id.fieldsButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.switchSugar));
+            records.onActivity(activity -> Assert.assertEquals((long)0L, (long)activity.findViewById(R.id.fieldsScrim).getVisibility()));
+            this.clickId(R.id.switchSugar);
+            this.clickId(R.id.switchFood);
+            this.clickId(R.id.switchInsulinShort);
+            this.clickId(R.id.switchInsulinLong);
+            this.waitUntil("comment is last enabled", () -> {
+                boolean[] f = this.repo().getRecordsListFields();
                 return !f[0] && !f[1] && !f[2] && !f[3] && f[4];
             });
-            String hint = appContext().getString(R.string.records_fields_min_one);
-            List<String> toastEvents = new java.util.concurrent.CopyOnWriteArrayList<>();
-            android.app.UiAutomation automation = instrumentation().getUiAutomation();
+            String hint = this.appContext().getString(R.string.records_fields_min_one);
+            List<String> toastEvents = new CopyOnWriteArrayList<>();
+            UiAutomation automation = this.instrumentation().getUiAutomation();
             automation.setOnAccessibilityEventListener(event -> {
-                if (event.getEventType()
-                        == android.view.accessibility.AccessibilityEvent
-                        .TYPE_NOTIFICATION_STATE_CHANGED) {
+                if (event.getEventType() == 64) {
                     for (CharSequence text : event.getText()) {
                         toastEvents.add(text.toString());
                     }
                 }
             });
             try {
-                clickId(R.id.switchComment);
-                waitUntil("hint toast shown: " + toastEvents, 3000L, () -> {
+                this.clickId(R.id.switchComment);
+                this.waitUntil("hint toast shown: " + toastEvents, 3000L, () -> {
                     for (String text : toastEvents) {
-                        if (text.contains(hint)) {
-                            return true;
-                        }
+                        if (!text.contains(hint)) continue;
+                        return true;
                     }
                     return false;
                 });
-            } finally {
+            }
+            finally {
                 automation.setOnAccessibilityEventListener(null);
             }
-            onView(withId(R.id.switchComment)).check(matches(isChecked()));
-            pressBack();
-            waitForViewGone(withId(R.id.fieldsPopoverLayer), TIMEOUT_MS);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.switchComment)).check(ViewAssertions.matches((Matcher)ViewMatchers.isChecked()));
+            this.pressBack();
+            this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.fieldsPopoverLayer), 10000L);
         }
-
-        // Small window forces popover content to scroll.
-        shell("wm size 720x640");
+        this.shell("wm size 720x640");
         try {
-            try (ActivityScenario<RecordsActivity> records = launchRecords("ru")) {
-                waitForView(withId(R.id.recordsList));
-                waitForView(withId(R.id.recordCard));
-                clickId(R.id.fieldsButton);
-                waitForView(withId(R.id.fieldsPopoverScroll));
-                onView(withId(R.id.fieldsPopoverScroll)).check((view, e) -> {
+            try (ActivityScenario<RecordsActivity> recordsSmall = this.launchRecords("ru")) {
+                this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.recordsList));
+                this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.recordCard));
+                this.clickId(R.id.fieldsButton);
+                this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.fieldsPopoverScroll));
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.fieldsPopoverScroll)).check((view, e) -> {
                     if (e != null) {
                         throw e;
                     }
-                    View scroll = (View) view;
-                    assertTrue("popover scrollable when height is insufficient",
-                            scroll.canScrollVertically(1));
+                    View scroll = view;
+                    Assert.assertTrue((String)"popover scrollable when height is insufficient", (boolean)scroll.canScrollVertically(1));
                 });
             }
-        } finally {
-            shell("wm size reset");
+        }
+        finally {
+            this.shell("wm size reset");
         }
     }
 
@@ -1460,12 +1316,10 @@ public class UiAccessibilityTest extends QaTestBase {
         if (wa != wb || ha != hb) {
             return false;
         }
-        android.graphics.Bitmap ba = android.graphics.Bitmap.createBitmap(
-                wa, ha, android.graphics.Bitmap.Config.ARGB_8888);
-        android.graphics.Bitmap bb = android.graphics.Bitmap.createBitmap(
-                wa, ha, android.graphics.Bitmap.Config.ARGB_8888);
-        android.graphics.Canvas ca = new android.graphics.Canvas(ba);
-        android.graphics.Canvas cb = new android.graphics.Canvas(bb);
+        Bitmap ba = Bitmap.createBitmap((int)wa, (int)ha, (Bitmap.Config)Bitmap.Config.ARGB_8888);
+        Bitmap bb = Bitmap.createBitmap((int)wa, (int)ha, (Bitmap.Config)Bitmap.Config.ARGB_8888);
+        Canvas ca = new Canvas(ba);
+        Canvas cb = new Canvas(bb);
         a.setBounds(0, 0, wa, ha);
         b.setBounds(0, 0, wa, ha);
         a.draw(ca);
@@ -1475,4 +1329,65 @@ public class UiAccessibilityTest extends QaTestBase {
         bb.recycle();
         return same;
     }
+    @Test
+    @QaCase(value="QA-UI-19")
+    public void qa_ui_19_reportBugRowAndDialogExposeSemanticsAndTouchTargets() {
+        try (ActivityScenario<SettingsActivity> scenario = this.launchSettings("ru")) {
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.reportBugCard)).perform(new ViewAction[]{ViewActions.scrollTo()});
+            scenario.onActivity(activity -> {
+                int touchTarget = activity.getResources()
+                        .getDimensionPixelSize(R.dimen.touch_target);
+                View card = activity.findViewById(R.id.reportBugCard);
+                Assert.assertEquals((Object)"Сообщить об ошибке",
+                        (Object)card.getContentDescription().toString());
+                Assert.assertTrue("row clickable", card.isClickable());
+                Assert.assertTrue("card touch width", card.getWidth() >= touchTarget);
+                View row = activity.findViewById(R.id.reportBugRow);
+                Assert.assertTrue("row touch target >= 48dp", row.getHeight() >= touchTarget);
+                View title = activity.findViewById(R.id.reportBugTitle);
+                Assert.assertEquals((Object)"Сообщить об ошибке",
+                        (Object)((TextView) title).getText().toString());
+                UiAccessibilityTest.assertNotImportant(activity.findViewById(R.id.reportBugIcon));
+            });
+
+            this.clickId(R.id.reportBugCard);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.reportBugDialogTitle));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.reportBugDialogTitle)).check((view, e) -> {
+                if (e != null) {
+                    throw e;
+                }
+                Assert.assertTrue(view instanceof TextView);
+                Assert.assertEquals((long)R.id.reportBugInput,
+                        (long)((TextView) view).getLabelFor());
+                Assert.assertEquals((Object)"Сообщить об ошибке",
+                        (Object)((TextView) view).getText().toString());
+            });
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.reportBugInput)).check((view, e) -> {
+                if (e != null) {
+                    throw e;
+                }
+                EditText input = (EditText) view;
+                Assert.assertEquals((Object)"Опишите проблему…", (Object)input.getHint().toString());
+                Assert.assertTrue("input touch target",
+                        input.getHeight() >= this.appContext().getResources()
+                                .getDimensionPixelSize(R.dimen.touch_target));
+            });
+            for (int buttonRes : new int[]{R.string.report_bug_cancel,
+                    R.string.report_bug_send}) {
+                Espresso.onView((Matcher)ViewMatchers.withText((int)buttonRes)).check((view, e) -> {
+                    if (e != null) {
+                        throw e;
+                    }
+                    int touchTarget = this.appContext().getResources()
+                            .getDimensionPixelSize(R.dimen.touch_target);
+                    Assert.assertTrue("button width", view.getWidth() >= touchTarget);
+                    Assert.assertTrue("button height", view.getHeight() >= touchTarget);
+                    Assert.assertFalse("button not AllCaps",
+                            ((TextView) view).isAllCaps());
+                });
+            }
+        }
+    }
+
 }
+
