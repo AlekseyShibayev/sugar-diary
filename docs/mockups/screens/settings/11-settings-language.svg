@@ -69,6 +69,18 @@
   <text x="40" y="576" font-size="16" font-weight="700" fill="#191C1C">Версия 0.0.1</text>
   <text x="40" y="596" font-size="13" fill="#3F4948">Данные хранятся только на устройстве</text>
 
+  <!-- Report a bug -->
+  <rect x="24" y="631" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="640" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <g fill="none" stroke="#00201D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="53" y="646" width="14" height="18" rx="7"/>
+    <path d="M57 645l-2-3M63 645l2-3"/>
+    <path d="M53 652h-5M53 657h-5M54 661l-4 2M67 652h5M67 657h5M66 661l4 2"/>
+    <path d="M60 647v16"/>
+  </g>
+  <text x="88" y="666" font-size="16" font-weight="700" fill="#191C1C">Сообщить об ошибке</text>
+  <path d="M309 655l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
   <!-- System navigation -->
   <rect y="739" width="360" height="1" fill="#BFCBC9"/>
   <rect y="740" width="360" height="40" fill="#DCE5E3"/>

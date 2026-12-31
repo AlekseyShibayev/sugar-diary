@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="780" viewBox="0 0 360 780" font-family="Roboto, Arial, sans-serif">
+  <rect width="360" height="780" fill="#F7FAF9"/>
+
+  <!-- Status bar -->
+  <rect width="360" height="26" fill="#DCE5E3"/>
+  <rect y="26" width="360" height="1" fill="#BFCBC9"/>
+  <text x="16" y="20" font-size="12" font-weight="700" fill="#191C1C">9:41</text>
+  <g fill="#191C1C">
+    <rect x="300" y="13" width="3" height="8" rx="1"/>
+    <rect x="305" y="11" width="3" height="10" rx="1"/>
+    <rect x="310" y="9" width="3" height="12" rx="1"/>
+    <rect x="315" y="7" width="3" height="14" rx="1"/>
+    <path d="M325 13c3-3 7-3 10 0l-1.5 1.5c-2-2-5-2-7 0z"/>
+    <circle cx="330" cy="19" r="1.6"/>
+    <rect x="336" y="9" width="12" height="9" rx="2" fill="none" stroke="#191C1C" stroke-width="1.5"/>
+    <rect x="338" y="11" width="8" height="5" rx="1"/>
+    <rect x="349" y="12" width="2" height="4" rx="1"/>
+  </g>
+
+  <!-- Header -->
+  <path d="M29 42l-6 6 6 6" fill="none" stroke="#191C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="52" y="58" font-size="22" font-weight="700" fill="#191C1C">Настройки</text>
+
+  <!-- Interface language -->
+  <text x="24" y="90" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">ЯЗЫК ИНТЕРФЕЙСА</text>
+  <rect x="24" y="103" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="112" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <rect x="48" y="124" width="24" height="16" rx="2" fill="#FFFFFF"/>
+  <rect x="48" y="129.34" width="24" height="5.33" fill="#1F5FBF"/>
+  <path d="M48 134.67h24v3.33a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2z" fill="#D52B1E"/>
+  <rect x="48.5" y="124.5" width="23" height="15" rx="1.5" fill="none" stroke="#D9DCDB" stroke-width="1"/>
+  <text x="88" y="138" font-size="16" font-weight="700" fill="#191C1C">Русский</text>
+  <path d="M309 127l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Time zone -->
+  <text x="24" y="192" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">ЧАСОВОЙ ПОЯС</text>
+  <rect x="24" y="204" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="213" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <circle cx="60" cy="233" r="8" fill="none" stroke="#00201D" stroke-width="1.8"/>
+  <path d="M60 228v5l3.5 2" fill="none" stroke="#00201D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="88" y="230" font-size="16" font-weight="700" fill="#191C1C">Europe/Moscow</text>
+  <text x="88" y="248" font-size="13" fill="#3F4948">UTC+3 · Москва</text>
+  <path d="M309 228l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Entry editing -->
+  <text x="24" y="294" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">РЕДАКТИРОВАНИЕ ЗАПИСИ</text>
+  <rect x="24" y="306" width="312" height="91" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="332" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <path d="M51 356l13-13 5 5-13 13-5 1z" fill="none" stroke="#00201D" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="61" y1="346" x2="66" y2="351" stroke="#00201D" stroke-width="1.8"/>
+  <text x="88" y="331" font-size="16" font-weight="700" fill="#191C1C">Подтверждать</text>
+  <text x="88" y="352" font-size="16" font-weight="700" fill="#191C1C">закрытие</text>
+  <text x="88" y="372" font-size="13" fill="#3F4948">Если запись изменена и</text>
+  <text x="88" y="389" font-size="13" fill="#3F4948">не сохранена</text>
+  <rect x="276" y="340" width="42" height="24" rx="12" fill="#00695C"/>
+  <circle cx="306" cy="352" r="9" fill="#FFFFFF"/>
+
+  <!-- Data -->
+  <text x="24" y="430" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">ДАННЫЕ</text>
+  <rect x="24" y="442" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="451" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <path d="M52 474v6h16v-6M60 478v-15M55 468l5-5 5 5" fill="none" stroke="#00201D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="88" y="477" font-size="16" font-weight="700" fill="#191C1C">Экспорт</text>
+  <path d="M309 466l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- About -->
+  <text x="24" y="530" font-size="13" font-weight="700" letter-spacing="0.78" fill="#00695C">О ПРИЛОЖЕНИИ</text>
+  <rect x="24" y="544" width="312" height="75" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <text x="40" y="576" font-size="16" font-weight="700" fill="#191C1C">Версия 0.0.1</text>
+  <text x="40" y="596" font-size="13" fill="#3F4948">Данные хранятся только на устройстве</text>
+
+  <!-- Report a bug -->
+  <rect x="24" y="631" width="312" height="57" rx="16" fill="#E7ECEB" stroke="#BFCBC9"/>
+  <rect x="40" y="640" width="40" height="40" rx="12" fill="#F7FAF9"/>
+  <g fill="none" stroke="#00201D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="53" y="646" width="14" height="18" rx="7"/>
+    <path d="M57 645l-2-3M63 645l2-3"/>
+    <path d="M53 652h-5M53 657h-5M54 661l-4 2M67 652h5M67 657h5M66 661l4 2"/>
+    <path d="M60 647v16"/>
+  </g>
+  <text x="88" y="666" font-size="16" font-weight="700" fill="#191C1C">Сообщить об ошибке</text>
+  <path d="M309 655l5 5-5 5" fill="none" stroke="#3F4948" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- System navigation -->
+  <rect y="739" width="360" height="1" fill="#BFCBC9"/>
+  <rect y="740" width="360" height="40" fill="#DCE5E3"/>
+  <path d="M116 764l5-9 5 9z" fill="#3F4948"/>
+  <circle cx="180" cy="760" r="4.5" fill="none" stroke="#3F4948" stroke-width="1.8"/>
+  <rect x="238" y="755" width="9" height="9" rx="1" fill="none" stroke="#3F4948" stroke-width="1.8"/>
+
+  <!-- Scrim -->
+  <rect width="360" height="780" fill="#10221F" opacity="0.32"/>
+
+  <!-- Dialog -->
+  <rect x="24" y="240" width="312" height="248" rx="16" fill="#E7ECEB"/>
+  <text x="48" y="280" font-size="16" font-weight="700" fill="#191C1C">Сообщить об ошибке</text>
+  <rect x="48" y="300" width="264" height="112" rx="12" fill="#F7FAF9" stroke="#6F7978" stroke-width="1.5"/>
+  <text x="64" y="328" font-size="16" fill="#3F4948">Опишите проблему…</text>
+  <text x="200" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#00695C">Отменить</text>
+  <text x="291" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#9BA6A4">Отправить</text>
+</svg>
