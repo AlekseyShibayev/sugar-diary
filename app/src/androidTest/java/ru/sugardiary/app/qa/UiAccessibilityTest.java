@@ -83,6 +83,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.CompoundButton;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -461,6 +462,17 @@ extends QaTestBase {
                 this.assertMinHeight(activity, R.id.languageCard, row);
                 this.assertMinHeight(activity, R.id.timeZoneCard, row);
                 this.assertMinHeight(activity, R.id.discardConfirmRow, row);
+                View orderRow = findRowWithSwitchByTitle(activity, "Порядок записей");
+                Assert.assertNotNull("records order row", orderRow);
+                Assert.assertTrue("records order row >= row",
+                        orderRow.getHeight() >= row);
+                CompoundButton orderSwitch = findSwitchByTitle(activity,
+                        "Порядок записей");
+                Assert.assertNotNull("records order switch", orderSwitch);
+                Assert.assertTrue("records order switch touch width",
+                        orderSwitch.getWidth() >= touch);
+                Assert.assertTrue("records order switch touch height",
+                        orderSwitch.getHeight() >= touch);
             });
             this.clickId(R.id.timeZoneCard);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.timeZoneList));
@@ -519,6 +531,9 @@ extends QaTestBase {
                 Assert.assertTrue((String)("caption uppercase rendered='" + captionRendered + "'"), (boolean)captionRendered.toString().equals(captionUpper));
                 Assert.assertEquals((long)activity.getColor(R.color.color_primary), (long)caption.getCurrentTextColor());
             });
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.downloadCard)).perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.instrumentation().waitForIdleSync();
+            settings.onActivity(this::assertMinTextSize);
         }
         try (ActivityScenario<EntryActivity> entry = this.launchNewEntry("ru", "sugar");){
             entry.onActivity(activity -> {
@@ -575,7 +590,10 @@ extends QaTestBase {
             this.clickId(R.id.navSettings);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.languageCard));
             this.assertNoCyrillicInActiveWindow(new String[0]);
-            this.clickId(R.id.timeZoneCard);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.downloadCard)).perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.instrumentation().waitForIdleSync();
+            this.assertNoCyrillicInActiveWindow(new String[0]);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeZoneCard)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"Atlantis"), ViewActions.closeSoftKeyboard()});
             this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Nothing found"));

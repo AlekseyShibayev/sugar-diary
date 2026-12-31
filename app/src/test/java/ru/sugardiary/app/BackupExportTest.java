@@ -463,6 +463,30 @@ public class BackupExportTest {
     }
 
     @Test
+    public void settingsJsonWritesRecordsOrderForBothOrders() throws Exception {
+        String[] orders = {
+                DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                DiaryRepository.RECORDS_ORDER_NEWEST_LAST
+        };
+        for (String order : orders) {
+            String settings = BackupArchive.buildSettingsJson(
+                    "Europe/Moscow", DiaryRepository.recordsListFieldsJson("10110"),
+                    true, order, "ru");
+            assertThat(new JSONObject(settings).getString("records_order"))
+                    .isEqualTo(order);
+
+            byte[] zip = BackupArchive.createZip(
+                    Collections.emptyList(), "Europe/Moscow",
+                    DiaryRepository.recordsListFieldsJson("10110"), true,
+                    order, "ru", "0.1.0", TIMESTAMP, MOSCOW);
+            String zipSettings = new String(
+                    unzip(zip).get("settings.json"), StandardCharsets.UTF_8);
+            assertThat(new JSONObject(zipSettings).getString("records_order"))
+                    .isEqualTo(order);
+        }
+    }
+
+    @Test
     public void manifestExportedAtUsesZoneOffset() throws Exception {
         String manifest = BackupArchive.buildManifestJson(
                 "1.2.3", Instant.parse("2026-07-01T12:00:00Z").toEpochMilli(),

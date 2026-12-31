@@ -94,6 +94,7 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import ru.sugardiary.app.DiaryRepository;
 import ru.sugardiary.app.EntryActivity;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.R;
@@ -793,6 +794,73 @@ extends QaTestBase {
             }
         } finally {
             ReportBug.setLauncherForTests(null);
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-21")
+    public void qa_set_21_recordsOrderSwitchDefaultsToNewestFirstPersistsAndIsLocalized() {
+        String titleRu = "Порядок записей";
+        String newestFirstRu = "Свежие записи сверху";
+        String newestLastRu = "Свежие записи снизу";
+        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+            onView(withText(titleRu)).perform(scrollTo());
+            assertDisplayedText(titleRu);
+            assertDisplayedText(newestFirstRu);
+            scenario.onActivity(activity -> {
+                CompoundButton sw = findSwitchByTitle(activity, titleRu);
+                assertNotNull("records order switch", sw);
+                assertTrue("default newest first", sw.isChecked());
+                View row = findRowWithSwitchByTitle(activity, titleRu);
+                assertNotNull("records order row", row);
+            });
+            assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                    repo().getRecordsOrder());
+
+            scenario.onActivity(activity -> findSwitchByTitle(activity, titleRu)
+                    .performClick());
+            waitUntil("records order stored as newest last", () ->
+                    DiaryRepository.RECORDS_ORDER_NEWEST_LAST.equals(
+                            repo().getRecordsOrder()));
+            scenario.onActivity(activity -> {
+                CompoundButton sw = findSwitchByTitle(activity, titleRu);
+                assertFalse("switch unchecked when newest last", sw.isChecked());
+            });
+            waitForView(withText(newestLastRu));
+            assertDisplayedText(newestLastRu);
+        }
+
+        try (ActivityScenario<SettingsActivity> restarted = launchSettings("ru")) {
+            onView(withText(titleRu)).perform(scrollTo());
+            waitForView(withText(newestLastRu));
+            restarted.onActivity(activity -> {
+                CompoundButton sw = findSwitchByTitle(activity, titleRu);
+                assertNotNull("persisted records order switch", sw);
+                assertFalse("persisted newest last", sw.isChecked());
+            });
+            assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_LAST,
+                    repo().getRecordsOrder());
+        }
+
+        try (ActivityScenario<SettingsActivity> english = launchSettings("en")) {
+            onView(withId(R.id.downloadCard)).perform(scrollTo());
+            waitUntil("English records order subtitle", () -> {
+                boolean[] ok = new boolean[]{false};
+                english.onActivity(activity -> ok[0] =
+                        hasVisibleTextContaining(activity, "Newest records at bottom"));
+                return ok[0];
+            });
+            english.onActivity(activity -> {
+                assertTrue("English records order title",
+                        hasVisibleTextContaining(activity, "Records order"));
+                assertTrue("English newest-last subtitle",
+                        hasVisibleTextContaining(activity, "Newest records at bottom"));
+                assertFalse("Russian subtitle hidden in English UI",
+                        hasVisibleTextContaining(activity, newestLastRu));
+                CompoundButton sw = findSwitchByTitle(activity, "Records order");
+                assertNotNull("English records order switch", sw);
+                assertFalse("English switch keeps newest-last state", sw.isChecked());
+            });
         }
     }
 

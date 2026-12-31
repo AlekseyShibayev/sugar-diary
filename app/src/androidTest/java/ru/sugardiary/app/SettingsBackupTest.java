@@ -12,6 +12,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -122,10 +123,25 @@ public class SettingsBackupTest {
     }
 
     private byte[] backupWithEntry(EntryRecord entry, String language) throws IOException {
+        return backupWithEntry(entry, language,
+                DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+    }
+
+    private byte[] backupWithEntry(EntryRecord entry, String language, String recordsOrder)
+            throws IOException {
         return BackupArchive.createZip(Collections.singletonList(entry),
                 "Europe/Moscow", DiaryRepository.recordsListFieldsJson("10110"),
-                false, "newest_first", language, "0.0.1", TIMESTAMP,
+                false, recordsOrder, language, "0.0.1", TIMESTAMP,
                 ZoneId.of("Europe/Moscow"));
+    }
+
+    private String recordsOrder() {
+        DiaryRepository repository = new DiaryRepository(context);
+        try {
+            return repository.getRecordsOrder();
+        } finally {
+            repository.close();
+        }
     }
 
     private String currentLanguageTag() {
@@ -177,6 +193,76 @@ public class SettingsBackupTest {
             SystemClock.sleep(50);
         }
         throw new AssertionError("Entry count did not become " + expected);
+    }
+
+    @Test
+    public void recordsOrderDefaultsToNewestFirstPersistsAndRejectsInvalidValue() {
+        DiaryRepository repository = new DiaryRepository(context);
+        try {
+            assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                    repository.getRecordsOrder());
+            assertTrue(repository.isNewestFirst());
+            repository.setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_LAST);
+            assertFalse(repository.isNewestFirst());
+            try {
+                repository.setRecordsOrder("oldest");
+                throw new AssertionError("Invalid records order must be rejected");
+            } catch (IllegalArgumentException expected) {
+                // expected
+            }
+        } finally {
+            repository.close();
+        }
+
+        DiaryRepository reopened = new DiaryRepository(context);
+        try {
+            assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_LAST,
+                    reopened.getRecordsOrder());
+            assertFalse(reopened.isNewestFirst());
+        } finally {
+            reopened.close();
+        }
+
+        DiaryDatabase database = DiaryDatabase.create(context);
+        try {
+            database.appSettingDao().upsert(new AppSettingEntity("records_order", "oldest"));
+        } finally {
+            database.close();
+        }
+        DiaryRepository fallback = new DiaryRepository(context);
+        try {
+            assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST,
+                    fallback.getRecordsOrder());
+            assertTrue(fallback.isNewestFirst());
+        } finally {
+            fallback.close();
+        }
+    }
+
+    @Test
+    public void uploadRestoresRecordsOrderFromBackup() throws Exception {
+        DiaryRepository repository = new DiaryRepository(context);
+        try {
+            repository.setRecordsOrder(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        } finally {
+            repository.close();
+        }
+        File backup = writeBackup(
+                backupWithEntry(entry(1, 6.8, "Порядок"), currentLanguageTag(),
+                        DiaryRepository.RECORDS_ORDER_NEWEST_LAST),
+                "order.zip");
+        stubFilePicker(Uri.fromFile(backup), Activity.RESULT_OK);
+
+        try (ActivityScenario<SettingsActivity> scenario =
+                     ActivityScenario.launch(SettingsActivity.class)) {
+            clickUpload();
+            waitForText(context.getString(R.string.import_confirm_message));
+            onView(withText(R.string.import_confirm_replace)).perform(click());
+            waitForEntryCount(1);
+            waitForText(context.getString(R.string.import_success));
+        }
+
+        assertEquals(DiaryRepository.RECORDS_ORDER_NEWEST_LAST, recordsOrder());
     }
 
     @Test

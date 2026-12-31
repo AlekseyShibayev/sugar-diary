@@ -35,6 +35,7 @@
    - `time_zone_id`;
    - `records_list_fields` — JSON-объект из 5 булевых флагов: `sugar`, `food_carbs`, `insulin_short`, `insulin_long`, `comment`;
    - `skip_discard_confirmation`;
+   - `records_order` (`newest_first` по умолчанию / `newest_last`; в старой резервной копии без ключа читается как `newest_first`, недопустимое значение отклоняется);
    - `language` (`ru`/`en`).
 3. `manifest.json` — метаданные:
    - `format`: `"sugar-diary-backup"`;
@@ -53,5 +54,5 @@
 
 ## Проверка
 
-- Unit-тесты: формирование имени файла (дата/время, коллизии), экранирование CSV, состав и содержимое ZIP, JSON настроек и manifest, чтение старого формата `records_list_fields` (`"10110"`) и запись JSON.
+- Unit-тесты: формирование имени файла (дата/время, коллизии), экранирование CSV, состав и содержимое ZIP, JSON настроек (включая `records_order`) и manifest, чтение старого формата `records_list_fields` (`"10110"`) и запись JSON.
 - `./gradlew testDebugUnitTest assembleDebug` — без ошибок.

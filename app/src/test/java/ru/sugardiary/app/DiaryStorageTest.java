@@ -157,11 +157,24 @@ public class DiaryStorageTest {
                 .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
         assertThat(DiaryRepository.parseRecordsOrder("oldest"))
                 .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        assertThat(DiaryRepository.parseRecordsOrder("NEWEST_LAST"))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
+        assertThat(DiaryRepository.parseRecordsOrder(" newest_last "))
+                .isEqualTo(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST);
 
         assertThat(DiaryRepository.isValidRecordsOrder("newest_first")).isTrue();
         assertThat(DiaryRepository.isValidRecordsOrder("newest_last")).isTrue();
         assertThat(DiaryRepository.isValidRecordsOrder(null)).isFalse();
+        assertThat(DiaryRepository.isValidRecordsOrder("")).isFalse();
         assertThat(DiaryRepository.isValidRecordsOrder("oldest")).isFalse();
+        assertThat(DiaryRepository.isValidRecordsOrder("newest-last")).isFalse();
+        assertThat(DiaryRepository.isValidRecordsOrder("NEWEST_LAST")).isFalse();
+    }
+
+    @Test
+    public void recordsOrderValuesAreStableForSettingsAndBackup() {
+        assertThat(DiaryRepository.RECORDS_ORDER_NEWEST_FIRST).isEqualTo("newest_first");
+        assertThat(DiaryRepository.RECORDS_ORDER_NEWEST_LAST).isEqualTo("newest_last");
     }
 
     @Test

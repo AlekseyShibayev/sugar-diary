@@ -54,7 +54,9 @@ import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.CompoundButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -338,6 +340,97 @@ public abstract class QaTestBase {
             }
         });
         return holder[0];
+    }
+
+    protected final View findRowWithSwitchByTitle(Activity activity, String titleText) {
+        View title = findTextExact(activity.getWindow().getDecorView(), titleText);
+        if (title == null) {
+            return null;
+        }
+        View current = title;
+        for (int depth = 0; depth < 6 && current != null; depth++) {
+            if (findCompoundButton(current) != null) {
+                return current;
+            }
+            ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return null;
+    }
+
+    protected final CompoundButton findSwitchByTitle(Activity activity, String titleText) {
+        View title = findTextExact(activity.getWindow().getDecorView(), titleText);
+        if (title == null) {
+            return null;
+        }
+        View current = title;
+        for (int depth = 0; depth < 6 && current != null; depth++) {
+            CompoundButton button = findCompoundButton(current);
+            if (button != null) {
+                return button;
+            }
+            ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return null;
+    }
+
+    protected final boolean hasVisibleTextContaining(Activity activity, String part) {
+        return findVisibleTextContaining(activity.getWindow().getDecorView(), part) != null;
+    }
+
+    private static View findTextExact(View view, String text) {
+        if (view instanceof TextView && text.equals(((TextView) view).getText().toString())) {
+            return view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findTextExact(group.getChildAt(i), text);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static CompoundButton findCompoundButton(View view) {
+        if (view instanceof CompoundButton) {
+            return (CompoundButton) view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                CompoundButton found = findCompoundButton(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static TextView findVisibleTextContaining(View view, String part) {
+        if (!view.isShown()) {
+            return null;
+        }
+        if (view instanceof TextView) {
+            String text = ((TextView) view).getText().toString();
+            if (text.toLowerCase().contains(part.toLowerCase())) {
+                return (TextView) view;
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = findVisibleTextContaining(group.getChildAt(i), part);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     protected final boolean isViewEnabled(ActivityScenario<? extends Activity> scenario, int id2) {
