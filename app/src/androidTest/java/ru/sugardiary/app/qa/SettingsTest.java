@@ -10,14 +10,18 @@ import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
+import static androidx.test.espresso.matcher.ViewMatchers.withHint;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.content.Intent;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RadioButton;
@@ -44,6 +48,7 @@ import ru.sugardiary.app.EntryActivity;
 import ru.sugardiary.app.EntryRecord;
 import ru.sugardiary.app.R;
 import ru.sugardiary.app.RecordsActivity;
+import ru.sugardiary.app.ReportBug;
 import ru.sugardiary.app.SettingsActivity;
 import ru.sugardiary.app.TimeZoneCatalog;
 
@@ -620,6 +625,189 @@ public class SettingsTest extends QaTestBase {
             onView(withId(R.id.aboutCard)).perform(longClick());
             instrumentation().waitForIdleSync();
             assertEquals("Settings", activityText(scenario, R.id.titleText));
+        }
+    }
+
+    private void openReportBugDialog() {
+        onView(withId(R.id.reportBugCard)).perform(scrollTo(), click());
+        waitForView(withId(R.id.reportBugDialogTitle));
+    }
+
+    @Test
+    @QaCase("QA-SET-15")
+    public void qa_set_15_reportBugRowOpensDialogWithEmptyState() {
+        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+            onView(withId(R.id.reportBugCard)).perform(scrollTo());
+            onView(withId(R.id.reportBugCard)).check(matches(isDisplayed()));
+            onView(withText(R.string.report_bug)).check(matches(isDisplayed()));
+            openReportBugDialog();
+
+            onView(withId(R.id.reportBugDialogTitle)).check(matches(isDisplayed()));
+            onView(withId(R.id.reportBugDialogTitle))
+                    .check(matches(withText(R.string.report_bug)));
+            onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
+            onView(withId(R.id.reportBugInput))
+                    .check(matches(withHint(R.string.report_bug_placeholder)));
+            onView(withId(R.id.reportBugInput)).check(matches(withText("")));
+            onView(withText(R.string.report_bug_cancel)).check(matches(isDisplayed()));
+            onView(withText(R.string.report_bug_send)).check(matches(isDisplayed()));
+            onView(withText(R.string.report_bug_send)).check(matches(not(isEnabled())));
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-16")
+    public void qa_set_16_sendIsBlockedForEmptyAndWhitespaceText() {
+        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+            openReportBugDialog();
+            onView(withText(R.string.report_bug_send)).check(matches(not(isEnabled())));
+
+            onView(withId(R.id.reportBugInput)).perform(replaceText("   \n\t "));
+            onView(withText(R.string.report_bug_send)).check(matches(not(isEnabled())));
+
+            onView(withId(R.id.reportBugInput)).perform(replaceText("Ошибка при экспорте"));
+            onView(withText(R.string.report_bug_send)).check(matches(isEnabled()));
+
+            onView(withId(R.id.reportBugInput)).perform(replaceText(""));
+            onView(withText(R.string.report_bug_send)).check(matches(not(isEnabled())));
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-17")
+    public void qa_set_17_sendOpensChooserWithRecipientSubjectAndText() {
+        final String sample = "При экспорте не создаётся файл резервной копии";
+        final java.util.concurrent.atomic.AtomicReference<Intent> started = new java.util.concurrent.atomic.AtomicReference<>();
+        try {
+            ReportBug.setLauncherForTests(new ReportBug.Launcher() {
+                @Override
+                public boolean canResolve(android.app.Activity activity, Intent send) {
+                    return true;
+                }
+
+                @Override
+                public void start(android.app.Activity activity, Intent chooser) {
+                    started.set(chooser);
+                }
+            });
+            try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+                final String[] subject = new String[1];
+                scenario.onActivity(activity ->
+                        subject[0] = activity.getString(R.string.report_bug_subject));
+                openReportBugDialog();
+                onView(withId(R.id.reportBugInput)).perform(replaceText(sample));
+                closeSoftKeyboard();
+                onView(withText(R.string.report_bug_send)).perform(click());
+                waitForViewGone(withId(R.id.reportBugInput), TIMEOUT_MS);
+
+                Intent chooser = started.get();
+                assertNotNull("Chooser intent was not started", chooser);
+                assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
+                Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+                assertNotNull(send);
+                assertEquals(Intent.ACTION_SEND, send.getAction());
+                assertEquals("text/plain", send.getType());
+                String[] recipients = send.getStringArrayExtra(Intent.EXTRA_EMAIL);
+                assertNotNull(recipients);
+                assertEquals(1, recipients.length);
+                assertEquals("support.sugar.diary@gmail.com", recipients[0]);
+                assertEquals(subject[0], send.getStringExtra(Intent.EXTRA_SUBJECT));
+                assertEquals(sample, send.getStringExtra(Intent.EXTRA_TEXT));
+                assertFalse(send.hasExtra(Intent.EXTRA_STREAM));
+                assertNull(send.getClipData());
+                assertNull(chooser.getClipData());
+            }
+        } finally {
+            ReportBug.setLauncherForTests(null);
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-18")
+    public void qa_set_18_cancelClosesDialogWithoutSendingAndClearsDraft() {
+        final java.util.concurrent.atomic.AtomicBoolean started = new java.util.concurrent.atomic.AtomicBoolean();
+        try {
+            ReportBug.setLauncherForTests(new ReportBug.Launcher() {
+                @Override
+                public boolean canResolve(android.app.Activity activity, Intent send) {
+                    started.set(true);
+                    return true;
+                }
+
+                @Override
+                public void start(android.app.Activity activity, Intent chooser) {
+                    started.set(true);
+                }
+            });
+            try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+                openReportBugDialog();
+                onView(withId(R.id.reportBugInput))
+                        .perform(replaceText("Черновик для отмены"));
+                onView(withText(R.string.report_bug_cancel)).perform(click());
+                waitForViewGone(withId(R.id.reportBugInput), TIMEOUT_MS);
+                assertFalse("Cancel must not launch mail app", started.get());
+
+                openReportBugDialog();
+                onView(withId(R.id.reportBugInput)).check(matches(withText("")));
+                onView(withText(R.string.report_bug_send)).check(matches(not(isEnabled())));
+            }
+        } finally {
+            ReportBug.setLauncherForTests(null);
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-19")
+    public void qa_set_19_draftSurvivesActivityRecreation() {
+        final String sample = "Черновик сообщения об ошибке";
+        try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+            openReportBugDialog();
+            onView(withId(R.id.reportBugInput)).perform(replaceText(sample));
+            onView(withText(R.string.report_bug_send)).check(matches(isEnabled()));
+
+            scenario.recreate();
+            instrumentation().waitForIdleSync();
+            waitForView(withId(R.id.reportBugInput));
+            onView(withId(R.id.reportBugInput)).check(matches(withText(sample)));
+            onView(withText(R.string.report_bug_send)).check(matches(isEnabled()));
+
+            onView(withText(R.string.report_bug_cancel)).perform(click());
+            waitForViewGone(withId(R.id.reportBugInput), TIMEOUT_MS);
+            openReportBugDialog();
+            onView(withId(R.id.reportBugInput)).check(matches(withText("")));
+        }
+    }
+
+    @Test
+    @QaCase("QA-SET-20")
+    public void qa_set_20_noEmailAppShowsSnackbarAndKeepsText() {
+        final String sample = "Не обнаружено почтовое приложение";
+        try {
+            ReportBug.setLauncherForTests(new ReportBug.Launcher() {
+                @Override
+                public boolean canResolve(android.app.Activity activity, Intent send) {
+                    return false;
+                }
+
+                @Override
+                public void start(android.app.Activity activity, Intent chooser) {
+                    throw new AssertionError("Chooser must not be launched");
+                }
+            });
+            try (ActivityScenario<SettingsActivity> scenario = launchSettings("ru")) {
+                openReportBugDialog();
+                onView(withId(R.id.reportBugInput)).perform(replaceText(sample));
+                closeSoftKeyboard();
+                onView(withText(R.string.report_bug_send)).perform(click());
+
+                waitForView(withText(R.string.report_bug_no_app));
+                onView(withId(R.id.reportBugDialogTitle)).check(matches(isDisplayed()));
+                onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
+                onView(withId(R.id.reportBugInput)).check(matches(withText(sample)));
+                onView(withText(R.string.report_bug_send)).check(matches(isEnabled()));
+            }
+        } finally {
+            ReportBug.setLauncherForTests(null);
         }
     }
 }
