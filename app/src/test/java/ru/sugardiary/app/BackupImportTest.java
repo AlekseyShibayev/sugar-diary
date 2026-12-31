@@ -166,7 +166,7 @@ public class BackupImportTest {
         BackupImport.BackupData empty = read(validFiles());
         assertThat(empty.entries).isEmpty();
 
-        String row = "\"7\";\"31.12.2026\";\"01:30\";\"35,0\";\"1000\";"
+        String row = "\"7\";\"31.12.2026\";\"01:30\";\"35,0\";\"999\";"
                 + "\"100\";\"1\";\"line 1\nline 2; \"\"quoted\"\"\"\n";
         Map<String, byte[]> files = validFiles("\uFEFF" + BackupArchive.CSV_HEADER + "\n" + row);
         BackupImport.BackupData data = read(files);
@@ -174,7 +174,7 @@ public class BackupImportTest {
         EntryRecord restored = data.entries.get(0);
         assertThat(restored.id).isEqualTo(7L);
         assertThat(restored.sugar).isEqualTo(35.0);
-        assertThat(restored.foodCarbs).isEqualTo(1000.0);
+        assertThat(restored.foodCarbs).isEqualTo(999.0);
         assertThat(restored.insulinShort).isEqualTo(100.0);
         assertThat(restored.insulinLong).isEqualTo(1.0);
         assertThat(restored.comment).isEqualTo("line 1\nline 2; \"quoted\"");
@@ -307,7 +307,7 @@ public class BackupImportTest {
                 header + "\r\n1;30.12.2026;22:00;0,4;;;;\r\n",
                 header + "\r\n1;30.12.2026;22:00;35,1;;;;\r\n",
                 header + "\r\n1;30.12.2026;22:00;6,8;0;;;\r\n",
-                header + "\r\n1;30.12.2026;22:00;6,8;1001;;;\r\n",
+                header + "\r\n1;30.12.2026;22:00;6,8;1000;;;\r\n",
                 header + "\r\n1;30.12.2026;22:00;6,8;30;0;;\r\n",
                 header + "\r\n1;30.12.2026;22:00;6,8;30;;101;\r\n",
                 header + "\r\n1;30.12.2026;22:00;;;;;\r\n",

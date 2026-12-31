@@ -380,7 +380,7 @@ extends QaTestBase {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
             this.clickIdScrolled(R.id.addAllButton);
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sugarInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.carbsInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"1001"), ViewActions.closeSoftKeyboard()});
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.carbsInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"1000"), ViewActions.closeSoftKeyboard()});
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"0"), ViewActions.closeSoftKeyboard()});
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.insulinShortInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.replaceText((String)"101"), ViewActions.closeSoftKeyboard()});
             this.clickId(R.id.saveButton);

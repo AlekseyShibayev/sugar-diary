@@ -152,7 +152,7 @@
     <string name="close">Close</string>
     <string name="sugar_error_range">Valid range 0.5–35</string>
     <string name="food_carbs_label">Carbohydrates, g</string>
-    <string name="food_error">Valid range 1–1000, whole number</string>
+    <string name="food_error">Valid range 1–999, whole number</string>
     <string name="insulin_label">Insulin</string>
     <string name="insulin_short">Short-acting</string>
     <string name="insulin_long">Long-acting</string>

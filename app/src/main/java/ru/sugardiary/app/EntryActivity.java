@@ -281,7 +281,7 @@ public class EntryActivity extends BaseActivity {
         addFieldWatcher(binding.sugarInput, binding.sugarInputLayout,
                 EntryActivity::isSugarInputValid);
         addFieldWatcher(binding.carbsInput, binding.carbsInputLayout,
-                raw -> isWholeNumberValid(raw, 1, 1000));
+                raw -> isWholeNumberValid(raw, 1, 999));
         addFieldWatcher(binding.insulinShortInput, binding.insulinShortLayout,
                 raw -> isWholeNumberValid(raw, 1, 100));
         addFieldWatcher(binding.insulinLongInput, binding.insulinLongLayout,
@@ -1102,7 +1102,7 @@ public class EntryActivity extends BaseActivity {
         if (binding.foodBlock.getVisibility() == View.VISIBLE && !foodRemoved) {
             String raw = textOf(binding.carbsInput).trim();
             if (!raw.isEmpty()) {
-                if (!isWholeNumberValid(raw, 1, 1000)) {
+                if (!isWholeNumberValid(raw, 1, 999)) {
                     setFieldError(binding.carbsInputLayout, binding.carbsInput,
                             R.string.food_error);
                     if (firstInvalidInput == null) {
@@ -1263,7 +1263,7 @@ public class EntryActivity extends BaseActivity {
         }
         if (isVisible(binding.foodBlock)
                 && numericFieldChanged(binding.carbsInput, editing.foodCarbs,
-                raw -> isWholeNumberValid(raw, 1, 1000))) {
+                raw -> isWholeNumberValid(raw, 1, 999))) {
             return true;
         }
         if (isVisible(binding.insulinBlock)) {

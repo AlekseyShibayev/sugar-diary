@@ -68,35 +68,35 @@ public class EntryFormValidationTest {
 
     @Test
     public void wholeNumberAcceptsRangeBoundaries() {
-        assertThat(isWholeNumberValid("1", 1, 1000)).isTrue();
-        assertThat(isWholeNumberValid("1000", 1, 1000)).isTrue();
-        assertThat(isWholeNumberValid("500", 1, 1000)).isTrue();
+        assertThat(isWholeNumberValid("1", 1, 999)).isTrue();
+        assertThat(isWholeNumberValid("999", 1, 999)).isTrue();
+        assertThat(isWholeNumberValid("500", 1, 999)).isTrue();
         assertThat(isWholeNumberValid("1", 1, 100)).isTrue();
         assertThat(isWholeNumberValid("100", 1, 100)).isTrue();
         assertThat(isWholeNumberValid("", 1, 100)).isTrue();
-        assertThat(isWholeNumberValid(" 45 ", 1, 1000)).isTrue();
+        assertThat(isWholeNumberValid(" 45 ", 1, 999)).isTrue();
         assertThat(isWholeNumberValid(null, 1, 100)).isTrue();
     }
 
     @Test
     public void wholeNumberRejectsOutOfRangeValues() {
-        assertThat(isWholeNumberValid("0", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("1001", 1, 1000)).isFalse();
+        assertThat(isWholeNumberValid("0", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("1000", 1, 999)).isFalse();
         assertThat(isWholeNumberValid("0", 1, 100)).isFalse();
         assertThat(isWholeNumberValid("101", 1, 100)).isFalse();
     }
 
     @Test
     public void wholeNumberRejectsNonIntegerFormats() {
-        assertThat(isWholeNumberValid("4.0", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("4,0", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("4.5", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("6.", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid(".5", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("6e0", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("+6", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("6 8", 1, 1000)).isFalse();
-        assertThat(isWholeNumberValid("abc", 1, 1000)).isFalse();
+        assertThat(isWholeNumberValid("4.0", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("4,0", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("4.5", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("6.", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid(".5", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("6e0", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("+6", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("6 8", 1, 999)).isFalse();
+        assertThat(isWholeNumberValid("abc", 1, 999)).isFalse();
     }
 
     @Test
@@ -104,7 +104,7 @@ public class EntryFormValidationTest {
         EntryRecord record = new EntryRecord();
         record.timestamp = 0L;
         record.sugar = 35.0;
-        record.foodCarbs = 1000.0;
+        record.foodCarbs = 999.0;
         record.insulinShort = 1.0;
         record.insulinLong = 100.0;
         record.comment = repeat("a", DiaryRepository.MAX_COMMENT_LENGTH);
@@ -139,7 +139,7 @@ public class EntryFormValidationTest {
 
         record = new EntryRecord();
         record.timestamp = 1L;
-        record.foodCarbs = 1001.0;
+        record.foodCarbs = 1000.0;
         assertThat(validateError(record)).isInstanceOf(IllegalArgumentException.class);
 
         record = new EntryRecord();

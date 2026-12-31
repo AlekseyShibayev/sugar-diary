@@ -103,13 +103,13 @@ public class DiaryRepositoryTest {
         DiaryRepository.validateEntry(min);
 
         EntryRecord max = entry();
-        max.foodCarbs = 1000.0;
+        max.foodCarbs = 999.0;
         DiaryRepository.validateEntry(max);
     }
 
     @Test
     public void rejectsInvalidCarbohydrates() {
-        for (double value : new double[]{0.0, 1001.0, 1.5}) {
+        for (double value : new double[]{0.0, 1000.0, 1.5}) {
             EntryRecord entry = entry();
             entry.foodCarbs = value;
             assertThatIllegalArgumentException()

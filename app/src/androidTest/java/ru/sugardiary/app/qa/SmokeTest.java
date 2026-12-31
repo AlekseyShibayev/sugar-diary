@@ -196,13 +196,13 @@ extends QaTestBase {
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
             this.clickIdScrolled(R.id.addAllButton);
             this.setField(R.id.sugarInput, "0,4");
-            this.setField(R.id.carbsInput, "1001");
+            this.setField(R.id.carbsInput, "1000");
             this.setField(R.id.insulinShortInput, "101");
             this.setField(R.id.insulinLongInput, "0");
             this.clickId(R.id.saveButton);
             scenario.onActivity(activity -> {
                 SmokeTest.assertErrorContains(activity, R.id.sugarInputLayout, "\u0414\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e 0,5\u201335");
-                SmokeTest.assertErrorContains(activity, R.id.carbsInputLayout, "\u0414\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e 1\u20131000, \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e");
+                SmokeTest.assertErrorContains(activity, R.id.carbsInputLayout, "\u0414\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e 1\u2013999, \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e");
                 SmokeTest.assertErrorContains(activity, R.id.insulinShortLayout, "\u0414\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e 1\u2013100, \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e");
                 SmokeTest.assertErrorContains(activity, R.id.insulinLongLayout, "\u0414\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e 1\u2013100, \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e");
             });
@@ -217,7 +217,7 @@ extends QaTestBase {
         try (ActivityScenario<EntryActivity> valid = this.launchNewEntry("ru", "sugar");){
             this.clickIdScrolled(R.id.addAllButton);
             this.setField(R.id.sugarInput, "0,5");
-            this.setField(R.id.carbsInput, "1000");
+            this.setField(R.id.carbsInput, "999");
             this.setField(R.id.insulinShortInput, "100");
             this.setField(R.id.insulinLongInput, "1");
             this.clickId(R.id.saveButton);
@@ -227,7 +227,7 @@ extends QaTestBase {
         Assert.assertEquals((long)1L, (long)entries.size());
         EntryRecord entry = (EntryRecord)entries.get(0);
         Assert.assertEquals((double)0.5, (double)entry.sugar, (double)1.0E-4);
-        Assert.assertEquals((double)1000.0, (double)entry.foodCarbs, (double)1.0E-4);
+        Assert.assertEquals((double)999.0, (double)entry.foodCarbs, (double)1.0E-4);
         Assert.assertEquals((double)100.0, (double)entry.insulinShort, (double)1.0E-4);
         Assert.assertEquals((double)1.0, (double)entry.insulinLong, (double)1.0E-4);
     }
