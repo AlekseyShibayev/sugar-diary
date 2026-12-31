@@ -107,6 +107,7 @@ import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputLayout;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -852,6 +853,114 @@ extends QaTestBase {
                 View flag = activity.findViewById(R.id.languageFlag);
                 UiAccessibilityTest.assertNotImportant(flag);
             });
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.recordsOrderRow))
+                    .perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.instrumentation().waitForIdleSync();
+            Assert.assertEquals((Object)"\u041e\u0442\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u0435 \u0437\u0430\u043f\u0438\u0441\u0435\u0439",
+                    (Object)this.appContext().getString(R.string.records_display_section));
+            settings.onActivity(activity -> {
+                TextView section = this.findByText(activity,
+                        activity.getString(R.string.records_display_section));
+                Assert.assertNotNull("records display section caption", section);
+                Assert.assertTrue("records display section visible", section.isShown());
+
+                TextView title = (TextView) activity.findViewById(R.id.recordsOrderTitle);
+                Assert.assertEquals((Object)"\u041f\u043e\u0440\u044f\u0434\u043e\u043a \u0437\u0430\u043f\u0438\u0441\u0435\u0439",
+                        (Object)title.getText().toString());
+                Assert.assertEquals("title labelFor records order switch",
+                        (long)R.id.recordsOrderSwitch, (long)title.getLabelFor());
+
+                View row = activity.findViewById(R.id.recordsOrderRow);
+                Assert.assertNotNull("records order row", row);
+                Assert.assertEquals("row delegates accessibility to switch",
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                        row.getImportantForAccessibility());
+
+                CompoundButton orderSwitch =
+                        (CompoundButton) activity.findViewById(R.id.recordsOrderSwitch);
+                Assert.assertTrue("MaterialSwitch semantics",
+                        orderSwitch instanceof MaterialSwitch);
+                Assert.assertTrue("records order switch focusable",
+                        orderSwitch.isFocusable());
+                Assert.assertTrue("records order switch clickable",
+                        orderSwitch.isClickable());
+
+                int touchTarget = activity.getResources()
+                        .getDimensionPixelSize(R.dimen.touch_target);
+                int rowHeight = activity.getResources()
+                        .getDimensionPixelSize(R.dimen.row_list);
+                Assert.assertTrue("records order row touch height >= 56dp",
+                        row.getHeight() >= rowHeight);
+                Assert.assertTrue("records order switch touch width >= 48dp",
+                        orderSwitch.getWidth() >= touchTarget);
+                Assert.assertTrue("records order switch touch height >= 48dp",
+                        orderSwitch.getHeight() >= touchTarget);
+
+                AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.wrap(
+                        orderSwitch.createAccessibilityNodeInfo());
+                Assert.assertTrue("records order switch checkable", info.isCheckable());
+                Assert.assertTrue("records order switch enabled", info.isEnabled());
+                Assert.assertNotNull("records order switch exposes role",
+                        info.getClassName());
+                Assert.assertEquals("TalkBack checked state matches switch",
+                        orderSwitch.isChecked(), info.isChecked());
+                Assert.assertEquals("records order subtitle matches switch",
+                        orderSwitch.isChecked()
+                                ? activity.getString(R.string.records_order_newest_first)
+                                : activity.getString(R.string.records_order_newest_last),
+                        ((TextView) activity.findViewById(R.id.recordsOrderSubtitle))
+                                .getText().toString());
+            });
+
+            boolean[] initialChecked = new boolean[1];
+            settings.onActivity(activity -> {
+                initialChecked[0] =
+                        activity.findViewById(R.id.recordsOrderSwitch).isChecked();
+            });
+            Assert.assertEquals("repository state matches switch",
+                    initialChecked[0], this.repo().isNewestFirst());
+
+            settings.onActivity(activity ->
+                    activity.findViewById(R.id.recordsOrderRow).performClick());
+            boolean expectedAfterToggle = !initialChecked[0];
+            this.waitUntil("records order toggled by row", () ->
+                    this.repo().isNewestFirst() == expectedAfterToggle);
+            settings.onActivity(activity -> {
+                CompoundButton orderSwitch =
+                        (CompoundButton) activity.findViewById(R.id.recordsOrderSwitch);
+                Assert.assertEquals("switch checked after row toggle",
+                        expectedAfterToggle, orderSwitch.isChecked());
+                AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.wrap(
+                        orderSwitch.createAccessibilityNodeInfo());
+                Assert.assertTrue("records order switch stays checkable",
+                        info.isCheckable());
+                Assert.assertEquals("TalkBack state after row toggle",
+                        expectedAfterToggle, info.isChecked());
+                Assert.assertEquals("subtitle follows toggle",
+                        activity.getString(expectedAfterToggle
+                                ? R.string.records_order_newest_first
+                                : R.string.records_order_newest_last),
+                        ((TextView) activity.findViewById(R.id.recordsOrderSubtitle))
+                                .getText().toString());
+            });
+
+            settings.onActivity(activity ->
+                    activity.findViewById(R.id.recordsOrderSwitch).performClick());
+            this.waitUntil("records order restored", () ->
+                    this.repo().isNewestFirst() == initialChecked[0]);
+            settings.onActivity(activity -> {
+                CompoundButton orderSwitch =
+                        (CompoundButton) activity.findViewById(R.id.recordsOrderSwitch);
+                Assert.assertEquals("switch state restored",
+                        initialChecked[0], orderSwitch.isChecked());
+                AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.wrap(
+                        orderSwitch.createAccessibilityNodeInfo());
+                Assert.assertEquals("TalkBack state restored",
+                        initialChecked[0], info.isChecked());
+            });
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.timeZoneCard))
+                    .perform(new ViewAction[]{ViewActions.scrollTo()});
+            this.instrumentation().waitForIdleSync();
             this.clickId(R.id.timeZoneCard);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
             String moscow = this.appContext().getString(R.string.tz_city_moscow);
