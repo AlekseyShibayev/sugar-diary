@@ -5,17 +5,15 @@ Renders all screens with the unified 360x780 phone chrome (template from
 docs/mockups/screens/main/02-main-screen-v3.png) and writes:
 - docs/mockups/screens/entry-form/{05,06,07,09,15,20,22,23,24}-*.png
 - docs/mockups/proposals/entry-form-display/src/<name>.html
-- docs/mockups/proposals/entry-form-display/edit-preview.png (20, 22, 23, 24)
 """
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -669,70 +667,7 @@ def render(name: str, html: str) -> Path:
     return out_path
 
 
-def build_preview() -> Path:
-    """Compose 20, 22, 23, 24 side by side for quick review."""
-    items = [
-        ("20-discard-confirm", "20 · Закрытие без сохранения"),
-        ("22-remove-indicator", "22 · Удалённый показатель"),
-        ("23-edit-add-field", "23 · Добавить показатель"),
-        ("24-edit-add-field-sheet", "24 · Шторка «Добавить в запись»"),
-    ]
-    margin, gap, card_w, pad = 40, 24, 384, 12
-    card_h = 56 + pad + H + pad
-    width = margin * 2 + card_w * len(items) + gap * (len(items) - 1)
-    top_area = 100
-    height = top_area + card_h + margin
-    canvas = Image.new("RGB", (width, height), (238, 242, 241))
-    draw = ImageDraw.Draw(canvas)
-    font_path = Path("/usr/share/fonts/truetype/dejavu")
-    f_title = ImageFont.truetype(str(font_path / "DejaVuSans-Bold.ttf"), 26)
-    f_sub = ImageFont.truetype(str(font_path / "DejaVuSans.ttf"), 14)
-    f_cap = ImageFont.truetype(str(font_path / "DejaVuSans-Bold.ttf"), 14)
-    draw.text(
-        (margin, 26),
-        "Редактирование записи — стиль A «Лёгкая форма»",
-        font=f_title,
-        fill=(25, 28, 28),
-    )
-    draw.text(
-        (margin, 64),
-        "Макеты 20, 22, 23, 24 · 360×780 · единый системный шаблон и colorScrim",
-        font=f_sub,
-        fill=(63, 73, 72),
-    )
-    for idx, (name, caption_text) in enumerate(items):
-        x = margin + idx * (card_w + gap)
-        y = top_area
-        draw.rounded_rectangle(
-            (x, y, x + card_w, y + card_h),
-            radius=20,
-            fill=(255, 255, 255),
-            outline=(220, 229, 227),
-            width=1,
-        )
-        sx, sy = x + pad, y + pad
-        draw.rounded_rectangle(
-            (sx, sy, sx + W, sy + H),
-            radius=28,
-            fill=(235, 242, 240),
-        )
-        shot = Image.open(SCREENS / f"{name}.png").convert("RGB")
-        canvas.paste(shot, (sx, sy))
-        cap_y = sy + H + pad + 10
-        draw.text(
-            (x + card_w / 2, cap_y),
-            caption_text,
-            font=f_cap,
-            fill=(25, 28, 28),
-            anchor="ma",
-        )
-    out = OUT / "edit-preview.png"
-    canvas.save(out, optimize=True)
-    print(f"OK {out.relative_to(ROOT)}")
-    return out
-
 
 if __name__ == "__main__":
     for name, fn in SCREENS_MAP.items():
         render(name, fn())
-    build_preview()

@@ -386,10 +386,7 @@ VARIANT_C_CONTENT = """
 )
 
 
-VARIANTS = {
-    "b-card": (VARIANT_B_CSS, VARIANT_B_CONTENT),
-    "c-tiles": (VARIANT_C_CSS, VARIANT_C_CONTENT),
-}
+VARIANTS = {}
 
 
 def render(name: str, css: str, content: str) -> None:
