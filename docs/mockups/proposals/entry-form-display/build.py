@@ -15,31 +15,34 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[4]
 OUT = Path(__file__).resolve().parent
 SRC = OUT / "src"
-REF = ROOT / "docs/mockups/screens/first-launch/01-first-launch.png"
+REF = ROOT / "docs/mockups/screens/main/02-main-screen-v3.png"
 CHROME_PROFILE = "/tmp/opencode/chrome-headless-entry-form"
 
 W, H = 360, 780
 BG = np.array([247, 250, 249], dtype=np.uint8)
 BORDER = np.array([203, 216, 213], dtype=np.uint8)
 
-# --- shared phone chrome (same approach as style-unification scripts) ------
+# --- shared phone chrome (360x780 template from updated main mockup) -------
 def system_template():
-    ref = Image.open(REF).convert("RGB")
-    top_ext = np.array(ref.crop((0, 0, 340, 34)).resize((360, 34), Image.NEAREST))
-    bottom = np.array(ref.crop((0, 699, 340, 740)).resize((360, 41), Image.NEAREST))
-    return top_ext, bottom
+    """Return (top rows 0..31, bottom rows 739..779) of the 360x780 template."""
+    ref = np.array(Image.open(REF).convert("RGB"))
+    return ref[0:32].copy(), ref[739:780].copy()
 
 
 def apply_system_360(img):
-    top_ext, bottom = system_template()
+    top, bottom = system_template()
     out = img.copy()
-    out[0:27] = top_ext[0:27]
-    for y in range(27, 30):
-        row = top_ext[y]
+    # Status bar + divider: never touched by content or scrim.
+    out[0:27] = top[0:27]
+    # Rounded top corners / side frame rows 27..31: only frame pixels.
+    for y in range(27, 32):
+        row = top[y]
         mask = ~np.all(row == BG, axis=-1)
         out[y, mask] = row[mask]
-    out[30:739, 0] = BORDER
-    out[30:739, 359] = BORDER
+    # Side borders of the phone frame.
+    out[32:739, 0] = BORDER
+    out[32:739, 359] = BORDER
+    # Divider + navigation bar (system, always on top).
     out[739:780] = bottom
     return out
 
@@ -84,9 +87,11 @@ def svg_icon(kind: str, size: int, color: str) -> str:
         )
     elif kind == "comment":
         body = (
-            f'<g fill="none" stroke="{color}" stroke-width="2.5" '
+            f'<g fill="none" stroke="{color}" stroke-width="2" '
             'stroke-linecap="round" stroke-linejoin="round">'
-            '<path d="M7.9,20A9,9 0,1 0,4 16.1L2,22Z"/></g>'
+            '<path d="M6.5 4.5H17.5A2 2 0 0 1 19.5 6.5V15A2 2 0 0 1 17.5 17H9'
+            'L4.5 21V6.5A2 2 0 0 1 6.5 4.5Z"/>'
+            '<path d="M7.5 9.3h9M7.5 12.6h5.5"/></g>'
         )
     elif kind == "close":
         body = (
@@ -177,7 +182,7 @@ def page(css: str, content: str) -> str:
 
 # --- Variant A: light form ------------------------------------------------
 VARIANT_A_CSS = """
-.block { margin-bottom: 14px; }
+.block { margin-bottom: 12px; }
 .block:last-child { margin-bottom: 0; }
 .field {
   height: 48px; border-radius: 12px; background: #EDF1F0; border: 1px solid #DCE5E3;
@@ -223,7 +228,7 @@ VARIANT_A_CONTENT = """
     drop=svg_icon("drop", 16, "#00695C"),
     apple=svg_icon("apple", 15, "#8A5A00"),
     insulin=svg_icon("insulin_short", 15, "#245F85"),
-    comment=svg_icon("comment", 15, "#00201D"),
+    comment=svg_icon("comment", 16, "#00201D"),
     chevron=svg_icon("chevron_down", 18, "#6F7978"),
 )
 

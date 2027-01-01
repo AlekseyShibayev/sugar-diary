@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """Approved entry form mockups in style A "light form" (9 screens, 360x780).
 
-Reuses phone chrome / base icons from build.py and writes:
+Renders all screens with the unified 360x780 phone chrome (template from
+docs/mockups/screens/main/02-main-screen-v3.png) and writes:
 - docs/mockups/screens/entry-form/{05,06,07,09,15,20,22,23,24}-*.png
 - docs/mockups/proposals/entry-form-display/src/<name>.html
+- docs/mockups/proposals/entry-form-display/a-light.png (copy of 06)
+- docs/mockups/proposals/entry-form-display/edit-preview.png (20, 22, 23, 24)
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build import (  # noqa: E402
+    BG,
     BORDER,
     CHROME_PROFILE,
     H,
@@ -26,23 +31,30 @@ from build import (  # noqa: E402
     svg_icon as base_svg_icon,
 )
 
-
-def apply_system_360(img):
-    """Same phone chrome as build.py, but copy the full status bar rows 0..29.
-
-    This keeps the system status bar untouched when a scrim is drawn under it.
-    """
-    top_ext, bottom = system_template()
-    out = img.copy()
-    out[0:30] = top_ext[0:30]
-    out[30:739, 0] = BORDER
-    out[30:739, 359] = BORDER
-    out[739:780] = bottom
-    return out
-
 OUT = HERE
 SRC = OUT / "src"
 SCREENS = ROOT / "docs/mockups/screens/entry-form"
+
+
+def apply_system_360(img):
+    """Overlay the unified phone chrome after all content, scrim and sheets.
+
+    Status bar + divider (rows 0..26), rounded corners / side-frame pixels
+    (rows 27..31), side borders (rows 32..738) and divider + nav bar
+    (rows 739..779) are copied verbatim from the main-screen template, so
+    scrim never darkens the system parts.
+    """
+    top, bottom = system_template()
+    out = img.copy()
+    out[0:27] = top[0:27]
+    for y in range(27, 32):
+        row = top[y]
+        mask = ~np.all(row == BG, axis=-1)
+        out[y, mask] = row[mask]
+    out[32:739, 0] = BORDER
+    out[32:739, 359] = BORDER
+    out[739:780] = bottom
+    return out
 
 
 def svg_icon(kind: str, size: int, color: str) -> str:
@@ -93,7 +105,7 @@ body {
 }
 .close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
 .title { margin-left: 4px; font-size: 22px; font-weight: 700; letter-spacing: 0.1px; white-space: nowrap; }
-.header-actions { margin-left: auto; display: flex; align-items: center; }
+.header-actions { margin-left: auto; display: flex; align-items: center; flex: none; }
 .save-tile {
   width: 33px; height: 33px; border: 1.8px solid #00695C; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
@@ -114,8 +126,8 @@ body {
 .caption .cap-icon { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
 .value { font-size: 18px; font-weight: 700; line-height: 22px; color: #191C1C; }
 .value.muted { color: #3F4948; }
-.unit { font-size: 12px; font-weight: 700; line-height: 16px; color: #3F4948; white-space: nowrap; }
-.block { margin-bottom: 14px; }
+.unit { font-size: 12px; font-weight: 600; line-height: 16px; color: #3F4948; white-space: nowrap; }
+.block { margin-bottom: 12px; }
 .block:last-child { margin-bottom: 0; }
 .field {
   height: 48px; border-radius: 12px; background: #EDF1F0; border: 1px solid #DCE5E3;
@@ -125,11 +137,10 @@ body {
 .field.focus { background: #FFFFFF; border: 1.5px solid #00695C; padding: 0 13px; }
 .field.error { background: #EDF1F0; border: 1.5px solid #BA1A1A; padding: 0 13px; }
 .field.error .value, .field.error .unit { color: #BA1A1A; }
-.field.ok { border: 1.5px solid #00695C; padding: 0 13px; }
 .insulin-row { display: flex; gap: 12px; }
 .insulin-row .field { flex: 1 1 0; padding: 0 11px; min-width: 0; }
 .insulin-row .field .unit { font-size: 12px; letter-spacing: -0.1px; }
-.insulin-col .field + .field { margin-top: 8px; }
+.insulin-col .field + .field { margin-top: 0; }
 .edit-row { display: flex; align-items: center; }
 .edit-row .field { flex: 1 1 0; min-width: 0; }
 .trash-btn {
@@ -164,7 +175,7 @@ body {
 }
 .action-btn {
   flex: 1 1 0; height: 48px; display: flex; align-items: center; justify-content: center;
-  color: #00695C; font-size: 14px; font-weight: 700; white-space: nowrap;
+  color: #00695C; font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .action-btn .plus { display: inline-flex; margin-right: 6px; }
 .removed-plate {
@@ -172,55 +183,60 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 2px 0 16px;
 }
-.removed-text { font-size: 14px; font-weight: 500; color: #3F4948; }
+.removed-text { font-size: 14px; font-weight: 500; color: #191C1C; }
 .restore-btn {
   height: 48px; display: flex; align-items: center; padding: 0 14px;
-  font-size: 14px; font-weight: 700; color: #00695C;
+  font-size: 14px; font-weight: 600; color: #00695C;
+}
+.comment-counter {
+  width: 264px; margin-top: 4px; text-align: right;
+  font-size: 12px; line-height: 16px; color: #3F4948;
 }
 /* overlays */
-.scrim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.42); z-index: 10; }
+.scrim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(16, 34, 31, 0.32); z-index: 10; }
 .sheet {
-  position: absolute; left: 0; right: 0; top: 405px; bottom: 0;
+  position: absolute; left: 0; right: 0; top: 419px; height: 320px;
   background: #E7ECEB; border-radius: 24px 24px 0 0; z-index: 20;
+  padding: 8px 16px 16px; overflow: hidden;
 }
 .sheet-handle {
   width: 36px; height: 4px; border-radius: 2px; background: #BFCBC9;
-  margin: 8px auto 0;
+  margin: 0 auto;
 }
 .sheet-title {
-  margin: 14px 20px 0; font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C;
+  margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C;
 }
-.sheet-cards { margin: 11px 20px 0; }
+.sheet-cards { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sheet-card {
-  height: 58px; border-radius: 16px; background: #F7FAF9;
+  height: 56px; width: 100%; border-radius: 16px; background: #F7FAF9;
   border: 1px solid #BFCBC9; display: flex; align-items: center;
-  padding: 0 12px; margin-bottom: 8px;
+  padding: 0 12px;
 }
-.sheet-card:last-child { margin-bottom: 0; }
-.sheet-card.added { background: #EFF3F2; border-color: #D0D9D8; }
+.sheet-card.added { background: #B2DFDB; border-color: #B2DFDB; }
 .sheet-card .tile {
   width: 40px; height: 40px; border-radius: 12px; flex: none;
   display: flex; align-items: center; justify-content: center; margin-right: 12px;
 }
 .sheet-card .labels { display: flex; flex-direction: column; min-width: 0; }
 .sheet-card .card-title { font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C; }
-.sheet-card.added .card-title { color: #6F7978; }
-.sheet-card .card-sub { font-size: 13px; line-height: 17px; color: #6F7978; margin-top: 1px; }
+.sheet-card.added .card-title { color: #00332E; }
+.sheet-card .card-sub { font-size: 13px; line-height: 17px; color: #3F4948; margin-top: 1px; }
+.sheet-card.added .card-sub { color: #00332E; }
 .sheet-card .trail { margin-left: auto; display: flex; align-items: center; flex: none; }
 .sugar-bg { background: #D9F2EE; }
 .food-bg { background: #FBF0D9; }
 .insulin-bg { background: #E3F0F8; }
 .comment-bg { background: #CDEDE9; }
 .dialog {
-  position: absolute; left: 24px; right: 24px; top: 296px;
-  background: #E7ECEB; border-radius: 16px; padding: 24px 24px 18px;
+  position: absolute; left: 24px; width: 312px; top: 291px;
+  background: #E7ECEB; border-radius: 16px; padding: 24px;
   z-index: 30;
 }
 .dialog-title { font-size: 16px; font-weight: 700; line-height: 22px; color: #191C1C; }
-.dialog-msg { font-size: 13px; line-height: 18px; color: #3F4948; margin-top: 12px; }
+.dialog-msg { font-size: 14px; line-height: 18px; color: #3F4948; margin-top: 6px; }
 .dialog-check {
-  display: flex; align-items: center; gap: 12px; margin-top: 15px;
-  font-size: 13px; line-height: 18px; color: #191C1C;
+  display: flex; align-items: center; gap: 12px; margin-top: 12px;
+  font-size: 14px; line-height: 20px; color: #191C1C;
 }
 .checkbox {
   width: 18px; height: 18px; border: 1.6px solid #6F7978; border-radius: 3px;
@@ -228,11 +244,11 @@ body {
 }
 .dialog-actions {
   display: flex; justify-content: flex-end; align-items: center;
-  gap: 6px; height: 48px; margin: 17px -12px 0 0;
+  gap: 6px; height: 48px; margin: 10px -12px 0 0;
 }
 .dialog-btn {
-  height: 48px; padding: 0 12px; display: flex; align-items: center;
-  font-size: 14px; font-weight: 700; white-space: nowrap;
+  height: 48px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .dialog-btn.cancel { color: #00695C; }
 .dialog-btn.danger { color: #BA1A1A; }
@@ -295,7 +311,8 @@ def sugar_block(value: str = "6,2", state: str = "") -> str:
         cls += " focus"
     elif state == "error":
         cls += " error"
-        val_cls += " error"
+    if value == "—":
+        val_cls += " muted"
     return (
         '<div class="block">'
         + caption("Сахар", cap_icon("drop", 16))
@@ -306,12 +323,15 @@ def sugar_block(value: str = "6,2", state: str = "") -> str:
 
 def food_block(value: str = "45", state: str = "", error: bool = False) -> str:
     cls = "field"
+    val_cls = "value"
     if state == "error":
         cls += " error"
+    if value == "—":
+        val_cls += " muted"
     html = (
         '<div class="block">'
         + caption("Еда", cap_icon("apple", 15))
-        + f'<div class="{cls}"><span class="value">{value}</span>'
+        + f'<div class="{cls}"><span class="{val_cls}">{value}</span>'
         '<span class="unit">углеводы, г</span></div>'
     )
     if error:
@@ -321,7 +341,7 @@ def food_block(value: str = "45", state: str = "", error: bool = False) -> str:
 
 def insulin_row(short: str, long: str, error: bool = False) -> str:
     cls = "field error" if error else "field"
-    html = (
+    return (
         '<div class="block">'
         + caption("Инсулин", cap_icon("insulin_short", 15))
         + '<div class="insulin-row">'
@@ -329,7 +349,6 @@ def insulin_row(short: str, long: str, error: bool = False) -> str:
         + f'<div class="{cls}"><span class="value">{long}</span><span class="unit">длинный, ед.</span></div>'
         + '</div></div>'
     )
-    return html
 
 
 def error_line(text: str) -> str:
@@ -342,7 +361,7 @@ def comment_collapsed(text: str = "Прошёл 15 тысяч шагов.", chev
     chev_html = f'<span class="comment-chevron">{chev}</span>' if chevron else ""
     return (
         '<div class="block">'
-        + caption("Комментарий", cap_icon("comment", 15))
+        + caption("Комментарий", cap_icon("comment", 16))
         + '<div class="field comment-field">'
         + f'<span class="comment-text">{text}</span>'
         + chev_html
@@ -372,7 +391,7 @@ def sheet_html(added: set[str]) -> str:
         "sugar": ("drop", 24, "sugar-bg", "#00695C"),
         "food": ("apple", 22, "food-bg", "#8A5A00"),
         "insulin": ("insulin_short", 22, "insulin-bg", "#245F85"),
-        "comment": ("comment", 22, "comment-bg", "#00201D"),
+        "comment": ("comment", 24, "comment-bg", "#00201D"),
     }
     rows = [
         ("sugar", "Сахар"),
@@ -387,7 +406,7 @@ def sheet_html(added: set[str]) -> str:
         cls = "sheet-card added" if is_added else "sheet-card"
         subtitle = '<span class="card-sub">Уже добавлено</span>' if is_added else ""
         if is_added:
-            trail = svg_icon("check", 24, "#00695C")
+            trail = svg_icon("check", 24, "#00332E")
         else:
             trail = svg_icon("chevron_right", 24, "#3F4948")
         cards.append(
@@ -418,10 +437,73 @@ def page(content: str, edit: bool = False, overlay: str = "") -> str:
 
 
 # --- screen definitions ----------------------------------------------------
+def sugar_edit_block(value: str = "6,8") -> str:
+    field = (
+        f'<div class="field"><span class="value">{value}</span>'
+        '<span class="unit">ммоль/л</span></div>'
+    )
+    return (
+        '<div class="block">'
+        + caption("Сахар", cap_icon("drop", 16))
+        + edit_row(field)
+        + "</div>"
+    )
+
+
+def food_edit_block(value: str = "45") -> str:
+    val_cls = "value muted" if value == "—" else "value"
+    field = (
+        f'<div class="field"><span class="{val_cls}">{value}</span>'
+        '<span class="unit">углеводы, г</span></div>'
+    )
+    return (
+        '<div class="block">'
+        + caption("Еда", cap_icon("apple", 15))
+        + edit_row(field)
+        + "</div>"
+    )
+
+
+def edit_insulin_block() -> str:
+    short_field = (
+        '<div class="field"><span class="value">4</span>'
+        '<span class="unit">короткий, ед.</span></div>'
+    )
+    long_field = (
+        '<div class="field"><span class="value">12</span>'
+        '<span class="unit">длинный, ед.</span></div>'
+    )
+    return (
+        '<div class="block">'
+        + caption("Инсулин", cap_icon("insulin_short", 15))
+        + edit_row(short_field)
+        + '<div style="height:8px"></div>'
+        + edit_row(long_field)
+        + "</div>"
+    )
+
+
+def comment_edit_block() -> str:
+    chev = svg_icon("chevron_down", 18, "#6F7978")
+    field = (
+        '<div class="field comment-field">'
+        '<span class="comment-text">Перед обедом, всё хорошо</span>'
+        f'<span class="comment-chevron">{chev}</span>'
+        "</div>"
+    )
+    return (
+        '<div class="block">'
+        + caption("Комментарий", cap_icon("comment", 16))
+        + edit_row(field)
+        + '<div class="comment-counter">24/500</div>'
+        + "</div>"
+    )
+
+
 def screen_05() -> str:
     return page(
         '<div class="content">'
-        + sugar_block("—", "focus").replace('class="value"', 'class="value muted"')
+        + sugar_block("—", "focus")
         + actions_html()
         + "</div>"
     )
@@ -452,7 +534,7 @@ def screen_09() -> str:
     content = (
         '<div class="content">'
         + '<div class="block">'
-        + caption("Комментарий", cap_icon("comment", 15))
+        + caption("Комментарий", cap_icon("comment", 16))
         + '<div class="field comment-field expanded">'
         + '<span class="comment-placeholder">Добавьте комментарий…</span>'
         + '<span class="cursor"></span>'
@@ -493,41 +575,16 @@ def screen_15() -> str:
     return page(content)
 
 
-def edit_form_background(time: bool = True, sugar: str = "6,8", food: str = "45") -> str:
-    parts = ['<div class="content">']
-    if time:
-        parts.append(time_block())
-    sugar_field = (
-        '<div class="field"><span class="value">' + sugar + '</span>'
-        '<span class="unit">ммоль/л</span></div>'
-    )
-    parts.append(
-        '<div class="block">'
-        + caption("Сахар", cap_icon("drop", 16))
-        + edit_row(sugar_field)
-        + "</div>"
-    )
+def edit_form_background(sugar: str = "6,8", food: str = "45") -> str:
+    parts = ['<div class="content">', time_block(), sugar_edit_block(sugar)]
     if food is not None:
-        food_field = (
-            '<div class="field"><span class="value">' + food + '</span>'
-            '<span class="unit">углеводы, г</span></div>'
-        )
-        parts.append(
-            '<div class="block">'
-            + caption("Еда", cap_icon("apple", 15))
-            + edit_row(food_field)
-            + "</div>"
-        )
+        parts.append(food_edit_block(food))
     parts.append("</div>")
     return "".join(parts)
 
 
 def screen_20() -> str:
-    bg = edit_form_background(time=True, sugar="6,8", food="—")
-    bg = bg.replace(
-        '<div class="field"><span class="value">—</span><span class="unit">углеводы, г</span></div>',
-        '<div class="field"><span class="value muted">—</span><span class="unit">углеводы, г</span></div>',
-    )
+    bg = edit_form_background(sugar="6,8", food="—")
     dialog = (
         '<div class="scrim"></div>'
         '<div class="dialog">'
@@ -543,68 +600,30 @@ def screen_20() -> str:
 
 
 def screen_22() -> str:
-    content = ['<div class="content">', time_block()]
-    sugar_field = (
-        '<div class="field"><span class="value">6,8</span>'
-        '<span class="unit">ммоль/л</span></div>'
-    )
-    content.append(
-        '<div class="block">'
-        + caption("Сахар", cap_icon("drop", 16))
-        + edit_row(sugar_field)
-        + "</div>"
-    )
-    content.append(
-        '<div class="block">'
+    content = (
+        '<div class="content">'
+        + time_block()
+        + sugar_edit_block("6,8")
+        + '<div class="block">'
         + caption("Еда", cap_icon("apple", 15))
         + '<div class="removed-plate"><span class="removed-text">Удалена</span>'
         '<span class="restore-btn">Вернуть</span></div>'
         + "</div>"
-    )
-    short_field = (
-        '<div class="field"><span class="value">4</span>'
-        '<span class="unit">короткий, ед.</span></div>'
-    )
-    long_field = (
-        '<div class="field"><span class="value">12</span>'
-        '<span class="unit">длинный, ед.</span></div>'
-    )
-    content.append(
-        '<div class="block insulin-col">'
-        + caption("Инсулин", cap_icon("insulin_short", 15))
-        + edit_row(short_field)
-        + '<div style="height:8px"></div>'
-        + edit_row(long_field)
+        + edit_insulin_block()
+        + comment_edit_block()
         + "</div>"
     )
-    comment_field = (
-        '<div class="field comment-field">'
-        '<span class="comment-text">Перед обедом, всё хорошо</span>'
-        f'<span class="comment-chevron">{svg_icon("chevron_down", 18, "#6F7978")}</span>'
-        "</div>"
-    )
-    content.append(
-        '<div class="block">'
-        + caption("Комментарий", cap_icon("comment", 15))
-        + edit_row(comment_field)
-        + "</div>"
-    )
-    content.append("</div>")
-    return page("".join(content), edit=True)
+    return page(content, edit=True)
 
 
 def screen_23() -> str:
-    bg = edit_form_background(time=True, sugar="6,8", food="45")
-    bg = bg.replace(
-        "</div></div>", "</div></div>", 1
-    )
-    # actions after the last block, inside content
+    bg = edit_form_background(sugar="6,8", food="45")
     bg = bg[: -len("</div>")] + actions_html() + "</div>"
     return page(bg, edit=True)
 
 
 def screen_24() -> str:
-    bg = edit_form_background(time=True, sugar="6,8", food="45")
+    bg = edit_form_background(sugar="6,8", food="45")
     bg = bg[: -len("</div>")] + actions_html() + "</div>"
     return page(bg, edit=True, overlay=sheet_html({"sugar", "food"}))
 
@@ -622,7 +641,7 @@ SCREENS_MAP = {
 }
 
 
-def render(name: str, html: str) -> None:
+def render(name: str, html: str) -> Path:
     SRC.mkdir(parents=True, exist_ok=True)
     html_path = SRC / f"{name}.html"
     html_path.write_text(html, encoding="utf-8")
@@ -648,8 +667,77 @@ def render(name: str, html: str) -> None:
     Image.fromarray(final, "RGB").save(out_path, optimize=True)
     raw_png.unlink(missing_ok=True)
     print(f"OK {out_path.relative_to(ROOT)}")
+    return out_path
+
+
+def build_preview() -> Path:
+    """Compose 20, 22, 23, 24 side by side for quick review."""
+    items = [
+        ("20-discard-confirm", "20 · Закрытие без сохранения"),
+        ("22-remove-indicator", "22 · Удалённый показатель"),
+        ("23-edit-add-field", "23 · Добавить показатель"),
+        ("24-edit-add-field-sheet", "24 · Шторка «Добавить в запись»"),
+    ]
+    margin, gap, card_w, pad = 40, 24, 384, 12
+    card_h = 56 + pad + H + pad
+    width = margin * 2 + card_w * len(items) + gap * (len(items) - 1)
+    top_area = 100
+    height = top_area + card_h + margin
+    canvas = Image.new("RGB", (width, height), (238, 242, 241))
+    draw = ImageDraw.Draw(canvas)
+    font_path = Path("/usr/share/fonts/truetype/dejavu")
+    f_title = ImageFont.truetype(str(font_path / "DejaVuSans-Bold.ttf"), 26)
+    f_sub = ImageFont.truetype(str(font_path / "DejaVuSans.ttf"), 14)
+    f_cap = ImageFont.truetype(str(font_path / "DejaVuSans-Bold.ttf"), 14)
+    draw.text(
+        (margin, 26),
+        "Редактирование записи — стиль A «Лёгкая форма»",
+        font=f_title,
+        fill=(25, 28, 28),
+    )
+    draw.text(
+        (margin, 64),
+        "Макеты 20, 22, 23, 24 · 360×780 · единый системный шаблон и colorScrim",
+        font=f_sub,
+        fill=(63, 73, 72),
+    )
+    for idx, (name, caption_text) in enumerate(items):
+        x = margin + idx * (card_w + gap)
+        y = top_area
+        draw.rounded_rectangle(
+            (x, y, x + card_w, y + card_h),
+            radius=20,
+            fill=(255, 255, 255),
+            outline=(220, 229, 227),
+            width=1,
+        )
+        sx, sy = x + pad, y + pad
+        draw.rounded_rectangle(
+            (sx, sy, sx + W, sy + H),
+            radius=28,
+            fill=(235, 242, 240),
+        )
+        shot = Image.open(SCREENS / f"{name}.png").convert("RGB")
+        canvas.paste(shot, (sx, sy))
+        cap_y = sy + H + pad + 10
+        draw.text(
+            (x + card_w / 2, cap_y),
+            caption_text,
+            font=f_cap,
+            fill=(25, 28, 28),
+            anchor="ma",
+        )
+    out = OUT / "edit-preview.png"
+    canvas.save(out, optimize=True)
+    print(f"OK {out.relative_to(ROOT)}")
+    return out
 
 
 if __name__ == "__main__":
     for name, fn in SCREENS_MAP.items():
         render(name, fn())
+    # Approved variant A reference = final 06 screen.
+    shutil.copyfile(SCREENS / "06-entry-all-four.png", OUT / "a-light.png")
+    shutil.copyfile(SRC / "06-entry-all-four.html", SRC / "a-light.html")
+    print(f"OK {(OUT / 'a-light.png').relative_to(ROOT)}")
+    build_preview()

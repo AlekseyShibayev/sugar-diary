@@ -15,7 +15,7 @@ body {
 }
 .close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
 .title { margin-left: 4px; font-size: 22px; font-weight: 700; letter-spacing: 0.1px; white-space: nowrap; }
-.header-actions { margin-left: auto; display: flex; align-items: center; }
+.header-actions { margin-left: auto; display: flex; align-items: center; flex: none; }
 .save-tile {
   width: 33px; height: 33px; border: 1.8px solid #00695C; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
@@ -36,8 +36,8 @@ body {
 .caption .cap-icon { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
 .value { font-size: 18px; font-weight: 700; line-height: 22px; color: #191C1C; }
 .value.muted { color: #3F4948; }
-.unit { font-size: 12px; font-weight: 700; line-height: 16px; color: #3F4948; white-space: nowrap; }
-.block { margin-bottom: 14px; }
+.unit { font-size: 12px; font-weight: 600; line-height: 16px; color: #3F4948; white-space: nowrap; }
+.block { margin-bottom: 12px; }
 .block:last-child { margin-bottom: 0; }
 .field {
   height: 48px; border-radius: 12px; background: #EDF1F0; border: 1px solid #DCE5E3;
@@ -47,11 +47,10 @@ body {
 .field.focus { background: #FFFFFF; border: 1.5px solid #00695C; padding: 0 13px; }
 .field.error { background: #EDF1F0; border: 1.5px solid #BA1A1A; padding: 0 13px; }
 .field.error .value, .field.error .unit { color: #BA1A1A; }
-.field.ok { border: 1.5px solid #00695C; padding: 0 13px; }
 .insulin-row { display: flex; gap: 12px; }
 .insulin-row .field { flex: 1 1 0; padding: 0 11px; min-width: 0; }
 .insulin-row .field .unit { font-size: 12px; letter-spacing: -0.1px; }
-.insulin-col .field + .field { margin-top: 8px; }
+.insulin-col .field + .field { margin-top: 0; }
 .edit-row { display: flex; align-items: center; }
 .edit-row .field { flex: 1 1 0; min-width: 0; }
 .trash-btn {
@@ -86,7 +85,7 @@ body {
 }
 .action-btn {
   flex: 1 1 0; height: 48px; display: flex; align-items: center; justify-content: center;
-  color: #00695C; font-size: 14px; font-weight: 700; white-space: nowrap;
+  color: #00695C; font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .action-btn .plus { display: inline-flex; margin-right: 6px; }
 .removed-plate {
@@ -94,55 +93,60 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 2px 0 16px;
 }
-.removed-text { font-size: 14px; font-weight: 500; color: #3F4948; }
+.removed-text { font-size: 14px; font-weight: 500; color: #191C1C; }
 .restore-btn {
   height: 48px; display: flex; align-items: center; padding: 0 14px;
-  font-size: 14px; font-weight: 700; color: #00695C;
+  font-size: 14px; font-weight: 600; color: #00695C;
+}
+.comment-counter {
+  width: 264px; margin-top: 4px; text-align: right;
+  font-size: 12px; line-height: 16px; color: #3F4948;
 }
 /* overlays */
-.scrim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.42); z-index: 10; }
+.scrim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(16, 34, 31, 0.32); z-index: 10; }
 .sheet {
-  position: absolute; left: 0; right: 0; top: 405px; bottom: 0;
+  position: absolute; left: 0; right: 0; top: 419px; height: 320px;
   background: #E7ECEB; border-radius: 24px 24px 0 0; z-index: 20;
+  padding: 8px 16px 16px; overflow: hidden;
 }
 .sheet-handle {
   width: 36px; height: 4px; border-radius: 2px; background: #BFCBC9;
-  margin: 8px auto 0;
+  margin: 0 auto;
 }
 .sheet-title {
-  margin: 14px 20px 0; font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C;
+  margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C;
 }
-.sheet-cards { margin: 11px 20px 0; }
+.sheet-cards { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sheet-card {
-  height: 58px; border-radius: 16px; background: #F7FAF9;
+  height: 56px; width: 100%; border-radius: 16px; background: #F7FAF9;
   border: 1px solid #BFCBC9; display: flex; align-items: center;
-  padding: 0 12px; margin-bottom: 8px;
+  padding: 0 12px;
 }
-.sheet-card:last-child { margin-bottom: 0; }
-.sheet-card.added { background: #EFF3F2; border-color: #D0D9D8; }
+.sheet-card.added { background: #B2DFDB; border-color: #B2DFDB; }
 .sheet-card .tile {
   width: 40px; height: 40px; border-radius: 12px; flex: none;
   display: flex; align-items: center; justify-content: center; margin-right: 12px;
 }
 .sheet-card .labels { display: flex; flex-direction: column; min-width: 0; }
 .sheet-card .card-title { font-size: 16px; font-weight: 700; line-height: 20px; color: #191C1C; }
-.sheet-card.added .card-title { color: #6F7978; }
-.sheet-card .card-sub { font-size: 13px; line-height: 17px; color: #6F7978; margin-top: 1px; }
+.sheet-card.added .card-title { color: #00332E; }
+.sheet-card .card-sub { font-size: 13px; line-height: 17px; color: #3F4948; margin-top: 1px; }
+.sheet-card.added .card-sub { color: #00332E; }
 .sheet-card .trail { margin-left: auto; display: flex; align-items: center; flex: none; }
 .sugar-bg { background: #D9F2EE; }
 .food-bg { background: #FBF0D9; }
 .insulin-bg { background: #E3F0F8; }
 .comment-bg { background: #CDEDE9; }
 .dialog {
-  position: absolute; left: 24px; right: 24px; top: 296px;
-  background: #E7ECEB; border-radius: 16px; padding: 24px 24px 18px;
+  position: absolute; left: 24px; width: 312px; top: 291px;
+  background: #E7ECEB; border-radius: 16px; padding: 24px;
   z-index: 30;
 }
 .dialog-title { font-size: 16px; font-weight: 700; line-height: 22px; color: #191C1C; }
-.dialog-msg { font-size: 13px; line-height: 18px; color: #3F4948; margin-top: 12px; }
+.dialog-msg { font-size: 14px; line-height: 18px; color: #3F4948; margin-top: 6px; }
 .dialog-check {
-  display: flex; align-items: center; gap: 12px; margin-top: 15px;
-  font-size: 13px; line-height: 18px; color: #191C1C;
+  display: flex; align-items: center; gap: 12px; margin-top: 12px;
+  font-size: 14px; line-height: 20px; color: #191C1C;
 }
 .checkbox {
   width: 18px; height: 18px; border: 1.6px solid #6F7978; border-radius: 3px;
@@ -150,11 +154,11 @@ body {
 }
 .dialog-actions {
   display: flex; justify-content: flex-end; align-items: center;
-  gap: 6px; height: 48px; margin: 17px -12px 0 0;
+  gap: 6px; height: 48px; margin: 10px -12px 0 0;
 }
 .dialog-btn {
-  height: 48px; padding: 0 12px; display: flex; align-items: center;
-  font-size: 14px; font-weight: 700; white-space: nowrap;
+  height: 48px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .dialog-btn.cancel { color: #00695C; }
 .dialog-btn.danger { color: #BA1A1A; }
