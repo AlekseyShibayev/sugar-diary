@@ -28,9 +28,9 @@ public class EntryEntity {
     @Nullable
     public Integer sugarTenths;
 
-    @ColumnInfo(name = "food_carbs_g")
+    @ColumnInfo(name = "food_amount")
     @Nullable
-    public Integer foodCarbsG;
+    public Integer foodAmount;
 
     @ColumnInfo(name = "insulin_short")
     @Nullable
@@ -49,7 +49,7 @@ public class EntryEntity {
         entity.timestamp = record.timestamp;
         entity.sugarTenths = record.sugar == null
                 ? null : (int) Math.round(record.sugar * 10.0);
-        entity.foodCarbsG = record.foodCarbs == null
+        entity.foodAmount = record.foodCarbs == null
                 ? null : (int) Math.round(record.foodCarbs);
         entity.insulinShort = record.insulinShort == null
                 ? null : (int) Math.round(record.insulinShort);
@@ -64,7 +64,7 @@ public class EntryEntity {
         record.id = id;
         record.timestamp = timestamp;
         record.sugar = sugarTenths == null ? null : sugarTenths / 10.0;
-        record.foodCarbs = foodCarbsG == null ? null : foodCarbsG.doubleValue();
+        record.foodCarbs = foodAmount == null ? null : foodAmount.doubleValue();
         record.insulinShort = insulinShort == null ? null : insulinShort.doubleValue();
         record.insulinLong = insulinLong == null ? null : insulinLong.doubleValue();
         record.comment = comment;

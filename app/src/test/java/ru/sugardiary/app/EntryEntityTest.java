@@ -21,7 +21,7 @@ public class EntryEntityTest {
 
         assertThat(entity.id).isEqualTo(7);
         assertThat(entity.sugarTenths).isEqualTo(68);
-        assertThat(entity.foodCarbsG).isEqualTo(45);
+        assertThat(entity.foodAmount).isEqualTo(45);
         assertThat(entity.insulinShort).isEqualTo(4);
         assertThat(entity.insulinLong).isEqualTo(10);
         assertThat(entity.comment).isEqualTo("Прошёл 15 тысяч шагов.");
@@ -45,7 +45,7 @@ public class EntryEntityTest {
         EntryEntity entity = EntryEntity.fromRecord(record);
 
         assertThat(entity.sugarTenths).isNull();
-        assertThat(entity.foodCarbsG).isNull();
+        assertThat(entity.foodAmount).isNull();
         assertThat(entity.insulinShort).isNull();
         assertThat(entity.insulinLong).isNull();
         assertThat(entity.comment).isNull();
