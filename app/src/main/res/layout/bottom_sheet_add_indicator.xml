@@ -43,7 +43,7 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
@@ -82,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_sugar"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/sheet_option_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -91,7 +91,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/sheet_option_text_sub"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -104,7 +104,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_check"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/sheet_option_check" />
 
             <ImageView
                 android:id="@+id/optSugarChevron"
@@ -125,7 +125,7 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
@@ -164,7 +164,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_food"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/sheet_option_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -173,7 +173,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/sheet_option_text_sub"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -186,7 +186,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_check"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/sheet_option_check" />
 
             <ImageView
                 android:id="@+id/optFoodChevron"
@@ -207,7 +207,7 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
@@ -246,7 +246,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_insulin"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/sheet_option_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -255,7 +255,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/sheet_option_text_sub"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -268,7 +268,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_check"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/sheet_option_check" />
 
             <ImageView
                 android:id="@+id/optInsulinChevron"
@@ -289,7 +289,7 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
@@ -328,7 +328,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/indicator_comment"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/sheet_option_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -337,7 +337,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/sheet_option_text_sub"
                     android:textSize="13sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -350,7 +350,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_check"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="@color/sheet_option_check" />
 
             <ImageView
                 android:id="@+id/optCommentChevron"

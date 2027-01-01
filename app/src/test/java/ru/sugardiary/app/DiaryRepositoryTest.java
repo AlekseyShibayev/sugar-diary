@@ -124,7 +124,7 @@ public class DiaryRepositoryTest {
         DiaryRepository.validateEntry(shortMin);
 
         EntryRecord shortMax = entry();
-        shortMax.insulinShort = 100.0;
+        shortMax.insulinShort = 99.0;
         DiaryRepository.validateEntry(shortMax);
 
         EntryRecord longMin = entry();
@@ -132,13 +132,13 @@ public class DiaryRepositoryTest {
         DiaryRepository.validateEntry(longMin);
 
         EntryRecord longMax = entry();
-        longMax.insulinLong = 100.0;
+        longMax.insulinLong = 99.0;
         DiaryRepository.validateEntry(longMax);
     }
 
     @Test
     public void rejectsInvalidInsulinForShortAndLong() {
-        for (double value : new double[]{0.0, 101.0, 1.5}) {
+        for (double value : new double[]{0.0, 100.0, 1.5}) {
             EntryRecord shortEntry = entry();
             shortEntry.insulinShort = value;
             assertThatIllegalArgumentException()

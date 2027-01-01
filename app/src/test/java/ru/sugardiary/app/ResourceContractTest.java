@@ -114,11 +114,11 @@ public class ResourceContractTest {
         assertThat(ru.get("sugar_error_range")).isEqualTo("Допустимо 0,5–35");
         assertThat(ru.get("food_error")).isEqualTo("Допустимо 1–999, целое число");
         assertThat(ru.get("insulin_error_range"))
-                .isEqualTo("Допустимо 1–100, целое число");
+                .isEqualTo("Допустимо 1–99, целое число");
         assertThat(en.get("sugar_error_range")).isEqualTo("Valid range 0.5–35");
         assertThat(en.get("food_error")).isEqualTo("Valid range 1–999, whole number");
         assertThat(en.get("insulin_error_range"))
-                .isEqualTo("Valid range 1–100, whole number");
+                .isEqualTo("Valid range 1–99, whole number");
     }
 
     @Test

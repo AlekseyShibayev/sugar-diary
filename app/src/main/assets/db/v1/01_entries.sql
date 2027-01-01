@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS entries (
 
     CHECK (sugar_tenths IS NULL OR sugar_tenths BETWEEN 5 AND 350),
     CHECK (food_amount IS NULL OR food_amount > 0),
-    CHECK (insulin_short IS NULL OR insulin_short BETWEEN 1 AND 100),
-    CHECK (insulin_long IS NULL OR insulin_long BETWEEN 1 AND 100),
+    CHECK (insulin_short IS NULL OR insulin_short BETWEEN 1 AND 99),
+    CHECK (insulin_long IS NULL OR insulin_long BETWEEN 1 AND 99),
     CHECK (comment IS NULL OR (trim(comment) <> '' AND length(comment) <= 500)),
     CHECK (
         sugar_tenths IS NOT NULL OR

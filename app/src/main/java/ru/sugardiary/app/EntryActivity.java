@@ -15,15 +15,24 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -97,11 +106,18 @@ public class EntryActivity extends BaseActivity {
     private static final String STATE_INSULIN_SHORT_REMOVED = "insulin_short_removed";
     private static final String STATE_INSULIN_LONG_REMOVED = "insulin_long_removed";
     private static final String STATE_COMMENT_REMOVED = "comment_removed";
+    private static final String STATE_COMMENT_EXPANDED = "comment_expanded";
 
     private long selectedTimestamp;
     private Bundle restoredState;
     private ColorStateList defaultInputTextColor;
     private ColorStateList defaultSuffixTextColor;
+    private int commentPaddingStart;
+    private int commentPaddingTop;
+    private int commentPaddingEnd;
+    private int commentPaddingBottom;
+    private int commentExpandedMinHeight;
+    private boolean commentExpanded;
     private boolean sugarRemoved;
     private boolean foodRemoved;
     private boolean insulinShortRemoved;
@@ -115,6 +131,9 @@ public class EntryActivity extends BaseActivity {
     private Dialog dateTimeDialog;
     private BottomSheetDialog addIndicatorDialog;
     private View pendingScrollTarget;
+    private View expandedTouchTarget;
+    private float expandedTouchDownRawX;
+    private float expandedTouchDownRawY;
     private final Runnable scrollFocusRunnable = this::scrollFocusedIntoView;
 
     private enum Indicator {
@@ -159,6 +178,7 @@ public class EntryActivity extends BaseActivity {
             insulinShortRemoved = restoredState.getBoolean(STATE_INSULIN_SHORT_REMOVED, false);
             insulinLongRemoved = restoredState.getBoolean(STATE_INSULIN_LONG_REMOVED, false);
             commentRemoved = restoredState.getBoolean(STATE_COMMENT_REMOVED, false);
+            commentExpanded = restoredState.getBoolean(STATE_COMMENT_EXPANDED, false);
         }
 
         setupListeners();
@@ -169,6 +189,184 @@ public class EntryActivity extends BaseActivity {
             }
         });
         populate();
+    }
+
+    // The 48dp remove buttons in label rows extend beyond their 20dp parent, so
+    // hit testing clips them to the row height. Route touches in the clipped
+    // edges of the button bounds to the button to keep the full 48x48dp target.
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            expandedTouchTarget = findExpandedRemoveButton(ev.getRawX(), ev.getRawY());
+            expandedTouchDownRawX = ev.getRawX();
+            expandedTouchDownRawY = ev.getRawY();
+        }
+        View target = expandedTouchTarget;
+        if (target != null) {
+            if (action == MotionEvent.ACTION_MOVE) {
+                float dx = ev.getRawX() - expandedTouchDownRawX;
+                float dy = ev.getRawY() - expandedTouchDownRawY;
+                int slop = ViewConfiguration.get(this).getScaledTouchSlop();
+                if (dx * dx + dy * dy > (float) slop * slop) {
+                    sendTouchCancel(target, ev);
+                    expandedTouchTarget = null;
+                    return true;
+                }
+            }
+            if (target.getVisibility() != View.VISIBLE || !target.isShown()) {
+                expandedTouchTarget = null;
+                return super.dispatchTouchEvent(ev);
+            }
+            MotionEvent local = MotionEvent.obtain(ev);
+            int[] location = new int[2];
+            target.getLocationOnScreen(location);
+            float localX = clamp(ev.getRawX() - location[0], 0f,
+                    Math.max(0, target.getWidth() - 1));
+            float localY = clamp(ev.getRawY() - location[1], 0f,
+                    Math.max(0, target.getHeight() - 1));
+            local.setLocation(localX, localY);
+            target.dispatchTouchEvent(local);
+            local.recycle();
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                expandedTouchTarget = null;
+            }
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void sendTouchCancel(View target, MotionEvent ev) {
+        MotionEvent cancel = MotionEvent.obtain(ev);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        int[] location = new int[2];
+        target.getLocationOnScreen(location);
+        cancel.setLocation(clamp(ev.getRawX() - location[0], 0f,
+                Math.max(0, target.getWidth() - 1)),
+                clamp(ev.getRawY() - location[1], 0f,
+                        Math.max(0, target.getHeight() - 1)));
+        target.dispatchTouchEvent(cancel);
+        cancel.recycle();
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private View findExpandedRemoveButton(float rawX, float rawY) {
+        if (binding == null) {
+            return null;
+        }
+        int x = Math.round(rawX);
+        int y = Math.round(rawY);
+        if (!isPointInEffectiveTouchArea(binding.scroll, x, y)) {
+            return null;
+        }
+        View[] buttons = new View[]{
+                binding.sugarRemoveButton,
+                binding.foodRemoveButton,
+                binding.insulinShortRemoveButton,
+                binding.insulinLongRemoveButton,
+                binding.commentRemoveButton
+        };
+        for (View button : buttons) {
+            if (button.getVisibility() != View.VISIBLE || !button.isShown()) {
+                continue;
+            }
+            int width = button.getWidth();
+            int height = button.getHeight();
+            if (width <= 0 || height <= 0) {
+                continue;
+            }
+            int[] location = new int[2];
+            button.getLocationOnScreen(location);
+            Rect bounds = new Rect(location[0], location[1],
+                    location[0] + width, location[1] + height);
+            if (!bounds.contains(x, y)) {
+                continue;
+            }
+            if (isPointInEffectiveTouchArea(button, x, y)) {
+                continue;
+            }
+            if (isPointOverOtherInteractiveView(binding.root, x, y, button)) {
+                continue;
+            }
+            return button;
+        }
+        return null;
+    }
+
+    private static boolean isPointOverOtherInteractiveView(View view, int x, int y,
+                                                          View exclude) {
+        if (view == exclude || view.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        if (!isAncestorOf(view, exclude) && isInteractiveView(view)
+                && containsPoint(view, x, y)) {
+            return true;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (isPointOverOtherInteractiveView(group.getChildAt(i), x, y, exclude)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAncestorOf(View view, View descendant) {
+        ViewParent parent = descendant.getParent();
+        while (parent instanceof View) {
+            if (parent == view) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    private static boolean isInteractiveView(View view) {
+        return view.isClickable() || view.isFocusable() || view.isLongClickable()
+                || view instanceof EditText || view instanceof TextInputLayout;
+    }
+
+    private static boolean containsPoint(View view, int x, int y) {
+        int width = view.getWidth();
+        int height = view.getHeight();
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+        int[] location = new int[2];
+        view.getLocationOnScreen(location);
+        return x >= location[0] && x < location[0] + width
+                && y >= location[1] && y < location[1] + height;
+    }
+
+    private static boolean isPointInEffectiveTouchArea(View view, int x, int y) {
+        int width = view.getWidth();
+        int height = view.getHeight();
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+        int[] location = new int[2];
+        view.getLocationOnScreen(location);
+        Rect visible = new Rect(location[0], location[1],
+                location[0] + width, location[1] + height);
+        ViewParent parent = view.getParent();
+        while (parent instanceof View) {
+            View parentView = (View) parent;
+            int[] parentLocation = new int[2];
+            parentView.getLocationOnScreen(parentLocation);
+            if (!visible.intersect(parentLocation[0], parentLocation[1],
+                    parentLocation[0] + parentView.getWidth(),
+                    parentLocation[1] + parentView.getHeight())) {
+                return false;
+            }
+            parent = parentView.getParent();
+        }
+        return visible.contains(x, y);
     }
 
     @Override
@@ -190,6 +388,7 @@ public class EntryActivity extends BaseActivity {
         outState.putBoolean(STATE_INSULIN_SHORT_REMOVED, insulinShortRemoved);
         outState.putBoolean(STATE_INSULIN_LONG_REMOVED, insulinLongRemoved);
         outState.putBoolean(STATE_COMMENT_REMOVED, commentRemoved);
+        outState.putBoolean(STATE_COMMENT_EXPANDED, commentExpanded);
     }
 
     @Override
@@ -265,6 +464,17 @@ public class EntryActivity extends BaseActivity {
                     binding.sugarInputLayout,
                     com.google.android.material.R.attr.colorOnSurfaceVariant));
         }
+        commentPaddingStart = binding.commentInput.getPaddingStart();
+        commentPaddingTop = binding.commentInput.getPaddingTop();
+        commentPaddingEnd = binding.commentInput.getPaddingEnd();
+        commentPaddingBottom = binding.commentInput.getPaddingBottom();
+        commentExpandedMinHeight = binding.commentInput.getMinHeight();
+        binding.commentInput.setOnFocusChangeListener((v, hasFocus) -> {
+            setCommentExpanded(hasFocus);
+            if (hasFocus) {
+                scheduleScrollFocusedIntoView();
+            }
+        });
 
         binding.commentInput.setFilters(new InputFilter[]{
                 new CodePointLengthFilter(DiaryRepository.MAX_COMMENT_LENGTH)
@@ -278,9 +488,9 @@ public class EntryActivity extends BaseActivity {
         addFieldWatcher(binding.carbsInput, binding.carbsInputLayout,
                 raw -> isWholeNumberValid(raw, 1, 999));
         addFieldWatcher(binding.insulinShortInput, binding.insulinShortLayout,
-                raw -> isWholeNumberValid(raw, 1, 100));
+                raw -> isWholeNumberValid(raw, 1, 99));
         addFieldWatcher(binding.insulinLongInput, binding.insulinLongLayout,
-                raw -> isWholeNumberValid(raw, 1, 100));
+                raw -> isWholeNumberValid(raw, 1, 99));
         binding.commentInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -292,6 +502,9 @@ public class EntryActivity extends BaseActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (!commentExpanded && binding.commentInput.hasFocus()) {
+                    setCommentExpanded(true);
+                }
                 updateCommentCounter();
                 updateSaveState();
             }
@@ -523,6 +736,7 @@ public class EntryActivity extends BaseActivity {
                         binding.insulinBlock.setVisibility(View.VISIBLE);
                     } else if (BLOCK_COMMENT.equals(initial)) {
                         binding.commentBlock.setVisibility(View.VISIBLE);
+                        commentExpanded = true;
                         binding.commentInput.requestFocus();
                     } else {
                         binding.sugarBlock.setVisibility(View.VISIBLE);
@@ -546,7 +760,58 @@ public class EntryActivity extends BaseActivity {
         updateBlockControls();
         updateSaveState();
         restoredState = null;
+        applyCommentExpanded(commentExpanded);
         scheduleScrollFocusedIntoView();
+    }
+
+    private void setCommentExpanded(boolean expanded) {
+        commentExpanded = expanded;
+        applyCommentExpanded(expanded);
+    }
+
+    private void applyCommentExpanded(boolean expanded) {
+        if (binding == null) {
+            return;
+        }
+        int collapsedHeight = getResources().getDimensionPixelSize(R.dimen.touch_target);
+        int expandedMinHeight = commentExpandedMinHeight > 0
+                ? commentExpandedMinHeight
+                : getResources().getDimensionPixelSize(R.dimen.comment_expanded_min_height);
+        ViewGroup.LayoutParams params = binding.commentInput.getLayoutParams();
+        if (expanded) {
+            binding.commentChevron.setVisibility(View.GONE);
+            binding.commentInput.setMaxLines(5);
+            binding.commentInput.setHorizontallyScrolling(false);
+            binding.commentInput.setEllipsize(null);
+            binding.commentInput.setGravity(Gravity.TOP | Gravity.START);
+            binding.commentInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+            binding.commentInput.setMinHeight(expandedMinHeight);
+            binding.commentInput.setPaddingRelative(commentPaddingStart, commentPaddingTop,
+                    commentPaddingEnd, commentPaddingBottom);
+            if (params != null) {
+                params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                binding.commentInput.setLayoutParams(params);
+            }
+        } else {
+            binding.commentChevron.setVisibility(View.VISIBLE);
+            binding.commentInput.setMaxLines(1);
+            binding.commentInput.setHorizontallyScrolling(false);
+            binding.commentInput.setEllipsize(TextUtils.TruncateAt.END);
+            binding.commentInput.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            binding.commentInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            binding.commentInput.setMinHeight(collapsedHeight);
+            int collapsedEnd = Math.max(commentPaddingEnd,
+                    getResources().getDimensionPixelSize(
+                            R.dimen.comment_collapsed_padding_end));
+            binding.commentInput.setPaddingRelative(commentPaddingStart, 0,
+                    collapsedEnd, 0);
+            if (params != null) {
+                params.height = collapsedHeight;
+                binding.commentInput.setLayoutParams(params);
+            }
+        }
+        binding.commentInput.requestLayout();
+        binding.commentInputLayout.requestLayout();
     }
 
     private void updateCommentCounter() {
@@ -561,12 +826,78 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateBlockControls() {
+        boolean sugarVisible = binding.sugarBlock.getVisibility() == View.VISIBLE;
+        boolean foodVisible = binding.foodBlock.getVisibility() == View.VISIBLE;
+        boolean insulinVisible = binding.insulinBlock.getVisibility() == View.VISIBLE;
+        boolean commentVisible = binding.commentBlock.getVisibility() == View.VISIBLE;
         boolean showActions = shouldShowActionsRow(
-                binding.sugarBlock.getVisibility() == View.VISIBLE,
-                binding.foodBlock.getVisibility() == View.VISIBLE,
-                binding.insulinBlock.getVisibility() == View.VISIBLE,
-                binding.commentBlock.getVisibility() == View.VISIBLE);
+                sugarVisible, foodVisible, insulinVisible, commentVisible);
         binding.actionsRow.setVisibility(showActions ? View.VISIBLE : View.GONE);
+        updateRemoveButtonsPlacement(editing != null && !showActions);
+    }
+
+    private void updateRemoveButtonsPlacement(boolean labelRows) {
+        // Mockups 23-24 (partial edit) show remove buttons right of the input
+        // row; mockup 22 (all four blocks visible) places them in label rows.
+        if (labelRows) {
+            placeRemoveButton(binding.sugarRemoveButton, binding.sugarLabelRow, true);
+            placeRemoveButton(binding.insulinShortRemoveButton,
+                    binding.insulinShortRemoveContainer, true);
+            placeRemoveButton(binding.insulinLongRemoveButton,
+                    binding.insulinLongRemoveContainer, true);
+            placeRemoveButton(binding.commentRemoveButton, binding.commentLabelRow, true);
+        } else {
+            placeRemoveButton(binding.sugarRemoveButton, binding.sugarRow, false);
+            placeInsulinRemoveButton(binding.insulinShortRemoveButton, true);
+            placeInsulinRemoveButton(binding.insulinLongRemoveButton, false);
+            placeRemoveButton(binding.commentRemoveButton, binding.commentRow, false);
+        }
+    }
+
+    private void placeRemoveButton(View button, ViewGroup target, boolean labelRow) {
+        if (button.getParent() == target) {
+            return;
+        }
+        detachFromParent(button);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                touchTargetPx(), touchTargetPx());
+        if (labelRow) {
+            params.topMargin = -dp(14);
+            params.bottomMargin = -dp(14);
+        } else {
+            params.setMarginStart(dp(4));
+        }
+        target.addView(button, target.getChildCount(), params);
+    }
+
+    private void placeInsulinRemoveButton(View button, boolean shortInsulin) {
+        if (button.getParent() == binding.insulinRow) {
+            return;
+        }
+        detachFromParent(button);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                touchTargetPx(), touchTargetPx());
+        params.setMarginStart(dp(4));
+        if (shortInsulin) {
+            binding.insulinRow.addView(button, 1, params);
+        } else {
+            binding.insulinRow.addView(button, binding.insulinRow.getChildCount(), params);
+        }
+    }
+
+    private static void detachFromParent(View view) {
+        ViewParent parent = view.getParent();
+        if (parent instanceof ViewGroup) {
+            ((ViewGroup) parent).removeView(view);
+        }
+    }
+
+    private int touchTargetPx() {
+        return getResources().getDimensionPixelSize(R.dimen.touch_target);
+    }
+
+    private int dp(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     static boolean shouldShowActionsRow(boolean sugarVisible, boolean foodVisible,
@@ -575,13 +906,18 @@ public class EntryActivity extends BaseActivity {
     }
 
     private void updateRemoveButtonsVisibility() {
-        int visibility = editing != null ? View.VISIBLE : View.GONE;
-        binding.deleteButton.setVisibility(visibility);
-        binding.sugarRemoveButton.setVisibility(visibility);
-        binding.foodRemoveButton.setVisibility(visibility);
-        binding.insulinShortRemoveButton.setVisibility(visibility);
-        binding.insulinLongRemoveButton.setVisibility(visibility);
-        binding.commentRemoveButton.setVisibility(visibility);
+        boolean editingMode = editing != null;
+        binding.deleteButton.setVisibility(editingMode ? View.VISIBLE : View.GONE);
+        binding.sugarRemoveButton.setVisibility(
+                editingMode && !sugarRemoved ? View.VISIBLE : View.GONE);
+        binding.foodRemoveButton.setVisibility(
+                editingMode && !foodRemoved ? View.VISIBLE : View.GONE);
+        binding.insulinShortRemoveButton.setVisibility(
+                editingMode && !insulinShortRemoved ? View.VISIBLE : View.GONE);
+        binding.insulinLongRemoveButton.setVisibility(
+                editingMode && !insulinLongRemoved ? View.VISIBLE : View.GONE);
+        binding.commentRemoveButton.setVisibility(
+                editingMode && !commentRemoved ? View.VISIBLE : View.GONE);
     }
 
     private void applyRemovalState() {
@@ -589,16 +925,19 @@ public class EntryActivity extends BaseActivity {
         binding.sugarRemovedRow.setVisibility(sugarRemoved ? View.VISIBLE : View.GONE);
         binding.foodRow.setVisibility(foodRemoved ? View.GONE : View.VISIBLE);
         binding.foodRemovedRow.setVisibility(foodRemoved ? View.VISIBLE : View.GONE);
-        binding.insulinShortRow.setVisibility(
+        binding.insulinShortLayout.setVisibility(
                 insulinShortRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinLongLayout.setVisibility(
+                insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinRow.setVisibility(
+                insulinShortRemoved && insulinLongRemoved ? View.GONE : View.VISIBLE);
         binding.insulinShortRemovedRow.setVisibility(
                 insulinShortRemoved ? View.VISIBLE : View.GONE);
-        binding.insulinLongRow.setVisibility(
-                insulinLongRemoved ? View.GONE : View.VISIBLE);
         binding.insulinLongRemovedRow.setVisibility(
                 insulinLongRemoved ? View.VISIBLE : View.GONE);
         binding.commentRow.setVisibility(commentRemoved ? View.GONE : View.VISIBLE);
         binding.commentRemovedRow.setVisibility(commentRemoved ? View.VISIBLE : View.GONE);
+        updateRemoveButtonsVisibility();
     }
 
     private void setIndicatorRemoved(Indicator indicator, boolean removed) {
@@ -919,6 +1258,9 @@ public class EntryActivity extends BaseActivity {
             scrollTarget = target;
         }
         target.setVisibility(View.VISIBLE);
+        if (BLOCK_COMMENT.equals(block)) {
+            setCommentExpanded(true);
+        }
         updateBlockControls();
         updateSaveState();
         focusBlockInput(input, labelRes, false);
@@ -1041,7 +1383,7 @@ public class EntryActivity extends BaseActivity {
             if (!insulinShortRemoved) {
                 String shortRaw = textOf(binding.insulinShortInput).trim();
                 if (!shortRaw.isEmpty()) {
-                    if (!isWholeNumberValid(shortRaw, 1, 100)) {
+                    if (!isWholeNumberValid(shortRaw, 1, 99)) {
                         setFieldError(binding.insulinShortLayout, binding.insulinShortInput,
                                 R.string.insulin_error_range);
                         if (firstInvalidInput == null) {
@@ -1060,7 +1402,7 @@ public class EntryActivity extends BaseActivity {
             if (!insulinLongRemoved) {
                 String longRaw = textOf(binding.insulinLongInput).trim();
                 if (!longRaw.isEmpty()) {
-                    if (!isWholeNumberValid(longRaw, 1, 100)) {
+                    if (!isWholeNumberValid(longRaw, 1, 99)) {
                         setFieldError(binding.insulinLongLayout, binding.insulinLongInput,
                                 R.string.insulin_error_range);
                         if (firstInvalidInput == null) {
@@ -1184,9 +1526,9 @@ public class EntryActivity extends BaseActivity {
         }
         if (isVisible(binding.insulinBlock)) {
             if (numericFieldChanged(binding.insulinShortInput, editing.insulinShort,
-                    raw -> isWholeNumberValid(raw, 1, 100))
+                    raw -> isWholeNumberValid(raw, 1, 99))
                     || numericFieldChanged(binding.insulinLongInput, editing.insulinLong,
-                    raw -> isWholeNumberValid(raw, 1, 100))) {
+                    raw -> isWholeNumberValid(raw, 1, 99))) {
                 return true;
             }
         }
@@ -1293,6 +1635,15 @@ public class EntryActivity extends BaseActivity {
 
     private void configureDialogButtonsOnShow(AlertDialog dialog) {
         dialog.setOnShowListener(d -> {
+            Window window = dialog.getWindow();
+            if (window != null) {
+                int maxWidth = getResources().getDimensionPixelSize(
+                        R.dimen.entry_dialog_max_width);
+                int margin = getResources().getDimensionPixelSize(R.dimen.space_screen);
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                int width = Math.min(maxWidth, Math.max(0, screenWidth - 2 * margin));
+                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
             int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
             int[] buttonIds = {
                     AlertDialog.BUTTON_POSITIVE,

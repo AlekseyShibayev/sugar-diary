@@ -18,7 +18,6 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.color.MaterialColors;
 
 import ru.sugardiary.app.databinding.BottomSheetAddIndicatorBinding;
 
@@ -126,7 +125,12 @@ public final class AddIndicatorSheet {
                                 View check, View chevron, String block, Listener listener,
                                 BottomSheetDialog dialog) {
         String titleText = title.getText().toString();
-        if (listener.isAdded(block)) {
+        boolean added = listener.isAdded(block);
+        row.setSelected(added);
+        title.setSelected(added);
+        subtitle.setSelected(added);
+        check.setSelected(added);
+        if (added) {
             subtitle.setText(R.string.already_added);
             subtitle.setVisibility(View.VISIBLE);
             check.setVisibility(View.VISIBLE);
@@ -135,13 +139,9 @@ public final class AddIndicatorSheet {
             row.setClickable(false);
             row.setFocusable(false);
             row.setAlpha(1f);
-            iconTile.setAlpha(0.55f);
-            check.setAlpha(0.55f);
-            chevron.setAlpha(0.55f);
-            title.setTextColor(MaterialColors.getColor(row,
-                    com.google.android.material.R.attr.colorOutline));
-            subtitle.setTextColor(MaterialColors.getColor(row,
-                    com.google.android.material.R.attr.colorOutline));
+            iconTile.setAlpha(1f);
+            check.setAlpha(1f);
+            chevron.setAlpha(1f);
             ViewCompat.setImportantForAccessibility(
                     row, ViewCompat.IMPORTANT_FOR_ACCESSIBILITY_YES);
             String alreadyAdded = row.getContext().getString(R.string.already_added);
@@ -161,10 +161,6 @@ public final class AddIndicatorSheet {
             iconTile.setAlpha(1f);
             check.setAlpha(1f);
             chevron.setAlpha(1f);
-            title.setTextColor(MaterialColors.getColor(row,
-                    com.google.android.material.R.attr.colorOnSurface));
-            subtitle.setTextColor(MaterialColors.getColor(row,
-                    com.google.android.material.R.attr.colorOnSurfaceVariant));
             row.setContentDescription(titleText);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 row.setStateDescription(null);
