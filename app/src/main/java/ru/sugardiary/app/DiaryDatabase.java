@@ -12,7 +12,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory;
 
 /**
  * Local Room database for diary entries and app settings.
- * The initial schema is executed from assets/db/schema_v1.sql.
+ * The initial schema is executed from SQL scripts in assets/db/v1/.
  */
 @Database(
         entities = {EntryEntity.class, AppSettingEntity.class},
@@ -23,7 +23,7 @@ public abstract class DiaryDatabase extends RoomDatabase {
 
     static final String DATABASE_NAME = "sugar_diary.db";
     static final int VERSION = 1;
-    static final String SCHEMA_ASSET = "db/schema_v1.sql";
+    static final String SCHEMA_DIR = "db/v1";
 
     public abstract EntryDao entryDao();
 
@@ -53,7 +53,7 @@ public abstract class DiaryDatabase extends RoomDatabase {
                         @Override
                         public void onCreate(@NonNull SupportSQLiteDatabase db) {
                             for (String statement
-                                    : SchemaScript.load(context, SCHEMA_ASSET)) {
+                                    : SchemaScript.loadDirectory(context, SCHEMA_DIR)) {
                                 db.execSQL(statement);
                             }
                             roomCallback.onCreate(db);

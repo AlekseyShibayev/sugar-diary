@@ -1,4 +1,4 @@
--- Sugar Diary: database schema v1 (SQLite)
+-- Sugar Diary: database schema v1, entries table.
 -- timestamp is Unix epoch time in milliseconds (UTC).
 
 CREATE TABLE IF NOT EXISTS entries (
@@ -27,11 +27,3 @@ CREATE TABLE IF NOT EXISTS entries (
 
 CREATE INDEX IF NOT EXISTS idx_entries_timestamp_desc_id
     ON entries(timestamp DESC, id ASC);
-
-CREATE TABLE IF NOT EXISTS app_settings (
-    key TEXT PRIMARY KEY NOT NULL,
-    value TEXT NOT NULL
-);
-
-INSERT OR IGNORE INTO app_settings (key, value)
-VALUES ('time_zone_id', 'Europe/Moscow');

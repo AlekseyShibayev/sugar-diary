@@ -297,9 +297,16 @@ public class KeysetPaginationTest {
 
     @Test
     public void schemaV1DefinesTablesAndDescendingIndex() throws IOException {
-        File schema = projectFile("app/src/main/assets/db/schema_v1.sql");
-        String sql = new String(Files.readAllBytes(schema.toPath()),
-                StandardCharsets.UTF_8);
+        File schemaDir = projectDir("app/src/main/assets/db/v1");
+        File[] schemaFiles = schemaDir.listFiles((dir, name) -> name.endsWith(".sql"));
+        assertThat(schemaFiles).isNotNull();
+        Arrays.sort(schemaFiles, (a, b) -> a.getName().compareTo(b.getName()));
+        StringBuilder schemaText = new StringBuilder();
+        for (File schemaFile : schemaFiles) {
+            schemaText.append(new String(Files.readAllBytes(schemaFile.toPath()),
+                    StandardCharsets.UTF_8)).append('\n');
+        }
+        String sql = schemaText.toString();
 
         assertThat(sql)
                 .contains("CREATE TABLE IF NOT EXISTS entries")
@@ -333,5 +340,21 @@ public class KeysetPaginationTest {
             dir = dir.getParentFile();
         }
         throw new AssertionError("Project file not found: " + relative);
+    }
+
+    private static File projectDir(String relative) {
+        File dir = new File("").getAbsoluteFile();
+        for (int i = 0; i < 8 && dir != null; i++) {
+            File direct = new File(dir, relative);
+            if (direct.isDirectory()) {
+                return direct;
+            }
+            File fromRoot = new File(dir, "app/" + relative);
+            if (fromRoot.isDirectory()) {
+                return fromRoot;
+            }
+            dir = dir.getParentFile();
+        }
+        throw new AssertionError("Project directory not found: " + relative);
     }
 }

@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -16,6 +17,36 @@ import java.util.List;
 final class SchemaScript {
 
     private SchemaScript() {
+    }
+
+    /**
+     * Loads every {@code .sql} file from an asset directory in file-name order.
+     */
+    static List<String> loadDirectory(Context context, String assetDir) {
+        String[] names;
+        try {
+            names = context.getAssets().list(assetDir);
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Cannot read database schema directory " + assetDir, e);
+        }
+        if (names == null || names.length == 0) {
+            throw new IllegalStateException(
+                    "Database schema directory is empty: " + assetDir);
+        }
+        Arrays.sort(names);
+        List<String> statements = new ArrayList<>();
+        for (String name : names) {
+            if (!name.endsWith(".sql")) {
+                continue;
+            }
+            statements.addAll(load(context, assetDir + "/" + name));
+        }
+        if (statements.isEmpty()) {
+            throw new IllegalStateException(
+                    "Database schema directory has no SQL scripts: " + assetDir);
+        }
+        return statements;
     }
 
     static List<String> load(Context context, String assetName) {
