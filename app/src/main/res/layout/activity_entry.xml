@@ -210,6 +210,20 @@
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/sugarRemoveButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="-14dp"
+                        android:layout_marginBottom="-14dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/remove_sugar_indicator"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_trash"
+                        android:tooltipText="@string/remove_sugar_indicator"
+                        android:visibility="gone"
+                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -238,18 +252,6 @@
                             android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <ImageButton
-                        android:id="@+id/sugarRemoveButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_sugar_indicator"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_sugar_indicator"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -330,6 +332,20 @@
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/foodRemoveButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="-14dp"
+                        android:layout_marginBottom="-14dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/remove_food_indicator"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_trash"
+                        android:tooltipText="@string/remove_food_indicator"
+                        android:visibility="gone"
+                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -358,18 +374,6 @@
                             android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <ImageButton
-                        android:id="@+id/foodRemoveButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_food_indicator"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_food_indicator"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -417,79 +421,153 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <FrameLayout
+                <LinearLayout
                     android:id="@+id/insulinLabelRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_inner"
+                    android:layout_marginBottom="4dp"
                     android:clipChildren="false"
-                    android:clipToPadding="false">
+                    android:clipToPadding="false"
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/insulinLabelIcon"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:contentDescription="@null"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_syringe"
-                            app:tint="@color/insulin_fg" />
-
-                        <TextView
-                            android:id="@+id/insulinLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:labelFor="@id/insulinShortInput"
-                            android:text="@string/insulin_label"
-                            android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <FrameLayout
+                        android:id="@+id/insulinCaptionRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:clipChildren="false"
-                        android:clipToPadding="false"
-                        android:orientation="horizontal">
+                        android:clipToPadding="false">
 
                         <LinearLayout
-                            android:id="@+id/insulinShortRemoveContainer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/insulinLabelIcon"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_syringe"
+                                app:tint="@color/insulin_fg" />
+
+                            <TextView
+                                android:id="@+id/insulinLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/insulin_label"
+                                android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/insulinRemoveRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:clipChildren="false"
+                            android:clipToPadding="false"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/insulinShortRemoveContainer"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:clipChildren="false"
+                                android:clipToPadding="false"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <ImageButton
+                                    android:id="@+id/insulinShortRemoveButton"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:layout_marginTop="-14dp"
+                                    android:layout_marginBottom="-14dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/remove_insulin_short_indicator"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/ic_trash"
+                                    android:tooltipText="@string/remove_insulin_short_indicator"
+                                    android:visibility="gone"
+                                    app:tint="?attr/colorOnSurface" />
+                            </LinearLayout>
+
+                            <Space
+                                android:id="@+id/insulinRemoveSpacer"
+                                android:layout_width="8dp"
+                                android:layout_height="1dp" />
+
+                            <LinearLayout
+                                android:id="@+id/insulinLongRemoveContainer"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:clipChildren="false"
+                                android:clipToPadding="false"
+                                android:gravity="end"
+                                android:orientation="horizontal">
+
+                                <ImageButton
+                                    android:id="@+id/insulinLongRemoveButton"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:layout_marginTop="-14dp"
+                                    android:layout_marginBottom="-14dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/remove_insulin_long_indicator"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/ic_trash"
+                                    android:tooltipText="@string/remove_insulin_long_indicator"
+                                    android:visibility="gone"
+                                    app:tint="?attr/colorOnSurface" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/insulinFieldLabels"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_inner"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/insulinShortFieldLabel"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:clipChildren="false"
-                            android:clipToPadding="false"
-                            android:gravity="end"
-                            android:orientation="horizontal" />
+                            android:labelFor="@id/insulinShortInput"
+                            android:text="@string/field_insulin_short_label"
+                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldLabel" />
 
                         <Space
+                            android:id="@+id/insulinFieldLabelsSpacer"
                             android:layout_width="8dp"
                             android:layout_height="1dp" />
 
-                        <LinearLayout
-                            android:id="@+id/insulinLongRemoveContainer"
+                        <TextView
+                            android:id="@+id/insulinLongFieldLabel"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:clipChildren="false"
-                            android:clipToPadding="false"
-                            android:gravity="end"
-                            android:orientation="horizontal" />
+                            android:labelFor="@id/insulinLongInput"
+                            android:text="@string/field_insulin_long_label"
+                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldLabel" />
                     </LinearLayout>
-                </FrameLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/insulinRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
+                    android:gravity="top"
                     android:orientation="horizontal">
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -499,8 +577,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:errorEnabled="false"
-                        app:errorIconDrawable="@null"
-                        app:suffixText="@string/field_insulin_short_suffix">
+                        app:errorIconDrawable="@null">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/insulinShortInput"
@@ -511,20 +588,8 @@
                             android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <ImageButton
-                        android:id="@+id/insulinShortRemoveButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_insulin_short_indicator"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_insulin_short_indicator"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurface" />
-
                     <Space
+                        android:id="@+id/insulinFieldSpacer"
                         android:layout_width="8dp"
                         android:layout_height="1dp" />
 
@@ -535,8 +600,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:errorEnabled="false"
-                        app:errorIconDrawable="@null"
-                        app:suffixText="@string/field_insulin_long_suffix">
+                        app:errorIconDrawable="@null">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/insulinLongInput"
@@ -546,19 +610,6 @@
                             android:imeOptions="actionDone"
                             android:inputType="numberDecimal" />
                     </com.google.android.material.textfield.TextInputLayout>
-
-                    <ImageButton
-                        android:id="@+id/insulinLongRemoveButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_insulin_long_indicator"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_insulin_long_indicator"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -674,6 +725,20 @@
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/commentRemoveButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="-14dp"
+                        android:layout_marginBottom="-14dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/remove_comment_indicator"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_trash"
+                        android:tooltipText="@string/remove_comment_indicator"
+                        android:visibility="gone"
+                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -738,18 +803,6 @@
                             android:textSize="12sp" />
                     </LinearLayout>
 
-                    <ImageButton
-                        android:id="@+id/commentRemoveButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/remove_comment_indicator"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_trash"
-                        android:tooltipText="@string/remove_comment_indicator"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurface" />
                 </LinearLayout>
 
                 <LinearLayout

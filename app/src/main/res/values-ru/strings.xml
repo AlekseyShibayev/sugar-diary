@@ -213,8 +213,8 @@
     <string name="main_title">Дневник</string>
     <string name="field_sugar_suffix">ммоль/л</string>
     <string name="field_food_suffix">углеводы, г</string>
-    <string name="field_insulin_short_suffix">короткий, ед.</string>
-    <string name="field_insulin_long_suffix">длинный, ед.</string>
+    <string name="field_insulin_short_label">Короткий, ед.</string>
+    <string name="field_insulin_long_label">Длинный, ед.</string>
     <string name="field_placeholder">—</string>
     <string name="language_title">Выберите язык</string>
 </resources>

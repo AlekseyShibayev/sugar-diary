@@ -121,6 +121,14 @@ public class ResourceContractTest {
         assertThat(en.get("food_error")).isEqualTo("Valid range 1–999, whole number");
         assertThat(en.get("insulin_error_range"))
                 .isEqualTo("Valid range 1–99, whole number");
+        assertThat(en.get("field_insulin_short_label")).isEqualTo("Short, units");
+        assertThat(en.get("field_insulin_long_label")).isEqualTo("Long, units");
+        assertThat(ru.get("field_insulin_short_label")).isEqualTo("Короткий, ед.");
+        assertThat(ru.get("field_insulin_long_label")).isEqualTo("Длинный, ед.");
+        assertThat(en).doesNotContainKeys("field_insulin_short_suffix",
+                "field_insulin_long_suffix");
+        assertThat(ru).doesNotContainKeys("field_insulin_short_suffix",
+                "field_insulin_long_suffix");
     }
 
     @Test
@@ -152,11 +160,30 @@ public class ResourceContractTest {
         assertThat(findById(entry, "carbsInputLayout").getAttributeNS(APP_NS, "suffixText"))
                 .isEqualTo("@string/field_food_suffix");
         assertThat(findById(entry, "insulinShortLayout")
-                .getAttributeNS(APP_NS, "suffixText"))
-                .isEqualTo("@string/field_insulin_short_suffix");
+                .getAttributeNS(APP_NS, "suffixText")).isEmpty();
         assertThat(findById(entry, "insulinLongLayout")
-                .getAttributeNS(APP_NS, "suffixText"))
-                .isEqualTo("@string/field_insulin_long_suffix");
+                .getAttributeNS(APP_NS, "suffixText")).isEmpty();
+        Element shortInsulinLabel = findByLabelFor(
+                findById(entry, "insulinLabelRow"), "insulinShortInput");
+        assertThat(shortInsulinLabel).isNotNull();
+        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/field_insulin_short_label");
+        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "textAppearance"))
+                .isEqualTo("@style/TextAppearance.SugarDiary.FieldLabel");
+        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "visibility"))
+                .isEmpty();
+        Element longInsulinLabel = findByLabelFor(
+                findById(entry, "insulinLabelRow"), "insulinLongInput");
+        assertThat(longInsulinLabel).isNotNull();
+        assertThat(longInsulinLabel.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/field_insulin_long_label");
+        assertThat(longInsulinLabel.getAttributeNS(ANDROID_NS, "textAppearance"))
+                .isEqualTo("@style/TextAppearance.SugarDiary.FieldLabel");
+        assertThat(findById(entry, "insulinLabelRow")
+                .getAttributeNS(ANDROID_NS, "layout_marginBottom")).isEqualTo("4dp");
+        assertThat(findById(entry, "insulinFieldLabels")
+                .getAttributeNS(ANDROID_NS, "layout_marginTop"))
+                .isEqualTo("@dimen/space_inner");
         Element commentInput = findById(entry, "commentInput");
         assertThat(commentInput).isNotNull();
         assertThat(commentInput.getAttributeNS(ANDROID_NS, "inputType"))
@@ -235,6 +262,58 @@ public class ResourceContractTest {
                 .isEqualTo("@string/delete_record");
         assertThat(deleteButton.getAttributeNS(APP_NS, "tint"))
                 .isEqualTo("?attr/colorError");
+    }
+
+    @Test
+    public void entryRemoveButtonsAlwaysLiveInSectionLabelRows() throws Exception {
+        Document entry = parse(resFile("layout/activity_entry.xml"));
+        assertParentId(entry, "sugarRemoveButton", "sugarLabelRow");
+        assertParentId(entry, "foodRemoveButton", "foodLabelRow");
+        assertParentId(entry, "commentRemoveButton", "commentLabelRow");
+        assertParentId(entry, "insulinShortRemoveButton",
+                "insulinShortRemoveContainer");
+        assertParentId(entry, "insulinLongRemoveButton",
+                "insulinLongRemoveContainer");
+        assertParentId(entry, "insulinShortRemoveContainer", "insulinRemoveRow");
+        assertParentId(entry, "insulinLongRemoveContainer", "insulinRemoveRow");
+        Element insulinLabelRow = findById(entry, "insulinLabelRow");
+        assertThat(insulinLabelRow.getAttributeNS(ANDROID_NS, "orientation"))
+                .isEqualTo("vertical");
+        assertThat(collectIds(insulinLabelRow)).contains(
+                "insulinCaptionRow", "insulinRemoveRow",
+                "insulinShortRemoveContainer", "insulinLongRemoveContainer",
+                "insulinFieldLabels", "insulinShortFieldLabel",
+                "insulinLongFieldLabel");
+        assertThat(collectIds(findById(entry, "insulinCaptionRow")))
+                .contains("insulinLabel", "insulinShortRemoveContainer",
+                        "insulinLongRemoveContainer");
+
+        for (String row : new String[]{"sugarRow", "foodRow", "insulinRow",
+                "commentRow"}) {
+            assertThat(collectIds(findById(entry, row)))
+                    .as("remove buttons are not inline in %s", row)
+                    .doesNotContain("sugarRemoveButton", "foodRemoveButton",
+                            "insulinShortRemoveButton", "insulinLongRemoveButton",
+                            "commentRemoveButton");
+        }
+        assertThat(collectTextAttributesOf(entry.getDocumentElement()))
+                .contains("@string/field_insulin_short_label",
+                        "@string/field_insulin_long_label");
+    }
+
+    private static void assertParentId(Document doc, String childId, String parentId) {
+        Element child = findById(doc, childId);
+        assertThat(child).as("element %s", childId).isNotNull();
+        Element parent = (Element) child.getParentNode();
+        assertThat(parent.getAttributeNS(ANDROID_NS, "id"))
+                .as("parent of %s", childId)
+                .isEqualTo("@+id/" + parentId);
+    }
+
+    private static List<String> collectTextAttributesOf(Element root) {
+        List<String> texts = new ArrayList<>();
+        collectTextAttributes(root, texts);
+        return texts;
     }
 
     @Test
@@ -379,6 +458,12 @@ public class ResourceContractTest {
                 .isNotEqualTo("bold");
         assertThat(styleItem(themes, "TextAppearance.SugarDiary.Error", "android:textSize"))
                 .isEqualTo("12sp");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
+                "android:textSize")).isEqualTo("12sp");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
+                "android:textFontWeight")).isEqualTo("600");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
+                "android:textColor")).isEqualTo("?attr/colorOnSurfaceVariant");
 
         assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog", "android:textSize"))
                 .isEqualTo("14sp");

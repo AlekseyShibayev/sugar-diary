@@ -33,7 +33,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -865,73 +864,6 @@ public class EntryActivity extends BaseActivity {
         boolean showActions = shouldShowActionsRow(
                 sugarVisible, foodVisible, insulinVisible, commentVisible);
         binding.actionsRow.setVisibility(showActions ? View.VISIBLE : View.GONE);
-        updateRemoveButtonsPlacement(editing != null && !showActions);
-    }
-
-    private void updateRemoveButtonsPlacement(boolean labelRows) {
-        // Mockups 23-24 (partial edit) show remove buttons right of the input
-        // row; mockup 22 (all four blocks visible) places them in label rows.
-        if (labelRows) {
-            placeRemoveButton(binding.sugarRemoveButton, binding.sugarLabelRow, true);
-            placeRemoveButton(binding.foodRemoveButton, binding.foodLabelRow, true);
-            placeRemoveButton(binding.insulinShortRemoveButton,
-                    binding.insulinShortRemoveContainer, true);
-            placeRemoveButton(binding.insulinLongRemoveButton,
-                    binding.insulinLongRemoveContainer, true);
-            placeRemoveButton(binding.commentRemoveButton, binding.commentLabelRow, true);
-        } else {
-            placeRemoveButton(binding.sugarRemoveButton, binding.sugarRow, false);
-            placeRemoveButton(binding.foodRemoveButton, binding.foodRow, false);
-            placeInsulinRemoveButton(binding.insulinShortRemoveButton, true);
-            placeInsulinRemoveButton(binding.insulinLongRemoveButton, false);
-            placeRemoveButton(binding.commentRemoveButton, binding.commentRow, false);
-        }
-    }
-
-    private void placeRemoveButton(View button, ViewGroup target, boolean labelRow) {
-        if (button.getParent() == target) {
-            return;
-        }
-        detachFromParent(button);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                touchTargetPx(), touchTargetPx());
-        if (labelRow) {
-            params.topMargin = -dp(14);
-            params.bottomMargin = -dp(14);
-        } else {
-            params.setMarginStart(dp(4));
-        }
-        target.addView(button, target.getChildCount(), params);
-    }
-
-    private void placeInsulinRemoveButton(View button, boolean shortInsulin) {
-        if (button.getParent() == binding.insulinRow) {
-            return;
-        }
-        detachFromParent(button);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                touchTargetPx(), touchTargetPx());
-        params.setMarginStart(dp(4));
-        if (shortInsulin) {
-            binding.insulinRow.addView(button, 1, params);
-        } else {
-            binding.insulinRow.addView(button, binding.insulinRow.getChildCount(), params);
-        }
-    }
-
-    private static void detachFromParent(View view) {
-        ViewParent parent = view.getParent();
-        if (parent instanceof ViewGroup) {
-            ((ViewGroup) parent).removeView(view);
-        }
-    }
-
-    private int touchTargetPx() {
-        return getResources().getDimensionPixelSize(R.dimen.touch_target);
-    }
-
-    private int dp(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     static boolean shouldShowActionsRow(boolean sugarVisible, boolean foodVisible,
@@ -971,6 +903,22 @@ public class EntryActivity extends BaseActivity {
                 insulinLongRemoved ? View.VISIBLE : View.GONE);
         binding.commentRow.setVisibility(commentRemoved ? View.GONE : View.VISIBLE);
         binding.commentRemovedRow.setVisibility(commentRemoved ? View.VISIBLE : View.GONE);
+        binding.insulinShortFieldLabel.setVisibility(
+                insulinShortRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinLongFieldLabel.setVisibility(
+                insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinFieldLabels.setVisibility(
+                insulinShortRemoved && insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinFieldLabelsSpacer.setVisibility(
+                insulinShortRemoved || insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinShortRemoveContainer.setVisibility(
+                insulinShortRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinLongRemoveContainer.setVisibility(
+                insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinRemoveSpacer.setVisibility(
+                insulinShortRemoved || insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinFieldSpacer.setVisibility(
+                insulinShortRemoved || insulinLongRemoved ? View.GONE : View.VISIBLE);
         boolean insulinRowVisible = !(insulinShortRemoved && insulinLongRemoved);
         int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
         setTopMargin(binding.insulinShortRemovedRow, insulinRowVisible ? gap : 0);
