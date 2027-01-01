@@ -31,6 +31,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -287,9 +288,60 @@ public class EntryActivity extends BaseActivity {
             if (isPointInEffectiveTouchArea(button, x, y)) {
                 continue;
             }
+            if (isPointOverOtherInteractiveView(binding.root, x, y, button)) {
+                continue;
+            }
             return button;
         }
         return null;
+    }
+
+    private static boolean isPointOverOtherInteractiveView(View view, int x, int y,
+                                                          View exclude) {
+        if (view == exclude || view.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        if (!isAncestorOf(view, exclude) && isInteractiveView(view)
+                && containsPoint(view, x, y)) {
+            return true;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (isPointOverOtherInteractiveView(group.getChildAt(i), x, y, exclude)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAncestorOf(View view, View descendant) {
+        ViewParent parent = descendant.getParent();
+        while (parent instanceof View) {
+            if (parent == view) {
+                return true;
+            }
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    private static boolean isInteractiveView(View view) {
+        return view.isClickable() || view.isFocusable() || view.isLongClickable()
+                || view instanceof EditText || view instanceof TextInputLayout;
+    }
+
+    private static boolean containsPoint(View view, int x, int y) {
+        int width = view.getWidth();
+        int height = view.getHeight();
+        if (width <= 0 || height <= 0) {
+            return false;
+        }
+        int[] location = new int[2];
+        view.getLocationOnScreen(location);
+        return x >= location[0] && x < location[0] + width
+                && y >= location[1] && y < location[1] + height;
     }
 
     private static boolean isPointInEffectiveTouchArea(View view, int x, int y) {
