@@ -439,6 +439,32 @@ public class ResourceContractTest {
         assertHasContentMaxWidth(findById(entry, "scroll"));
         assertThat(findById(entry, "bottomActions")).isNull();
 
+        assertThat(dimenValue(base, "header_action_margin_end")).isEqualTo("-7dp");
+        Element entryRoot = entry.getDocumentElement();
+        for (String attr : new String[]{"paddingStart", "paddingTop", "paddingEnd",
+                "paddingBottom"}) {
+            assertThat(entryRoot.getAttributeNS(ANDROID_NS, attr))
+                    .as("entry root %s", attr)
+                    .isEqualTo("@dimen/space_screen");
+        }
+        Element entryScroll = findById(entry, "scroll");
+        assertThat(entryScroll.getAttributeNS(ANDROID_NS, "layout_marginEnd")).isEmpty();
+        Element headerActions = findById(entry, "headerActions");
+        assertThat(headerActions.getAttributeNS(ANDROID_NS, "layout_marginEnd"))
+                .isEqualTo("@dimen/header_action_margin_end");
+        Document saveBg = parse(resFile("drawable/bg_header_action_save.xml"));
+        assertThat(saveBg.getDocumentElement().getAttributeNS(ANDROID_NS, "insetRight"))
+                .isEqualTo("7dp");
+        for (Document breakpoint : new Document[]{base, compact, regular, large}) {
+            String screen = dimenValue(breakpoint, "space_screen");
+            String bleed = findDimen(breakpoint, "header_action_margin_end");
+            if (bleed == null) {
+                bleed = dimenValue(base, "header_action_margin_end");
+            }
+            assertThat(screen).isIn("16dp", "24dp");
+            assertThat(bleed).isEqualTo("-7dp");
+        }
+
         Document settings = parse(resFile("layout/activity_settings.xml"));
         assertHasContentMaxWidth(findById(settings, "settingsContent"));
         Element settingsBack = findById(settings, "backButton");
@@ -451,6 +477,36 @@ public class ResourceContractTest {
 
         Document language = parse(resFile("layout/activity_language.xml"));
         assertHasContentMaxWidth(findById(language, "languageChoices"));
+    }
+
+    @Test
+    public void addIndicatorSheetUsesListRowsAndInnerSpacing() throws Exception {
+        Document base = parse(resFile("values/dimens.xml"));
+        assertThat(dimenValue(base, "row_list")).isEqualTo("56dp");
+        assertThat(dimenValue(base, "space_inner")).isEqualTo("8dp");
+
+        Document sheet = parse(resFile("layout/bottom_sheet_add_indicator.xml"));
+        String[][] cards = {
+                {"optSugar", "@dimen/space_inner"},
+                {"optFood", "@dimen/space_inner"},
+                {"optInsulin", "@dimen/space_inner"},
+                {"optComment", "0dp"}
+        };
+        for (String[] cardSpec : cards) {
+            Element card = findById(sheet, cardSpec[0]);
+            assertThat(card).as(cardSpec[0]).isNotNull();
+            assertThat(card.getAttributeNS(ANDROID_NS, "minHeight"))
+                    .as("minHeight %s", cardSpec[0])
+                    .isEqualTo("@dimen/row_list");
+            assertThat(card.getAttributeNS(ANDROID_NS, "layout_marginBottom"))
+                    .as("marginBottom %s", cardSpec[0])
+                    .isEqualTo(cardSpec[1]);
+            Element row = firstChildByTag(card, "LinearLayout");
+            assertThat(row).as("row %s", cardSpec[0]).isNotNull();
+            assertThat(row.getAttributeNS(ANDROID_NS, "minHeight"))
+                    .as("row minHeight %s", cardSpec[0])
+                    .isEqualTo("@dimen/row_list");
+        }
     }
 
     @Test
@@ -936,6 +992,17 @@ public class ResourceContractTest {
             }
         }
         throw new AssertionError("Missing dimen: " + name);
+    }
+
+    private static String findDimen(Document doc, String name) {
+        NodeList dimens = doc.getElementsByTagName("dimen");
+        for (int i = 0; i < dimens.getLength(); i++) {
+            Element element = (Element) dimens.item(i);
+            if (name.equals(element.getAttribute("name"))) {
+                return element.getTextContent().trim();
+            }
+        }
+        return null;
     }
 
     private static void assertHasContentMaxWidth(Element element) {
