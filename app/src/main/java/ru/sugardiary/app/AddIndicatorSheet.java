@@ -3,6 +3,7 @@ package ru.sugardiary.app;
 import android.app.Activity;
 import android.os.Build;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -64,6 +65,12 @@ public final class AddIndicatorSheet {
                     binding.optFullEntryTitle, binding.optFullEntrySub,
                     binding.optFullEntryCheck, binding.optFullEntryChevron,
                     FULL_ENTRY, listener, dialog);
+            ViewGroup.LayoutParams params = binding.optComment.getLayoutParams();
+            if (params instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) params).bottomMargin =
+                        activity.getResources().getDimensionPixelSize(R.dimen.space_inner);
+                binding.optComment.setLayoutParams(params);
+            }
         } else {
             binding.optFullEntry.setVisibility(View.GONE);
         }

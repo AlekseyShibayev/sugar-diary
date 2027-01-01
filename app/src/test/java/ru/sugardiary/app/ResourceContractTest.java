@@ -575,7 +575,7 @@ public class ResourceContractTest {
                 {"optSugar", "@dimen/space_inner"},
                 {"optFood", "@dimen/space_inner"},
                 {"optInsulin", "@dimen/space_inner"},
-                {"optComment", "@dimen/space_inner"},
+                {"optComment", "0dp"},
                 {"optFullEntry", "0dp"}
         };
         for (String[] cardSpec : cards) {
@@ -620,7 +620,7 @@ public class ResourceContractTest {
         assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "src"))
                 .isEqualTo("@drawable/ic_edit_outline");
         assertThat(fullEntryIcon.getAttributeNS(APP_NS, "tint"))
-                .isEqualTo("?attr/colorPrimary");
+                .isEqualTo("?attr/colorOnSecondaryContainer");
         Element fullEntryTitle = findById(fullEntry, "optFullEntryTitle");
         assertThat(fullEntryTitle).isNotNull();
         assertThat(fullEntryTitle.getAttributeNS(ANDROID_NS, "text"))
