@@ -285,14 +285,19 @@ if [ -z "$installed_path" ]; then
 fi
 log "APK установлен: $installed_path"
 
+# --- Освобождение ресурсов перед тестами ---
+# Останавливаем демон сборки, чтобы тесты шли без него в памяти.
+( cd "$ROOT" && bash ./gradlew -p "$ROOT" --stop >/dev/null 2>&1 ) || true
+log "Gradle-демон остановлен перед тестами"
+
 # --- Очистка старых отчётов ---
 rm -rf "$ROOT/app/build/test-results" "$ROOT/app/build/outputs/androidTest-results"
 
 # --- Тесты (коды возврата не прерывают остальные шаги) ---
-"$ROOT/gradlew" -p "$ROOT" testDebugUnitTest --continue >"$JVM_LOG" 2>&1
+"$ROOT/gradlew" -p "$ROOT" --no-daemon testDebugUnitTest --continue >"$JVM_LOG" 2>&1
 JVM_RC=$?
 
-"$ROOT/gradlew" -p "$ROOT" connectedDebugAndroidTest --continue >"$ANDROID_LOG" 2>&1
+"$ROOT/gradlew" -p "$ROOT" --no-daemon connectedDebugAndroidTest --continue >"$ANDROID_LOG" 2>&1
 ANDROID_RC=$?
 
 write_status
