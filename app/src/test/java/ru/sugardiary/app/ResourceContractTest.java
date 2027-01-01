@@ -416,12 +416,14 @@ public class ResourceContractTest {
 
         Document regular = parse(resFile("values-sw360dp/dimens.xml"));
         assertThat(dimenValue(regular, "space_screen")).isEqualTo("24dp");
+        assertThat(dimenValue(regular, "header_back_margin_start")).isEqualTo("-24dp");
         assertThat(dimenValue(regular, "space_section")).isEqualTo("20dp");
         assertThat(dimenValue(regular, "space_stack")).isEqualTo("12dp");
 
         Document large = parse(resFile("values-sw600dp/dimens.xml"));
         assertThat(dimenValue(large, "content_max_width")).isEqualTo("600dp");
         assertThat(dimenValue(large, "space_screen")).isEqualTo("24dp");
+        assertThat(dimenValue(large, "header_back_margin_start")).isEqualTo("-24dp");
         assertThat(dimenValue(large, "space_section")).isEqualTo("20dp");
         assertThat(dimenValue(large, "space_stack")).isEqualTo("12dp");
 
