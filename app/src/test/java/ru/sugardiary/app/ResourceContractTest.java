@@ -94,7 +94,9 @@ public class ResourceContractTest {
         assertThat(en.get("report_bug_placeholder")).isEqualTo("Describe the issue…");
         assertThat(ru.get("report_bug_placeholder")).isEqualTo("Опишите проблему…");
         assertThat(en.get("report_bug_cancel")).isEqualTo("Cancel");
-        assertThat(ru.get("report_bug_cancel")).isEqualTo("Отменить");
+        assertThat(ru.get("report_bug_cancel")).isEqualTo("Отмена");
+        assertThat(en.get("action_cancel")).isEqualTo("Cancel");
+        assertThat(ru.get("action_cancel")).isEqualTo("Отмена");
         assertThat(en.get("report_bug_send")).isEqualTo("Send");
         assertThat(ru.get("report_bug_send")).isEqualTo("Отправить");
         assertThat(en.get("report_bug_subject")).isNotBlank();
@@ -289,7 +291,7 @@ public class ResourceContractTest {
             assertThat(card.getElementsByTagName("ImageView").getLength()).isEqualTo(2);
             Element tile = (Element) card.getElementsByTagName("ImageView").item(0);
             assertThat(tile.getAttributeNS(ANDROID_NS, "background"))
-                    .isEqualTo("@drawable/bg_icon_tile_surface");
+                    .isEqualTo("@drawable/bg_icon_tile_secondary");
             assertThat(tile.getAttributeNS(ANDROID_NS, "src"))
                     .isEqualTo("@drawable/" + rows[i][3]);
         }
@@ -352,6 +354,48 @@ public class ResourceContractTest {
     private static String simpleActivityName(String name) {
         int separator = name.lastIndexOf('.');
         return separator >= 0 ? name.substring(separator + 1) : name;
+    }
+
+    @Test
+    public void themeStylesFollowDesignSystemTokens() throws Exception {
+        Document themes = parse(resFile("values/themes.xml"));
+
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.SectionCaption",
+                "android:textFontWeight")).isEqualTo("600");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.SectionCaption",
+                "android:textStyle")).isNotEqualTo("bold");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.SectionCaption",
+                "android:textSize")).isEqualTo("13sp");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.SectionCaption",
+                "android:textAllCaps")).isEqualTo("true");
+
+        assertThat(styleItem(themes, "Widget.SugarDiary.TextField", "errorEnabled"))
+                .isNull();
+        assertThat(styleItem(themes, "Widget.SugarDiary.TextField", "errorIconDrawable"))
+                .isEqualTo("@null");
+        assertThat(styleItem(themes, "Widget.SugarDiary.TextField", "errorTextAppearance"))
+                .isEqualTo("@style/TextAppearance.SugarDiary.Error");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.Error", "android:textStyle"))
+                .isNotEqualTo("bold");
+        assertThat(styleItem(themes, "TextAppearance.SugarDiary.Error", "android:textSize"))
+                .isEqualTo("12sp");
+
+        assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog", "android:textSize"))
+                .isEqualTo("14sp");
+        assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog",
+                "android:textFontWeight")).isEqualTo("600");
+        assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog", "cornerRadius"))
+                .isEqualTo("12dp");
+        assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog", "android:minHeight"))
+                .isEqualTo("48dp");
+        for (String buttonStyle : new String[]{
+                "buttonBarButtonStyle", "buttonBarPositiveButtonStyle",
+                "buttonBarNegativeButtonStyle", "buttonBarNeutralButtonStyle"
+        }) {
+            assertThat(styleItem(themes, "MaterialAlertDialog.SugarDiary", buttonStyle))
+                    .as("dialog %s", buttonStyle)
+                    .isEqualTo("@style/Widget.SugarDiary.Button.Dialog");
+        }
     }
 
     @Test
@@ -457,6 +501,15 @@ public class ResourceContractTest {
             assertThat(text.getAttributeNS(ANDROID_NS, "textColor"))
                     .as("neutral value color for " + value[0])
                     .isEqualTo("?attr/colorOnSurface");
+            assertThat(text.getAttributeNS(ANDROID_NS, "textSize"))
+                    .as("compact tile value size for " + value[0])
+                    .isEqualTo("17sp");
+            assertThat(text.getAttributeNS(ANDROID_NS, "textStyle"))
+                    .as("compact tile value weight for " + value[0])
+                    .isEqualTo("bold");
+            assertThat(text.getAttributeNS(ANDROID_NS, "maxLines"))
+                    .as("single line value for " + value[0])
+                    .isEqualTo("1");
         }
 
         assertThat(findById(item, "chipsFlow")).isNull();
@@ -468,6 +521,23 @@ public class ResourceContractTest {
         assertThat(foodChip).isNotNull();
         assertThat(shortChip).isNotNull();
         assertThat(longChip).isNotNull();
+        assertThat(sugarChip.getAttributeNS(ANDROID_NS, "layout_width")).isNotBlank();
+        for (Element chip : new Element[]{sugarChip, foodChip, shortChip, longChip}) {
+            assertThat(chipHeightDp(chip)).as("compact tile height").isEqualTo("38dp");
+            Element icon = firstChildByTag(chip, "ImageView");
+            assertThat(icon).as("tile icon").isNotNull();
+            assertThat(icon.getAttributeNS(ANDROID_NS, "layout_width"))
+                    .as("compact tile icon width")
+                    .isEqualTo("22dp");
+            assertThat(icon.getAttributeNS(ANDROID_NS, "layout_height"))
+                    .as("compact tile icon height")
+                    .isEqualTo("22dp");
+        }
+        Element card = findById(item, "recordCard");
+        assertThat(card).isNotNull();
+        assertThat(card.getAttributeNS(ANDROID_NS, "layout_marginBottom"))
+                .as("gap between record cards")
+                .isIn("8dp", "@dimen/space_inner");
         assertThat(sugarChip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
                 .isEqualTo("@id/tileSlotSugar");
         assertThat(foodChip.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
@@ -668,18 +738,16 @@ public class ResourceContractTest {
                 .isEqualTo("@string/time_zone_search_hint");
         assertThat(findById(sheet, "timeZoneList")).isNotNull();
         assertThat(findById(sheet, "emptyText")).isNotNull();
-        Element cancel = findById(sheet, "cancelButton");
-        assertThat(cancel).isNotNull();
-        assertThat(cancel.getAttributeNS(ANDROID_NS, "text"))
-                .isEqualTo("@string/action_cancel");
+        assertThat(findById(sheet, "cancelButton"))
+                .as("Time zone sheet has no Cancel button")
+                .isNull();
 
         List<String> texts = new ArrayList<>();
         collectTextAttributes(sheet.getDocumentElement(), texts);
         assertThat(texts).containsExactly(
                 "@string/time_zone_dialog_title",
                 "@string/time_zone_sheet_subtitle",
-                "@string/time_zone_no_results",
-                "@string/action_cancel");
+                "@string/time_zone_no_results");
 
         Document item = parse(resFile("layout/item_time_zone.xml"));
         Element row = findById(item, "row");
@@ -733,10 +801,41 @@ public class ResourceContractTest {
         List<String> reportBugTexts = new ArrayList<>();
         collectTextAttributes(reportBugCard, reportBugTexts);
         assertThat(reportBugTexts).containsExactly("@string/report_bug");
+        Element languageFlag = findById(languageCard, "languageFlag");
+        assertThat(languageFlag).isNotNull();
+        assertThat(languageFlag.getAttributeNS(ANDROID_NS, "background"))
+                .isEqualTo("@drawable/bg_icon_tile_secondary");
+
+        String[] tileIds = {
+                "discardConfirmIcon", "recordsOrderIcon",
+                "timeZoneIcon", "downloadIcon", "uploadIcon", "reportBugIcon"
+        };
+        for (String tileId : tileIds) {
+            Element tile = findById(settings, tileId);
+            if (tile != null) {
+                assertThat(tile.getAttributeNS(ANDROID_NS, "background"))
+                        .as("secondaryContainer tile %s", tileId)
+                        .isEqualTo("@drawable/bg_icon_tile_secondary");
+            }
+        }
+        NodeList imageViews = settings.getElementsByTagName("ImageView");
+        for (int i = 0; i < imageViews.getLength(); i++) {
+            Element image = (Element) imageViews.item(i);
+            if ("40dp".equals(image.getAttributeNS(ANDROID_NS, "layout_width"))) {
+                assertThat(image.getAttributeNS(ANDROID_NS, "background"))
+                        .as("settings icon tile uses secondaryContainer")
+                        .isEqualTo("@drawable/bg_icon_tile_secondary");
+            }
+        }
+
+        Element reportBugTitle = findById(reportBugCard, "reportBugTitle");
+        assertThat(reportBugTitle).isNotNull();
+        assertThat(reportBugTitle.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/report_bug");
         Element reportBugIcon = findById(reportBugCard, "reportBugIcon");
         assertThat(reportBugIcon).isNotNull();
         assertThat(reportBugIcon.getAttributeNS(ANDROID_NS, "background"))
-                .isEqualTo("@drawable/bg_icon_tile_surface");
+                .isEqualTo("@drawable/bg_icon_tile_secondary");
         assertThat(collectIds(settings.getDocumentElement()))
                 .containsSubsequence("aboutCard", "reportBugCard");
     }
@@ -780,6 +879,44 @@ public class ResourceContractTest {
         }
         Document manifest = parse(projectFile("app/src/main/AndroidManifest.xml"));
         assertThat(manifest.getElementsByTagName("queries").getLength()).isGreaterThan(0);
+    }
+
+    private static String chipHeightDp(Element chip) {
+        String height = chip.getAttributeNS(ANDROID_NS, "layout_height");
+        String minHeight = chip.getAttributeNS(ANDROID_NS, "minHeight");
+        if ("38dp".equals(height) || "38dp".equals(minHeight)) {
+            return "38dp";
+        }
+        return minHeight.isEmpty() ? height : minHeight;
+    }
+
+    private static Element firstChildByTag(Element parent, String tag) {
+        NodeList children = parent.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (child instanceof Element && tag.equals(((Element) child).getTagName())) {
+                return (Element) child;
+            }
+        }
+        return null;
+    }
+
+    private static String styleItem(Document doc, String styleName, String itemName) {
+        NodeList styles = doc.getElementsByTagName("style");
+        for (int i = 0; i < styles.getLength(); i++) {
+            Element style = (Element) styles.item(i);
+            if (!styleName.equals(style.getAttribute("name"))) {
+                continue;
+            }
+            NodeList items = style.getElementsByTagName("item");
+            for (int j = 0; j < items.getLength(); j++) {
+                Element item = (Element) items.item(j);
+                if (itemName.equals(item.getAttribute("name"))) {
+                    return item.getTextContent().trim();
+                }
+            }
+        }
+        return null;
     }
 
     private static String dimenValue(Document doc, String name) {

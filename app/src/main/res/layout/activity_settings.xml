@@ -5,7 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:padding="@dimen/space_screen">
+    android:paddingStart="@dimen/space_screen"
+    android:paddingEnd="@dimen/space_screen"
+    android:paddingBottom="@dimen/space_screen">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/settingsContent"
@@ -22,7 +24,7 @@
             android:id="@+id/backButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="-12dp"
+            android:layout_marginStart="-24dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/back"
             android:scaleType="centerInside"
@@ -47,7 +49,6 @@
             android:id="@+id/contentScroll"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="@dimen/space_stack"
             android:clipToPadding="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -57,8 +58,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="24dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -96,7 +96,7 @@
                             android:id="@+id/languageFlag"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="9dp"
@@ -127,7 +127,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="@dimen/space_section"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="@dimen/space_inner"
                     android:text="@string/time_zone_title"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -160,7 +160,7 @@
                         <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="8dp"
@@ -205,7 +205,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="@dimen/space_section"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="@dimen/space_inner"
                     android:text="@string/entry_editing_section"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -284,7 +284,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="@dimen/space_section"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="@dimen/space_inner"
                     android:text="@string/records_display_section"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -316,7 +316,7 @@
                         <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="8dp"
@@ -364,7 +364,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="@dimen/space_section"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="@dimen/space_inner"
                     android:text="@string/data_section"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -398,7 +398,7 @@
                             android:id="@+id/downloadIcon"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="8dp"
@@ -456,7 +456,7 @@
                             android:id="@+id/uploadIcon"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="8dp"
@@ -488,7 +488,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="@dimen/space_section"
+                    android:layout_marginTop="4dp"
                     android:layout_marginBottom="@dimen/space_inner"
                     android:text="@string/about_section"
                     android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -558,7 +558,7 @@
                             android:id="@+id/reportBugIcon"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_tile_surface"
+                            android:background="@drawable/bg_icon_tile_secondary"
                             android:contentDescription="@null"
                             android:importantForAccessibility="no"
                             android:padding="8dp"

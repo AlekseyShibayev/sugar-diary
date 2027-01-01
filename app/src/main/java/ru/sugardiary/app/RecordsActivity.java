@@ -561,7 +561,7 @@ public class RecordsActivity extends BaseActivity {
             }
         });
         undoSnackbar = snackbar;
-        applySnackbarBottomInset(snackbar);
+        applySnackbarAppearance(snackbar);
         configureSnackbarAccessibility(snackbar);
         snackbar.show();
         ViewCompat.requestApplyInsets(snackbar.getView());
@@ -572,6 +572,39 @@ public class RecordsActivity extends BaseActivity {
                 clearActiveUndo();
             };
             binding.getRoot().postDelayed(undoTimeout, remaining);
+        }
+    }
+
+    private void applySnackbarAppearance(Snackbar snackbar) {
+        View snackbarView = snackbar.getView();
+        snackbarView.setBackgroundResource(R.drawable.bg_snackbar);
+        snackbarView.setBackgroundTintList(null);
+        snackbarView.setMinimumHeight(dp(48));
+        ViewCompat.setOnApplyWindowInsetsListener(snackbarView, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout()
+                            | WindowInsetsCompat.Type.ime());
+            applySnackbarMargins(view, bars.bottom);
+            return insets;
+        });
+        applySnackbarMargins(snackbarView, 0);
+    }
+
+    private void applySnackbarMargins(View view, int bottomInset) {
+        if (!(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        ViewGroup.MarginLayoutParams params =
+                (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        int horizontal = dp(16);
+        int bottom = dp(24) + bottomInset;
+        if (params.leftMargin != horizontal || params.rightMargin != horizontal
+                || params.bottomMargin != bottom) {
+            params.leftMargin = horizontal;
+            params.rightMargin = horizontal;
+            params.bottomMargin = bottom;
+            view.setLayoutParams(params);
         }
     }
 
@@ -864,7 +897,7 @@ public class RecordsActivity extends BaseActivity {
 
         int arrowHeight = getResources().getDimensionPixelSize(R.dimen.popover_arrow_height);
         int arrowWidth = getResources().getDimensionPixelSize(R.dimen.popover_arrow_width);
-        int gapBelowGear = dp(16);
+        int gapBelowGear = 0;
         int cardTop = gearLocation[1] - rootLocation[1]
                 + binding.fieldsButton.getHeight() + gapBelowGear;
 

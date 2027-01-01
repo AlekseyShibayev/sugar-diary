@@ -105,7 +105,7 @@
     <string name="time_zone_value_desc">Часовой пояс: %1$s, %2$s</string>
     <string name="report_bug">Сообщить об ошибке</string>
     <string name="report_bug_placeholder">Опишите проблему…</string>
-    <string name="report_bug_cancel">Отменить</string>
+    <string name="report_bug_cancel">Отмена</string>
     <string name="report_bug_send">Отправить</string>
     <string name="report_bug_subject">Сообщение об ошибке в Sugar Diary</string>
     <string name="report_bug_chooser_title">Отправить письмо</string>

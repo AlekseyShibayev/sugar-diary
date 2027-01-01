@@ -499,12 +499,40 @@ extends QaTestBase {
             this.waitCardText(scenario, 0, R.id.recordSugar, "0,5");
             this.waitCardText(scenario, 1, R.id.recordSugar, "35");
             scenario.onActivity(activity -> {
+                float density = activity.getResources().getDisplayMetrics().density;
+                float scaledDensity = activity.getResources()
+                        .getDisplayMetrics().scaledDensity;
+                int expectedTileHeight = Math.round(38f * density);
+                int expectedIcon = Math.round(22f * density);
+                int expectedCardPadding = Math.round(11f * density);
                 RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
                 for (int i = 0; i < 2; ++i) {
                     RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(i);
                     Assert.assertNotNull((Object)holder);
                     Assert.assertEquals((long)8L, (long)holder.itemView.findViewById(R.id.commentRow).getVisibility());
                     Assert.assertEquals((long)8L, (long)holder.itemView.findViewById(R.id.commentDivider).getVisibility());
+                    View cardContent = ((android.view.ViewGroup) holder.itemView).getChildAt(0);
+                    Assert.assertEquals("compact card padding start",
+                            expectedCardPadding, cardContent.getPaddingStart());
+                    Assert.assertEquals("compact card padding end",
+                            expectedCardPadding, cardContent.getPaddingEnd());
+                    Assert.assertEquals("compact card padding top",
+                            expectedCardPadding, cardContent.getPaddingTop());
+                    Assert.assertEquals("compact card padding bottom",
+                            expectedCardPadding, cardContent.getPaddingBottom());
+                    View chip = holder.itemView.findViewById(R.id.sugarChip);
+                    Assert.assertEquals("compact tile height",
+                            expectedTileHeight, chip.getHeight());
+                    View icon = ((android.view.ViewGroup) chip).getChildAt(0);
+                    Assert.assertEquals("compact tile icon width", expectedIcon, icon.getWidth());
+                    Assert.assertEquals("compact tile icon height", expectedIcon, icon.getHeight());
+                    TextView value = (TextView) holder.itemView.findViewById(R.id.recordSugar);
+                    Assert.assertEquals("compact tile value size", 17f,
+                            value.getTextSize() / scaledDensity, 0.1f);
+                    Assert.assertEquals("compact tile value bold",
+                            android.graphics.Typeface.BOLD,
+                            value.getTypeface().getStyle() & android.graphics.Typeface.BOLD);
+                    Assert.assertEquals("compact tile value single line", 1, value.getMaxLines());
                 }
             });
         }

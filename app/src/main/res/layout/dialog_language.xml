@@ -4,24 +4,23 @@
     android:id="@+id/dialogScroll"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_dialog">
+    android:background="@drawable/bg_language_dialog">
 
     <LinearLayout
         android:id="@+id/dialogContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="@dimen/space_inner"
-        android:paddingTop="@dimen/space_card"
-        android:paddingEnd="@dimen/space_inner"
-        android:paddingBottom="@dimen/space_inner">
+        android:padding="@dimen/space_screen">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_inner"
+            android:layout_marginBottom="16dp"
             android:text="@string/language_title"
-            android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:id="@+id/rowRussian"
@@ -41,7 +40,7 @@
                 android:id="@+id/flagRussian"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_icon_tile_surface_container"
+                android:background="@drawable/bg_icon_tile_secondary"
                 android:contentDescription="@null"
                 android:importantForAccessibility="no"
                 android:padding="9dp"
@@ -52,7 +51,7 @@
                 android:id="@+id/titleRussian"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:importantForAccessibility="no"
                 android:text="@string/language_ru"
@@ -73,6 +72,7 @@
             android:id="@+id/rowEnglish"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_stack"
             android:background="@drawable/bg_language_option"
             android:clickable="true"
             android:focusable="true"
@@ -87,7 +87,7 @@
                 android:id="@+id/flagEnglish"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_icon_tile_surface_container"
+                android:background="@drawable/bg_icon_tile_secondary"
                 android:contentDescription="@null"
                 android:importantForAccessibility="no"
                 android:padding="9dp"
@@ -98,7 +98,7 @@
                 android:id="@+id/titleEnglish"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:importantForAccessibility="no"
                 android:text="@string/language_en"

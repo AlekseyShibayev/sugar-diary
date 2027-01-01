@@ -85,22 +85,5 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="13sp"
             android:visibility="gone" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="@dimen/space_inner"
-            android:background="?attr/colorOutlineVariant"
-            android:importantForAccessibility="no" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancelButton"
-            style="@style/Widget.SugarDiary.Button.Tonal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="@dimen/space_inner"
-            android:minHeight="@dimen/touch_target"
-            android:text="@string/action_cancel" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

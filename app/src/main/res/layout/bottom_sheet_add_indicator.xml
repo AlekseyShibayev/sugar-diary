@@ -28,7 +28,7 @@
         android:id="@+id/sheetTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="0dp"
         android:layout_marginBottom="12dp"
         android:text="@string/add_to_entry"
         android:textColor="?attr/colorOnSurface"
@@ -39,14 +39,15 @@
         android:id="@+id/optSugar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_inner"
+        android:layout_marginBottom="12dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
+        android:minHeight="60dp"
         app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeColor="@color/sheet_option_stroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -54,7 +55,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:importantForAccessibility="noHideDescendants"
-            android:minHeight="@dimen/row_list"
+            android:minHeight="60dp"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingVertical="8dp">
@@ -68,7 +69,7 @@
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_drop"
-                app:tint="@color/sugar_fg" />
+                app:tint="@color/sheet_option_icon_sugar" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -121,14 +122,15 @@
         android:id="@+id/optFood"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_inner"
+        android:layout_marginBottom="12dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
+        android:minHeight="60dp"
         app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeColor="@color/sheet_option_stroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -136,7 +138,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:importantForAccessibility="noHideDescendants"
-            android:minHeight="@dimen/row_list"
+            android:minHeight="60dp"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingVertical="8dp">
@@ -150,7 +152,7 @@
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_apple_outline"
-                app:tint="@color/food_fg" />
+                app:tint="@color/sheet_option_icon_food" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -203,14 +205,15 @@
         android:id="@+id/optInsulin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_inner"
+        android:layout_marginBottom="12dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
+        android:minHeight="60dp"
         app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeColor="@color/sheet_option_stroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -218,7 +221,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:importantForAccessibility="noHideDescendants"
-            android:minHeight="@dimen/row_list"
+            android:minHeight="60dp"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingVertical="8dp">
@@ -232,7 +235,7 @@
                 android:importantForAccessibility="no"
                 android:padding="8dp"
                 android:src="@drawable/ic_syringe"
-                app:tint="@color/insulin_fg" />
+                app:tint="@color/sheet_option_icon_insulin" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -285,14 +288,15 @@
         android:id="@+id/optComment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_inner"
+        android:layout_marginBottom="0dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
+        android:minHeight="60dp"
         app:cardBackgroundColor="@color/sheet_option_bg"
         app:cardCornerRadius="@dimen/corner_card"
         app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeColor="@color/sheet_option_stroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -300,7 +304,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:importantForAccessibility="noHideDescendants"
-            android:minHeight="@dimen/row_list"
+            android:minHeight="60dp"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingVertical="8dp">
@@ -313,8 +317,8 @@
                 android:contentDescription="@null"
                 android:importantForAccessibility="no"
                 android:padding="8dp"
-                android:src="@drawable/ic_comment"
-                app:tint="?attr/colorOnSecondaryContainer" />
+                android:src="@drawable/ic_comment_lines"
+                app:tint="@color/sheet_option_icon_comment" />
 
             <LinearLayout
                 android:layout_width="0dp"

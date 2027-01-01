@@ -456,7 +456,7 @@ extends QaTestBase {
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"Delhi"), ViewActions.closeSoftKeyboard()});
             this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((int)R.string.tz_city_delhi), (Matcher)ViewMatchers.isDisplayed()));
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
             Assert.assertEquals((Object)"Europe/Berlin", (Object)this.repo().getTimeZoneId());
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.downloadCard)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});

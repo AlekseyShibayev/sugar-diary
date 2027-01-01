@@ -379,6 +379,14 @@ public class RecordsAdapter extends ListAdapter<RecordRowModel, RecordsAdapter.R
             binding.foodChip.setVisibility(hasFood ? View.VISIBLE : View.GONE);
             binding.insulinShortChip.setVisibility(hasShortInsulin ? View.VISIBLE : View.GONE);
             binding.insulinLongChip.setVisibility(hasLongInsulin ? View.VISIBLE : View.GONE);
+            binding.tilePlaceholderSugar.setVisibility(
+                    hasChips && !hasSugar ? View.VISIBLE : View.GONE);
+            binding.tilePlaceholderFood.setVisibility(
+                    hasChips && !hasFood ? View.VISIBLE : View.GONE);
+            binding.tilePlaceholderInsulinShort.setVisibility(
+                    hasChips && !hasShortInsulin ? View.VISIBLE : View.GONE);
+            binding.tilePlaceholderInsulinLong.setVisibility(
+                    hasChips && !hasLongInsulin ? View.VISIBLE : View.GONE);
 
             List<String> cardParts = new ArrayList<>();
             cardParts.add(binding.recordTime.getText().toString());
