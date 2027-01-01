@@ -1267,10 +1267,11 @@ public class EntryActivity extends BaseActivity {
             return;
         }
         BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.add_to_entry,
-                new AddIndicatorSheet.Listener() {
+                false, new AddIndicatorSheet.Listener() {
                     @Override
                     public void onAdd(String block) {
-                        if (isFinishing() || isDestroyed()) {
+                        if (isFinishing() || isDestroyed()
+                                || AddIndicatorSheet.FULL_ENTRY.equals(block)) {
                             return;
                         }
                         addBlock(block);

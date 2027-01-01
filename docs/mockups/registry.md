@@ -34,8 +34,8 @@
 |---|---|---|
 | [04-records-empty.png](screens/records/04-records-empty.png) | Пустое состояние списка записей: «Назад», шестерёнка и «+» в шапке, «Пока нет записей» и «Добавить запись» | Да |
 | [12-records-fields-popover.png](screens/records/12-records-fields-popover.png) | Поповер «Поля в списке» | Да |
-| [22-records-add-sheet-list.png](screens/records/22-records-add-sheet-list.png) | Шторка «Новая запись»: «+» в непустом списке | Да |
-| [23-records-add-sheet-empty.png](screens/records/23-records-add-sheet-empty.png) | Шторка «Новая запись»: «Добавить запись» в пустом списке | Да |
+| [22-records-add-sheet-list.png](screens/records/22-records-add-sheet-list.png) | Шторка «Новая запись» с пятью пунктами («Сахар», «Еда», «Инсулин», «Комментарий», «Полная запись»): «+» в непустом списке | Да |
+| [23-records-add-sheet-empty.png](screens/records/23-records-add-sheet-empty.png) | Шторка «Новая запись» с пятью пунктами («Сахар», «Еда», «Инсулин», «Комментарий», «Полная запись»): «Добавить запись» в пустом списке | Да |
 
 ## Отображение записей
 

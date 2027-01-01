@@ -575,7 +575,8 @@ public class ResourceContractTest {
                 {"optSugar", "@dimen/space_inner"},
                 {"optFood", "@dimen/space_inner"},
                 {"optInsulin", "@dimen/space_inner"},
-                {"optComment", "0dp"}
+                {"optComment", "0dp"},
+                {"optFullEntry", "0dp"}
         };
         for (String[] cardSpec : cards) {
             Element card = findById(sheet, cardSpec[0]);
@@ -586,12 +587,56 @@ public class ResourceContractTest {
             assertThat(card.getAttributeNS(ANDROID_NS, "layout_marginBottom"))
                     .as("marginBottom %s", cardSpec[0])
                     .isEqualTo(cardSpec[1]);
+            assertThat(card.getAttributeNS(APP_NS, "cardCornerRadius"))
+                    .as("corner radius %s", cardSpec[0])
+                    .isEqualTo("@dimen/corner_card");
+            assertThat(card.getAttributeNS(APP_NS, "cardBackgroundColor"))
+                    .as("background %s", cardSpec[0])
+                    .isEqualTo("@color/sheet_option_bg");
+            assertThat(card.getAttributeNS(APP_NS, "strokeColor"))
+                    .as("stroke %s", cardSpec[0])
+                    .isEqualTo("@color/sheet_option_stroke");
+            assertThat(card.getAttributeNS(APP_NS, "strokeWidth"))
+                    .as("stroke width %s", cardSpec[0])
+                    .isEqualTo("1dp");
             Element row = firstChildByTag(card, "LinearLayout");
             assertThat(row).as("row %s", cardSpec[0]).isNotNull();
             assertThat(row.getAttributeNS(ANDROID_NS, "minHeight"))
                     .as("row minHeight %s", cardSpec[0])
                     .isEqualTo("@dimen/row_list");
         }
+        assertThat(collectIds(sheet.getDocumentElement())).containsSubsequence(
+                "optSugar", "optFood", "optInsulin", "optComment", "optFullEntry");
+
+        Element fullEntry = findById(sheet, "optFullEntry");
+        assertThat(fullEntry.getElementsByTagName("ImageView").getLength()).isEqualTo(3);
+        Element fullEntryIcon = findById(fullEntry, "optFullEntryIcon");
+        assertThat(fullEntryIcon).isNotNull();
+        assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "layout_width")).isEqualTo("40dp");
+        assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "layout_height")).isEqualTo("40dp");
+        assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "padding")).isEqualTo("8dp");
+        assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "background"))
+                .isEqualTo("@drawable/bg_icon_tile_secondary");
+        assertThat(fullEntryIcon.getAttributeNS(ANDROID_NS, "src"))
+                .isEqualTo("@drawable/ic_edit_outline");
+        assertThat(fullEntryIcon.getAttributeNS(APP_NS, "tint"))
+                .isEqualTo("?attr/colorOnSecondaryContainer");
+        Element fullEntryTitle = findById(fullEntry, "optFullEntryTitle");
+        assertThat(fullEntryTitle).isNotNull();
+        assertThat(fullEntryTitle.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/full_entry");
+        assertThat(fullEntryTitle.getAttributeNS(ANDROID_NS, "textSize"))
+                .isEqualTo("16sp");
+        assertThat(fullEntryTitle.getAttributeNS(ANDROID_NS, "textStyle"))
+                .isEqualTo("bold");
+        assertThat(findById(fullEntry, "optFullEntrySub")
+                .getAttributeNS(ANDROID_NS, "visibility")).isEqualTo("gone");
+        assertThat(findById(fullEntry, "optFullEntryCheck")
+                .getAttributeNS(ANDROID_NS, "visibility")).isEqualTo("gone");
+        Element fullEntryChevron = findById(fullEntry, "optFullEntryChevron");
+        assertThat(fullEntryChevron).isNotNull();
+        assertThat(fullEntryChevron.getAttributeNS(ANDROID_NS, "src"))
+                .isEqualTo("@drawable/ic_chevron_right_sheet");
     }
 
     @Test
