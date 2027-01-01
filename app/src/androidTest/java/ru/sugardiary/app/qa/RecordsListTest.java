@@ -32,6 +32,8 @@
 package ru.sugardiary.app.qa;
 
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.DatePicker;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -827,6 +829,63 @@ extends QaTestBase {
                 lastId[0] = adapter.getLastRecord().id;
             });
             Assert.assertEquals(newestId, lastId[0]);
+        }
+    }
+
+
+    @Test
+    public void recordsListIsClippedBelowHeaderWhenScrolled() {
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 10; i++) {
+            this.insertEntry(now - i * 60000L, 5.0 + i, null, null, null, null);
+        }
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 10);
+            this.waitUntil("first card laid out", () -> {
+                boolean[] laidOut = new boolean[]{false};
+                scenario.onActivity(activity -> {
+                    RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                    laidOut[0] = list.findViewHolderForAdapterPosition(0) != null;
+                });
+                return laidOut[0];
+            });
+            scenario.onActivity(activity -> {
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                list.scrollBy(0, 120);
+            });
+            this.waitUntil("first card scrolled above list top", () -> {
+                boolean[] scrolled = new boolean[]{false};
+                scenario.onActivity(activity -> {
+                    RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                    RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(0);
+                    scrolled[0] = holder != null && holder.itemView.getTop() < 0;
+                });
+                return scrolled[0];
+            });
+            scenario.onActivity(activity -> {
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                View backButton = activity.findViewById(R.id.backButton);
+                int[] listLoc = new int[2];
+                list.getLocationOnScreen(listLoc);
+                int[] backLoc = new int[2];
+                backButton.getLocationOnScreen(backLoc);
+                Assert.assertTrue("list starts below header",
+                        listLoc[1] >= backLoc[1] + backButton.getHeight());
+                boolean clippedAtListTop = false;
+                ViewParent parent = list.getParent();
+                while (parent instanceof ViewGroup) {
+                    ViewGroup group = (ViewGroup)parent;
+                    int[] groupLoc = new int[2];
+                    group.getLocationOnScreen(groupLoc);
+                    if (group.getClipChildren() && groupLoc[1] >= listLoc[1] - 1) {
+                        clippedAtListTop = true;
+                        break;
+                    }
+                    parent = group.getParent();
+                }
+                Assert.assertTrue("scrolled records must be clipped at the list top edge",
+                        clippedAtListTop);
+            });
         }
     }
 
