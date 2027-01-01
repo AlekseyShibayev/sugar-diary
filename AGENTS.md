@@ -27,6 +27,9 @@
 ## Эмулятор Android
 
 - Запускать эмулятор только с флагом `-no-audio` (отключает захват микрофона и динамиков хоста): `emulator -avd sugardiary -no-audio`.
+- AVD `sugardiary`: экран как у vivo X300 FE — 1260×2800, плотность 487 ppi, 60 Гц (`hw.lcd.width`, `hw.lcd.height`, `hw.lcd.density`); профиль устройства оставить `pixel_6`.
+- Ресурсы расходовать по минимуму: `hw.cpu.ncore = 2`; `hw.ramSize = 2048M` (Android 16 принудительно поднимает RAM до 4096 МБ). Больше ядер и памяти не выделять.
+- Конфиг: `~/.android/avd/sugardiary.avd/config.ini`; бэкап исходного — `config.ini.pixel6.bak` в том же каталоге.
 
 ## Ветки, PR и ссылки
 
