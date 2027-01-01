@@ -2,6 +2,7 @@
     <dimen name="space_screen">24dp</dimen>
     <dimen name="space_section">20dp</dimen>
     <dimen name="space_card">16dp</dimen>
+    <dimen name="space_quick_card">14dp</dimen>
     <dimen name="space_stack">12dp</dimen>
     <dimen name="space_inner">8dp</dimen>
     <dimen name="corner_card">16dp</dimen>

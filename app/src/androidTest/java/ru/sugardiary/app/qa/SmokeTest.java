@@ -132,6 +132,7 @@ extends QaTestBase {
             this.assertDisplayedId(R.id.quickFood);
             this.assertDisplayedId(R.id.quickInsulin);
             this.assertDisplayedId(R.id.quickComment);
+            this.assertDisplayedId(R.id.fullEntry);
             this.assertDisplayedId(R.id.navDiary);
             this.assertDisplayedId(R.id.navRecords);
             this.assertDisplayedId(R.id.navSettings);
@@ -141,7 +142,8 @@ extends QaTestBase {
                 int food = stack.indexOfChild(activity.findViewById(R.id.quickFood));
                 int insulin = stack.indexOfChild(activity.findViewById(R.id.quickInsulin));
                 int comment = stack.indexOfChild(activity.findViewById(R.id.quickComment));
-                Assert.assertTrue((String)"cards order", (sugar < food && food < insulin && insulin < comment ? 1 : 0) != 0);
+                int fullEntry = stack.indexOfChild(activity.findViewById(R.id.fullEntry));
+                Assert.assertTrue((String)"cards order", (sugar < food && food < insulin && insulin < comment && comment < fullEntry ? 1 : 0) != 0);
                 ViewGroup nav = (ViewGroup)activity.findViewById(R.id.bottomNav);
                 ViewGroup items = (ViewGroup)nav.getChildAt(1);
                 Assert.assertEquals((long)3L, (long)items.getChildCount());
@@ -170,6 +172,14 @@ extends QaTestBase {
                 this.clickHeaderId(R.id.closeButton);
                 this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
             }
+            this.clickId(R.id.fullEntry);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.commentBlock));
+            this.assertDisplayedId(R.id.foodBlock);
+            this.assertDisplayedId(R.id.insulinBlock);
+            this.assertDisplayedId(R.id.commentBlock);
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.actionsRow)).check(ViewAssertions.matches((Matcher)ViewMatchers.withEffectiveVisibility(ViewMatchers.Visibility.GONE)));
+            this.clickHeaderId(R.id.closeButton);
+            this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
             this.clickId(R.id.quickSugar);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.sugarBlock));
             this.clickIdScrolled(R.id.addIndicatorButton);
