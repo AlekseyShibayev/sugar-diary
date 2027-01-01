@@ -29,6 +29,7 @@
     <string name="quick_food_sub">Углеводы, г</string>
     <string name="quick_insulin">Инсулин</string>
     <string name="quick_insulin_sub">Короткий и длинный, ед.</string>
+    <string name="full_entry">Полная запись</string>
     <string name="quick_comment">Комментарий</string>
     <string name="quick_action_desc">%1$s. %2$s</string>
 

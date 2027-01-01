@@ -39,6 +39,7 @@ public class MainActivity extends BaseActivity {
                 R.string.quick_insulin_sub, EntryActivity.BLOCK_INSULIN);
         setupQuickCard(binding.quickComment, R.string.quick_comment, 0,
                 EntryActivity.BLOCK_COMMENT);
+        setupFullEntryCard(binding.fullEntry);
 
         binding.navDiary.setSelected(true);
         setupNavItem(binding.navDiary);
@@ -75,6 +76,12 @@ public class MainActivity extends BaseActivity {
         ViewCompat.setAccessibilityDelegate(card, buttonDelegate());
     }
 
+    private void setupFullEntryCard(View card) {
+        card.setContentDescription(getString(R.string.full_entry));
+        card.setOnClickListener(v -> openFullEntry());
+        ViewCompat.setAccessibilityDelegate(card, buttonDelegate());
+    }
+
     private AccessibilityDelegateCompat buttonDelegate() {
         return new AccessibilityDelegateCompat() {
             @Override
@@ -101,6 +108,12 @@ public class MainActivity extends BaseActivity {
     private void openEntry(String block) {
         Intent intent = new Intent(this, EntryActivity.class);
         intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
+        launch(intent);
+    }
+
+    private void openFullEntry() {
+        Intent intent = new Intent(this, EntryActivity.class);
+        intent.putExtra(EntryActivity.EXTRA_ALL_BLOCKS, true);
         launch(intent);
     }
 }

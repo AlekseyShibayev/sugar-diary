@@ -57,6 +57,8 @@ public class ResourceContractTest {
         assertThat(ru.get("settings")).isEqualTo("Настройки");
         assertThat(en.get("records_fields_title")).isEqualTo("List fields");
         assertThat(ru.get("records_fields_title")).isEqualTo("Поля в списке");
+        assertThat(en.get("full_entry")).isEqualTo("Full entry");
+        assertThat(ru.get("full_entry")).isEqualTo("Полная запись");
         assertThat(en.get("comment_collapse")).isEqualTo("Collapse");
         assertThat(ru.get("comment_collapse")).isEqualTo("Свернуть");
         assertThat(en.get("action_undo")).isEqualTo("Undo");
@@ -561,6 +563,7 @@ public class ResourceContractTest {
                 "quickFood",
                 "quickInsulin",
                 "quickComment",
+                "fullEntry",
                 "bottomNav",
                 "navDiary",
                 "navRecords",
@@ -591,6 +594,16 @@ public class ResourceContractTest {
             assertThat(card.getElementsByTagName("ImageView").getLength())
                     .as("icons %s", cardIds[i]).isEqualTo(2);
         }
+
+        Element fullEntry = findById(main, "fullEntry");
+        assertThat(fullEntry).as("full entry card").isNotNull();
+        assertThat(isTrue(fullEntry, "clickable")).as("clickable fullEntry").isTrue();
+        assertThat(isTrue(fullEntry, "focusable")).as("focusable fullEntry").isTrue();
+        List<String> fullEntryText = new ArrayList<>();
+        collectTextAttributes(fullEntry, fullEntryText);
+        assertThat(fullEntryText).as("texts fullEntry").containsExactly("@string/full_entry");
+        assertThat(fullEntry.getElementsByTagName("ImageView").getLength())
+                .as("icons fullEntry").isEqualTo(2);
 
         Element navDiary = findById(main, "navDiary");
         Element navRecords = findById(main, "navRecords");

@@ -808,6 +808,8 @@ extends QaTestBase {
             main.onActivity(activity -> {
                 View sugar = activity.findViewById(R.id.quickSugar);
                 Assert.assertEquals((Object)"\u0421\u0430\u0445\u0430\u0440. \u0417\u0430\u043c\u0435\u0440 \u0433\u043b\u044e\u043a\u043e\u0437\u044b, \u043c\u043c\u043e\u043b\u044c/\u043b", (Object)sugar.getContentDescription().toString());
+                View fullEntry = activity.findViewById(R.id.fullEntry);
+                Assert.assertEquals((Object)"\u041f\u043e\u043b\u043d\u0430\u044f \u0437\u0430\u043f\u0438\u0441\u044c", (Object)fullEntry.getContentDescription().toString());
                 View diary = activity.findViewById(R.id.navDiary);
                 Assert.assertTrue((boolean)diary.isSelected());
                 Assert.assertNotNull((Object)diary.getContentDescription());

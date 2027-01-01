@@ -56,6 +56,7 @@ import ru.sugardiary.app.databinding.ActivityEntryBinding;
 public class EntryActivity extends BaseActivity {
 
     public static final String EXTRA_INITIAL_BLOCK = "initial_block";
+    public static final String EXTRA_ALL_BLOCKS = "all_blocks";
     public static final String EXTRA_ENTRY_ID = "entry_id";
 
     public static final String BLOCK_SUGAR = "sugar";
@@ -507,18 +508,26 @@ public class EntryActivity extends BaseActivity {
         } else {
             binding.titleText.setText(R.string.new_entry_title);
             if (restoredState == null) {
-                String initial = resolveInitialBlock(
-                        getIntent().getStringExtra(EXTRA_INITIAL_BLOCK));
-                if (BLOCK_FOOD.equals(initial)) {
-                    binding.foodBlock.setVisibility(View.VISIBLE);
-                } else if (BLOCK_INSULIN.equals(initial)) {
-                    binding.insulinBlock.setVisibility(View.VISIBLE);
-                } else if (BLOCK_COMMENT.equals(initial)) {
-                    binding.commentBlock.setVisibility(View.VISIBLE);
-                    binding.commentInput.requestFocus();
-                } else {
+                if (getIntent().getBooleanExtra(EXTRA_ALL_BLOCKS, false)) {
                     binding.sugarBlock.setVisibility(View.VISIBLE);
+                    binding.foodBlock.setVisibility(View.VISIBLE);
+                    binding.insulinBlock.setVisibility(View.VISIBLE);
+                    binding.commentBlock.setVisibility(View.VISIBLE);
                     binding.sugarInput.requestFocus();
+                } else {
+                    String initial = resolveInitialBlock(
+                            getIntent().getStringExtra(EXTRA_INITIAL_BLOCK));
+                    if (BLOCK_FOOD.equals(initial)) {
+                        binding.foodBlock.setVisibility(View.VISIBLE);
+                    } else if (BLOCK_INSULIN.equals(initial)) {
+                        binding.insulinBlock.setVisibility(View.VISIBLE);
+                    } else if (BLOCK_COMMENT.equals(initial)) {
+                        binding.commentBlock.setVisibility(View.VISIBLE);
+                        binding.commentInput.requestFocus();
+                    } else {
+                        binding.sugarBlock.setVisibility(View.VISIBLE);
+                        binding.sugarInput.requestFocus();
+                    }
                 }
             }
         }

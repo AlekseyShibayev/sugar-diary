@@ -44,15 +44,12 @@
             android:id="@+id/quickStack"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingTop="@dimen/space_stack"
             android:paddingBottom="@dimen/space_screen">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
                 android:layout_marginBottom="@dimen/space_inner"
                 android:text="@string/quick_caption"
                 android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
@@ -78,7 +75,7 @@
                     android:gravity="center_vertical"
                     android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
-                    android:padding="@dimen/space_card">
+                    android:padding="@dimen/space_quick_card">
 
                     <ImageView
                         android:layout_width="40dp"
@@ -131,7 +128,7 @@
                     android:gravity="center_vertical"
                     android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
-                    android:padding="@dimen/space_card">
+                    android:padding="@dimen/space_quick_card">
 
                     <ImageView
                         android:layout_width="40dp"
@@ -184,7 +181,7 @@
                     android:gravity="center_vertical"
                     android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
-                    android:padding="@dimen/space_card">
+                    android:padding="@dimen/space_quick_card">
 
                     <ImageView
                         android:layout_width="40dp"
@@ -236,7 +233,7 @@
                     android:gravity="center_vertical"
                     android:importantForAccessibility="noHideDescendants"
                     android:orientation="horizontal"
-                    android:padding="@dimen/space_card">
+                    android:padding="@dimen/space_quick_card">
 
                     <ImageView
                         android:layout_width="40dp"
@@ -254,6 +251,59 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:text="@string/quick_comment"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_add"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fullEntry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section"
+                android:clickable="true"
+                android:contentDescription="@string/full_entry"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                app:cardCornerRadius="@dimen/corner_card"
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_quick_card">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_icon_tile_secondary"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_edit"
+                        app:tint="?attr/colorPrimary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="@string/full_entry"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="16sp"
                         android:textStyle="bold" />

@@ -32,6 +32,7 @@
     <string name="quick_food_sub">Carbohydrates, g</string>
     <string name="quick_insulin">Insulin</string>
     <string name="quick_insulin_sub">Short and long-acting, units</string>
+    <string name="full_entry">Full entry</string>
     <string name="quick_comment">Comment</string>
     <string name="quick_action_desc">%1$s. %2$s</string>
 
