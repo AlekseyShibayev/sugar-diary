@@ -387,7 +387,6 @@ VARIANT_C_CONTENT = """
 
 
 VARIANTS = {
-    "a-light": (VARIANT_A_CSS, VARIANT_A_CONTENT),
     "b-card": (VARIANT_B_CSS, VARIANT_B_CONTENT),
     "c-tiles": (VARIANT_C_CSS, VARIANT_C_CONTENT),
 }

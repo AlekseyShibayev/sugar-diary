@@ -5,7 +5,6 @@ Renders all screens with the unified 360x780 phone chrome (template from
 docs/mockups/screens/main/02-main-screen-v3.png) and writes:
 - docs/mockups/screens/entry-form/{05,06,07,09,15,20,22,23,24}-*.png
 - docs/mockups/proposals/entry-form-display/src/<name>.html
-- docs/mockups/proposals/entry-form-display/a-light.png (copy of 06)
 - docs/mockups/proposals/entry-form-display/edit-preview.png (20, 22, 23, 24)
 """
 from __future__ import annotations
@@ -736,8 +735,4 @@ def build_preview() -> Path:
 if __name__ == "__main__":
     for name, fn in SCREENS_MAP.items():
         render(name, fn())
-    # Approved variant A reference = final 06 screen.
-    shutil.copyfile(SCREENS / "06-entry-all-four.png", OUT / "a-light.png")
-    shutil.copyfile(SRC / "06-entry-all-four.html", SRC / "a-light.html")
-    print(f"OK {(OUT / 'a-light.png').relative_to(ROOT)}")
     build_preview()
