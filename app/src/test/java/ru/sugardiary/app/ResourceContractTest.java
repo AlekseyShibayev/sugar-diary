@@ -402,6 +402,7 @@ public class ResourceContractTest {
     public void adaptiveLayoutResourcesProvideBreakpointsAndCenteredContent() throws Exception {
         Document base = parse(resFile("values/dimens.xml"));
         assertThat(dimenValue(base, "space_screen")).isEqualTo("24dp");
+        assertThat(dimenValue(base, "header_back_margin_start")).isEqualTo("-24dp");
         assertThat(dimenValue(base, "space_section")).isEqualTo("20dp");
         assertThat(dimenValue(base, "space_stack")).isEqualTo("12dp");
         assertThat(dimenValue(base, "content_max_width")).isEqualTo("600dp");
@@ -409,6 +410,7 @@ public class ResourceContractTest {
 
         Document compact = parse(resFile("values-sw320dp/dimens.xml"));
         assertThat(dimenValue(compact, "space_screen")).isEqualTo("16dp");
+        assertThat(dimenValue(compact, "header_back_margin_start")).isEqualTo("-16dp");
         assertThat(dimenValue(compact, "space_section")).isEqualTo("16dp");
         assertThat(dimenValue(compact, "space_stack")).isEqualTo("8dp");
 
@@ -437,6 +439,10 @@ public class ResourceContractTest {
 
         Document settings = parse(resFile("layout/activity_settings.xml"));
         assertHasContentMaxWidth(findById(settings, "settingsContent"));
+        Element settingsBack = findById(settings, "backButton");
+        assertThat(settingsBack).isNotNull();
+        assertThat(settingsBack.getAttributeNS(ANDROID_NS, "layout_marginStart"))
+                .isEqualTo("@dimen/header_back_margin_start");
 
         Document records = parse(resFile("layout/activity_records.xml"));
         assertHasContentMaxWidth(findById(records, "recordsBody"));

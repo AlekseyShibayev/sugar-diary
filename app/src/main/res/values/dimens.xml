@@ -1,5 +1,6 @@
 <resources>
     <dimen name="space_screen">24dp</dimen>
+    <dimen name="header_back_margin_start">-24dp</dimen>
     <dimen name="space_section">20dp</dimen>
     <dimen name="space_card">16dp</dimen>
     <dimen name="space_quick_card">14dp</dimen>

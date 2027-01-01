@@ -1,6 +1,7 @@
 <resources>
     <!-- Компактные телефоны (320–359dp): меньше боковые поля и промежутки. -->
     <dimen name="space_screen">16dp</dimen>
+    <dimen name="header_back_margin_start">-16dp</dimen>
     <dimen name="space_section">16dp</dimen>
     <dimen name="space_stack">8dp</dimen>
 </resources>
