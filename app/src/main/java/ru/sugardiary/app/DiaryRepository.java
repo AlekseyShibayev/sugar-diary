@@ -582,7 +582,7 @@ public class DiaryRepository {
         if (value == null) {
             return;
         }
-        if (!isWhole(value) || Math.round(value) < 1 || Math.round(value) > 100) {
+        if (!isWhole(value) || Math.round(value) < 1 || Math.round(value) > 99) {
             throw new IllegalArgumentException("Invalid insulin value");
         }
     }

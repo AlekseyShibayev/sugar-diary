@@ -162,7 +162,7 @@
     <string name="insulin_long_label">Long</string>
     <string name="insulin_unit">units</string>
     <string name="insulin_placeholder">—</string>
-    <string name="insulin_error_range">Valid range 1–100, whole number</string>
+    <string name="insulin_error_range">Valid range 1–99, whole number</string>
     <string name="save">Save</string>
     <string name="delete_record">Delete record</string>
     <string name="delete_confirm_title">Delete record?</string>

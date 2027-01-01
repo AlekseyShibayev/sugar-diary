@@ -307,8 +307,8 @@ final class BackupImport {
         long timestamp = parseTimestamp(columns.get(1), columns.get(2), zone);
         Double sugar = parseSugar(columns.get(3));
         Double foodCarbs = parseWhole(columns.get(4), 1, 999);
-        Double insulinShort = parseWhole(columns.get(5), 1, 100);
-        Double insulinLong = parseWhole(columns.get(6), 1, 100);
+        Double insulinShort = parseWhole(columns.get(5), 1, 99);
+        Double insulinLong = parseWhole(columns.get(6), 1, 99);
         String comment = DiaryRepository.normalizeComment(columns.get(7));
         if (comment != null && DiaryRepository.commentLength(comment)
                 > DiaryRepository.MAX_COMMENT_LENGTH) {
