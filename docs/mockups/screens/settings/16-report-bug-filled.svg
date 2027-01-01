@@ -131,11 +131,12 @@
   <!-- Dialog -->
   <rect x="24" y="240" width="312" height="248" rx="16" fill="#E7ECEB"/>
   <text x="48" y="280" font-size="16" font-weight="700" fill="#191C1C">Сообщить об ошибке</text>
-  <rect x="49" y="301" width="262" height="110" rx="11" fill="#F7FAF9" stroke="#00695C" stroke-width="2"/>
-  <text x="64" y="330" font-size="16" fill="#191C1C">При экспорте не создаётся</text>
-  <text x="64" y="352" font-size="16" fill="#191C1C">файл резервной копии</text>
-  <text x="200" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#00695C">Отменить</text>
-  <text x="291" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#00695C">Отправить</text>
+  <rect x="48" y="300" width="264" height="112" rx="12" fill="#F7FAF9"/>
+  <rect x="49" y="301" width="262" height="110" rx="11" fill="none" stroke="#00695C" stroke-width="2"/>
+  <text x="64" y="328" font-size="16" fill="#191C1C">При экспорте не создаётся</text>
+  <text x="64" y="350" font-size="16" fill="#191C1C">файл резервной копии</text>
+  <text x="226" y="446" text-anchor="end" font-size="14" font-weight="600" fill="#00695C">Отмена</text>
+  <text x="312" y="446" text-anchor="end" font-size="14" font-weight="600" fill="#00695C">Отправить</text>
   </g>
   <rect x="0.5" y="0.5" width="359" height="844" rx="24.5" fill="none" stroke="#CBD8D5" stroke-width="1"/>
 </svg>

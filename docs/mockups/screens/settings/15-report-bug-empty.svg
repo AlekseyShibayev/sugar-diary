@@ -132,9 +132,9 @@
   <rect x="24" y="240" width="312" height="248" rx="16" fill="#E7ECEB"/>
   <text x="48" y="280" font-size="16" font-weight="700" fill="#191C1C">Сообщить об ошибке</text>
   <rect x="48" y="300" width="264" height="112" rx="12" fill="#F7FAF9" stroke="#6F7978" stroke-width="1.5"/>
-  <text x="64" y="328" font-size="16" fill="#5B6564">Опишите проблему…</text>
-  <text x="200" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#00695C">Отменить</text>
-  <text x="291" y="446" text-anchor="middle" font-size="14" font-weight="600" fill="#9BA6A4">Отправить</text>
+  <text x="64" y="328" font-size="16" fill="#3F4948">Опишите проблему…</text>
+  <text x="226" y="446" text-anchor="end" font-size="14" font-weight="600" fill="#00695C">Отмена</text>
+  <text x="312" y="446" text-anchor="end" font-size="14" font-weight="600" fill="#3F4948" opacity="0.38">Отправить</text>
   </g>
   <rect x="0.5" y="0.5" width="359" height="844" rx="24.5" fill="none" stroke="#CBD8D5" stroke-width="1"/>
 </svg>

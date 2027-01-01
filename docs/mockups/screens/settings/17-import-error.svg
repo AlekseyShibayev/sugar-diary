@@ -131,8 +131,8 @@
   <!-- Dialog: file cannot be loaded -->
   <rect x="24" y="310" width="312" height="196" rx="16" fill="#E7ECEB"/>
   <text x="48" y="350" font-size="16" font-weight="700" fill="#191C1C">Не удалось загрузить</text>
-  <text x="48" y="380" font-size="14" fill="#5B6564">Файл повреждён или не является</text>
-  <text x="48" y="402" font-size="14" fill="#5B6564">резервной копией Sugar Diary</text>
+  <text x="48" y="380" font-size="14" fill="#3F4948">Файл повреждён или не является</text>
+  <text x="48" y="402" font-size="14" fill="#3F4948">резервной копией Sugar Diary</text>
   <text x="312" y="465" text-anchor="end" font-size="14" font-weight="600" fill="#00695C">Понятно</text>
   </g>
   <rect x="0.5" y="0.5" width="359" height="844" rx="24.5" fill="none" stroke="#CBD8D5" stroke-width="1"/>
