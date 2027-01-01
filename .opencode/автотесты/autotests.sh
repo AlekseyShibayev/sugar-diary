@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Прогон автотестов на свежем main: сборка, установка, JVM + инструментальные тесты.
-# Запуск: .opencode/scripts/autotests.sh --root <main_root>
+# Запуск: .opencode/автотесты/autotests.sh --root <main_root>
 # Корень main также можно задать переменной AUTOTESTS_ROOT.
 # Все git/gradle/файловые операции выполняются в <main_root>.
 set -u
