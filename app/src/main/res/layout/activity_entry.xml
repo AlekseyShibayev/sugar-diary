@@ -425,7 +425,7 @@
                     android:id="@+id/insulinLabelRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="@dimen/space_inner"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="vertical">
@@ -459,6 +459,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
+                                android:labelFor="@id/insulinShortInput"
                                 android:text="@string/insulin_label"
                                 android:textAppearance="@style/TextAppearance.SugarDiary.SectionCaption" />
                         </LinearLayout>
@@ -528,38 +529,6 @@
                             </LinearLayout>
                         </LinearLayout>
                     </FrameLayout>
-
-                    <LinearLayout
-                        android:id="@+id/insulinFieldLabels"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_inner"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/insulinShortFieldLabel"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:labelFor="@id/insulinShortInput"
-                            android:text="@string/field_insulin_short_label"
-                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldLabel" />
-
-                        <Space
-                            android:id="@+id/insulinFieldLabelsSpacer"
-                            android:layout_width="8dp"
-                            android:layout_height="1dp" />
-
-                        <TextView
-                            android:id="@+id/insulinLongFieldLabel"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:labelFor="@id/insulinLongInput"
-                            android:text="@string/field_insulin_long_label"
-                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldLabel" />
-                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -577,7 +546,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:errorEnabled="false"
-                        app:errorIconDrawable="@null">
+                        app:errorIconDrawable="@null"
+                        app:suffixText="@string/field_insulin_short_suffix">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/insulinShortInput"
@@ -600,7 +570,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:errorEnabled="false"
-                        app:errorIconDrawable="@null">
+                        app:errorIconDrawable="@null"
+                        app:suffixText="@string/field_insulin_long_suffix">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/insulinLongInput"

@@ -121,14 +121,10 @@ public class ResourceContractTest {
         assertThat(en.get("food_error")).isEqualTo("Valid range 1–999, whole number");
         assertThat(en.get("insulin_error_range"))
                 .isEqualTo("Valid range 1–99, whole number");
-        assertThat(en.get("field_insulin_short_label")).isEqualTo("Short, units");
-        assertThat(en.get("field_insulin_long_label")).isEqualTo("Long, units");
-        assertThat(ru.get("field_insulin_short_label")).isEqualTo("Короткий, ед.");
-        assertThat(ru.get("field_insulin_long_label")).isEqualTo("Длинный, ед.");
-        assertThat(en).doesNotContainKeys("field_insulin_short_suffix",
-                "field_insulin_long_suffix");
-        assertThat(ru).doesNotContainKeys("field_insulin_short_suffix",
-                "field_insulin_long_suffix");
+        assertThat(en.get("field_insulin_short_suffix")).isEqualTo("short, units");
+        assertThat(en.get("field_insulin_long_suffix")).isEqualTo("long, units");
+        assertThat(ru.get("field_insulin_short_suffix")).isEqualTo("короткий, ед.");
+        assertThat(ru.get("field_insulin_long_suffix")).isEqualTo("длинный, ед.");
     }
 
     @Test
@@ -160,30 +156,16 @@ public class ResourceContractTest {
         assertThat(findById(entry, "carbsInputLayout").getAttributeNS(APP_NS, "suffixText"))
                 .isEqualTo("@string/field_food_suffix");
         assertThat(findById(entry, "insulinShortLayout")
-                .getAttributeNS(APP_NS, "suffixText")).isEmpty();
+                .getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_insulin_short_suffix");
         assertThat(findById(entry, "insulinLongLayout")
-                .getAttributeNS(APP_NS, "suffixText")).isEmpty();
-        Element shortInsulinLabel = findByLabelFor(
+                .getAttributeNS(APP_NS, "suffixText"))
+                .isEqualTo("@string/field_insulin_long_suffix");
+        Element insulinLabel = findByLabelFor(
                 findById(entry, "insulinLabelRow"), "insulinShortInput");
-        assertThat(shortInsulinLabel).isNotNull();
-        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "text"))
-                .isEqualTo("@string/field_insulin_short_label");
-        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "textAppearance"))
-                .isEqualTo("@style/TextAppearance.SugarDiary.FieldLabel");
-        assertThat(shortInsulinLabel.getAttributeNS(ANDROID_NS, "visibility"))
-                .isEmpty();
-        Element longInsulinLabel = findByLabelFor(
-                findById(entry, "insulinLabelRow"), "insulinLongInput");
-        assertThat(longInsulinLabel).isNotNull();
-        assertThat(longInsulinLabel.getAttributeNS(ANDROID_NS, "text"))
-                .isEqualTo("@string/field_insulin_long_label");
-        assertThat(longInsulinLabel.getAttributeNS(ANDROID_NS, "textAppearance"))
-                .isEqualTo("@style/TextAppearance.SugarDiary.FieldLabel");
-        assertThat(findById(entry, "insulinLabelRow")
-                .getAttributeNS(ANDROID_NS, "layout_marginBottom")).isEqualTo("4dp");
-        assertThat(findById(entry, "insulinFieldLabels")
-                .getAttributeNS(ANDROID_NS, "layout_marginTop"))
-                .isEqualTo("@dimen/space_inner");
+        assertThat(insulinLabel).isNotNull();
+        assertThat(insulinLabel.getAttributeNS(ANDROID_NS, "text"))
+                .isEqualTo("@string/insulin_label");
         Element commentInput = findById(entry, "commentInput");
         assertThat(commentInput).isNotNull();
         assertThat(commentInput.getAttributeNS(ANDROID_NS, "inputType"))
@@ -281,9 +263,7 @@ public class ResourceContractTest {
                 .isEqualTo("vertical");
         assertThat(collectIds(insulinLabelRow)).contains(
                 "insulinCaptionRow", "insulinRemoveRow",
-                "insulinShortRemoveContainer", "insulinLongRemoveContainer",
-                "insulinFieldLabels", "insulinShortFieldLabel",
-                "insulinLongFieldLabel");
+                "insulinShortRemoveContainer", "insulinLongRemoveContainer");
         assertThat(collectIds(findById(entry, "insulinCaptionRow")))
                 .contains("insulinLabel", "insulinShortRemoveContainer",
                         "insulinLongRemoveContainer");
@@ -296,9 +276,6 @@ public class ResourceContractTest {
                             "insulinShortRemoveButton", "insulinLongRemoveButton",
                             "commentRemoveButton");
         }
-        assertThat(collectTextAttributesOf(entry.getDocumentElement()))
-                .contains("@string/field_insulin_short_label",
-                        "@string/field_insulin_long_label");
     }
 
     private static void assertParentId(Document doc, String childId, String parentId) {
@@ -308,12 +285,6 @@ public class ResourceContractTest {
         assertThat(parent.getAttributeNS(ANDROID_NS, "id"))
                 .as("parent of %s", childId)
                 .isEqualTo("@+id/" + parentId);
-    }
-
-    private static List<String> collectTextAttributesOf(Element root) {
-        List<String> texts = new ArrayList<>();
-        collectTextAttributes(root, texts);
-        return texts;
     }
 
     @Test
@@ -458,13 +429,6 @@ public class ResourceContractTest {
                 .isNotEqualTo("bold");
         assertThat(styleItem(themes, "TextAppearance.SugarDiary.Error", "android:textSize"))
                 .isEqualTo("12sp");
-        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
-                "android:textSize")).isEqualTo("12sp");
-        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
-                "android:textFontWeight")).isEqualTo("600");
-        assertThat(styleItem(themes, "TextAppearance.SugarDiary.FieldLabel",
-                "android:textColor")).isEqualTo("?attr/colorOnSurfaceVariant");
-
         assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog", "android:textSize"))
                 .isEqualTo("14sp");
         assertThat(styleItem(themes, "Widget.SugarDiary.Button.Dialog",

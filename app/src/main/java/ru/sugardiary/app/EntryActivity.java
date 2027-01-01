@@ -903,14 +903,6 @@ public class EntryActivity extends BaseActivity {
                 insulinLongRemoved ? View.VISIBLE : View.GONE);
         binding.commentRow.setVisibility(commentRemoved ? View.GONE : View.VISIBLE);
         binding.commentRemovedRow.setVisibility(commentRemoved ? View.VISIBLE : View.GONE);
-        binding.insulinShortFieldLabel.setVisibility(
-                insulinShortRemoved ? View.GONE : View.VISIBLE);
-        binding.insulinLongFieldLabel.setVisibility(
-                insulinLongRemoved ? View.GONE : View.VISIBLE);
-        binding.insulinFieldLabels.setVisibility(
-                insulinShortRemoved && insulinLongRemoved ? View.GONE : View.VISIBLE);
-        binding.insulinFieldLabelsSpacer.setVisibility(
-                insulinShortRemoved || insulinLongRemoved ? View.GONE : View.VISIBLE);
         binding.insulinShortRemoveContainer.setVisibility(
                 insulinShortRemoved ? View.GONE : View.VISIBLE);
         binding.insulinLongRemoveContainer.setVisibility(
