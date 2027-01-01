@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Создание записи — варианты отображения — sugar-diary</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px 48px;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    color: #191C1C; background: #EEF2F1;
+  }
+  h1 { font-size: 22px; margin: 0 auto 6px; max-width: 1440px; }
+  .lead { margin: 0 auto 24px; color: #3F4948; font-size: 14px; line-height: 1.5; max-width: 1440px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px; max-width: 1440px; margin: 0 auto;
+  }
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: #FFFFFF; border: 1px solid #DDE4E2; border-radius: 16px;
+    padding: 16px; min-width: 0; display: flex; flex-direction: column;
+  }
+  .shot { background: #F7FAF9; border-radius: 12px; padding: 10px 8px; margin-bottom: 12px; }
+  .shot img { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 10px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #00695C; margin-bottom: 8px; }
+  .tag.old { color: #3F4948; }
+  .desc { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #3F4948; }
+  ul { margin: 0 0 14px; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #191C1C; }
+  li { margin-bottom: 4px; }
+  .open {
+    margin-top: auto; font-size: 13px; font-weight: 700; color: #00695C; text-decoration: none;
+  }
+  .open:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <h1>Создание записи: как уменьшить массивность и сделать экран человечнее</h1>
+  <p class="lead">Во всех вариантах: те же данные (сахар 6,2; еда 45; инсулин 4 и 10; комментарий), заголовок «Новая», галка сохранения в шапке, единый системный хром телефона. Иконки показателей — семантические цвета приложения; короткий и длинный инсулин показаны вместе; комментарий свёрнут в одну строку.</p>
+  <main class="grid">
+    <article class="card">
+      <div class="shot"><img src="../../screens/entry-form/06-entry-all-four.png" alt="Текущая форма записи, все четыре блока"></div>
+      <div class="tag old">Сейчас · 06</div>
+      <h2>Текущая форма</h2>
+      <p class="desc">Четыре блока занимают много места: тяжёлые контурные поля во всю ширину, инсулин в две строки, большое многострочное поле комментария.</p>
+      <ul>
+        <li>Много пустого пространства внутри полей</li>
+        <li>Акцент только на текстовых подписях</li>
+        <li>Комментарий всегда занимает целый блок</li>
+      </ul>
+      <a class="open" href="../../screens/entry-form/06-entry-all-four.png">Открыть текущий макет</a>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="a-light.png" alt="Вариант A: лёгкая компактная форма"></div>
+      <div class="tag">Вариант A</div>
+      <h2>Лёгкая форма</h2>
+      <p class="desc">Привычная структура, но поля лёгкие, без тяжёлых рамок; у подписей появились иконки; инсулин короткий и длинный в одной строке.</p>
+      <ul>
+        <li>Мягкая заливка полей вместо контура</li>
+        <li>Комментарий — одна строка с раскрытием</li>
+        <li>Минимальные изменения поведения</li>
+      </ul>
+      <a class="open" href="a-light.png">Открыть макет A</a>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="b-card.png" alt="Вариант B: одна карточка со строками показателей"></div>
+      <div class="tag">Вариант B</div>
+      <h2>Карточка-список</h2>
+      <p class="desc">Все показатели в одной карточке строками: цветная иконка, название, значение справа. В том же языке, что главный экран и «Записи».</p>
+      <ul>
+        <li>Самое компактное размещение четырёх блоков</li>
+        <li>Иконки-плитки сразу различают показатели</li>
+        <li>Значение справа, а не слева в поле</li>
+      </ul>
+      <a class="open" href="b-card.png">Открыть макет B</a>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="c-tiles.png" alt="Вариант C: дашборд из плиток"></div>
+      <div class="tag">Вариант C</div>
+      <h2>Дашборд из плиток</h2>
+      <p class="desc">Сахар — крупная карточка, еда и инсулин — две плитки рядом, комментарий — отдельная строка. Самый выразительный и компактный вариант.</p>
+      <ul>
+        <li>Сахар визуально главный показатель</li>
+        <li>Плитки еды и инсулина рядом</li>
+        <li>Сильнее всего отходит от текущих полей</li>
+      </ul>
+      <a class="open" href="c-tiles.png">Открыть макет C</a>
+    </article>
+  </main>
+</body>
+</html>
