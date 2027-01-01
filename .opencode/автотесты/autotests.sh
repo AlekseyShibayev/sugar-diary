@@ -107,6 +107,7 @@ write_status() {
     printf 'install_rc=%s\n' "${INSTALL_RC:-}"
     printf 'jvm_rc=%s\n' "${JVM_RC:-}"
     printf 'android_rc=%s\n' "${ANDROID_RC:-}"
+    printf 'emulator_lost=%s\n' "${EMULATOR_LOST:-0}"
     printf 'jvm_results=%s\n' "${ROOT}/app/build/test-results/testDebugUnitTest"
     printf 'android_results=%s\n' "${ROOT}/app/build/outputs/androidTest-results/connected/debug"
   } >"$STATUS_FILE" 2>/dev/null || true
@@ -300,6 +301,12 @@ JVM_RC=$?
 "$ROOT/gradlew" -p "$ROOT" --no-daemon connectedDebugAndroidTest --continue >"$ANDROID_LOG" 2>&1
 ANDROID_RC=$?
 
+EMULATOR_LOST=0
+emulator_state=$("$ADB" -s "$ANDROID_SERIAL" get-state 2>/dev/null | tr -d '\r\n' || true)
+if [ "$emulator_state" != "device" ]; then
+  EMULATOR_LOST=1
+fi
+
 write_status
 
 log "AUTOTESTS_RESULT build_rc=$BUILD_RC install_rc=$INSTALL_RC jvm_rc=$JVM_RC android_rc=$ANDROID_RC main_head=$MAIN_HEAD"
@@ -310,5 +317,9 @@ if [ "$JVM_RC" -ne 0 ]; then
 fi
 if [ "$ANDROID_RC" -ne 0 ]; then
   tail_file "$ANDROID_LOG" 40
+fi
+if [ "${EMULATOR_LOST:-0}" = "1" ]; then
+  err "ОШИБКА: эмулятор $ANDROID_SERIAL потерян во время инструментальных тестов (вероятно, нехватка памяти хоста)"
+  exit 1
 fi
 exit 0
