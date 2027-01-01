@@ -8,6 +8,10 @@ context: |
   Workflow: OpenSpec-изменения создавать только после согласования макетов и схем данных и только по явной команде пользователя.
 skillsScope: project
 
+rules:
+  specs:
+    - Requirement text must be at most 500 characters; split longer requirements into atomic ones.
+
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
 # Example:
