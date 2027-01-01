@@ -61,7 +61,7 @@ adb shell getprop sys.boot_completed
 - **BUG** — тест выявляет баг приложения; тест помечен `@Ignore`, чтобы не ломать сборку.
 
 Итого: 93 QA-кейса; 93 метода `@QaCase` (92 выполняется + 1 `@Ignore`), все кейсы имеют автотест.
-Все AUTOMATED-тесты проходят на эмуляторе `sugardiary` (Android 16, 720×1280, density 320).
+Все AUTOMATED-тесты проходят на эмуляторе `sugardiary` (Android 16, 1260×2800, density 487).
 
 ## Соответствие QA-ID → автотест
 

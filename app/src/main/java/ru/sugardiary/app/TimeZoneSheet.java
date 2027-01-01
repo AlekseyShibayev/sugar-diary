@@ -103,8 +103,12 @@ public final class TimeZoneSheet {
             }
             rowHeight[0] = cachedRowHeight[0] > 0 ? cachedRowHeight[0] : fallbackRowHeight;
             int available = SheetInsets.contentHeight(root, topInset[0]) - chrome;
+            // Cap to exactly 8 measured rows (without the bottom padding) so
+            // RecyclerView does not lay out a partially visible 9th row.
+            int eightRowsHeight = 8 * rowHeight[0];
+            int cappedMaxList = Math.min(maxList, Math.max(0, eightRowsHeight));
             baseListHeight[0] = available >= minList
-                    ? Math.min(maxList, available)
+                    ? Math.min(cappedMaxList, available)
                     : Math.max(0, available);
             updateListHeight(binding.timeZoneList, binding.emptyText, adapter.getItemCount(),
                     baseListHeight[0], rowHeight[0], listPaddingBottom,
