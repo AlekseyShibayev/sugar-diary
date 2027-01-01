@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="845" viewBox="0 0 360 845" font-family="Roboto, Arial, sans-serif">
   <defs>
     <clipPath id="phone-clip">
-      <rect x="0" y="0" width="360" height="845" rx="25"/>
+      <rect x="0" y="0" width="360" height="845" rx="31.76" ry="30"/>
     </clipPath>
   </defs>
   <rect width="360" height="845" fill="#EBF2F0"/>
@@ -12,20 +12,19 @@
   <!-- Status bar -->
   <rect width="360" height="26" fill="#DCE5E3"/>
   <rect y="26" width="360" height="1" fill="#BFCBC9"/>
-  <text x="19.5" y="17.8" font-size="11.5" font-weight="700" fill="#3F4948">9:41</text>
+  <text x="19.65" y="16.8" font-size="11.5" font-weight="700" fill="#3F4948">9:41</text>
   <g fill="#5B6564">
-    <rect x="289.29" y="16.48" width="1.48" height="2.44" rx="0.74"/>
-    <rect x="292.12" y="14.36" width="1.48" height="4.55" rx="0.74"/>
-    <rect x="295.11" y="12.25" width="1.48" height="6.67" rx="0.74"/>
-    <rect x="297.93" y="9.71" width="1.48" height="9.42" rx="0.74"/>
-    <path d="M 309.00 14.15 A 6.50 6.50 0 0 1 318.20 14.15" fill="none" stroke="#5B6564" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 310.84 15.99 A 3.90 3.90 0 0 1 316.36 15.99" fill="none" stroke="#5B6564" stroke-width="1.3" stroke-linecap="round"/>
-    <circle cx="313.60" cy="18.75" r="1.15"/>
-    <rect x="327.0" y="10.2" width="8.9" height="6.4" rx="1.7" fill="none" stroke="#5B6564" stroke-width="1.25"/>
-    <rect x="328.8" y="12.0" width="4.9" height="2.8" rx="0.7"/>
-    <rect x="336.4" y="12.1" width="1.3" height="2.6" rx="0.65"/>
+    <rect x="289.54" y="16.28" width="1.48" height="2.44" rx="0.74"/>
+    <rect x="292.37" y="14.16" width="1.48" height="4.55" rx="0.74"/>
+    <rect x="295.36" y="12.05" width="1.48" height="6.67" rx="0.74"/>
+    <rect x="298.18" y="9.51" width="1.48" height="9.22" rx="0.74"/>
+    <path d="M 309.15 13.15 A 6.50 6.50 0 0 1 318.35 13.15" fill="none" stroke="#5B6564" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M 310.99 14.99 A 3.90 3.90 0 0 1 316.51 14.99" fill="none" stroke="#5B6564" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="313.75" cy="17.75" r="1.15"/>
+    <rect x="327.80" y="10.60" width="8.10" height="5.60" rx="1.50" fill="none" stroke="#5B6564" stroke-width="1.25"/>
+    <rect x="329.60" y="12.0" width="4.9" height="2.8" rx="0.7"/>
+    <rect x="337.20" y="12.1" width="1.3" height="2.6" rx="0.65"/>
   </g>
-
   <!-- Header -->
   <path d="M29 42l-6 6 6 6" fill="none" stroke="#191C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="52" y="58" font-size="22" font-weight="700" fill="#191C1C">Настройки</text>
@@ -121,9 +120,9 @@
   <!-- System navigation -->
   <rect y="804" width="360" height="1" fill="#BFCBC9"/>
   <rect y="805" width="360" height="39" fill="#DCE5E3"/>
-  <path d="M 87.36 819.50 L 82.36 824.50 L 87.36 829.50 Z" fill="#5B6564" stroke="#5B6564" stroke-width="0.9" stroke-linejoin="round"/>
-  <circle cx="179.47" cy="824.50" r="4.45" fill="none" stroke="#5B6564" stroke-width="1.48"/>
-  <rect x="270.28" y="819.74" width="8.89" height="8.89" rx="0.98" fill="none" stroke="#5B6564" stroke-width="1.3"/>
+  <path d="M 87.36 820.50 L 82.36 825.00 L 87.36 829.50 Z" fill="#5B6564" stroke="#5B6564" stroke-width="0.9" stroke-linejoin="round"/>
+  <circle cx="179.50" cy="825.00" r="4.15" fill="none" stroke="#5B6564" stroke-width="1.40"/>
+  <rect x="270.43" y="820.00" width="10.6" height="10.0" rx="1.0" fill="none" stroke="#5B6564" stroke-width="1.3"/>
   </g>
-  <rect x="0.5" y="0.5" width="359" height="844" rx="24.5" fill="none" stroke="#CBD8D5" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="359" height="844" rx="31.26" ry="29.5" fill="none" stroke="#CBD8D5" stroke-width="1"/>
 </svg>
