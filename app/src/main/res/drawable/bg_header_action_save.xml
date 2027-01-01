@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="7.5dp">
+    android:insetLeft="8dp"
+    android:insetTop="7.5dp"
+    android:insetRight="7dp"
+    android:insetBottom="7.5dp">
     <shape android:shape="rectangle">
         <solid android:color="@android:color/transparent" />
         <stroke

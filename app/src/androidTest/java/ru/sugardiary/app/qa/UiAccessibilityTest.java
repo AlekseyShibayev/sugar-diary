@@ -75,6 +75,7 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.Spanned;
 import android.text.style.ImageSpan;
@@ -261,7 +262,7 @@ extends QaTestBase {
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.rowRussian), 10000L);
             this.clickId(R.id.timeZoneCard);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
             this.clickHeaderId(R.id.backButton);
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.quickSugar));
@@ -309,6 +310,27 @@ extends QaTestBase {
                 ColorDrawable bg = (ColorDrawable)activity.findViewById(R.id.root).getBackground();
                 Assert.assertNotNull((Object)bg);
                 Assert.assertFalse((bg.getColor() == activity.getColor(R.color.sugar_bg) ? 1 : 0) != 0);
+            });
+        }
+        try (ActivityScenario<SettingsActivity> settings = this.launchSettings("ru");){
+            settings.onActivity(activity -> {
+                int secondaryContainer =
+                        activity.getColor(R.color.color_secondary_container);
+                int[] tileIds = new int[]{
+                        R.id.languageFlag, R.id.downloadIcon,
+                        R.id.uploadIcon, R.id.reportBugIcon
+                };
+                for (int tileId : tileIds) {
+                    View tile = activity.findViewById(tileId);
+                    Assert.assertNotNull("settings tile", tile);
+                    Drawable background = tile.getBackground();
+                    Assert.assertTrue("settings tile shape",
+                            background instanceof GradientDrawable);
+                    ColorStateList fill = ((GradientDrawable) background).getColor();
+                    Assert.assertNotNull("settings tile fill", fill);
+                    Assert.assertEquals("settings tile secondaryContainer",
+                            secondaryContainer, fill.getDefaultColor());
+                }
             });
         }
     }
@@ -395,9 +417,17 @@ extends QaTestBase {
                 for (int i = 0; i < layouts.length; ++i) {
                     TextInputLayout layout = (TextInputLayout)activity.findViewById(layouts[i]);
                     Assert.assertNotNull((Object)layout.getError());
+                    Assert.assertNull("built-in error icon disabled",
+                            layout.getErrorIconDrawable());
                     Assert.assertTrue((String)"error text is spannable", (boolean)(layout.getError() instanceof Spanned));
                     Spanned error = (Spanned)layout.getError();
                     Assert.assertTrue((String)"error icon span present", (((ImageSpan[])error.getSpans(0, error.length(), ImageSpan.class)).length > 0 ? 1 : 0) != 0);
+                    TextView errorView = layout.findViewById(
+                            com.google.android.material.R.id.textinput_error);
+                    Assert.assertNotNull("error view", errorView);
+                    Assert.assertEquals("error text is not bold",
+                            0, errorView.getTypeface().getStyle()
+                                    & android.graphics.Typeface.BOLD);
                     TextView input = (TextView)activity.findViewById(inputs[i]);
                     Assert.assertEquals((Object)layout.getError().toString().trim(), input.getStateDescription() == null ? null : input.getStateDescription().toString());
                 }
@@ -493,7 +523,7 @@ extends QaTestBase {
                     Assert.assertTrue((String)"timezone row >= 48dp", (list.getChildAt(i).getHeight() >= touch ? 1 : 0) != 0);
                 }
             });
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
         try (ActivityScenario<RecordsActivity> records = this.launchRecords("ru");){
@@ -609,7 +639,7 @@ extends QaTestBase {
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"")});
             this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Almaty"));
             this.assertNoCyrillicInActiveWindow(new String[0]);
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
             this.assertNoCyrillicInActiveWindow(new String[0]);
         }
@@ -987,7 +1017,7 @@ extends QaTestBase {
                 Assert.assertTrue((boolean)info.isCheckable());
                 Assert.assertTrue((boolean)info.isChecked());
             });
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
     }
@@ -1097,7 +1127,7 @@ extends QaTestBase {
             this.rotateLandscape();
             this.instrumentation().waitForIdleSync();
             this.assertDisplayedId(R.id.searchInput);
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
         String originalSize = this.shell("wm size");
@@ -1375,12 +1405,12 @@ extends QaTestBase {
                 Assert.assertTrue((boolean)list.canScrollVertically(1));
             });
             this.assertDisplayedId(R.id.searchInput);
-            this.assertDisplayedId(R.id.cancelButton);
+            Espresso.onView((Matcher<View>)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"NoSuchCity"), ViewActions.closeSoftKeyboard()});
             this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.time_zone_no_results));
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"")});
             this.waitForView((Matcher<View>)Matchers.allOf((Matcher)ViewMatchers.withId((int)R.id.cityName), (Matcher)ViewMatchers.withText((int)R.string.tz_city_almaty), (Matcher)ViewMatchers.isDisplayed()));
-            this.clickId(R.id.cancelButton);
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
         long id2 = this.insertEntry(System.currentTimeMillis() - 60000L, 5.0, null, null, null, "\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439");

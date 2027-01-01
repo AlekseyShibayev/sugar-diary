@@ -1,11 +1,19 @@
 <resources>
     <dimen name="space_screen">24dp</dimen>
+    <dimen name="header_back_margin_start">-24dp</dimen>
+    <dimen name="header_action_margin_end">-7dp</dimen>
     <dimen name="space_section">20dp</dimen>
     <dimen name="space_card">16dp</dimen>
     <dimen name="space_quick_card">14dp</dimen>
     <dimen name="space_stack">12dp</dimen>
     <dimen name="space_inner">8dp</dimen>
     <dimen name="corner_card">16dp</dimen>
+    <dimen name="corner_flag">8dp</dimen>
+    <dimen name="flag_frame_width">1dp</dimen>
+    <dimen name="language_card_min_height">170dp</dimen>
+    <dimen name="language_flag_width">90dp</dimen>
+    <dimen name="language_flag_height">60dp</dimen>
+    <dimen name="language_label_margin_top">14dp</dimen>
     <dimen name="corner_popover">20dp</dimen>
     <dimen name="popover_arrow_width">18dp</dimen>
     <dimen name="popover_arrow_height">10dp</dimen>

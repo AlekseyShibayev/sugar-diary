@@ -188,6 +188,15 @@ public class SettingsActivity extends BaseActivity {
             }
         });
         dialog.setOnShowListener(d -> {
+            Window window = dialog.getWindow();
+            if (window != null) {
+                int maxWidth = getResources().getDimensionPixelSize(
+                        R.dimen.entry_dialog_max_width);
+                int margin = getResources().getDimensionPixelSize(R.dimen.space_screen);
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                int width = Math.min(maxWidth, Math.max(0, screenWidth - 2 * margin));
+                window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
             int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
             Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
             Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
@@ -202,7 +211,6 @@ public class SettingsActivity extends BaseActivity {
                 if (send != null) {
                     boolean enabled = ReportBug.isSendable(input.getText());
                     send.setEnabled(enabled);
-                    send.setAlpha(enabled ? 1f : 0.38f);
                 }
             };
             updateSend.run();
@@ -590,7 +598,7 @@ public class SettingsActivity extends BaseActivity {
         }
         final ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> {
             if (languageDialog == dialog && dialog.isShowing() && window != null) {
-                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+                positionLanguageDialog(window, dialogRoot);
             }
         };
         dialog.setOnDismissListener(d -> {
@@ -608,13 +616,13 @@ public class SettingsActivity extends BaseActivity {
         });
         ViewCompat.setOnApplyWindowInsetsListener(dialogRoot, (v, insets) -> {
             if (languageDialog == dialog && dialog.isShowing() && window != null) {
-                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+                positionLanguageDialog(window, dialogRoot);
             }
             return insets;
         });
         dialog.setOnShowListener(d -> {
             if (window != null) {
-                positionLanguageDialog(window, dialogRoot, binding.languageCard);
+                positionLanguageDialog(window, dialogRoot);
             }
             ViewTreeObserver activityObserver = binding.getRoot().getViewTreeObserver();
             if (activityObserver.isAlive()) {
@@ -642,7 +650,7 @@ public class SettingsActivity extends BaseActivity {
         });
 
         if (window != null) {
-            positionLanguageDialog(window, dialogRoot, binding.languageCard);
+            positionLanguageDialog(window, dialogRoot);
         }
         dialog.show();
         initialFocus.post(() -> {
@@ -656,7 +664,7 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-    private void positionLanguageDialog(Window window, View dialogRoot, View anchor) {
+    private void positionLanguageDialog(Window window, View dialogRoot) {
         View activityRoot = binding.getRoot();
         int windowWidth = activityRoot.getWidth();
         int windowHeight = activityRoot.getHeight();
@@ -675,7 +683,6 @@ public class SettingsActivity extends BaseActivity {
         int maxWidth = getResources().getDimensionPixelSize(R.dimen.dialog_max_width);
         int horizontalMargin = getResources().getDimensionPixelSize(R.dimen.space_screen);
         int edgeMargin = getResources().getDimensionPixelSize(R.dimen.space_inner);
-        int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
 
         int safeLeft = 0;
         int safeTop = 0;
@@ -694,13 +701,14 @@ public class SettingsActivity extends BaseActivity {
         }
 
         int availableWidth = Math.max(0, windowWidth - safeLeft - safeRight);
+        int availableHeight = Math.max(0, windowHeight - safeTop - safeBottom);
         int dialogWidth = Math.min(
                 Math.max(0, availableWidth - 2 * horizontalMargin), maxWidth);
         dialogRoot.measure(
                 View.MeasureSpec.makeMeasureSpec(dialogWidth, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int desiredHeight = dialogRoot.getMeasuredHeight();
-        int maxHeight = Math.max(0, windowHeight - safeTop - safeBottom - 2 * edgeMargin);
+        int maxHeight = Math.max(0, availableHeight - 2 * edgeMargin);
         int dialogHeight = Math.min(desiredHeight, maxHeight);
         ViewGroup.LayoutParams rootParams = dialogRoot.getLayoutParams();
         int targetRootHeight = dialogHeight < desiredHeight
@@ -711,18 +719,7 @@ public class SettingsActivity extends BaseActivity {
             dialogRoot.setLayoutParams(rootParams);
         }
 
-        int[] rootLocation = new int[2];
-        int[] cardLocation = new int[2];
-        activityRoot.getLocationOnScreen(rootLocation);
-        anchor.getLocationOnScreen(cardLocation);
-        int desiredY = cardLocation[1] - rootLocation[1] + anchor.getHeight() + gap;
-        int minY = safeTop + edgeMargin;
-        int maxY = windowHeight - safeBottom - dialogHeight - edgeMargin;
-        int y = Math.max(minY, Math.min(desiredY, maxY));
-        if (maxY < minY) {
-            y = minY;
-        }
-
+        int y = safeTop + Math.max(0, (availableHeight - dialogHeight) / 2);
         int targetX = safeLeft + Math.max(0, (availableWidth - dialogWidth) / 2);
         WindowManager.LayoutParams params = window.getAttributes();
         if (params.width != dialogWidth
@@ -752,9 +749,7 @@ public class SettingsActivity extends BaseActivity {
         row.setBackgroundResource(selected
                 ? R.drawable.bg_language_option_selected
                 : R.drawable.bg_language_option);
-        flag.setBackgroundResource(selected
-                ? R.drawable.bg_icon_tile_surface
-                : R.drawable.bg_icon_tile_surface_container);
+        flag.setBackgroundResource(R.drawable.bg_icon_tile_secondary);
         title.setTextColor(MaterialColors.getColor(title, selected
                 ? com.google.android.material.R.attr.colorOnPrimaryContainer
                 : com.google.android.material.R.attr.colorOnSurface));

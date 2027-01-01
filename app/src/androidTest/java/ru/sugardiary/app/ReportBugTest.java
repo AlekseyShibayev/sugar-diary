@@ -125,7 +125,7 @@ public class ReportBugTest {
 
             onView(withId(R.id.reportBugDialogTitle)).check(matches(isDisplayed()));
             onView(withId(R.id.reportBugInput)).check(matches(isDisplayed()));
-            onView(withText("Отменить")).check(matches(isDisplayed()));
+            onView(withText("Отмена")).check(matches(isDisplayed()));
             onView(withText("Отправить")).check(matches(isDisplayed()));
             onView(withText("Отправить")).check(matches(not(isEnabled())));
 
@@ -141,7 +141,7 @@ public class ReportBugTest {
             onView(withId(R.id.reportBugInput)).check(matches(withText(SAMPLE)));
             onView(withText("Отправить")).check(matches(isEnabled()));
 
-            onView(withText("Отменить")).perform(click());
+            onView(withText("Отмена")).perform(click());
             onView(withId(R.id.reportBugInput)).check(doesNotExist());
         });
     }

@@ -13,8 +13,6 @@
         android:layout_marginStart="@dimen/space_screen"
         android:layout_marginTop="@dimen/space_screen"
         android:layout_marginEnd="@dimen/space_screen"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/touch_target"
         android:text="@string/main_title"
         android:textAppearance="@style/TextAppearance.SugarDiary.ScreenTitle"
         android:textColor="?attr/colorOnSurface"
@@ -29,6 +27,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/space_screen"
+        android:layout_marginTop="@dimen/space_stack"
         android:layout_marginEnd="@dimen/space_screen"
         android:clipToPadding="false"
         android:fillViewport="true"
@@ -84,7 +83,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:padding="8dp"
-                        android:src="@drawable/ic_drop"
+                        android:src="@drawable/ic_drop_outline"
                         app:tint="@color/sugar_fg" />
 
                     <TextView
@@ -242,7 +241,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:padding="8dp"
-                        android:src="@drawable/ic_comment"
+                        android:src="@drawable/ic_comment_lines"
                         app:tint="?attr/colorOnSecondaryContainer" />
 
                     <TextView
@@ -295,7 +294,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:padding="8dp"
-                        android:src="@drawable/ic_edit"
+                        android:src="@drawable/ic_edit_outline"
                         app:tint="?attr/colorPrimary" />
 
                     <TextView

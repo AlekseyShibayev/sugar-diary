@@ -56,6 +56,8 @@ public class TimeZoneSheetTest {
     private static void openSheet() {
         onView(withId(R.id.timeZoneCard)).perform(scrollTo(), click());
         onView(withText(R.string.time_zone_dialog_title)).check(matches(isDisplayed()));
+        onView(withText(R.string.action_cancel)).check(
+                androidx.test.espresso.assertion.ViewAssertions.doesNotExist());
     }
 
     @Test

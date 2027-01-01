@@ -127,9 +127,11 @@ public final class AddIndicatorSheet {
         String titleText = title.getText().toString();
         boolean added = listener.isAdded(block);
         row.setSelected(added);
+        iconTile.setSelected(added);
         title.setSelected(added);
         subtitle.setSelected(added);
         check.setSelected(added);
+        chevron.setSelected(added);
         if (added) {
             subtitle.setText(R.string.already_added);
             subtitle.setVisibility(View.VISIBLE);

@@ -18,6 +18,7 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
+import android.text.style.LeadingMarginSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -457,6 +458,16 @@ public class EntryActivity extends BaseActivity {
         binding.commentRestoreButton.setOnClickListener(
                 v -> setIndicatorRemoved(Indicator.COMMENT, false));
 
+        configureErrorLayout(binding.timeInputLayout);
+        configureErrorLayout(binding.sugarInputLayout);
+        configureErrorLayout(binding.carbsInputLayout);
+        configureErrorLayout(binding.insulinShortLayout);
+        configureErrorLayout(binding.insulinLongLayout);
+        configureErrorLayout(binding.commentInputLayout);
+        installFieldFocusBackground(binding.sugarInput, binding.sugarInputLayout);
+        installFieldFocusBackground(binding.carbsInput, binding.carbsInputLayout);
+        installFieldFocusBackground(binding.insulinShortInput, binding.insulinShortLayout);
+        installFieldFocusBackground(binding.insulinLongInput, binding.insulinLongLayout);
         defaultInputTextColor = binding.sugarInput.getTextColors();
         defaultSuffixTextColor = binding.sugarInputLayout.getSuffixTextColor();
         if (defaultSuffixTextColor == null) {
@@ -469,7 +480,9 @@ public class EntryActivity extends BaseActivity {
         commentPaddingEnd = binding.commentInput.getPaddingEnd();
         commentPaddingBottom = binding.commentInput.getPaddingBottom();
         commentExpandedMinHeight = binding.commentInput.getMinHeight();
+        updateFieldBackground(binding.commentInputLayout, binding.commentInput.hasFocus());
         binding.commentInput.setOnFocusChangeListener((v, hasFocus) -> {
+            updateFieldBackground(binding.commentInputLayout, hasFocus);
             setCommentExpanded(hasFocus);
             if (hasFocus) {
                 scheduleScrollFocusedIntoView();
@@ -509,6 +522,26 @@ public class EntryActivity extends BaseActivity {
                 updateSaveState();
             }
         });
+    }
+
+    private void configureErrorLayout(TextInputLayout layout) {
+        layout.setErrorEnabled(false);
+        layout.setErrorIconDrawable((Drawable) null);
+        layout.setErrorTextAppearance(
+                com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        layout.setErrorTextColor(ColorStateList.valueOf(MaterialColors.getColor(
+                layout, com.google.android.material.R.attr.colorError)));
+    }
+
+    private void installFieldFocusBackground(TextView input, TextInputLayout layout) {
+        input.setOnFocusChangeListener((v, hasFocus) -> updateFieldBackground(layout, hasFocus));
+        updateFieldBackground(layout, input.hasFocus());
+    }
+
+    private void updateFieldBackground(TextInputLayout layout, boolean focused) {
+        layout.setBoxBackgroundColor(MaterialColors.getColor(layout, focused
+                ? com.google.android.material.R.attr.colorSurfaceContainerLowest
+                : com.google.android.material.R.attr.colorSurfaceContainer));
     }
 
     private void installFieldAccessibility(TextView input, @Nullable String hint) {
@@ -726,7 +759,6 @@ public class EntryActivity extends BaseActivity {
                     binding.foodBlock.setVisibility(View.VISIBLE);
                     binding.insulinBlock.setVisibility(View.VISIBLE);
                     binding.commentBlock.setVisibility(View.VISIBLE);
-                    binding.sugarInput.requestFocus();
                 } else {
                     String initial = resolveInitialBlock(
                             getIntent().getStringExtra(EXTRA_INITIAL_BLOCK));
@@ -820,9 +852,9 @@ public class EntryActivity extends BaseActivity {
             binding.commentCounter.setVisibility(View.GONE);
             return;
         }
-        binding.commentCounter.setVisibility(View.VISIBLE);
         binding.commentCounter.setText(getString(R.string.comment_counter,
                 DiaryRepository.commentLength(text), DiaryRepository.MAX_COMMENT_LENGTH));
+        binding.commentCounter.setVisibility(editing != null ? View.VISIBLE : View.GONE);
     }
 
     private void updateBlockControls() {
@@ -841,6 +873,7 @@ public class EntryActivity extends BaseActivity {
         // row; mockup 22 (all four blocks visible) places them in label rows.
         if (labelRows) {
             placeRemoveButton(binding.sugarRemoveButton, binding.sugarLabelRow, true);
+            placeRemoveButton(binding.foodRemoveButton, binding.foodLabelRow, true);
             placeRemoveButton(binding.insulinShortRemoveButton,
                     binding.insulinShortRemoveContainer, true);
             placeRemoveButton(binding.insulinLongRemoveButton,
@@ -848,6 +881,7 @@ public class EntryActivity extends BaseActivity {
             placeRemoveButton(binding.commentRemoveButton, binding.commentLabelRow, true);
         } else {
             placeRemoveButton(binding.sugarRemoveButton, binding.sugarRow, false);
+            placeRemoveButton(binding.foodRemoveButton, binding.foodRow, false);
             placeInsulinRemoveButton(binding.insulinShortRemoveButton, true);
             placeInsulinRemoveButton(binding.insulinLongRemoveButton, false);
             placeRemoveButton(binding.commentRemoveButton, binding.commentRow, false);
@@ -937,7 +971,21 @@ public class EntryActivity extends BaseActivity {
                 insulinLongRemoved ? View.VISIBLE : View.GONE);
         binding.commentRow.setVisibility(commentRemoved ? View.GONE : View.VISIBLE);
         binding.commentRemovedRow.setVisibility(commentRemoved ? View.VISIBLE : View.GONE);
+        boolean insulinRowVisible = !(insulinShortRemoved && insulinLongRemoved);
+        int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
+        setTopMargin(binding.insulinShortRemovedRow, insulinRowVisible ? gap : 0);
+        setTopMargin(binding.insulinLongRemovedRow,
+                insulinRowVisible || insulinShortRemoved ? gap : 0);
         updateRemoveButtonsVisibility();
+    }
+
+    private static void setTopMargin(View view, int topMargin) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams
+                && ((ViewGroup.MarginLayoutParams) params).topMargin != topMargin) {
+            ((ViewGroup.MarginLayoutParams) params).topMargin = topMargin;
+            view.setLayoutParams(params);
+        }
     }
 
     private void setIndicatorRemoved(Indicator indicator, boolean removed) {
@@ -1274,28 +1322,6 @@ public class EntryActivity extends BaseActivity {
         binding.commentBlock.setVisibility(View.VISIBLE);
         updateBlockControls();
         updateSaveState();
-        focusFirstVisibleBlock(true);
-    }
-
-    private void focusFirstVisibleBlock(boolean hideKeyboard) {
-        TextView input;
-        int labelRes;
-        if (isVisible(binding.sugarBlock)) {
-            input = binding.sugarInput;
-            labelRes = R.string.indicator_sugar;
-        } else if (isVisible(binding.foodBlock)) {
-            input = binding.carbsInput;
-            labelRes = R.string.indicator_food;
-        } else if (isVisible(binding.insulinBlock)) {
-            input = binding.insulinShortInput;
-            labelRes = R.string.insulin_label;
-        } else if (isVisible(binding.commentBlock)) {
-            input = binding.commentInput;
-            labelRes = R.string.indicator_comment;
-        } else {
-            return;
-        }
-        focusBlockInput(input, labelRes, hideKeyboard);
     }
 
     private void focusBlockInput(TextView input, int labelRes, boolean hideKeyboard) {
@@ -1594,7 +1620,7 @@ public class EntryActivity extends BaseActivity {
                 discardDialog = null;
             }
         });
-        configureDialogButtonsOnShow(dialog);
+        configureDialogButtonsOnShow(dialog, true);
         dialog.show();
     }
 
@@ -1629,11 +1655,11 @@ public class EntryActivity extends BaseActivity {
                 deleteDialog = null;
             }
         });
-        configureDialogButtonsOnShow(dialog);
+        configureDialogButtonsOnShow(dialog, false);
         dialog.show();
     }
 
-    private void configureDialogButtonsOnShow(AlertDialog dialog) {
+    private void configureDialogButtonsOnShow(AlertDialog dialog, boolean customContent) {
         dialog.setOnShowListener(d -> {
             Window window = dialog.getWindow();
             if (window != null) {
@@ -1655,13 +1681,27 @@ public class EntryActivity extends BaseActivity {
                 if (button == null) {
                     continue;
                 }
+                button.setAllCaps(false);
                 button.setMinimumHeight(touchTarget);
                 button.setMinimumWidth(touchTarget);
+            }
+            Button negative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (negative != null) {
+                negative.setTextColor(MaterialColors.getColor(negative,
+                        com.google.android.material.R.attr.colorPrimary));
             }
             Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (positive != null) {
                 positive.setTextColor(MaterialColors.getColor(positive,
                         com.google.android.material.R.attr.colorError));
+            }
+            if (customContent) {
+                View message = dialog.findViewById(android.R.id.message);
+                if (message instanceof TextView) {
+                    TextView messageView = (TextView) message;
+                    messageView.setPadding(messageView.getPaddingLeft(),
+                            messageView.getPaddingTop(), messageView.getPaddingRight(), 0);
+                }
             }
         });
     }
@@ -1713,21 +1753,28 @@ public class EntryActivity extends BaseActivity {
         int errorColor = MaterialColors.getColor(
                 layout, com.google.android.material.R.attr.colorError);
         Drawable icon = ContextCompat.getDrawable(this, R.drawable.ic_error);
-        SpannableString errorText = new SpannableString(" " + getString(messageRes));
+        String message = getString(messageRes);
+        SpannableString errorText = new SpannableString(" " + message);
+        int iconWidth = 0;
         if (icon != null) {
             icon = DrawableCompat.wrap(icon).mutate();
             DrawableCompat.setTint(icon, errorColor);
             int size = getResources().getDimensionPixelSize(R.dimen.error_icon_size);
-            icon.setBounds(0, 0, size, size);
             int padding = getResources().getDimensionPixelSize(R.dimen.error_icon_padding);
+            icon.setBounds(0, 0, size, size);
+            iconWidth = size + padding;
             errorText.setSpan(new ErrorIconSpan(icon, padding), 0, 1,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        if (iconWidth > 0) {
+            errorText.setSpan(new LeadingMarginSpan.Standard(0, iconWidth), 0,
+                    errorText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        layout.setErrorEnabled(true);
         layout.setBoxStrokeWidthResource(R.dimen.field_stroke_width_error);
         layout.setError(errorText);
         input.setTextColor(errorColor);
         layout.setSuffixTextColor(ColorStateList.valueOf(errorColor));
-        String message = getString(messageRes);
         fieldErrors.put(input, message);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             input.setStateDescription(message);
@@ -1738,6 +1785,7 @@ public class EntryActivity extends BaseActivity {
 
     private void clearFieldError(TextInputLayout layout, TextView input) {
         layout.setError(null);
+        layout.setErrorEnabled(false);
         layout.setBoxStrokeWidthResource(R.dimen.field_stroke_width);
         if (defaultInputTextColor != null) {
             input.setTextColor(defaultInputTextColor);

@@ -141,8 +141,6 @@ public final class TimeZoneSheet {
             }
         });
 
-        binding.cancelButton.setOnClickListener(v -> dialog.dismiss());
-
         final int initialLeft = root.getPaddingLeft();
         final int initialTop = root.getPaddingTop();
         final int initialRight = root.getPaddingRight();
@@ -438,7 +436,7 @@ public final class TimeZoneSheet {
                 String offset = TimeZoneCatalog.utcOffset(option.zoneId);
 
                 binding.cityName.setText(name);
-                binding.cityName.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+                binding.cityName.setTypeface(null, Typeface.BOLD);
                 binding.cityName.setSelected(selected);
                 binding.utcBadge.setText(offset);
                 binding.utcBadge.setSelected(selected);

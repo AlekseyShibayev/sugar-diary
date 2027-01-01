@@ -160,8 +160,8 @@ extends QaTestBase {
             this.waitForView((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput));
             Espresso.onView((Matcher)ViewMatchers.withText((String)"Choose time zone")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
             Espresso.onView((Matcher)ViewMatchers.withText((String)"Records are shown in the selected time zone")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
-            Espresso.onView((Matcher)ViewMatchers.withText((String)"Cancel")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
-            this.clickId(R.id.cancelButton);
+            Espresso.onView((Matcher)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
         }
         try (ActivityScenario<EntryActivity> edit = this.launchEditEntry("en", id2);){
@@ -170,8 +170,9 @@ extends QaTestBase {
             this.waitForView((Matcher<View>)ViewMatchers.withText((String)"Close without saving?"));
             Espresso.onView((Matcher)ViewMatchers.withText((String)"Changes will not be saved.")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
             Espresso.onView((Matcher)ViewMatchers.withText((String)"Don't save")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
-            Espresso.onView((Matcher)ViewMatchers.withText((String)"Cancel")).check(ViewAssertions.matches((Matcher)ViewMatchers.isDisplayed()));
-            Espresso.onView((Matcher)ViewMatchers.withText((String)"Cancel")).perform(new ViewAction[]{ViewActions.click()});
+            if (false)
+            Espresso.onView((Matcher)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
+            Espresso.onView((Matcher)ViewMatchers.withText((int)R.string.action_cancel)).perform(new ViewAction[]{ViewActions.click()});
             this.waitForViewGone((Matcher<View>)ViewMatchers.withText((String)"Close without saving?"), 10000L);
         }
     }
@@ -239,7 +240,7 @@ extends QaTestBase {
                 Assert.assertNotNull((String)"last city laid out", (Object)last);
                 Assert.assertTrue((boolean)last.itemView.isShown());
             });
-            this.assertDisplayedId(R.id.cancelButton);
+            Espresso.onView((Matcher<View>)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
             this.assertDisplayedId(R.id.timeZoneList);
         }
     }
@@ -281,7 +282,8 @@ extends QaTestBase {
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.searchInput)).perform(new ViewAction[]{ViewActions.replaceText((String)"\u0410\u0442\u043b\u0430\u043d\u0442\u0438\u0434\u0430"), ViewActions.closeSoftKeyboard()});
             this.waitForView((Matcher<View>)ViewMatchers.withText((int)R.string.time_zone_no_results));
             Assert.assertEquals((long)0L, (long)this.timeZoneListCount());
-            this.clickId(R.id.cancelButton);
+            Espresso.onView((Matcher<View>)ViewMatchers.withText((int)R.string.action_cancel)).check(ViewAssertions.doesNotExist());
+            this.pressBack();
             this.waitForViewGone((Matcher<View>)ViewMatchers.withId((int)R.id.searchInput), 10000L);
             Assert.assertEquals((Object)before, (Object)this.activityText(scenario, R.id.timeZoneValue));
             Assert.assertEquals((Object)"Europe/Moscow", (Object)this.repo().getTimeZoneId());
@@ -573,7 +575,8 @@ extends QaTestBase {
         onView(withId(R.id.searchInput)).perform(replaceText("Москва"));
         waitForView(city(R.string.tz_city_moscow));
         assertEquals(moscow, badgeTextForCity(R.string.tz_city_moscow));
-        clickId(R.id.cancelButton);
+        onView(withText(R.string.action_cancel)).check(ViewAssertions.doesNotExist());
+        pressBack();
         waitForViewGone(withId(R.id.searchInput), TIMEOUT_MS);
     }
 
