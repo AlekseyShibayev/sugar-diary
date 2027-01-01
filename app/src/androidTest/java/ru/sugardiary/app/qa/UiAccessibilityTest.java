@@ -419,8 +419,10 @@ extends QaTestBase {
         float density = this.appContext().getResources().getDisplayMetrics().density;
         int focusedWidth = this.appContext().getResources().getDimensionPixelSize(R.dimen.field_stroke_width_focused);
         int normalWidth = this.appContext().getResources().getDimensionPixelSize(R.dimen.field_stroke_width);
-        Assert.assertEquals((long)Math.round(2.0f * density), (long)focusedWidth);
-        Assert.assertEquals((long)Math.round(1.5f * density), (long)normalWidth);
+        int errorWidth = this.appContext().getResources().getDimensionPixelSize(R.dimen.field_stroke_width_error);
+        Assert.assertEquals((long)Math.round(1.5f * density), (long)focusedWidth);
+        Assert.assertEquals((long)Math.round(1.0f * density), (long)normalWidth);
+        Assert.assertEquals((long)Math.round(1.5f * density), (long)errorWidth);
         try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
             this.clickIdScrolled(R.id.addAllButton);
             scenario.onActivity(activity -> {
