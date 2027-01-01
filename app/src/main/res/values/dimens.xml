@@ -39,4 +39,6 @@
     <dimen name="time_zone_sheet_chrome">224dp</dimen>
     <dimen name="time_zone_row_estimate">48dp</dimen>
     <dimen name="entry_compact_height_threshold">280dp</dimen>
+    <dimen name="entry_label_row_shift">14dp</dimen>
+    <dimen name="field_suffix_value_reserve">24dp</dimen>
 </resources>

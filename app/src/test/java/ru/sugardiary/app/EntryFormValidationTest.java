@@ -234,6 +234,18 @@ public class EntryFormValidationTest {
     }
 
     @Test
+    public void insulinSuffixFallsBackWhenValueAndSuffixDoNotFit() {
+        assertThat(EntryActivity.shouldUseExternalSuffix(152f, 103f, 23f, 24f))
+                .isFalse();
+        assertThat(EntryActivity.shouldUseExternalSuffix(140f, 103f, 23f, 24f))
+                .isTrue();
+        assertThat(EntryActivity.shouldUseExternalSuffix(179f, 206f, 46f, 24f))
+                .isTrue();
+        assertThat(EntryActivity.shouldUseExternalSuffix(0f, 103f, 23f, 24f))
+                .isTrue();
+    }
+
+    @Test
     public void actionsRowIsShownUntilAllFourBlocksAreVisible() {
         assertThat(EntryActivity.shouldShowActionsRow(true, false, false, false)).isTrue();
         assertThat(EntryActivity.shouldShowActionsRow(true, true, false, false)).isTrue();

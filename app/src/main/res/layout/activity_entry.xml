@@ -215,8 +215,6 @@
                         android:id="@+id/sugarRemoveButton"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:layout_marginTop="-14dp"
-                        android:layout_marginBottom="-14dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/remove_sugar_indicator"
                         android:scaleType="centerInside"
@@ -337,8 +335,6 @@
                         android:id="@+id/foodRemoveButton"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:layout_marginTop="-14dp"
-                        android:layout_marginBottom="-14dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/remove_food_indicator"
                         android:scaleType="centerInside"
@@ -487,8 +483,6 @@
                                     android:id="@+id/insulinShortRemoveButton"
                                     android:layout_width="48dp"
                                     android:layout_height="48dp"
-                                    android:layout_marginTop="-14dp"
-                                    android:layout_marginBottom="-14dp"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="@string/remove_insulin_short_indicator"
                                     android:scaleType="centerInside"
@@ -517,8 +511,6 @@
                                     android:id="@+id/insulinLongRemoveButton"
                                     android:layout_width="48dp"
                                     android:layout_height="48dp"
-                                    android:layout_marginTop="-14dp"
-                                    android:layout_marginBottom="-14dp"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="@string/remove_insulin_long_indicator"
                                     android:scaleType="centerInside"
@@ -539,48 +531,84 @@
                     android:gravity="top"
                     android:orientation="horizontal">
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/insulinShortLayout"
-                        style="@style/Widget.SugarDiary.TextField"
+                    <LinearLayout
+                        android:id="@+id/insulinShortColumn"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        app:errorEnabled="false"
-                        app:errorIconDrawable="@null"
-                        app:suffixText="@string/field_insulin_short_suffix">
+                        android:orientation="vertical">
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/insulinShortInput"
-                            style="@style/Widget.SugarDiary.TextField.Input"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/insulinShortLayout"
+                            style="@style/Widget.SugarDiary.TextField"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:imeOptions="actionNext"
-                            android:inputType="numberDecimal" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                            app:errorEnabled="false"
+                            app:errorIconDrawable="@null"
+                            app:suffixText="@string/field_insulin_short_suffix">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/insulinShortInput"
+                                style="@style/Widget.SugarDiary.TextField.Input"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionNext"
+                                android:inputType="numberDecimal" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <TextView
+                            android:id="@+id/insulinShortSuffixFallback"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="end"
+                            android:text="@string/field_insulin_short_suffix"
+                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldSuffix"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
                     <Space
                         android:id="@+id/insulinFieldSpacer"
                         android:layout_width="8dp"
                         android:layout_height="1dp" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/insulinLongLayout"
-                        style="@style/Widget.SugarDiary.TextField"
+                    <LinearLayout
+                        android:id="@+id/insulinLongColumn"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        app:errorEnabled="false"
-                        app:errorIconDrawable="@null"
-                        app:suffixText="@string/field_insulin_long_suffix">
+                        android:orientation="vertical">
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/insulinLongInput"
-                            style="@style/Widget.SugarDiary.TextField.Input"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/insulinLongLayout"
+                            style="@style/Widget.SugarDiary.TextField"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:imeOptions="actionDone"
-                            android:inputType="numberDecimal" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                            app:errorEnabled="false"
+                            app:errorIconDrawable="@null"
+                            app:suffixText="@string/field_insulin_long_suffix">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/insulinLongInput"
+                                style="@style/Widget.SugarDiary.TextField.Input"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:imeOptions="actionDone"
+                                android:inputType="numberDecimal" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <TextView
+                            android:id="@+id/insulinLongSuffixFallback"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="end"
+                            android:text="@string/field_insulin_long_suffix"
+                            android:textAppearance="@style/TextAppearance.SugarDiary.FieldSuffix"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -701,8 +729,6 @@
                         android:id="@+id/commentRemoveButton"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:layout_marginTop="-14dp"
-                        android:layout_marginBottom="-14dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/remove_comment_indicator"
                         android:scaleType="centerInside"

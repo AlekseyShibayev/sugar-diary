@@ -118,6 +118,8 @@ public class EntryActivity extends BaseActivity {
     private int commentPaddingBottom;
     private int commentExpandedMinHeight;
     private boolean commentExpanded;
+    private int insulinShortSuffixWidthPx;
+    private int insulinLongSuffixWidthPx;
     private boolean sugarRemoved;
     private boolean foodRemoved;
     private boolean insulinShortRemoved;
@@ -168,6 +170,7 @@ public class EntryActivity extends BaseActivity {
                 finish();
                 return;
             }
+            applyEditRemoveButtonLayout();
         }
 
         restoredState = savedInstanceState;
@@ -182,6 +185,7 @@ public class EntryActivity extends BaseActivity {
         }
 
         setupListeners();
+        setupAdaptiveInsulinSuffix();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -191,9 +195,9 @@ public class EntryActivity extends BaseActivity {
         populate();
     }
 
-    // The 48dp remove buttons in label rows extend beyond their 20dp parent, so
-    // hit testing clips them to the row height. Route touches in the clipped
-    // edges of the button bounds to the button to keep the full 48x48dp target.
+    // Remove buttons overlap the neighboring field rows by a few dp while
+    // staying inside their 48dp label rows. Route touches inside the full
+    // button bounds to the button so the effective target remains 48x48dp.
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         int action = ev.getActionMasked();
@@ -282,66 +286,11 @@ public class EntryActivity extends BaseActivity {
             button.getLocationOnScreen(location);
             Rect bounds = new Rect(location[0], location[1],
                     location[0] + width, location[1] + height);
-            if (!bounds.contains(x, y)) {
-                continue;
+            if (bounds.contains(x, y)) {
+                return button;
             }
-            if (isPointInEffectiveTouchArea(button, x, y)) {
-                continue;
-            }
-            if (isPointOverOtherInteractiveView(binding.root, x, y, button)) {
-                continue;
-            }
-            return button;
         }
         return null;
-    }
-
-    private static boolean isPointOverOtherInteractiveView(View view, int x, int y,
-                                                          View exclude) {
-        if (view == exclude || view.getVisibility() != View.VISIBLE) {
-            return false;
-        }
-        if (!isAncestorOf(view, exclude) && isInteractiveView(view)
-                && containsPoint(view, x, y)) {
-            return true;
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                if (isPointOverOtherInteractiveView(group.getChildAt(i), x, y, exclude)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean isAncestorOf(View view, View descendant) {
-        ViewParent parent = descendant.getParent();
-        while (parent instanceof View) {
-            if (parent == view) {
-                return true;
-            }
-            parent = parent.getParent();
-        }
-        return false;
-    }
-
-    private static boolean isInteractiveView(View view) {
-        return view.isClickable() || view.isFocusable() || view.isLongClickable()
-                || view instanceof EditText || view instanceof TextInputLayout;
-    }
-
-    private static boolean containsPoint(View view, int x, int y) {
-        int width = view.getWidth();
-        int height = view.getHeight();
-        if (width <= 0 || height <= 0) {
-            return false;
-        }
-        int[] location = new int[2];
-        view.getLocationOnScreen(location);
-        return x >= location[0] && x < location[0] + width
-                && y >= location[1] && y < location[1] + height;
     }
 
     private static boolean isPointInEffectiveTouchArea(View view, int x, int y) {
@@ -593,6 +542,108 @@ public class EntryActivity extends BaseActivity {
             }
         };
         binding.scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(focusChangeListener);
+    }
+
+    private void setupAdaptiveInsulinSuffix() {
+        binding.insulinRow.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if ((right - left) != (oldRight - oldLeft)) {
+                        updateAdaptiveInsulinSuffix();
+                    }
+                });
+        binding.insulinRow.post(this::updateAdaptiveInsulinSuffix);
+    }
+
+    private void updateAdaptiveInsulinSuffix() {
+        if (binding == null) {
+            return;
+        }
+        int rowWidth = binding.insulinRow.getWidth();
+        if (rowWidth <= 0) {
+            return;
+        }
+        boolean shortVisible = binding.insulinShortColumn.getVisibility() == View.VISIBLE;
+        boolean longVisible = binding.insulinLongColumn.getVisibility() == View.VISIBLE;
+        int visibleCount = (shortVisible ? 1 : 0) + (longVisible ? 1 : 0);
+        if (visibleCount == 0) {
+            return;
+        }
+        int gap = getResources().getDimensionPixelSize(R.dimen.space_inner);
+        int fieldWidth = visibleCount == 2 ? (rowWidth - gap) / 2 : rowWidth;
+        if (shortVisible) {
+            applyInsulinSuffixMode(binding.insulinShortLayout, binding.insulinShortInput,
+                    binding.insulinShortSuffixFallback,
+                    R.string.field_insulin_short_suffix, fieldWidth);
+        }
+        if (longVisible) {
+            applyInsulinSuffixMode(binding.insulinLongLayout, binding.insulinLongInput,
+                    binding.insulinLongSuffixFallback,
+                    R.string.field_insulin_long_suffix, fieldWidth);
+        }
+    }
+
+    private void applyInsulinSuffixMode(TextInputLayout layout, TextView input,
+                                        TextView fallback, int suffixRes, int fieldWidth) {
+        String suffix = getString(suffixRes);
+        float suffixWidth = measureSuffixWidth(layout, fallback, suffix);
+        float valueWidth = input.getPaint().measureText("99");
+        float placeholderWidth = input.getPaint().measureText(
+                getString(R.string.field_placeholder));
+        valueWidth = Math.max(valueWidth, placeholderWidth);
+        int reserve = getResources().getDimensionPixelSize(
+                R.dimen.field_suffix_value_reserve);
+        boolean external = shouldUseExternalSuffix(
+                fieldWidth, suffixWidth, valueWidth, reserve);
+        if (external) {
+            if (layout.getSuffixText() != null) {
+                layout.setSuffixText(null);
+            }
+            fallback.setVisibility(View.VISIBLE);
+        } else {
+            if (layout.getSuffixText() == null) {
+                layout.setSuffixText(suffix);
+            }
+            fallback.setVisibility(View.GONE);
+        }
+        ColorStateList color = fieldErrors.containsKey(input)
+                ? ColorStateList.valueOf(MaterialColors.getColor(
+                        layout, com.google.android.material.R.attr.colorError))
+                : defaultSuffixTextColor;
+        if (color != null) {
+            fallback.setTextColor(color);
+        }
+    }
+
+    private float measureSuffixWidth(TextInputLayout layout, TextView fallback,
+                                     String suffix) {
+        boolean shortField = layout == binding.insulinShortLayout;
+        int stored = shortField ? insulinShortSuffixWidthPx : insulinLongSuffixWidthPx;
+        if (layout.getSuffixText() != null) {
+            View suffixView = layout.findViewById(
+                    com.google.android.material.R.id.textinput_suffix_text);
+            if (suffixView != null && suffixView.getWidth() > 0) {
+                stored = suffixView.getWidth();
+                if (shortField) {
+                    insulinShortSuffixWidthPx = stored;
+                } else {
+                    insulinLongSuffixWidthPx = stored;
+                }
+                return stored;
+            }
+        }
+        if (stored > 0) {
+            return stored;
+        }
+        fallback.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return Math.max(fallback.getMeasuredWidth(),
+                fallback.getPaint().measureText(suffix));
+    }
+
+    static boolean shouldUseExternalSuffix(float fieldWidth, float suffixWidth,
+                                           float valueWidth, float reserve) {
+        return fieldWidth <= 0f
+                || suffixWidth + valueWidth + reserve > fieldWidth;
     }
 
     private void scheduleScrollFocusedIntoView() {
@@ -895,6 +946,10 @@ public class EntryActivity extends BaseActivity {
                 insulinShortRemoved ? View.GONE : View.VISIBLE);
         binding.insulinLongLayout.setVisibility(
                 insulinLongRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinShortColumn.setVisibility(
+                insulinShortRemoved ? View.GONE : View.VISIBLE);
+        binding.insulinLongColumn.setVisibility(
+                insulinLongRemoved ? View.GONE : View.VISIBLE);
         binding.insulinRow.setVisibility(
                 insulinShortRemoved && insulinLongRemoved ? View.GONE : View.VISIBLE);
         binding.insulinShortRemovedRow.setVisibility(
@@ -917,6 +972,35 @@ public class EntryActivity extends BaseActivity {
         setTopMargin(binding.insulinLongRemovedRow,
                 insulinRowVisible || insulinShortRemoved ? gap : 0);
         updateRemoveButtonsVisibility();
+        updateAdaptiveInsulinSuffix();
+    }
+
+    private void applyEditRemoveButtonLayout() {
+        int touchTarget = getResources().getDimensionPixelSize(R.dimen.touch_target);
+        int shift = getResources().getDimensionPixelSize(R.dimen.entry_label_row_shift);
+        int stack = getResources().getDimensionPixelSize(R.dimen.space_stack);
+        int inner = getResources().getDimensionPixelSize(R.dimen.space_inner);
+        setTopMargin(binding.sugarBlock, stack - shift);
+        setTopMargin(binding.foodBlock, stack - shift);
+        setTopMargin(binding.insulinBlock, stack - shift);
+        setTopMargin(binding.commentBlock, stack - shift);
+        configureEditLabelRow(binding.sugarLabelRow, touchTarget, inner - shift);
+        configureEditLabelRow(binding.foodLabelRow, touchTarget, inner - shift);
+        configureEditLabelRow(binding.insulinLabelRow, touchTarget, inner - shift);
+        configureEditLabelRow(binding.commentLabelRow, touchTarget, inner - shift);
+        binding.insulinCaptionRow.setMinimumHeight(touchTarget);
+    }
+
+    private static void configureEditLabelRow(View row, int minHeight, int bottomMargin) {
+        row.setMinimumHeight(minHeight);
+        ViewGroup.LayoutParams params = row.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) params;
+            if (margins.bottomMargin != bottomMargin) {
+                margins.bottomMargin = bottomMargin;
+                row.setLayoutParams(params);
+            }
+        }
     }
 
     private static void setTopMargin(View view, int topMargin) {
@@ -1715,6 +1799,10 @@ public class EntryActivity extends BaseActivity {
         layout.setError(errorText);
         input.setTextColor(errorColor);
         layout.setSuffixTextColor(ColorStateList.valueOf(errorColor));
+        TextView suffixFallback = suffixFallbackFor(layout);
+        if (suffixFallback != null) {
+            suffixFallback.setTextColor(errorColor);
+        }
         fieldErrors.put(input, message);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             input.setStateDescription(message);
@@ -1732,6 +1820,10 @@ public class EntryActivity extends BaseActivity {
         }
         if (defaultSuffixTextColor != null) {
             layout.setSuffixTextColor(defaultSuffixTextColor);
+            TextView suffixFallback = suffixFallbackFor(layout);
+            if (suffixFallback != null) {
+                suffixFallback.setTextColor(defaultSuffixTextColor);
+            }
         }
         fieldErrors.remove(input);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -1739,6 +1831,20 @@ public class EntryActivity extends BaseActivity {
         } else {
             input.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
+    }
+
+    @Nullable
+    private TextView suffixFallbackFor(TextInputLayout layout) {
+        if (binding == null) {
+            return null;
+        }
+        if (layout == binding.insulinShortLayout) {
+            return binding.insulinShortSuffixFallback;
+        }
+        if (layout == binding.insulinLongLayout) {
+            return binding.insulinLongSuffixFallback;
+        }
+        return null;
     }
 
     private static final class ErrorIconSpan extends ImageSpan {

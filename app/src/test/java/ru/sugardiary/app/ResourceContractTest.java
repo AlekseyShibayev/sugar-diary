@@ -276,6 +276,42 @@ public class ResourceContractTest {
                             "insulinShortRemoveButton", "insulinLongRemoveButton",
                             "commentRemoveButton");
         }
+        for (String remove : new String[]{"sugarRemoveButton", "foodRemoveButton",
+                "insulinShortRemoveButton", "insulinLongRemoveButton",
+                "commentRemoveButton"}) {
+            Element button = findById(entry, remove);
+            for (String attr : new String[]{"layout_marginTop", "layout_marginBottom"}) {
+                String margin = button.getAttributeNS(ANDROID_NS, attr);
+                assertThat(margin).as("%s %s", remove, attr)
+                        .isIn("", "0dp");
+            }
+        }
+    }
+
+    @Test
+    public void entryInsulinSuffixFallbacksUseExternalWrappingBelowFields() throws Exception {
+        Document entry = parse(resFile("layout/activity_entry.xml"));
+        assertParentId(entry, "insulinShortLayout", "insulinShortColumn");
+        assertParentId(entry, "insulinLongLayout", "insulinLongColumn");
+        assertParentId(entry, "insulinShortColumn", "insulinRow");
+        assertParentId(entry, "insulinLongColumn", "insulinRow");
+        String[][] fallbacks = {
+                {"insulinShortSuffixFallback", "@string/field_insulin_short_suffix"},
+                {"insulinLongSuffixFallback", "@string/field_insulin_long_suffix"}
+        };
+        for (String[] spec : fallbacks) {
+            Element fallback = findById(entry, spec[0]);
+            assertThat(fallback).as(spec[0]).isNotNull();
+            assertThat(fallback.getAttributeNS(ANDROID_NS, "visibility"))
+                    .isEqualTo("gone");
+            assertThat(fallback.getAttributeNS(ANDROID_NS, "text"))
+                    .isEqualTo(spec[1]);
+            assertThat(fallback.getAttributeNS(ANDROID_NS, "textAppearance"))
+                    .isEqualTo("@style/TextAppearance.SugarDiary.FieldSuffix");
+        }
+        Document base = parse(resFile("values/dimens.xml"));
+        assertThat(dimenValue(base, "entry_label_row_shift")).isEqualTo("14dp");
+        assertThat(dimenValue(base, "field_suffix_value_reserve")).isEqualTo("24dp");
     }
 
     private static void assertParentId(Document doc, String childId, String parentId) {
