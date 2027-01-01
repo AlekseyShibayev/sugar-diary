@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.Espresso;
+import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.action.ViewActions;
 import androidx.test.espresso.assertion.ViewAssertions;
@@ -827,6 +828,86 @@ extends QaTestBase {
                 lastId[0] = adapter.getLastRecord().id;
             });
             Assert.assertEquals(newestId, lastId[0]);
+        }
+    }
+
+    private void assertAddSheetShowsFullEntryLast() {
+        this.waitForView(ViewMatchers.withId(R.id.optFullEntry));
+        int[] optionIds = {
+                R.id.optSugar, R.id.optFood, R.id.optInsulin,
+                R.id.optComment, R.id.optFullEntry
+        };
+        for (int id : optionIds) {
+            this.assertDisplayedId(id);
+        }
+        this.assertDisplayedText(R.string.full_entry);
+        Espresso.onView(ViewMatchers.withId(R.id.optFullEntry)).check(
+                ViewAssertions.matches(ViewMatchers.withContentDescription(
+                        R.string.full_entry)));
+        Espresso.onView(ViewMatchers.withId(R.id.optFullEntry)).perform(new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return ViewMatchers.isDisplayed();
+            }
+
+            @Override
+            public String getDescription() {
+                return "assert full entry option is the last sheet option";
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                View parent = (View) view.getParent();
+                Assert.assertTrue(parent instanceof android.view.ViewGroup);
+                android.view.ViewGroup group = (android.view.ViewGroup) parent;
+                int previousIndex = -1;
+                for (int id : optionIds) {
+                    View child = group.findViewById(id);
+                    Assert.assertNotNull("sheet option " + id, child);
+                    int index = group.indexOfChild(child);
+                    Assert.assertTrue("sheet option order", index > previousIndex);
+                    previousIndex = index;
+                }
+            }
+        });
+    }
+
+    private void assertFullEntryFormBlocksVisible() {
+        this.waitForView(ViewMatchers.withId(R.id.sugarBlock));
+        for (int id : new int[]{
+                R.id.sugarBlock, R.id.foodBlock,
+                R.id.insulinBlock, R.id.commentBlock
+        }) {
+            this.assertDisplayedId(id);
+        }
+        Espresso.onView(ViewMatchers.withId(R.id.actionsRow)).check(
+                ViewAssertions.matches(ViewMatchers.withEffectiveVisibility(
+                        ViewMatchers.Visibility.GONE)));
+    }
+
+    @Test
+    @QaCase(value="QA-RECORDS-22")
+    public void qa_records_22_addSheetHasFullEntryLastAndOpensAllBlocks() {
+        try (ActivityScenario<RecordsActivity> empty = this.launchRecords("ru");){
+            this.waitForView(ViewMatchers.withText(R.string.records_empty_title));
+            this.clickId(R.id.emptyAddButton);
+            this.assertAddSheetShowsFullEntryLast();
+            Espresso.onView(ViewMatchers.withId(R.id.optFullEntry))
+                    .perform(new ViewAction[]{ViewActions.click()});
+            this.assertFullEntryFormBlocksVisible();
+            this.clickHeaderId(R.id.closeButton);
+            this.waitForView(ViewMatchers.withText(R.string.records_empty_title));
+        }
+        this.insertEntry(System.currentTimeMillis() - 60000L, 5.0, null, null, null, null);
+        try (ActivityScenario<RecordsActivity> scenario = this.launchRecords("ru");){
+            this.waitRecordsCount(scenario, 1);
+            this.clickId(R.id.addButton);
+            this.assertAddSheetShowsFullEntryLast();
+            Espresso.onView(ViewMatchers.withId(R.id.optFullEntry))
+                    .perform(new ViewAction[]{ViewActions.click()});
+            this.assertFullEntryFormBlocksVisible();
+            this.clickHeaderId(R.id.closeButton);
+            this.waitForView(ViewMatchers.withId(R.id.recordsList));
         }
     }
 

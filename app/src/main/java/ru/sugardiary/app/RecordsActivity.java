@@ -707,14 +707,18 @@ public class RecordsActivity extends BaseActivity {
             return;
         }
         BottomSheetDialog dialog = AddIndicatorSheet.show(this, R.string.new_entry_sheet_title,
-                new AddIndicatorSheet.Listener() {
+                true, new AddIndicatorSheet.Listener() {
             @Override
             public void onAdd(String block) {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
                 Intent intent = new Intent(RecordsActivity.this, EntryActivity.class);
-                intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
+                if (AddIndicatorSheet.FULL_ENTRY.equals(block)) {
+                    intent.putExtra(EntryActivity.EXTRA_ALL_BLOCKS, true);
+                } else {
+                    intent.putExtra(EntryActivity.EXTRA_INITIAL_BLOCK, block);
+                }
                 openEntry(intent, null);
             }
 

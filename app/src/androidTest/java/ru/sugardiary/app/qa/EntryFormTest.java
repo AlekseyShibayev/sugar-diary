@@ -513,6 +513,21 @@ extends QaTestBase {
         Assert.assertNull((Object)this.repo().getEntry(id2));
     }
 
+    @Test
+    @QaCase(value="QA-ENTRY-20")
+    public void qa_entry_20_entryFormSheetDoesNotShowFullEntry() {
+        try (ActivityScenario<EntryActivity> scenario = this.launchNewEntry("ru", "sugar");){
+            this.clickIdScrolled(R.id.addIndicatorButton);
+            this.waitForView(ViewMatchers.withId(R.id.optFood));
+            this.assertDisplayedId(R.id.optComment);
+            Espresso.onView(ViewMatchers.withId(R.id.optFullEntry)).check(
+                    ViewAssertions.matches(ViewMatchers.withEffectiveVisibility(
+                            ViewMatchers.Visibility.GONE)));
+            this.pressBack();
+            this.waitForViewGone(ViewMatchers.withId(R.id.optFood), 10000L);
+        }
+    }
+
     private boolean isRecordsCount(ActivityScenario<?> scenario, int expected) {
         int[] count = new int[]{-1};
         scenario.onActivity(activity -> {

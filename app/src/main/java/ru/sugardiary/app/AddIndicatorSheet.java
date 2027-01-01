@@ -23,6 +23,8 @@ import ru.sugardiary.app.databinding.BottomSheetAddIndicatorBinding;
 
 public final class AddIndicatorSheet {
 
+    public static final String FULL_ENTRY = "full_entry";
+
     public interface Listener {
         void onAdd(String block);
 
@@ -33,6 +35,11 @@ public final class AddIndicatorSheet {
     }
 
     public static BottomSheetDialog show(Activity activity, int titleRes, Listener listener) {
+        return show(activity, titleRes, false, listener);
+    }
+
+    public static BottomSheetDialog show(Activity activity, int titleRes,
+                                         boolean showFullEntry, Listener listener) {
         BottomSheetDialog dialog = new BottomSheetDialog(activity);
         BottomSheetAddIndicatorBinding binding =
                 BottomSheetAddIndicatorBinding.inflate(activity.getLayoutInflater());
@@ -52,6 +59,14 @@ public final class AddIndicatorSheet {
         bindRow(binding.optComment, binding.optCommentIcon, binding.optCommentTitle,
                 binding.optCommentSub, binding.optCommentCheck, binding.optCommentChevron,
                 EntryActivity.BLOCK_COMMENT, listener, dialog);
+        if (showFullEntry) {
+            bindAvailableRow(binding.optFullEntry, binding.optFullEntryIcon,
+                    binding.optFullEntryTitle, binding.optFullEntrySub,
+                    binding.optFullEntryCheck, binding.optFullEntryChevron,
+                    FULL_ENTRY, listener, dialog);
+        } else {
+            binding.optFullEntry.setVisibility(View.GONE);
+        }
 
         final int initialLeft = binding.getRoot().getPaddingLeft();
         final int initialTop = binding.getRoot().getPaddingTop();
@@ -173,6 +188,35 @@ public final class AddIndicatorSheet {
                 listener.onAdd(block);
             });
         }
+    }
+
+    private static void bindAvailableRow(View row, View iconTile, TextView title,
+                                         TextView subtitle, View check, View chevron,
+                                         String option, Listener listener,
+                                         BottomSheetDialog dialog) {
+        String titleText = title.getText().toString();
+        row.setSelected(false);
+        iconTile.setSelected(false);
+        title.setSelected(false);
+        subtitle.setSelected(false);
+        check.setSelected(false);
+        chevron.setSelected(false);
+        subtitle.setVisibility(View.GONE);
+        check.setVisibility(View.GONE);
+        chevron.setVisibility(View.VISIBLE);
+        row.setAlpha(1f);
+        iconTile.setAlpha(1f);
+        check.setAlpha(1f);
+        chevron.setAlpha(1f);
+        row.setContentDescription(titleText);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            row.setStateDescription(null);
+        }
+        ViewCompat.setAccessibilityDelegate(row, optionDelegate(true));
+        row.setOnClickListener(v -> {
+            dialog.dismiss();
+            listener.onAdd(option);
+        });
     }
 
     private static AccessibilityDelegateCompat optionDelegate(boolean enabled) {
