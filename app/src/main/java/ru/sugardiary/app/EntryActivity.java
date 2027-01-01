@@ -133,7 +133,6 @@ public class EntryActivity extends BaseActivity {
     private BottomSheetDialog addIndicatorDialog;
     private View pendingScrollTarget;
     private View expandedTouchTarget;
-    private boolean routingHeaderDeleteTouch;
     private float expandedTouchDownRawX;
     private float expandedTouchDownRawY;
     private final Runnable scrollFocusRunnable = this::scrollFocusedIntoView;
@@ -436,7 +435,6 @@ public class EntryActivity extends BaseActivity {
                 getString(R.string.indicator_insulin_long));
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
-        installHeaderTouchRouting();
         binding.addIndicatorButton.setOnClickListener(v -> showAddIndicatorSheet());
         binding.addAllButton.setOnClickListener(v -> addAllBlocks());
         binding.sugarRemoveButton.setOnClickListener(
@@ -523,30 +521,6 @@ public class EntryActivity extends BaseActivity {
                 updateCommentCounter();
                 updateSaveState();
             }
-        });
-    }
-
-    private void installHeaderTouchRouting() {
-        final int overlap = dp(7);
-        final int deleteOffset = touchTargetPx() - overlap;
-        binding.saveButton.setOnTouchListener((v, event) -> {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                routingHeaderDeleteTouch =
-                        binding.deleteButton.getVisibility() == View.VISIBLE
-                                && event.getX() < overlap;
-            }
-            if (!routingHeaderDeleteTouch) {
-                return false;
-            }
-            MotionEvent forwarded = MotionEvent.obtain(event);
-            forwarded.setLocation(event.getX() + deleteOffset, event.getY());
-            binding.deleteButton.dispatchTouchEvent(forwarded);
-            forwarded.recycle();
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                routingHeaderDeleteTouch = false;
-            }
-            return true;
         });
     }
 

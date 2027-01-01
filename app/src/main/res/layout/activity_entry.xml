@@ -5,7 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:padding="@dimen/space_screen">
+    android:paddingStart="@dimen/space_screen"
+    android:paddingTop="@dimen/space_screen"
+    android:paddingEnd="17dp"
+    android:paddingBottom="@dimen/space_screen">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
@@ -60,7 +63,6 @@
                 android:id="@+id/deleteButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_marginEnd="-7dp"
                 android:background="@drawable/bg_header_action_delete"
                 android:contentDescription="@string/delete_record"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -81,9 +83,9 @@
                 android:background="@drawable/bg_header_action_save"
                 android:contentDescription="@string/save"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:paddingStart="15dp"
+                android:paddingStart="8dp"
                 android:paddingTop="7.5dp"
-                android:paddingEnd="0dp"
+                android:paddingEnd="7dp"
                 android:paddingBottom="7.5dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_check"
@@ -97,6 +99,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="4dp"
+        android:layout_marginEnd="7dp"
         android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
