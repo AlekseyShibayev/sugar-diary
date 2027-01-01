@@ -768,8 +768,21 @@ extends QaTestBase {
 
             this.scrollToPosition(0);
             this.waitCardText(scenario, 0, R.id.recordSugar, "1");
-            this.scrollToPosition(2);
-            this.instrumentation().waitForIdleSync();
+            scenario.onActivity(activity -> {
+                RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                LinearLayoutManager lm = (LinearLayoutManager)list.getLayoutManager();
+                lm.scrollToPositionWithOffset(2, 0);
+            });
+            this.waitUntil("position 2 laid out at top", () -> {
+                boolean[] laidOut = new boolean[]{false};
+                scenario.onActivity(activity -> {
+                    RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);
+                    LinearLayoutManager lm = (LinearLayoutManager)list.getLayoutManager();
+                    RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(2);
+                    laidOut[0] = holder != null && lm.findFirstVisibleItemPosition() == 2;
+                });
+                return laidOut[0];
+            });
             final int[] anchor = new int[3];
             scenario.onActivity(activity -> {
                 RecyclerView list = (RecyclerView)activity.findViewById(R.id.recordsList);

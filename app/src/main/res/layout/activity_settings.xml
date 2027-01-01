@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingStart="@dimen/space_screen"
     android:paddingEnd="@dimen/space_screen"
     android:paddingBottom="@dimen/space_screen">
@@ -13,6 +15,8 @@
         android:id="@+id/settingsContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"

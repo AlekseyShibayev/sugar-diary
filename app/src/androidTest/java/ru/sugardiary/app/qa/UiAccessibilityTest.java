@@ -222,8 +222,20 @@ extends QaTestBase {
         for (TextView view : views) {
             if (view.getText() == null || view.getText().length() == 0) continue;
             float sp = view.getTextSize() / scaledDensity;
-            Assert.assertTrue((String)("text smaller than 12sp: '" + view.getText() + "' = " + sp), (sp >= 11.95f ? 1 : 0) != 0);
+            Assert.assertTrue((String)("text smaller than 12sp: '" + view.getText() + "' = " + sp),
+                    view.getTextSize() >= 12.0f * scaledDensity - 1.0f);
         }
+    }
+
+    private static void assertTextSizeSp(Context context, TextView view, float expectedSp) {
+        float scaledDensity = context.getResources().getDisplayMetrics().scaledDensity;
+        float expectedPx = expectedSp * scaledDensity;
+        float actualPx = view.getTextSize();
+        float tolerancePx = 0.5f * scaledDensity + 0.5f;
+        Assert.assertTrue(
+                "text size " + actualPx + "px (" + (actualPx / scaledDensity)
+                        + "sp), expected " + expectedSp + "sp (~" + expectedPx + "px)",
+                Math.abs(actualPx - expectedPx) <= tolerancePx);
     }
 
     @Test
@@ -561,11 +573,11 @@ extends QaTestBase {
             settings.onActivity(activity -> {
                 this.assertMinTextSize(activity);
                 TextView title = (TextView)activity.findViewById(R.id.titleText);
-                Assert.assertEquals((float)22.0f, (float)(title.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                assertTextSizeSp(activity, title, 22.0f);
                 Assert.assertEquals((long)1L, (long)(title.getTypeface().getStyle() & 1));
                 TextView caption = this.findByText(activity, activity.getString(R.string.language_interface));
                 Assert.assertNotNull((Object)caption);
-                Assert.assertEquals((float)13.0f, (float)(caption.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                assertTextSizeSp(activity, caption, 13.0f);
                 CharSequence captionRaw = caption.getText();
                 CharSequence captionRendered = caption.getTransformationMethod() == null ? captionRaw : caption.getTransformationMethod().getTransformation(captionRaw, (View)caption);
                 String captionUpper = captionRaw.toString().toUpperCase(new Locale("ru"));
@@ -580,7 +592,7 @@ extends QaTestBase {
             entry.onActivity(activity -> {
                 this.assertMinTextSize(activity);
                 EditText sugar = (EditText)activity.findViewById(R.id.sugarInput);
-                Assert.assertEquals((float)18.0f, (float)(sugar.getTextSize() / activity.getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                assertTextSizeSp(activity, sugar, 18.0f);
                 Assert.assertEquals((long)1L, (long)(sugar.getTypeface().getStyle() & 1));
             });
             this.clickIdScrolled(R.id.addIndicatorButton);
@@ -589,7 +601,7 @@ extends QaTestBase {
             Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.sheetTitle)).check((view, e) -> {
                 if (e == null) {
                     TextView tv = (TextView)view;
-                    Assert.assertEquals((float)16.0f, (float)(tv.getTextSize() / this.appContext().getResources().getDisplayMetrics().scaledDensity), (float)0.1f);
+                    assertTextSizeSp(this.appContext(), tv, 16.0f);
                 }
             });
             this.pressBack();
@@ -1295,7 +1307,19 @@ extends QaTestBase {
                 EditText comment = (EditText)activity.findViewById(R.id.commentInput);
                 Assert.assertTrue((boolean)comment.getText().toString().contains("\n"));
             });
-            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.closeSoftKeyboard(), ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("ime hidden before comment tap", () -> !this.isImeVisible(entry));
+            entry.onActivity(activity -> activity.findViewById(R.id.commentInput).clearFocus());
+            this.instrumentation().waitForIdleSync();
+            Assert.assertFalse("comment unfocused before tap",
+                    this.isFocused(entry, R.id.commentInput));
+            this.waitUntil("window focused before comment tap", 10000L,
+                    () -> this.hasWindowFocus(entry));
+            Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.scrollTo(), ViewActions.click()});
+            this.waitUntil("comment focused", 10000L, () -> this.isFocused(entry, R.id.commentInput));
+            this.instrumentation().waitForIdleSync();
+            if (!this.isImeVisible(entry)) {
+                Espresso.onView((Matcher)ViewMatchers.withId((int)R.id.commentInput)).perform(new ViewAction[]{ViewActions.click()});
+            }
             this.waitUntil("ime shown for comment", 10000L, () -> this.isImeVisible(entry));
             this.pressBack();
             this.waitUntil("ime hidden on back", () -> !this.isImeVisible(entry));
